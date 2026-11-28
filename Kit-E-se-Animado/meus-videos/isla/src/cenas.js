@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { plano, AMBS, box, std, cut, glowSprite, pointer, canvasTex, lightPanel, smooth, lerp, clamp, rng } from './mundo.js';
 import { deitar, bubble, bubbleTex, wordTex, clock, speechTex, screen, textTex } from './extra.js';
 import { S, wt } from './tiempos.js';
-import { labelT, globo, tomate, heladeria, fogata, bus } from './amb2.js';
+import { labelT, globo, tomate, heladeria, fogata, bus, viaLactea, huerto } from './amb2.js';
 import './amb7.js';
 import { cartel, caja, libro, balon, camion, sofa } from './amb3.js';
 import { suscribe, telefono } from './amb4.js';
@@ -583,17 +583,611 @@ const ojoM = (c, w, pos) => { const m = cut(ojoT(), w, w * 160 / 256); m.positio
 const escribeS = (k, u) => k.pose({ armL: [22, 20], armR: [28 + Math.sin(u * 14) * 5, 30], head: 4 });
 const SIG = { w: 240, h: 200, size: 150 };
 const ojos = (c, pos) => { const a = ojoM(c, .2, [pos[0] - .12, pos[1], pos[2]]), b = ojoM(c, .2, [pos[0] + .12, pos[1], pos[2]]); return [a, b]; };
-// ISLA: piezas propias
-// TEST de ambientes
-const T2 = (a, amb, ambo, extraA, cam, look) => Qt(a, a + 2, (d) => ({ amb, ambo, fov: 32, atores: [YO({ x: -.5, eyes: [[0, 'look']] }), ELLA({ x: .5, eyes: [[0, 'happy']] })], extra: extraA ? extraA : () => ({ update: () => {} }), c: cam || [[0, 1.4, 5], [0, 1.1, 0], [0, 1.4, 4.6], [0, 1.1, 0]], k: 1, look }));
-T2(0, 'playa', { mode: 'amanecer' });
-T2(2, 'playa', { mode: 'dia' });
-T2(4, 'playa', { mode: 'tormenta', flashes: [.5] }, null, null, { exposure: .9 });
-T2(6, 'playa', { mode: 'noche' }, (c) => { const f = fogata(); f.position.set(0, 0, 1.2); c.add(f); const r = refugio(1, true); r.position.set(-2.4, 0, -1.5); c.add(r); return { update: (u) => f.tick(u) }; }, null, { exposure: 1.0, bloom: .5 });
-T2(8, 'selva', {}, (c) => { const k = cangrejo(.7); k.position.set(0, .25, 1.4); c.add(k); return { update: (u, t, cam) => pointer(k, cam) }; });
-T2(10, 'poza', {});
-T2(12, 'barco', {});
-T2(14, 'barco', { storm: true, flashes: [1] }, null, null, { exposure: .9 });
-T2(16, 'puente', {}, null, [[0, 1.6, 4.5], [0, .5, -8], [0, 1.6, 4.2], [0, .5, -8]]);
-T2(18, 'ata', { humo: true }, null, [[0, 2, 6], [0, 6, -100], [0, 2, 5.5], [0, 6, -100]]);
-T2(20, 'playa', { mode: 'tarde' }, (c) => { const r = refugio(1); r.position.set(0, 0, -2); c.add(r); const m = mochilaI(); m.position.set(1.3, 0, .8); c.add(m); return { update: () => {} }; });
+
+// ===================== ISLA: piezas propias =====================
+const LK = { amanecer: { exposure: 1.02, bloom: .38, vig: .5 }, dia: { exposure: 1.0, bloom: .32, vig: .45 }, tarde: { exposure: 1.0, bloom: .45, vig: .55 }, tormenta: { exposure: .95, bloom: .35, vig: .65 }, noche: { exposure: 1.05, bloom: .55, vig: .62 } };
+const CM = { W: [[0, 1.8, 8.5], [0, 1.25, 0], [0, 1.7, 7.6], [0, 1.2, 0]], M: [[0, 1.4, 5], [0, 1.1, 0], [0, 1.4, 4.5], [0, 1.1, 0]], C: [[0, 1.45, 3.3], [0, 1.25, 0], [0, 1.45, 2.9], [0, 1.28, 0]] };
+const CUx = (x, y = 1.3, dd = 2.5) => [[x, y + .1, dd], [x, y, 0], [x, y + .1, dd - .35], [x, y, 0]];
+const PAN = (x0, x1, y = 1.4, dd = 4.8, ty = 1.1) => [[x0, y, dd], [x0 * .25, ty, 0], [x1, y, dd - .3], [x1 * .25, ty, 0]];
+const modeOf = (o) => (o.ambo && o.ambo.mode) || (o.amb === 'barco' && o.ambo && o.ambo.storm ? 'tormenta' : o.ambo && o.ambo.night ? 'noche' : 'dia');
+// SEQ con fin opcional: el 6º elemento puede ser 1 (se queda) o un tiempo de salida
+const SEQX = (c, a, items, pos, w = 2.2) => { const st = { y: lab, w: lw, p: lp, r: (c2, l, w2, p) => lab(c2, l, w2, p, RED), b: (c2, l, w2, p) => lab(c2, l, w2, p, BLUE) }; const L = items.map(([ln, , s = 'y', p = pos, ww = w]) => st[s](c, ln, ww, p)); const T = items.map(([, t]) => (typeof t === 'number' ? t : R0(a, t))); return (u, cam) => L.forEach((m, i) => { const k = items[i][5]; const e = typeof k === 'number' && k !== 1 ? k : k || i + 1 >= T.length ? 99 : T[i + 1] - .15; pop(m, u, T[i], e, cam); }); };
+const sc = (o, a, d) => ({ amb: o.amb || 'playa', ambo: o.ambo || {}, fov: o.fov || 32, atores: o.A || [], look: { ...LK[modeOf(o)], ...(o.look || {}) }, lookFn: o.lookFn,
+  extra: (c, s, A) => { const L = o.L ? SEQX(c, a, o.L, o.lp || [0, 2.25, 0], o.lw || 1.6) : null; const Hb = o.H ? HSEQ(c, a, o.H) : null; const P = o.P ? PSEQ(c, a, o.P) : null; const X = o.x ? o.x(c, A, s) : null;
+    return { update: (u, t, cam) => { if (o.shake) shake(cam, o.shake(u), u); if (L) L(u, cam); if (Hb) Hb(u, cam); if (P) P(u, cam); if (X) X(u, cam, t); } }; },
+  c: o.cam || o.c || CM.M, k: o.k ?? 1, range: o.range, blur: o.blur });
+const E = (i, f) => Q(i, (d, a) => sc(f(d, a), a, d));
+const Et = (a, b, f) => Qt(a, b, (d, a0) => sc(f(d, a0), a0, d));
+const ES = (i, words, fs) => Qs(i, words, fs.map((f) => (d, a) => sc(f(d, a), a, d)));
+// personajes
+const YI = (o = {}) => YO({ x: -.5, eyes: [[0, 'look']], ...o });
+const EI = (o = {}) => ELLA({ x: .5, eyes: [[0, 'look']], ...o });
+const EIS = (o = {}) => ELLA({ x: .5, outfit: 'laranja', eyes: [[0, 'look']], ...o }); // con la sudadera puesta
+const CHICO = (i, o = {}) => H({ outfit: ['laranja', 'azul', 'verde', 'hero', 'terno', 'rosa'][i % 6], hair: ['afro', null, 'bob', null, 'afro', null][i % 6], hairc: '#1A1410', glow: 0, tint: '#E8D2B8', s: .9, ...o });
+// poses
+const cruzaB = (k) => k.pose({ armL: [22, 42], armR: [22, 42], head: -4 });
+const encogeB = (k) => k.pose({ armL: [38, 55], armR: [38, 55], head: 7 });
+const golpea = (k, u) => k.pose({ armL: [12, 8], armR: [70 + Math.abs(Math.sin(u * 7)) * 70, 40], lean: Math.sin(u * 7) * 3 });
+const bebeP = (k, u) => k.pose({ armL: [125, 150], armR: [125, 150], head: -8 + Math.sin(u * 2) * 2 });
+const grita = (k, u) => k.pose({ armL: [12, 8], armR: [135, 155], bob: Math.abs(Math.sin(u * 10)) * .02 });
+const otea = (k, u) => k.pose({ armL: [12, 8], armR: [150, 150], head: Math.sin(u * 1.5) * 10 });
+const frotaP = (k, u) => { const s = Math.sin(u * 16); k.pose({ armL: [58 + s * 14, 75], armR: [58 - s * 14, 75], bob: Math.abs(s) * .01 }); };
+const sopla = (k, u) => k.pose({ armL: [12, 8], armR: [100, 120], head: Math.sin(u * 8) * 4 });
+const agita = (k, u) => k.pose({ armL: [12, 8], armR: [80 + Math.sin(u * 18) * 25, 60] });
+const tumbaY = (y = .14) => (k) => { k.pose({ armL: [10, 6], armR: [10, 6] }); deitar(k); k.root.position.y = y; };
+const sentadoArena = (k, u, p) => { k.pose({ armL: [20, 20], armR: [20, 20] }); hideLegs(k); if (p) p(k, u); };
+const SA = (mk0, x, z, o = {}) => { const p = o.pose; return mk0({ x, z, y: -.55, ...o, pose: (k, u) => { sitP(k); if (p) p(k, u); } }); };
+const apoyaB = (k) => k.pose({ armL: [12, 8], armR: [12, 8], lean: -14, head: -10 });
+const camina = (x0, x1, z0 = 0, z1 = z0, t0 = 0, t1 = 3) => ({ move: (u) => [lerp(x0, x1, smooth(t0, t1, u)), 0, lerp(z0, z1, smooth(t0, t1, u))], pose: (k, u) => (u > t0 && u < t1 ? k.walk(u * 1.4) : k.pose()) });
+// textos
+const capT = (c, n, tit, z = 3.2, y = 1.7) => { const a = lab(c, ['CAPÍTULO ' + n], 1.3, [0, y + .45, z], { bg: '#2A2A34', fg: '#F2C14E' }); const b = lp(c, [tit], Math.max(2.2, tit.length * .11), [0, y, z], { size: 76 }); return (u, cam) => { pop(a, u, .05, 1e9, cam); pop(b, u, .35, 1e9, cam); }; };
+const CAP = (i, n, tit, amb, ambo = {}, cam, x2) => E(i, () => ({ amb, ambo, cam: cam || [[-1.4, 2.0, 9.5], [0, 1.6, 3.4], [1.4, 1.9, 8.8], [0, 1.6, 3.4]], blur: 10, look: { vig: .72 },
+  x: (c, A, s) => { const C = capT(c, n, tit, 3.4); const X = x2 ? x2(c) : null; return (u, cam, t) => { C(u, cam); if (X) X(u, cam); }; } }));
+const big = (c, lines, w, pos, st = 'y') => ({ y: lab, w: lw, p: lp, r: (c2, l, w2, p) => lab(c2, l, w2, p, RED), b: (c2, l, w2, p) => lab(c2, l, w2, p, BLUE) })[st](c, lines, w, pos);
+// gaviotas
+const gaviT = () => canvasTex(256, 128, (x) => { x.clearRect(0, 0, 256, 128); x.strokeStyle = '#2A2A34'; x.lineWidth = 12; x.lineCap = 'round'; x.beginPath(); x.moveTo(20, 50); x.quadraticCurveTo(70, 20, 128, 70); x.quadraticCurveTo(186, 20, 236, 50); x.stroke(); });
+const gaviotas = (c, n = 5, y = 5, z = -8) => { const t = gaviT(); const G = []; for (let i = 0; i < n; i++) { const m = cut(t, .7, .35); m.castShadow = false; c.add(m); G.push(m); } return (u, cam) => G.forEach((m, i) => { m.position.set(-8 + ((u * (.8 + i * .15) + i * 3.1) % 16), y + Math.sin(u * 2 + i) * .4 + (i % 3) * .6, z - (i % 4) * 2); m.scale.y = .6 + Math.abs(Math.sin(u * 6 + i)) * .6; pointer(m, cam); }); };
+// ola gigante
+const olaT = () => canvasTex(1024, 512, (x) => { const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#E8F4F8'); g.addColorStop(.15, '#5AA8C0'); g.addColorStop(1, '#0A2A40'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 512); x.lineTo(0, 120); for (let i = 0; i <= 1024; i += 32) x.lineTo(i, 80 + Math.sin(i * .02) * 40 + Math.sin(i * .07) * 14); x.lineTo(1024, 512); x.fill(); x.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 70; i++) { x.beginPath(); x.ellipse((i * 97) % 1024, 70 + (i % 5) * 18, 30, 10, 0, 0, 7); x.fill(); } });
+const ola = (c, z = -6) => { const m = cut(olaT(), 30, 15); m.position.set(0, -8, z); m.renderOrder = 2; c.add(m); return (k) => { m.position.y = -8 + k * 12; m.position.z = z + k * 4; }; };
+// barca de los chicos de Tonga y pesquero de Warner
+const barca = (vela = true) => { const g = new THREE.Group(); const w = std('#8A5A34', { roughness: .8 }); g.add(box(1.6, .35, 4.6, w, 0, .18, 0)); g.add(box(1.7, .1, 4.7, std('#5A3A22'), 0, .38, 0)); g.add(box(.08, 3.2, .08, std('#6A4A2E'), 0, 1.9, .3)); if (vela) { const v = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.4), std('#F2EAD8', { side: THREE.DoubleSide })); v.position.set(.05, 2.1, .3); v.rotation.y = Math.PI / 2; g.add(v); g.vela = v; } g.traverse((o) => (o.castShadow = true)); return g; };
+const pesquero = () => { const g = new THREE.Group(); g.add(box(3, 1.4, 10, std('#E8E4DA', { roughness: .5 }), 0, .7, 0)); g.add(box(3.05, .3, 10.05, std('#2E5A8A'), 0, .2, 0)); g.add(box(2.2, 1.8, 2.6, std('#F4F0E8'), 0, 2.3, -1.5)); for (let i = 0; i < 3; i++) g.add(box(.5, .4, .03, std('#3A5A7A', { metalness: .5, roughness: .1 }), -.7 + i * .7, 2.6, -.18)); g.add(box(.1, 5, .1, std('#C8CCD4'), 0, 4, -2.5)); const n = cut(canvasTex(600, 120, (x) => { x.fillStyle = '#E8E4DA'; x.fillRect(0, 0, 600, 120); x.fillStyle = '#2E5A8A'; x.font = '900 70px Fraunces'; x.textAlign = 'center'; x.fillText('JUST DAVID', 300, 88); }), 2.2, .44); n.position.set(1.53, 1.0, 1.5); n.rotation.y = Math.PI / 2; g.add(n); return g; };
+// objetos de la mochila / bolsillos
+const llaves = () => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 6, 18), std('#C8CCD4', { metalness: .8, roughness: .3 })); g.add(r); for (let i = 0; i < 2; i++) { const k = box(.03, .14, .008, std(['#D8B44A', '#C8CCD4'][i], { metalness: .8, roughness: .3 }), -.03 + i * .06, -.12, 0); k.rotation.z = (i - .5) * .5; g.add(k); } return g; };
+const chicle = () => box(.12, .03, .07, std('#E8667F'), 0, 0, 0);
+const gafas = () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CircleGeometry(.07, 18), std('#1A1A24', { roughness: .1, metalness: .4 })); l.position.x = s * .09; g.add(l); } g.add(box(.06, .015, .01, std('#1A1A24'), 0, .02, 0)); return g; };
+const bolsaPatT = () => canvasTex(256, 360, (x) => { x.fillStyle = '#E8462A'; x.beginPath(); x.roundRect(10, 10, 236, 340, 24); x.fill(); x.fillStyle = '#F2C14E'; x.beginPath(); x.arc(128, 150, 70, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '900 50px Inter'; x.textAlign = 'center'; x.fillText('PATATAS', 128, 290); });
+const bolsaPat = (w = .32) => { const m = cut(bolsaPatT(), w, w * 360 / 256); m.renderOrder = 4; return m; };
+const sudaderaM = (w = .6) => { const m = cut(canvasTex(300, 300, (x) => { x.clearRect(0, 0, 300, 300); x.fillStyle = '#F29A3A'; x.beginPath(); x.roundRect(70, 50, 160, 200, 20); x.fill(); x.fillRect(10, 60, 70, 150); x.fillRect(220, 60, 70, 150); x.fillStyle = '#D07A20'; x.beginPath(); x.arc(150, 55, 40, Math.PI, 0); x.fill(); x.fillRect(110, 170, 80, 40); }), w, w); m.renderOrder = 3; return m; };
+const mantaT = () => canvasTex(512, 256, (x) => { x.clearRect(0, 0, 512, 256); x.fillStyle = '#F29A3A'; x.beginPath(); x.moveTo(20, 230); x.quadraticCurveTo(40, 30, 256, 20); x.quadraticCurveTo(472, 30, 492, 230); x.closePath(); x.fill(); x.strokeStyle = '#D07A20'; x.lineWidth = 8; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(120 + i * 90, 50); x.lineTo(110 + i * 95, 220); x.stroke(); } });
+// cuaderno de ella: tapa con una letra
+const tapaT = (letra = true) => canvasTex(500, 640, (x) => { x.fillStyle = '#E8667F'; x.beginPath(); x.roundRect(0, 0, 500, 640, 24); x.fill(); x.fillStyle = '#C8465F'; x.fillRect(0, 0, 40, 640); x.fillStyle = '#FBF7EC'; x.beginPath(); x.roundRect(90, 70, 340, 130, 14); x.fill(); x.fillStyle = '#2A2A34'; x.font = '700 64px Caveat'; x.textAlign = 'center'; x.fillText('privado', 260, 152); x.font = '700 120px Caveat'; x.fillStyle = '#FBF7EC'; for (const [px, py] of [[140, 330], [380, 520]]) x.fillText('♥', px, py); if (letra) { x.fillStyle = '#FBF7EC'; x.font = '900 220px Caveat'; x.fillText('?', 260, 480); } });
+const cuadernoT = (c, w, pos) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 640 / 500), new THREE.MeshStandardMaterial({ map: tapaT(), roughness: .8, emissive: '#FFFFFF', emissiveMap: tapaT(), emissiveIntensity: .35 })); m.position.set(...pos); m.renderOrder = 4; c.add(m); return m; };
+const cuadernoS = () => { const g = new THREE.Group(); g.add(box(.24, .3, .03, std('#E8667F'), 0, 0, 0)); return g; };
+// gráficos
+const riñonT = () => canvasTex(900, 520, (x) => { x.fillStyle = '#FBF7EC'; x.beginPath(); x.roundRect(0, 0, 900, 520, 30); x.fill(); x.fillStyle = '#C8505A'; for (const s of [-1, 1]) { x.save(); x.translate(450 + s * 150, 250); x.scale(s, 1); x.beginPath(); x.ellipse(0, 0, 95, 150, 0, 0, 7); x.fill(); x.fillStyle = '#FBF7EC'; x.beginPath(); x.ellipse(-90, 0, 40, 55, 0, 0, 7); x.fill(); x.fillStyle = '#C8505A'; x.restore(); } x.fillStyle = '#2A2A34'; x.font = '900 44px Inter'; x.textAlign = 'center'; x.fillText('TUS RIÑONES', 450, 480); });
+const cartelG = (c, tex, w, ar, pos) => { const m = cut(tex, w, w * ar); m.position.set(...pos); m.renderOrder = 4; c.add(m); return m; };
+const flechaT = (col = '#2E6AD8', txt = '') => canvasTex(512, 200, (x) => { x.clearRect(0, 0, 512, 200); x.fillStyle = col; x.fillRect(20, 70, 380, 60); x.beginPath(); x.moveTo(400, 20); x.lineTo(500, 100); x.lineTo(400, 180); x.fill(); x.fillStyle = '#fff'; x.font = '900 44px Inter'; x.textAlign = 'center'; x.fillText(txt, 210, 116); });
+const mosquitoT = () => canvasTex(512, 384, (x) => { x.clearRect(0, 0, 512, 384); x.fillStyle = 'rgba(200,220,255,.6)'; x.beginPath(); x.ellipse(200, 120, 120, 50, -.5, 0, 7); x.fill(); x.beginPath(); x.ellipse(320, 120, 120, 50, .5, 0, 7); x.fill(); x.fillStyle = '#3A3A44'; x.beginPath(); x.ellipse(256, 200, 40, 90, 0, 0, 7); x.fill(); x.beginPath(); x.arc(256, 100, 34, 0, 7); x.fill(); x.strokeStyle = '#3A3A44'; x.lineWidth = 8; x.beginPath(); x.moveTo(256, 120); x.lineTo(256, 20); x.stroke(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(256, 180 + i * 30); x.lineTo(256 + s * 120, 240 + i * 40); x.lineTo(256 + s * 150, 340); x.stroke(); } x.fillStyle = '#E8462A'; x.beginPath(); x.arc(240, 92, 9, 0, 7); x.arc(272, 92, 9, 0, 7); x.fill(); });
+const mosquito = (c, w = .8) => { const m = cut(mosquitoT(), w, w * .75); m.renderOrder = 5; m.castShadow = false; c.add(m); return m; };
+const avionT = () => canvasTex(512, 256, (x) => { x.clearRect(0, 0, 512, 256); x.fillStyle = '#E8ECF0'; x.beginPath(); x.ellipse(256, 128, 220, 36, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(230, 120); x.lineTo(300, 20); x.lineTo(330, 20); x.lineTo(290, 130); x.fill(); x.beginPath(); x.moveTo(230, 136); x.lineTo(300, 236); x.lineTo(330, 236); x.lineTo(290, 126); x.fill(); x.beginPath(); x.moveTo(60, 120); x.lineTo(30, 60); x.lineTo(70, 60); x.lineTo(100, 120); x.fill(); x.fillStyle = '#2E6AD8'; for (let i = 0; i < 8; i++) { x.beginPath(); x.arc(160 + i * 28, 118, 7, 0, 7); x.fill(); } });
+const ecgM = (c, w, pos) => { const m = cut(ecgT(), w, w * 420 / 900); m.position.set(...pos); m.renderOrder = 5; c.add(m); return m; };
+const lucecita = (c, pos, s = .5) => { const g = glowSprite('#FFF2B0', s, 0); g.position.set(...pos); g.material.fog = false; c.add(g); const l = new THREE.PointLight('#FFE8A0', 0, 6, 1.6); l.position.set(...pos); c.add(l); return (k) => { g.material.opacity = k; l.intensity = k * 3; }; };
+const movilI = (lines, o = {}) => movil(lines, { bg: '#141830', ...o });
+const humo = (c, pos, on = 1) => { const S0 = []; for (let i = 0; i < 6; i++) { const g = glowSprite('#D8D6D2', .3, 0); c.add(g); S0.push(g); } return (u, k = 1) => S0.forEach((g, i) => { const f = (u * .7 + i / 6) % 1; g.position.set(pos[0] + Math.sin(i * 2 + u) * .08, pos[1] + f * .9, pos[2]); g.scale.setScalar(.15 + f * .5); g.material.opacity = k * Math.sin(f * Math.PI) * .6; }); };
+const chispas = (c, pos, n = 14) => { const C0 = []; for (let i = 0; i < n; i++) { const g = glowSprite('#FFB040', .06, 0); c.add(g); C0.push(g); } return (u) => C0.forEach((g, i) => { const f = (u * .6 + i / n) % 1; g.position.set(pos[0] + Math.sin(i * 3.1) * .3 * f, pos[1] + f * 1.8, pos[2] + Math.cos(i * 2.3) * .2 * f); g.material.opacity = (1 - f) * .95; }); };
+const icon = (c, txt, w, pos, col, size) => ICONO(c, txt, w, pos, col, size);
+// tarjetas de la regla de los tres
+const reglaT = (n, que, col) => canvasTex(420, 520, (x) => { x.fillStyle = '#FBF7EC'; x.beginPath(); x.roundRect(0, 0, 420, 520, 30); x.fill(); x.fillStyle = col; x.beginPath(); x.roundRect(0, 0, 420, 120, [30, 30, 0, 0]); x.fill(); x.fillStyle = '#fff'; x.font = '900 64px Inter'; x.textAlign = 'center'; x.fillText('3', 210, 92); x.fillStyle = '#2A2A34'; x.font = '900 60px Inter'; x.fillText(n, 210, 250); x.font = '800 44px Inter'; x.fillStyle = '#5A5A66'; x.fillText('SIN', 210, 330); x.fillStyle = col; x.font = '900 58px Inter'; x.fillText(que, 210, 420); });
+const REGLA = [['MINUTOS', 'AIRE', '#5AA8E8'], ['HORAS', 'REFUGIO', '#8A6A44'], ['DÍAS', 'AGUA', '#2E6AD8'], ['SEMANAS', 'COMIDA', '#E8843E']];
+const reglaCards = (c, y = 1.5, z = 0, w = .9) => REGLA.map(([n, q, col], i) => { const m = cut(reglaT(n, q, col), w, w * 520 / 420); m.position.set((i - 1.5) * (w + .15), y, z); m.renderOrder = 5; c.add(m); return m; });
+
+// ===================== ESCENAS 0–33: despertar, intro y capítulo 1 =====================
+const AM = { amb: 'playa', ambo: { mode: 'amanecer' } };
+const DI = { amb: 'playa', ambo: { mode: 'dia' } };
+
+// 0. Abres los ojos. Arena en la boca…
+E(0, (d, a) => { const to = .9; return { ...AM, A: [YO({ x: .2, z: 0, eyes: [[0, 'shut'], [to, 'small'], [to + .8, 'look'], [R0(a, 'sitios'), 'wide']], pose: tumbaY(.14) })],
+  cam: [[-.75, .95, 1.5], [-.75, .25, 0], [-.85, .85, 1.25], [-.8, .25, 0]], f: [[0, 1.6], [d, 1.4]], look: { vig: .7 }, lookFn: (u) => ({ exposure: .1 + .92 * smooth(0, 1.4, u) }),
+  L: [[['ARENA EN LA BOCA'], 'arena', 'w', [-.75, .62, .35], .8], [['EN EL PELO'], 'pelo', 'w', [-.75, .62, .35], .6], [['Y EN SITIOS…'], 'sitios', 'y', [-.75, .62, .35], .62, 1]] }; });
+// 1. Oyes las olas. Oyes gaviotas.
+E(1, (d, a) => ({ ...AM, A: [YO({ x: .2, z: 0, eyes: [[0, 'look']], pose: tumbaY(.14) })], cam: [[2.5, 1.2, 5], [-1, .6, -3], [1.8, 1.4, 4.6], [-1, .8, -3]], f: [[0, 6]],
+  L: [[['OLAS'], .05, 'b', [-1, 1.9, -3], 1.1], [['GAVIOTAS'], 'gaviotas', 'w', [-1, 1.9, -3], 1.4, 1]], x: (c) => { const G = gaviotas(c, 6, 3.5, -6); return (u, cam) => G(u, cam); } }));
+// 2. Y oyes a alguien toser a tu lado. Te giras.
+E(2, (d, a) => { const tg = R0(a, 'giras'); return { ...AM, A: [YO({ x: -.3, z: 0, eyes: [[0, 'look'], [tg, 'wide']], pose: (k, u) => { tumbaY(.14)(k); k.pose({ armL: [10, 6], armR: [10, 6], head: u > tg ? 25 : 0 }); } }), ELLA({ x: 1.9, z: -.4, eyes: [[0, 'shut']], pose: (k, u) => { tumbaY(.14)(k); k.root.position.y = .14 + Math.abs(Math.sin(u * 9)) * .04 * (u < tg + .6 ? 1 : 0); } })],
+  cam: [[.4, 1.5, 3.6], [.4, .3, 0], [.5, 1.35, 3.2], [.6, .3, 0]], f: [[0, 3.8]], H: [[['¡Cof, cof!'], .4, [1.4, .95, -.2], .8]] }; });
+// 3. Y es ella. Tu crush.
+E(3, (d, a) => { const tc = R0(a, 'crush'); return { ...AM, A: [SA(YO, -.45, 0, { eyes: [[0, 'wide'], [tc, 'heart']] }), SA(ELLA, .45, 0, { eyes: [[0, 'shut'], [.5, 'look']], pose: (k) => k.pose({ armL: [20, 20], armR: [20, 20], head: -6 }) })],
+  c: [[0, .95, 2.9], [0, .7, 0], [0, .95, 2.6], [0, .72, 0]], L: [[['TU CRUSH'], tc - .1, 'p', [.45, 1.32, .1], .8, 1]], x: (c, A) => { const r = rubor(A[0]); return (u) => r(smooth(tc, tc + .5, u) * .55); } }; });
+// 4. Empapada. Con una sola zapatilla.
+E(4, (d, a) => ({ ...AM, A: [YI({ x: -.6, eyes: [[0, 'heart']] }), EI({ x: .45, eyes: [[0, 'sad']], pose: (k, u) => k.pose({ armL: [25, 30], armR: [25, 30], head: Math.sin(u * 2) * 3 }) })], c: CM.M,
+  L: [[['EMPAPADA'], .05, 'b', [.45, 2.15, 0], 1.2], [['UNA SOLA ZAPATILLA'], 'zapatilla', 'w', [.45, 2.15, 0], 1.9, 1]], x: (c, A) => { const g = gotas(c, 10); return (u) => g(u, [.45, 1.2, .05, .3]); } }));
+// 5. Mirándote como si tú tuvieras la culpa de todo.
+E(5, (d, a) => ({ ...AM, A: [YI({ eyes: [[0, 'small']], pose: encogeB }), EI({ eyes: [[0, 'angry']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [100, 0], head: Math.sin(u * 5) * 4 }) })], c: [[.2, 1.35, 3.6], [0, 1.15, 0], [.1, 1.35, 3.2], [-.1, 1.18, 0]] }));
+// 6. "¿Dónde estamos?"
+E(6, (d, a) => ({ ...AM, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'wide']], pose: talkP })], c: CM.C, H: [[['¿Dónde estamos?'], .05, [.5, 1.85, .2], .95]] }));
+// 7. Miras alrededor. Playa. Palmeras. Mar. Más mar.
+E(7, (d, a) => ({ ...AM, A: [YI({ x: -.2, eyes: [[0, 'look'], [1.2, 'lookl'], [2.6, 'look']], pose: otea }), EI({ x: .8, eyes: [[0, 'look']] })], cam: [[-3.2, 1.6, 5.2], [-1, 1.2, -2], [3.4, 1.6, 4.6], [1.5, 1.2, -2]], f: [[0, 6]],
+  L: [[['PLAYA'], 'playa', 'y', [-1.6, 2.5, -2], 1.0], [['PALMERAS'], 'palmeras', 'b', [-.4, 2.5, -2], 1.2], [['MAR'], 'mar', 'w', [.9, 2.5, -2], .8], [['MÁS MAR'], 'mas', 'w', [1.9, 2.5, -2], 1.1, 1]] }));
+// 8. Y nada más. Ni un barco. Ni una casa. Ni una persona.
+E(8, (d, a) => ({ ...AM, A: [YI({ x: -.3, eyes: [[0, 'small']] }), EI({ x: .3, eyes: [[0, 'small']] })], cam: [[0, 2.4, 9], [0, 1.4, -6], [0, 3.6, 13], [0, 1.2, -8]], f: [[0, 9], [d, 13]], blur: 6,
+  L: [[['NI UN BARCO'], 'barco', 'r', [0, 3.6, -6], 3.0], [['NI UNA CASA'], 'casa', 'r', [0, 3.6, -6], 3.0], [['NI UNA PERSONA'], 'persona', 'r', [0, 3.6, -6], 3.6, 1]] }));
+// 9. Estáis solos. En una isla.
+E(9, (d, a) => ({ ...AM, A: [YI({ x: -.3 }), EI({ x: .3 })], cam: [[0, 5, 22], [0, 2.4, 0], [0, 8, 27], [0, 2.4, 0]], f: [[0, 14], [d, 18]], blur: 5,
+  L: [[['ESTÁIS SOLOS'], .1, 'y', [0, 5.2, 9], 4.2], [['EN UNA ISLA'], 'isla', 'p', [0, 5.2, 9], 4.0, 1]], x: (c) => { const G = gaviotas(c, 5, 6, -2); return (u, cam) => G(u, cam); } }));
+// 10. Y esto es solo el día uno.
+E(10, (d, a) => ({ ...AM, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'look']] })], c: [[0, 1.2, 6.2], [0, 1.6, -4], [0, 1.25, 5.6], [0, 1.7, -4]], lookFn: (u) => ({ bloom: .38 + smooth(0, d, u) * .25 }),
+  x: (c) => { const t = lab(c, ['DÍA 1'], 2.4, [0, 3.0, -4], { bg: '#F2C14E', fg: '#2A2A34', size: 110 }); return (u, cam) => pop(t, u, R0(a, 'dia') - .1, 1e9, cam); } }));
+// 11. Antes de que se ponga el sol, vais a pelearos, vais a pasar miedo de verdad…
+E(11, (d, a) => { const tp = R0(a, 'pelearos'), tm = R0(a, 'miedo'); return { amb: 'playa', ambo: { mode: 'tormenta', flashes: [tm - .2, tm + 1.6] }, A: [YI({ eyes: [[0, 'angry'], [tm, 'wide']], pose: (k, u) => (u < tm ? talkP(k, u) : tiembla(k, u)) }), EI({ eyes: [[0, 'angry'], [tm, 'wide']], pose: (k, u) => (u < tm ? k.pose({ armL: [12, 8], armR: [100, 0] }) : tiembla(k, u)) })],
+  c: CM.M, lookFn: rayo([tm - .2, tm + 1.6], LK.tormenta), L: [[['PELEAS'], tp - .1, 'r', [0, 2.25, 0], 1.3], [['MIEDO DE VERDAD'], tm - .1, 'w', [0, 2.25, 0], 1.9, 1]] }; });
+// 12. …y vais a descubrir algo en esta isla que lo cambia todo.
+E(12, (d, a) => ({ amb: 'selva', ambo: { night: true }, A: [], cam: [[0, 1.4, 5], [0, 1.4, -6], [0, 1.4, 3.8], [0, 1.4, -6]], f: [[0, 9]], look: LK.noche,
+  x: (c) => { c.add(new THREE.HemisphereLight('#6A7AC8', '#101018', .6)); const L0 = lucecita(c, [.9, 1.5, -4.5], .9); const q = lab(c, ['?'], .5, [0, 2.1, 0], { bg: '#2A2A34', fg: '#F2C14E', w: 300, size: 110 }); return (u, cam) => { L0((.35 + .65 * Math.max(0, Math.sin(u * 3))) * smooth(.3, .8, u)); pop(q, u, R0(a, 'cambia') - .2, 1e9, cam); }; } }));
+// 13. Suscríbete: esto es una serie
+E(13, (d, a) => { const tz = R0(a, 'suscribete'), ts = R0(a, 'serie'), tc = R0(a, 'capitulo'); return { ...DI, A: [YI({ eyes: [[0, 'happy']], pose: (k, u) => (u > tz ? wave(k, u) : k.pose()) }), EI({ eyes: [[0, 'happy']], pose: (k, u) => (u > tz + .4 ? wave(k, u + 1) : k.pose()) })], c: CM.M,
+  x: (c) => { const sb = suscribe(1.3); c.add(sb); sb.position.set(0, 2.25, .3); const s1 = lp(c, ['ES UNA SERIE'], 1.5, [0, 2.25, 0]); const s2 = lw(c, ['CADA DÍA, UN CAPÍTULO'], 2.1, [0, 2.25, 0]); return (u, cam) => { pop(sb, u, tz - .1, ts - .2, cam); pop(s1, u, ts - .1, tc - .2, cam); pop(s2, u, tc - .1, 1e9, cam); }; } }; });
+// 14. Vamos con el día uno.
+E(14, (d, a) => ({ ...AM, A: [YI({ x: -2.2, ...camina(-2.2, -.4, .5, .5, 0, d) }), EI({ x: -1.4, ...camina(-1.4, .5, .3, .3, 0, d) })], c: [[-.6, 1.5, 5.4], [-.6, 1.1, 0], [-.1, 1.45, 5], [-.1, 1.1, 0]], L: [[['DÍA 1'], .1, 'y', [-.3, 2.3, 0], 1.1, 1]] }));
+
+// ---------- CAPÍTULO 1 ----------
+CAP(15, 1, 'CÓMO HABÉIS LLEGADO AQUÍ', 'barco', {});
+const DECK = (o = {}) => ({ amb: 'barco', ambo: o.storm ? { storm: true, flashes: o.flashes || [] } : {}, ...o });
+const PASAJ = (eyes = [[0, 'happy']], pose = (k, u) => dance(k, u, .6)) => [0, 1, 2, 3].map((i) => EXTRA(i, { x: -2.6 + i * 1.6 + (i > 1 ? .4 : 0), z: -1.4 - (i % 2) * .5, eyes, pose: (k, u) => pose(k, u + i) }));
+// 16. Hace veinticuatro horas, todo era normal.
+E(16, (d, a) => ({ ...DECK(), A: [...PASAJ([[0, 'happy']], (k, u) => k.pose({ armL: [12, 8], armR: [12, 8], head: Math.sin(u) * 4 }))], c: [[0, 1.8, 6.5], [0, 1.2, -1], [0, 1.7, 6], [0, 1.2, -1]], L: [[['HACE 24 HORAS'], .1, 'y', [0, 2.55, -1], 1.9, 1]] }));
+// 17. Excursión de fin de curso. Un barco turístico. Música mala.
+E(17, (d, a) => { const tm = R0(a, 'musica'); return { ...DECK(), A: [...PASAJ()], c: [[-.5, 1.7, 6], [0, 1.2, -1], [.5, 1.6, 5.5], [0, 1.2, -1]],
+  L: [[['EXCURSIÓN DE FIN DE CURSO'], .05, 'b', [0, 2.5, -1], 2.6], [['UN BARCO TURÍSTICO'], 'barco', 'w', [0, 2.5, -1], 2.1], [['MÚSICA MALA'], tm, 'y', [0, 2.5, -1], 1.5, 1]], x: (c) => { const N = notas(c, 6); return (u, cam) => N(u, new THREE.Vector3(1.2, 1.4, -1), cam, u > tm - .3); } }; });
+// 18. Profesores mareados.
+E(18, (d, a) => ({ ...DECK(), A: [PROF({ x: -.4, z: 1.8, eyes: [[0, 'shut']], pose: (k, u) => { if (!k._t) k._t = tinte(k); k._t(.8); k.pose({ armL: [80, 20], armR: [80, 20], lean: Math.sin(u * 3) * 8 }); } }), PROF({ x: .6, z: 1.6, outfit: 'terno', eyes: [[0, 'small']], pose: (k, u) => { if (!k._t) k._t = tinte(k); k._t(.8); k.pose({ armL: [12, 8], armR: [120, 150], head: Math.sin(u * 2) * 8 }); } })],
+  c: [[0, 1.5, 5.4], [0, 1.2, 1.7], [0, 1.45, 5], [0, 1.2, 1.7]], L: [[['PROFESORES MAREADOS'], .05, 'w', [0, 2.3, 1.7], 2.0, 1]] }));
+// 19. Y tú, sentado en la cubierta, con un plan muy claro: hoy le hablas. Hoy sí.
+E(19, (d, a) => { const th = R0(a, 'hoy'); return { ...DECK(), A: [YO({ x: -1.4, z: .8, eyes: [[0, 'look'], [th, 'heart']] }), ELLA({ x: 1.6, z: 1.6, eyes: [[0, 'look']], pose: apoyaB }), ...PASAJ().slice(0, 2)], c: [[-.4, 1.5, 5.6], [0, 1.2, .5], [-.6, 1.45, 5.1], [-.2, 1.2, .5]],
+  P: [[['HOY LE HABLO.'], th - .1, [-1.4, 2.2, .9], 1.3], [['HOY SÍ.'], R0(a, 'si', th + .3) - .1, [-1.4, 2.2, .9], 1.1]] }; });
+// 20. Llevabas tres meses ensayando la frase.
+E(20, (d, a) => ({ ...DECK(), A: [YO({ x: 0, z: 0, eyes: [[0, 'look']], pose: (k, u) => k.pose({ armL: [60, 70], armR: [50 + Math.sin(u * 8) * 15, 30] }) })], c: CM.C,
+  L: [[['3 MESES'], .05, 'y', [0, 1.86, .3], 1.0], [['ENSAYANDO LA FRASE'], 'ensayando', 'w', [0, 1.86, .3], 1.7], [['3 MESES'], 'tres', 'p', [0, 1.86, .3], 1.0, 1]],
+  x: (c, A) => { const lb = nota(c, ['Hola…', 'Hola, ¿qué tal?', 'Oye, quería', 'decirte…'], .5, [0, 1, .3], 44); return (u, cam) => { const p = hand(A[0]); lb.position.set(p.x - .25, p.y + .05, p.z + .1); }; } }));
+// 21. Te acercas. Ella está en la barandilla, mirando el mar. Abres la boca…
+E(21, (d, a) => { const tb = R0(a, 'boca'); return { ...DECK(), A: [YO({ x: -2, z: 1.2, eyes: [[0, 'look'], [tb, 'open']], ...camina(-2, .4, 1.2, 1.5, 0, 3.2) }), ELLA({ x: 1.3, z: 1.9, eyes: [[0, 'look']], pose: apoyaB })], c: [[-.4, 1.5, 6], [0, 1.2, 1.5], [.4, 1.45, 5.2], [.8, 1.2, 1.6]] }; });
+// 22. Y el cielo se pone negro.
+E(22, (d, a) => ({ ...DECK({ storm: true }), A: [YO({ x: -.3, z: 1.4, eyes: [[0, 'wide']] }), ELLA({ x: .6, z: 1.8, eyes: [[0, 'wide']] })], c: [[0, 1.3, 6.2], [0, 1.4, 1.4], [0, 1.25, 5.8], [0, 1.6, 1.4]], lookFn: (u) => ({ exposure: lerp(1.5, .95, smooth(0, 2, u)) }) }));
+// 23. Viento. Lluvia. Olas enormes.
+E(23, (d, a) => ({ ...DECK({ storm: true, flashes: [1.8] }), A: [YO({ x: -.4, z: 1.3, eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u, 2) }), ELLA({ x: .5, z: 1.6, eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u, 2) })], c: [[0, 1.4, 6.3], [0, 1.1, 1.4], [0, 1.4, 5.8], [0, 1.1, 1.4]], lookFn: rayo([1.8], LK.tormenta), shake: () => .03,
+  L: [[['VIENTO'], .05, 'w', [0, 2.25, 1.4], 1.0], [['LLUVIA'], 'lluvia', 'b', [0, 2.25, 1.4], 1.0], [['OLAS ENORMES'], 'olas', 'r', [0, 2.25, 1.4], 1.6, 1]] }));
+// 24. Alguien grita que os pongáis los chalecos.
+E(24, (d, a) => ({ ...DECK({ storm: true }), A: [PROF({ x: -1.2, z: .6, eyes: [[0, 'wide']], pose: grita }), ...[0, 1, 2].map((i) => EXTRA(i, { x: .2 + i * .9, z: .2 - i * .4, eyes: [[0, 'wide']], pose: (k, u) => panicoP(k, u + i) }))], c: [[0, 1.4, 5.8], [0, 1.1, .6], [0, 1.4, 5.3], [0, 1.1, .6]], shake: () => .02,
+  H: [[['¡LOS CHALECOS!'], .2, [-1.2, 2.1, .7], 1.3]] }));
+// 25. El barco da un golpe. Luego otro.
+E(25, (d, a) => { const t1 = R0(a, 'golpe'), t2 = R0(a, 'otro'); return { ...DECK({ storm: true, flashes: [t1, t2] }), A: [YO({ x: -.4, z: 1.3, eyes: [[0, 'wide']], pose: panicoP }), ELLA({ x: .5, z: 1.6, eyes: [[0, 'wide']], pose: panicoP })], c: [[0, 1.4, 6.3], [0, 1.1, 1.4], [0, 1.4, 5.8], [0, 1.1, 1.4]], lookFn: rayo([t1, t2], LK.tormenta),
+  shake: (u) => .02 + .12 * (Math.exp(-Math.max(0, u - t1) * 4) * (u > t1) + Math.exp(-Math.max(0, u - t2) * 4) * (u > t2)), L: [[['¡PUM!'], t1, 'r', [-.5, 2.1, 1.3], .9], [['¡PUM!'], t2, 'r', [.6, 2.05, 1.3], .9, 1]] }; });
+// 26. Y lo último que recuerdas es una ola gigante. Y su mano agarrando tu chaqueta.
+E(26, (d, a) => { const tm = R0(a, 'mano'); return { ...DECK({ storm: true, flashes: [.6] }), A: [YO({ x: -.3, z: 1.3, eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u, 2) }), ELLA({ x: .35, z: 1.4, eyes: [[0, 'wide'], [tm, 'shut']], pose: (k, u) => (u > tm ? agarra(k) : panicoP(k, u)) })], c: [[0, 1.3, 5.2], [0, 1.6, 0], [0, 1.2, 4.2], [0, 1.4, 1]],
+  lookFn: (u) => ({ ...rayo([.6], LK.tormenta)(u), exposure: .95 * (1 - smooth(d - 1.2, d - .1, u)) + .02 }), x: (c) => { const O = ola(c, -5); return (u) => O(smooth(.3, tm, u)); } }; });
+// 27. Ahora estáis aquí. Y ella sigue sin soltar tu chaqueta.
+E(27, (d, a) => ({ ...AM, A: [YI({ x: -.3, eyes: [[0, 'look']] }), EI({ x: .3, eyes: [[0, 'small']], pose: agarra })], c: CM.C, lookFn: (u) => ({ exposure: .2 + .82 * smooth(0, .8, u) }) }));
+// 28. "Vale", dice. "Tranquilo. Seguro que nos vienen a buscar en un rato."
+E(28, (d, a) => ({ ...AM, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'look']], pose: talkP })], c: CM.C,
+  H: [[['Vale.'], .05, [.5, 1.85, .2], .6], [['Tranquilo.'], 'tranquilo', [.5, 1.85, .2], .8], [['Seguro que nos vienen', 'a buscar en un rato.'], 'seguro', [.4, 1.85, .2], 1.25]] }));
+// 29. Tú asientes. Muy seguro. Como alguien que no tiene ni idea.
+E(29, (d, a) => { const ti = R0(a, 'idea'); return { ...AM, A: [YI({ eyes: [[0, 'happy'], [ti - .6, 'small']], pose: nod }), EI({ eyes: [[0, 'look']] })], c: CM.C, L: [[['MUY SEGURO'], R0(a, 'muy'), 'w', [-.5, 1.86, .3], 1.2, 1]], x: (c) => { const g = gotas(c, 3, '#BFE6F2'); return (u) => g(u, [-.32, 1.55, .1, .05], smooth(ti - .6, ti, u)); } }; });
+// 30. Sacas el móvil. Mojado. Lo agitas. Lo soplas. Se enciende. Siete por ciento de batería.
+E(30, (d, a) => { const tg = R0(a, 'agitas'), ts = R0(a, 'soplas'), te = R0(a, 'enciende'); return { ...AM, A: [YI({ x: -.2, eyes: [[0, 'look'], [te, 'happy']], pose: (k, u) => (u > tg && u < ts ? agita(k, u) : u > ts && u < te ? sopla(k, u) : k.pose({ armL: [12, 8], armR: [80, 70] })) })], c: CUx(-.15, 1.25, 2.2),
+  x: (c, A) => { const m0 = movilI([''], { bg: '#05060A', hora: '' }); const m1 = movilI(['7 %', '', 'BATERÍA'], { hora: '07:12' }); for (const m of [m0, m1]) { m.scale.setScalar(.33); c.add(m); } const g = gotas(c, 6, '#BFE6F2'); const L = SEQ(c, a, [[['MOJADO'], 'mojado', 'b', [-.15, 1.74, .4], .8], [['7 %'], 'siete', 'r', [-.15, 1.74, .4], .55, 1]], [0, 0, 0]);
+    return (u, cam) => { m0.visible = u < te; m1.visible = u >= te; for (const m of [m0, m1]) enMano(m, A[0], -.05, .08, .15); const p = m0.position; g(u, [p.x, p.y, p.z + .05, .08], 1 - smooth(ts, te, u)); L(u, cam); }; } }; });
+// 31. Y ni una sola raya de cobertura.
+E(31, (d, a) => ({ ...AM, A: [YI({ x: -.2, eyes: [[0, 'small']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 70] }) }), EI({ x: .45, eyes: [[0, 'wide']], pose: (k) => k.pose({ lean: -10, head: -8 }) })], c: CUx(.05, 1.3, 2.6),
+  x: (c, A) => { const m = movilI(['SIN SERVICIO', '', '7 %'], { hora: '07:13' }); m.scale.setScalar(.33); c.add(m); const t = lab(c, ['0 RAYAS'], .7, [-.15, 1.76, .4], RED); return (u, cam) => { enMano(m, A[0], -.05, .08, .15); pop(t, u, R0(a, 'raya'), 1e9, cam); }; } }));
+// 32. Lo apagas para ahorrar. Es lo más inteligente que vas a hacer hoy.
+E(32, (d, a) => ({ ...AM, A: [YI({ x: -.2, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 70] }) }), EI({ x: .45, eyes: [[0, 'flat']] })], c: CUx(.05, 1.3, 2.7),
+  x: (c, A) => { const m = movilI(['APAGADO'], { bg: '#05060A', hora: '' }); m.scale.setScalar(.33); c.add(m); const t = lab(c, ['AHORRAR BATERÍA'], 1.2, [0, 1.76, .4], { bg: '#5AB04A', fg: '#fff' }); return (u, cam) => { enMano(m, A[0], -.05, .08, .15); pop(t, u, .2, 1e9, cam); }; } }));
+// 33. Pero esto no es lo peor. Lo peor llega en unas horas. Y tiene que ver con algo que necesitas mucho más que la cobertura.
+E(33, (d, a) => { const tn = R0(a, 'necesitas'); return { amb: 'playa', ambo: { mode: 'dia' }, A: [YI({ x: -.3, eyes: [[0, 'look'], [tn, 'small']] }), EI({ x: .3, eyes: [[0, 'look'], [tn, 'small']] })], cam: [[0, 1.3, 5], [0, 1.2, 0], [0, 1.25, 5.6], [0, 1.6, 0]], f: [[0, 5], [d, 30]], lookFn: (u) => ({ exposure: 1 + smooth(tn, d, u) * .45, bloom: .32 + smooth(tn, d, u) * .5 }),
+  L: [[['ESTO NO ES LO PEOR'], .05, 'w', [0, 2.3, 0], 2.0], [['LO PEOR LLEGA EN UNAS HORAS'], R0(a, 'llega') - .3, 'r', [0, 2.3, 0], 2.8], [['?'], tn, 'y', [0, 2.3, 0], .55, 1]] }; });
+
+// ===================== ESCENAS 34–69: la sed y la mochila =====================
+const SOL = { amb: 'playa', ambo: { mode: 'dia' } };
+const calor = (u) => ({ exposure: 1.08 + Math.sin(u * 2) * .02, bloom: .42 });
+const sudor = (c, A, i, on = () => 1) => { const g = gotas(c, 4, '#DFF4FF'); return (u) => { const v = new THREE.Vector3(); A[i].head.getWorldPosition(v); g(u, [v.x + .2, v.y + .12, v.z + .05, .02], on(u)); }; };
+CAP(34, 2, 'LA SED', 'playa', { mode: 'dia' });
+// 35. Es mediodía. El sol pega como si os odiara personalmente.
+E(35, (d, a) => ({ ...SOL, A: [YI({ eyes: [[0, 'small']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [150, 150], head: 4 }) }), EI({ eyes: [[0, 'shut']], pose: (k, u) => k.pose({ armL: [40, 50], armR: [40, 50], head: -4 }) })], c: [[0, 1.0, 5.2], [0, 1.6, 0], [0, 1.0, 4.6], [0, 1.7, 0]], lookFn: calor,
+  L: [[['MEDIODÍA'], .05, 'y', [0, 2.45, 0], 1.2, 1]], x: (c, A) => { const s1 = sudor(c, A, 0), s2 = sudor(c, A, 1); return (u) => { s1(u); s2(u); }; } }));
+// 36. Habéis tragado agua salada en el naufragio, y la garganta te raspa como papel de lija.
+E(36, (d, a) => ({ ...SOL, A: [YI({ x: -.2, eyes: [[0, 'small'], [R0(a, 'garganta'), 'shut']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [130, 165], head: Math.sin(u * 3) * 3 }) }), EI({ x: .6, eyes: [[0, 'sad']] })], c: CUx(.1, 1.3, 2.9), lookFn: calor,
+  L: [[['AGUA SALADA'], 'salada', 'b', [-.1, 1.8, .3], 1.2], [['SED'], 'garganta', 'r', [-.1, 1.8, .3], .6, 1]] }));
+// 37. Ella mira el mar. Mucha agua. Muchísima. Y dice lo que cualquiera pensaría:
+E(37, (d, a) => ({ ...SOL, A: [EI({ x: 0, z: -1.6, eyes: [[0, 'look']], pose: otea }), YI({ x: -1.6, z: .6, eyes: [[0, 'look']] })], cam: [[1.2, 1.5, 3.4], [0, 1.2, -1.6], [.4, 1.6, 3.0], [0, 1.2, -1.6]], lookFn: calor,
+  L: [[['MUCHA AGUA'], 'mucha', 'b', [0, 2.3, -1.6], 1.4], [['MUCHÍSIMA'], 'muchisima', 'b', [0, 2.3, -1.6], 1.5, 1]] }));
+// 38. "¿Y si bebemos un poco? Solo un poquito."
+E(38, (d, a) => ({ ...SOL, A: [EI({ x: .3, z: -1.4, eyes: [[0, 'look']], pose: (k) => k.pose({ armL: [55, 85], armR: [55, 85], lean: -14, head: -8 }) }), YI({ x: -.7, z: -.6, eyes: [[0, 'wide']] })], cam: [[0, 1.35, 2.6], [-.1, 1.1, -1.2], [0, 1.3, 2.2], [-.1, 1.1, -1.2]], lookFn: calor,
+  H: [[['¿Y si bebemos un poco?'], .05, [.3, 1.85, -1.3], 1.3], [['Solo un poquito.'], 'solo', [.3, 1.85, -1.3], 1.0]] }));
+// 39. Y aquí, la ciencia te dice: ni se te ocurra.
+E(39, (d, a) => { const tn = R0(a, 'ocurra') - .6; return { ...SOL, A: [YI({ x: -.4, eyes: [[0, 'wide']], pose: (k, u) => (u > tn ? agarra(k) : k.pose()) }), EI({ x: .35, eyes: [[0, 'look'], [tn, 'wide']], pose: (k) => k.pose({ armL: [55, 85], armR: [55, 85], lean: -10 }) })], c: CM.C, lookFn: calor,
+  L: [[['LA CIENCIA DICE:'], .3, 'w', [0, 1.8, .3], 1.6], [['¡NI SE TE OCURRA!'], tn, 'r', [0, 1.8, .3], 1.9, 1]] }; });
+// 40. 35 g de sal por litro; tu sangre, unos 9. Casi cuatro veces más salado.
+E(40, (d, a) => { const ts = R0(a, 'sangre'), tc = R0(a, 'cuatro'); return { ...SOL, look: { bloom: .15, exposure: .96 }, A: [YI({ x: -1.75, eyes: [[0, 'look'], [tc, 'wide']] }), EI({ x: 1.75, eyes: [[0, 'look'], [tc, 'wide']] })], c: [[0, 1.4, 5.2], [0, 1.3, 0], [0, 1.4, 4.7], [0, 1.3, 0]],
+  x: (c) => { const b0 = barras(c, [['MAR\n35 g', 1, '#2E6AD8'], ['TU SANGRE\n9 g', .001, '#C8505A']], 2.3, [0, 1.35, 0], { title: 'SAL POR LITRO' }); const b1 = barras(c, [['MAR\n35 g', 1, '#2E6AD8'], ['TU SANGRE\n9 g', .26, '#C8505A']], 2.3, [0, 1.35, .01], { title: 'SAL POR LITRO' }); const x4 = lab(c, ['×4 MÁS SALADO'], 1.5, [0, 2.3, .2], RED);
+    return (u, cam) => { pop(b0, u, .1, ts, cam); pop(b1, u, ts, 1e9, cam); pop(x4, u, tc - .2, 1e9, cam); }; } }; });
+// 41. Tus riñones no pueden fabricar una orina tan salada… tienen que gastar más agua de la que acabas de beber.
+E(41, (d, a) => { const tg = R0(a, 'gastar'); return { ...SOL, A: [], look: { bloom: .12, exposure: .94 }, c: [[0, 1.4, 4.3], [0, 1.35, 0], [0, 1.4, 3.9], [0, 1.35, 0]],
+  x: (c) => { const k = cartelG(c, riñonT(), 2.2, 520 / 900, [0, 1.35, 0]); const fi = cartelG(c, flechaT('#2E6AD8', 'ENTRA'), 1.0, 200 / 512, [-1.55, 1.6, .1]); const fo = cartelG(c, flechaT('#C8505A', 'SALE MÁS'), 1.2, 200 / 512, [1.6, 1.1, .1]); const t = lab(c, ['NO PUEDEN CON TANTA SAL'], 2.3, [0, 2.3, .1]);
+    return (u, cam) => { pop(k, u, .05, 1e9, cam); pop(t, u, .4, 1e9, cam); pop(fi, u, R0(a, 'sacar') - .3, 1e9); pop(fo, u, tg, 1e9); fo.scale.multiplyScalar(1 + smooth(tg, tg + 2, u) * .25); }; } }; });
+// 42. Bebes un vaso de mar… y acabas con menos agua que antes. Más sed. Más sal.
+E(42, (d, a) => { const tm = R0(a, 'menos'); return { ...SOL, A: [YI({ x: 0, eyes: [[0, 'happy'], [tm, 'small']], pose: (k, u) => (u < tm ? bebeP(k, u) : k.pose({ armL: [12, 8], armR: [60, 70], head: Math.sin(u * 4) * 5 })) })], c: CM.C, lookFn: calor,
+  L: [[['MENOS AGUA QUE ANTES'], tm, 'r', [0, 1.8, .3], 2.0], [['MÁS SED'], R0(a, 'sed'), 'w', [0, 1.8, .3], 1.0], [['MÁS SAL'], R0(a, 'sal', tm + .5), 'w', [0, 1.8, .3], 1.0, 1]],
+  x: (c, A) => { const v = new THREE.Mesh(new THREE.CylinderGeometry(.06, .05, .16, 14), new THREE.MeshStandardMaterial({ color: '#7ACBE0', transparent: true, opacity: .75, roughness: .1 })); c.add(v); const tt = tinte(A[0]); return (u) => { enMano(v, A[0], -.05, .02, .1); tt(smooth(tm, tm + 1.5, u)); }; } }; });
+// 43. Y, si sigues, vómitos, mareo y hasta alucinaciones.
+E(43, (d, a) => { const tl = R0(a, 'alucinaciones'); return { ...SOL, A: [YI({ x: 0, eyes: [[0, 'shut'], [tl, 'wide']], pose: (k, u) => k.pose({ armL: [30, 40], armR: [30, 40], lean: Math.sin(u * 3) * 10, head: Math.sin(u * 2.4) * 10 }) })], c: CM.C, lookFn: (u) => ({ exposure: 1.05, bloom: .4 + smooth(tl, tl + .5, u) * .5 }),
+  L: [[['VÓMITOS'], 'vomitos', 'r', [0, 1.8, .3], 1.1], [['MAREO'], 'mareo', 'r', [0, 1.8, .3], .9], [['ALUCINACIONES'], tl, 'p', [0, 1.8, .3], 1.6, 1]],
+  x: (c, A) => { const tt = tinte(A[0]); const C = [0, 1, 2].map(() => { const m = coco(1.4); c.add(m); return m; }); return (u) => { tt(.8); C.forEach((m, i) => { const an = u * 1.6 + i * 2.1; m.visible = u > tl; m.position.set(Math.cos(an) * .55, 1.45 + Math.sin(an * 1.3) * .12, Math.sin(an) * .3); }); }; } }; });
+// 44. Es como intentar apagar un fuego con gasolina. Pero con más arena.
+E(44, (d, a) => { const tg = R0(a, 'gasolina'); return { ...SOL, A: [], c: [[0, 1.0, 3.6], [0, .7, 0], [0, 1.0, 3.2], [0, .7, 0]],
+  x: (c) => { const f = fogata(); f.position.set(-.5, 0, 0); c.add(f); const ga = new THREE.Group(); ga.add(box(.35, .45, .2, std('#C8361F', { roughness: .4 }), 0, .23, 0)); ga.add(box(.08, .12, .08, std('#F2C14E'), .1, .5, 0)); ga.position.set(.6, 0, .2); c.add(ga); const l = lw(c, ['FUEGO + GASOLINA'], 1.6, [0, 1.32, 0]); const b = llama(2.2); b.position.set(-.5, .1, 0); c.add(b);
+    return (u, cam) => { f.tick(u); pop(l, u, tg - .3, 1e9, cam); b.tick(u, smooth(tg, tg + .4, u)); ga.rotation.z = smooth(tg - .4, tg, u) * .9; }; } }; });
+// 45. "Vale", dice ella. "Pues no bebemos mar. ¿Y qué bebemos?" Buena pregunta.
+E(45, (d, a) => { const tb = R0(a, 'buena'); return { ...SOL, A: [YI({ eyes: [[0, 'look'], [tb, 'small']], pose: (k, u) => (u > tb ? encogeB(k) : k.pose()) }), EI({ eyes: [[0, 'flat']], pose: talkP })], c: CM.C, lookFn: calor,
+  H: [[['Vale.'], .05, [.5, 1.85, .2], .6], [['Pues no bebemos mar.'], 'pues', [.5, 1.85, .2], 1.2], [['¿Y qué bebemos?'], 'que', [.5, 1.85, .2], 1.0]] }; });
+// 46. La regla de los tres.
+const REGLAE = (i, hi = 'seq', extra) => E(i, (d, a) => ({ ...SOL, A: [], look: { bloom: .12, exposure: .94 }, c: [[0, 1.55, 4.6], [0, 1.55, 0], [0, 1.55, 4.2], [0, 1.55, 0]],
+  x: (c) => { const K = reglaCards(c, 1.5, 0, .95); const ts = hi === 'seq' ? ['minutos', 'horas', 'dias', 'semanas'].map((w) => R0(a, w) - .4) : [0, 0, 0, 0]; const tt = lab(c, ['LA REGLA DE LOS TRES'], 2.2, [0, 2.5, .1]); const X = extra ? extra(c, a, d) : null;
+    return (u, cam) => { K.forEach((m, j) => { pop(m, u, hi === 'seq' ? ts[j] : .02 + j * .08, 1e9); const dim = typeof hi === 'number' && j !== hi; m.material.color.set(dim ? '#8A8A90' : '#FFFFFF'); if (hi === j) { m.scale.setScalar(1.15 + Math.sin(u * 4) * .03); m.position.z = .3; } }); pop(tt, u, hi === 'seq' ? R0(a, 'regla') - .2 : 0, 1e9, cam); if (X) X(u, cam); }; } }));
+REGLAE(46);
+REGLAE(47, 'all', (c, a) => { const l = lab(c, ['ES APROXIMADA'], 1.6, [0, .6, .4], BLUE); return (u, cam) => pop(l, u, .1, 1e9, cam); });
+REGLAE(48, 2, (c, a) => { const l = lab(c, ['LO PRIMERO: EL AGUA'], 2.0, [0, .58, .5], RED); const l2 = lw(c, ['CON ESTE SOL: MENOS'], 2.0, [0, .58, .5]); return (u, cam) => { pop(l, u, .1, R0(a, 'sol') - .2, cam); pop(l2, u, R0(a, 'sol'), 1e9, cam); }; });
+// 49. Así que os ponéis a buscar. Ella va por la playa. Tú vas hacia las palmeras.
+E(49, (d, a) => { const te = R0(a, 'ella'), tt = R0(a, 'tu'); return { ...SOL, A: [YI({ x: -.3, ...camina(-.3, -3.2, .3, -1.6, tt, d + 1) }), EI({ x: .3, ...camina(.3, 3.6, .3, -2.6, te, d + 1) })], c: CM.W, lookFn: calor,
+  L: [[['A BUSCAR AGUA'], .05, 'y', [0, 2.6, 0], 1.7, 1]] }; });
+// 50. Y encuentras cocos. Muchos cocos. En el suelo. Verdes. Perfectos.
+const cocosSuelo = (c, n = 7, x0 = 0, z0 = 0) => { const R = rng(12); for (let i = 0; i < n; i++) { const m = coco(1.3); m.position.set(x0 + (R() - .5) * 1.4, .12, z0 + (R() - .5) * .8); m.rotation.set(R() * 3, R() * 3, 0); c.add(m); } };
+E(50, (d, a) => ({ ...SOL, A: [YI({ x: -.3, z: -.8, eyes: [[0, 'wide'], [R0(a, 'perfectos'), 'happy']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [60, 30] }) })], c: [[.4, 1.1, 3.2], [0, .6, -.6], [.3, 1.05, 2.8], [0, .6, -.6]],
+  L: [[['¡COCOS!'], 'cocos', 'y', [.3, 1.7, -.4], 1.0], [['MUCHOS'], 'muchos', 'y', [.3, 1.7, -.4], 1.0], [['VERDES'], 'verdes', 'b', [.3, 1.7, -.4], .9], [['PERFECTOS'], 'perfectos', 'p', [.3, 1.7, -.4], 1.2, 1]],
+  x: (c) => { cocosSuelo(c, 8, .4, -.2); palmera(c, 1.6, -1.8, 5.5, .3, 7); return null; } }));
+// 51. Le gritas. Ella viene corriendo. Te mira. Mira el coco.
+E(51, (d, a) => { const tc = R0(a, 'corriendo'); return { ...SOL, A: [YI({ x: -.5, eyes: [[0, 'happy']], pose: (k, u) => (u < tc ? grita(k, u) : k.pose({ armL: [12, 8], armR: [80, 60] })) }), EI({ x: 3.5, eyes: [[0, 'look']], move: (u) => [lerp(3.5, .5, smooth(tc, tc + 1.4, u)), 0, 0], pose: (k, u) => (u > tc && u < tc + 1.4 ? corre(k, u) : k.pose()) })], c: CM.M,
+  H: [[['¡COCOS!'], .05, [-.5, 1.95, .1], .9, tc + .3]], x: (c, A) => { const m = coco(1.3); c.add(m); cocosSuelo(c, 5, -.2, -.6); return (u) => enMano(m, A[0], 0, .05, .1); } }; });
+// 52. "¿Y cómo lo abres?" Silencio.
+E(52, (d, a) => ({ ...SOL, A: [YI({ eyes: [[0, 'look'], [R0(a, 'silencio'), 'flat']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 60] }) }), EI({ eyes: [[0, 'look']], pose: talkP })], c: CM.C,
+  H: [[['¿Y cómo lo abres?'], .05, [.5, 1.85, .2], 1.1, R0(a, 'silencio') - .1]], L: [[['…'], 'silencio', 'w', [-.5, 1.8, .3], .5, 1]], x: (c, A) => { const m = coco(1.3); c.add(m); return (u) => enMano(m, A[0], 0, .05, .1); } }));
+// 53. Lo golpeas contra una roca. Nada. Lo tiras al suelo. Nada. Lo muerdes. Por favor, no lo muerdas.
+E(53, (d, a) => { const tt = R0(a, 'tiras'), tm = R0(a, 'muerdes'); return { ...SOL, A: [YI({ x: -.3, eyes: [[0, 'angry'], [tm, 'shut']], pose: (k, u) => (u < tt ? golpea(k, u) : u < tm ? k.pose({ armL: [12, 8], armR: [40 + Math.abs(Math.sin(u * 5)) * 100, 30] }) : k.pose({ armL: [110, 140], armR: [110, 140] })) }), EI({ x: .7, eyes: [[0, 'flat']], pose: cruzaB })], c: CM.C,
+  L: [[['NADA'], R0(a, 'nada'), 'r', [-.3, 1.8, .3], .8], [['NADA'], R0(a, 'nada', tt + .2), 'r', [-.3, 1.8, .3], .8], [['NO LO MUERDAS'], R0(a, 'favor'), 'r', [-.3, 1.8, .3], 1.5, 1]],
+  x: (c, A) => { roca(c, -.75, .3, .35, '#8A8278', 4); const m = coco(1.3); c.add(m); return (u) => { if (u > tm) { const v = new THREE.Vector3(); A[0].head.getWorldPosition(v); m.position.set(v.x, v.y - .12, v.z + .15); } else enMano(m, A[0], 0, .05, .1); }; } }; });
+// 54. Diez minutos después, sudando, con las manos rojas, consigues hacerle un agujero con una piedra afilada.
+E(54, (d, a) => { const ta = R0(a, 'agujero'); return { ...SOL, A: [SA(YO, -.2, 0, { eyes: [[0, 'angry'], [ta, 'happy']], pose: (k, u) => (u < ta ? golpea(k, u) : k.pose({ armL: [60, 70], armR: [60, 70] })) })], c: CUx(-.1, 1.0, 2.7), lookFn: calor,
+  L: [[['10 MINUTOS DESPUÉS'], .05, 'y', [-.1, 1.55, .3], 1.6], [['¡AGUJERO!'], ta, 'p', [-.1, 1.55, .3], 1.0, 1]], x: (c, A) => { const m = coco(1.3); m.position.set(-.05, .55, .3); c.add(m); const s0 = sudor(c, A, 0); return (u) => s0(u); } }; });
+// 55. Y bebes. El agua de coco está dulce, fresquita… y es lo mejor que has probado en tu vida.
+E(55, (d, a) => ({ ...SOL, A: [YI({ x: -.2, eyes: [[0, 'shut'], [R0(a, 'mejor'), 'happy']], pose: bebeP }), EI({ x: .6, eyes: [[0, 'look']] })], c: CUx(.05, 1.35, 2.8),
+  L: [[['DULCE'], 'dulce', 'y', [-.2, 1.8, .3], .8], [['FRESQUITA'], 'fresquita', 'b', [-.2, 1.8, .3], 1.1], [['LO MEJOR DE TU VIDA'], 'mejor', 'p', [-.2, 1.8, .3], 1.7, 1]],
+  x: (c, A) => { const m = coco(1.3); c.add(m); const B = brillos(c, 10); return (u) => { const v = new THREE.Vector3(); A[0].head.getWorldPosition(v); m.position.set(v.x + .05, v.y - .05, v.z + .18); B(u, [v.x, v.y, v.z + .2, .4], smooth(R0(a, 'mejor'), R0(a, 'mejor') + .5, u)); }; } }));
+// 56. Ella se ríe. Es la primera vez que se ríe desde que despertasteis.
+E(56, (d, a) => ({ ...SOL, A: [YI({ eyes: [[0, 'heart']] }), EI({ eyes: [[0, 'happy']], pose: risa })], c: CM.C, L: [[['SE RÍE'], .1, 'p', [.5, 1.8, .3], .9], [['POR PRIMERA VEZ'], 'primera', 'w', [.5, 1.8, .3], 1.4, 1]], x: (c, A) => { const r = rubor(A[0]); return (u) => r(.5); } }));
+// 57. Y tú, por un segundo, te olvidas de que estáis perdidos.
+E(57, (d, a) => ({ ...SOL, A: [YI({ eyes: [[0, 'happy']] }), EI({ eyes: [[0, 'happy']] })], c: [[0, 1.4, 4.2], [0, 1.25, 0], [0, 1.4, 3.2], [0, 1.3, 0]], look: { bloom: .5, vig: .6 }, x: (c) => { const B = brillos(c, 12); return (u) => B(u, [0, 1.6, .2, .9]); } }));
+// 58. Pero el coco no dura para siempre. Y lo que vais a encontrar después, tierra adentro, no os lo esperáis.
+E(58, (d, a) => { const tt = R0(a, 'tierra'); return { ...SOL, A: [YI({ x: -.4, eyes: [[0, 'sad'], [tt, 'look']] }), EI({ x: .4, eyes: [[0, 'look']] })], cam: [[0, 1.4, 4.6], [0, 1.2, 0], [.8, 1.6, 5.2], [-2.6, 1.7, -.5]], lookFn: calor,
+  L: [[['COCO VACÍO'], .1, 'w', [0, 2.2, .2], 1.3], [['TIERRA ADENTRO…'], tt - .2, 'p', [-2.2, 2.45, -.4], 1.8, 1]], x: (c, A) => { const m = coco(1.3); c.add(m); return (u) => { enMano(m, A[0], 0, .05, .1); }; } }; });
+
+// ---------- CAPÍTULO 3 ----------
+CAP(59, 3, 'LO QUE HAY EN LA MOCHILA', 'playa', { mode: 'dia' }, null, (c) => { const m = mochilaI(); m.position.set(0, 0, 1.5); m.rotation.y = .3; c.add(m); return null; });
+const SOMBRA = { amb: 'playa', ambo: { mode: 'dia', seed: 33 }, look: { exposure: .95 } };
+const sentados = (eY = [[0, 'look']], eE = [[0, 'look']], pY, pE) => [SA(YO, -.6, 0, { eyes: eY, pose: pY }), SA(ELLA, .6, 0, { eyes: eE, pose: pE })];
+const CS = [[0, 1.25, 3.6], [0, 1.0, 0], [0, 1.25, 3.2], [0, 1.0, 0]];
+// 60. Os sentáis a la sombra y hacéis inventario. Todo lo que tenéis en el mundo.
+E(60, (d, a) => ({ ...SOMBRA, A: sentados(), c: CS, L: [[['INVENTARIO'], 'inventario', 'y', [0, 1.68, .2], 1.2, 1]], x: (c) => { palmera(c, -1.8, -1.2, 6, .35, 3); const m = mochilaI(); m.position.set(.1, 0, .5); c.add(m); return null; } }));
+// 61. Tú: un móvil al siete por ciento. Unas llaves de casa, que aquí no abren nada. Y un chicle.
+const MESA_ARENA = [[0, .95, 2.3], [0, .25, 0], [0, .9, 2.0], [0, .25, 0]];
+const enArena = (c, ob, T, nm, a, x0 = -.9, dx = .9) => { const Lb = nm.map((t) => lw(c, [t], Math.max(.55, t.length * .055), [0, 0, 0], { size: 64 })); ob.forEach((o, i) => { o.position.set(x0 + i * dx, .1, 0); c.add(o); Lb[i].position.set(x0 + i * dx, .62, 0); });
+  return (u, cam) => ob.forEach((o, i) => { const k = smooth(T[i], T[i] + .25, u); o.visible = k > .01; o.position.y = .1 + (1 - k) * .3; if (o.isGroup) o.rotation.y = Math.sin(u * .8 + i) * .3; else pointer(o, cam); pop(Lb[i], u, T[i] + .1, 1e9, cam); }); };
+E(61, (d, a) => { const tl = R0(a, 'llaves'), tc = R0(a, 'chicle'); return { ...SOMBRA, A: [], c: MESA_ARENA,
+  x: (c) => { const ph = movilI(['7 %'], { hora: '' }); ph.scale.setScalar(.45); ph.rotation.x = -1.0; const ll = llaves(); ll.scale.setScalar(3); const ch = chicle(); ch.scale.setScalar(3); return enArena(c, [ph, ll, ch], [.05, tl, tc], ['MÓVIL 7 %', 'LLAVES', 'UN CHICLE'], a); } }; });
+E(62, (d, a) => ({ ...SOMBRA, A: sentados([[0, 'look']], [[0, 'happy']], null, (k) => k.pose({ armL: [60, 70], armR: [60, 70] })), c: CS, L: [[['¡SIGUE CERRADA!'], 'milagrosamente', 'p', [.3, 1.68, .2], 1.4, 1]], x: (c) => { const m = mochilaI(); m.position.set(.6, .05, .6); c.add(m); return null; } }));
+// 63. Una botella vacía. Un mechero que no funciona porque está empapado. Una sudadera. Media bolsa de patatas fritas. Unas gafas de sol.
+E(63, (d, a) => { const T = ['botella', 'mechero', 'sudadera', 'bolsa', 'gafas'].map((w) => R0(a, w) - .2); return { ...SOMBRA, A: [], c: [[0, 1.05, 2.9], [0, .3, 0], [0, 1.0, 2.6], [0, .3, 0]],
+  x: (c) => { const bo = botella(); bo.scale.setScalar(1.5); bo.rotation.z = 1.4; const me = mechero(); me.scale.setScalar(2.2); const su = sudaderaM(.55); const pa = bolsaPat(.32); const ga = gafas(); ga.scale.setScalar(2); const X = enArena(c, [bo, me, su, pa, ga], T, ['BOTELLA VACÍA', 'MECHERO', 'SUDADERA', 'MEDIA BOLSA', 'GAFAS DE SOL'], a, -1.2, .6);
+    su.position.y = .3; pa.position.y = .25; const xm = lab(c, ['✕ EMPAPADO'], .6, [-.6, .9, 0], RED); return (u, cam) => { X(u, cam); su.position.y = .3; pa.position.y = .25; pop(xm, u, R0(a, 'empapado'), 1e9, cam); }; } }; });
+// 64. Y un cuaderno. Lo saca rápido. Lo esconde detrás de la espalda.
+E(64, (d, a) => { const te = R0(a, 'esconde'); return { ...SOMBRA, A: [YI({ x: -.6, eyes: [[0, 'wide']] }), EI({ x: .6, eyes: [[0, 'wide'], [te, 'flat']], pose: (k, u) => (u < te ? k.pose({ armL: [12, 8], armR: [90, 60] }) : k.pose({ armL: [12, 8], armR: [-30, -20] })) })], c: CM.C,
+  x: (c, A) => { const q = cuadernoS(); c.add(q); return (u) => { enMano(q, A[1], 0, .02, u > te ? -.3 : .1); q.visible = u < te + .5; }; } }; });
+// 65. "¿Qué es eso?" "Nada." "¿Nada?" "Cosas mías. No lo toques."
+E(65, (d, a) => { const t1 = R0(a, 'nada'), t2 = R0(a, 'nada', t1 + .3), t3 = R0(a, 'cosas'); return { ...SOMBRA, A: [YI({ x: -.6, eyes: [[0, 'look']], talk: [[0, t1], [t2, t3]] }), EI({ x: .6, eyes: [[0, 'flat']], pose: (k) => k.pose({ armL: [12, 8], armR: [-30, -20] }) })], c: CM.C,
+  H: [[['¿Qué es eso?'], .05, [-.6, 1.85, .2], .9, t1 - .1], [['Nada.'], t1, [.6, 1.85, .2], .6, t2 - .1], [['¿Nada?'], t2, [-.6, 1.85, .2], .6, t3 - .1], [['Cosas mías.', 'No lo toques.'], t3, [.6, 1.85, .2], .9]] }; });
+// 66. Tú no dices nada. Pero te fijas… En la tapa hay algo escrito con rotulador… Solo ves una letra. La primera letra de tu nombre.
+ES(66, ['tapa'], [
+  (d, a) => ({ ...SOMBRA, A: [YI({ x: -.6, eyes: [[0, 'flat'], [d - .8, 'small']] }), EI({ x: .6, eyes: [[0, 'flat']], pose: (k) => k.pose({ armL: [12, 8], armR: [-30, -20] }) })], c: CUx(-.4, 1.3, 2.6) }),
+  (d, a) => ({ ...SOMBRA, A: [], c: [[0, 1.3, 2.2], [0, 1.3, 0], [0, 1.3, 1.6], [0, 1.3, 0]], L: [[['ESCRITO CON ROTULADOR'], .1, 'w', [0, 1.85, .3], 1.4], [['SOLO UNA LETRA'], 'letra', 'y', [0, 1.85, .3], 1.2], [['LA PRIMERA DE TU NOMBRE'], 'primera', 'p', [0, 1.85, .3], 1.5, 1]],
+    x: (c) => { const q = cuadernoT(c, .8, [0, 1.25, 0]); q.rotation.z = -.08; const G = glowSprite('#FFF2C0', .8, 0); G.position.set(.02, 1.18, .05); c.add(G); return (u) => { G.material.opacity = smooth(R0(a, 'letra'), R0(a, 'letra') + .4, u) * (.5 + .2 * Math.sin(u * 4)); }; } }) ]);
+// 67. ¿Coincidencia? Seguro que sí. Hay muchos nombres con esa letra. Muchísimos. Bueno. No tantos.
+E(67, (d, a) => ({ ...SOMBRA, A: [YI({ x: -.4, eyes: [[0, 'look'], [R0(a, 'bueno'), 'small']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [150, 165], head: Math.sin(u * 2) * 4 }) }), EI({ x: .8, eyes: [[0, 'flat']] })], c: CUx(-.2, 1.3, 2.9),
+  P: [[['¿COINCIDENCIA?'], .05, [-.8, 1.7, .3], 1.1], [['SEGURO QUE SÍ'], 'seguro', [-.8, 1.7, .3], 1.1], [['HAY MUCHOS NOMBRES…'], 'muchos', [-.8, 1.7, .3], 1.3], [['…NO TANTOS'], 'tantos', [-.8, 1.7, .3], 1.0]], x: (c, A) => { const r = rubor(A[0]); return (u) => r(smooth(R0(a, 'bueno'), R0(a, 'bueno') + .5, u) * .5); } }));
+// 68. Lo dejáis ahí. Repartís las patatas. Seis para cada uno. Las contáis dos veces, por si acaso.
+E(68, (d, a) => { const ts = R0(a, 'seis'), tc = R0(a, 'contais'); return { ...SOMBRA, A: sentados([[0, 'look'], [tc, 'flat']], [[0, 'look'], [tc, 'flat']]), c: CS,
+  L: [[['6 PARA CADA UNO'], ts, 'y', [0, 1.68, .2], 1.3], [['CONTADAS DOS VECES'], tc, 'w', [0, 1.68, .2], 1.5, 1]],
+  x: (c) => { const pa = bolsaPat(.32); pa.position.set(0, .45, .6); c.add(pa); const P0 = []; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.055, 14), std('#F2C14E', { side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2 + .3; m.position.set(s * (.3 + (i % 3) * .13), .06 + Math.floor(i / 3) * .01, .75 + Math.floor(i / 3) * .12); c.add(m); P0.push([m, ts + i * .12]); }
+    return (u, cam) => { pointer(pa, cam); P0.forEach(([m, t]) => { m.visible = u > t; m.position.y = .06 + (u > tc && u < tc + 1.5 ? Math.abs(Math.sin(u * 8 + t * 9)) * .05 : 0); }); }; } }; });
+// 69. Y decidís ir tierra adentro a buscar agua de verdad.
+E(69, (d, a) => ({ amb: 'selva', ambo: { seed: 44 }, A: [YI({ x: -.4, ...camina(-.4, -.9, 1, -2.6, .2, d + .5) }), EI({ x: .4, ...camina(.4, .1, 1, -2.8, 0, d + .5) })], cam: [[0, 1.6, 5.2], [0, 1.3, -3], [0, 1.6, 4.6], [0, 1.4, -5]], L: [[['TIERRA ADENTRO'], .1, 'p', [0, 2.7, -3], 1.9, 1]] }));
+
+// ===================== ESCENAS 70–117: selva, puente del miedo, tormenta =====================
+const SEL = { amb: 'selva', ambo: {} };
+const CSEL = [[0, 1.4, 4.4], [0, 1.15, 0], [0, 1.4, 4.0], [0, 1.15, 0]];
+CAP(70, 4, 'LA SELVA', 'selva', {});
+// 71. Calor húmedo, pegajoso. Mosquitos del tamaño de aviones.
+E(71, (d, a) => { const ta = R0(a, 'aviones'); return { ...SEL, A: [YI({ x: -.5, eyes: [[0, 'small']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [100 + Math.sin(u * 9) * 30, 60] }) }), EI({ x: .5, eyes: [[0, 'flat']] })], c: CSEL,
+  L: [[['HÚMEDO'], 'humedo', 'b', [0, 2.2, 0], 1.0], [['PEGAJOSO'], 'pegajoso', 'w', [0, 2.2, 0], 1.2], [['MOSQUITOS'], 'mosquitos', 'r', [0, 2.2, 0], 1.3, 1]],
+  x: (c, A) => { const s0 = sudor(c, A, 0), s1 = sudor(c, A, 1); const m = mosquito(c, .5); const av = cut(avionT(), 1.6, .8); av.position.set(1.2, 1.95, -.3); av.renderOrder = 5; c.add(av); const ig = lab(c, ['='], .35, [.25, 1.95, -.2], { w: 260 });
+    return (u, cam) => { s0(u); s1(u); const k = smooth(ta - .3, ta + .3, u); m.position.set(lerp(-.2 + Math.sin(u * 3) * .4, -.7, k), lerp(1.5 + Math.sin(u * 7) * .1, 1.95, k), .2); m.scale.setScalar(1 + k * 1.6); pointer(m, cam); pop(av, u, ta, 1e9, cam); pop(ig, u, ta + .1, 1e9, cam); }; } }; });
+// 72. Ella va delante. Tú vas detrás, apartando ramas y fingiendo que no te dan miedo los ruidos.
+E(72, (d, a) => ({ ...SEL, A: [EI({ x: .3, z: -.6, eyes: [[0, 'look']], move: (u) => [.3 - u * .05, 0, -.6 - u * .25], pose: (k, u) => k.walk(u * 1.3) }), YI({ x: -.6, z: .6, eyes: [[0, 'look'], [R0(a, 'fingiendo'), 'small']], move: (u) => [-.6 - u * .03, 0, .6 - u * .25], pose: (k, u) => { k.walk(u * 1.3); k.pose({ armR: [110 + Math.sin(u * 5) * 30, 60] }); } })],
+  cam: [[-.8, 1.4, 4], [0, 1.15, -.6], [-.6, 1.35, 2.8], [0, 1.15, -1.8]], L: [[['ELLA DELANTE'], .1, 'w', [.3, 2.2, -.8], 1.3], [['TÚ DETRÁS'], R0(a, 'detras'), 'y', [-.6, 2.1, .4], 1.1, 1]] }));
+// 73. Crack. "¿Qué ha sido eso?" "Nada. Un pájaro."
+E(73, (d, a) => { const tq = R0(a, 'que'), tn = R0(a, 'nada'); return { ...SEL, A: [YI({ eyes: [[0, 'wide'], [tn, 'small']], talk: [[tn, d]] }), EI({ eyes: [[0, 'wide']], talk: [[tq, tn]] })], c: CSEL, shake: (u) => (u < .4 ? .03 : 0),
+  L: [[['¡CRACK!'], .02, 'r', [0, 2.15, 0], 1.0, tq - .2]], H: [[['¿Qué ha sido eso?'], tq, [.5, 1.95, .1], 1.05, tn - .1], [['Nada. Un pájaro.'], tn, [-.5, 1.95, .1], 1.05]] }; });
+// 74. Crack. Crack. "Eso no es un pájaro."
+E(74, (d, a) => { const te = R0(a, 'eso'); return { ...SEL, A: [YI({ eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u) }), EI({ eyes: [[0, 'wide']], talk: [[te, d]] })], c: CSEL, shake: (u) => ((u % 1) < .25 && u < te ? .04 : 0),
+  L: [[['¡CRACK! ¡CRACK!'], .02, 'r', [0, 2.15, 0], 1.5, te - .2]], H: [[['Eso no es un pájaro.'], te, [.5, 1.95, .1], 1.15]] }; });
+// 75. Os quedáis quietos. Sin respirar. Algo se mueve entre las hojas.
+E(75, (d, a) => { const tm = R0(a, 'mueve'); return { ...SEL, A: [YI({ x: -.35, eyes: [[0, 'wide']], pose: (k) => k.pose({ armL: [12, 8], armR: [12, 8] }) }), EI({ x: .35, eyes: [[0, 'wide']], pose: (k) => k.pose({ armL: [12, 8], armR: [12, 8] }) })], c: [[0, 1.3, 3.4], [0, 1.2, 0], [0, 1.25, 2.9], [0, 1.2, 0]], look: { vig: .7 },
+  L: [[['SIN RESPIRAR'], 'respirar', 'w', [0, 1.82, .2], 1.2, 1]], x: (c) => { const h = [hojaGrande(c, -.6, .45, .9, 1.0, .3), hojaGrande(c, .55, .4, 1.0, 1.0, -.3)]; return (u) => h.forEach((m, i) => { m.rotation.z = (i ? -.3 : .3) + (u > tm ? Math.sin(u * 22 + i) * .12 : 0); }); } }; });
+// 76. Y sale… un cangrejo. Enorme. Azul. Mirándoos fatal.
+E(76, (d, a) => { const tc = R0(a, 'cangrejo') - .2; return { ...SEL, A: [YI({ x: -.55, z: -.6, eyes: [[0, 'wide']] }), EI({ x: .55, z: -.6, eyes: [[0, 'wide']] })], c: [[0, .9, 3.2], [0, .7, 0], [0, .85, 2.8], [0, .7, 0]],
+  L: [[['ENORME'], 'enorme', 'y', [0, 1.75, .2], 1.0], [['AZUL'], 'azul', 'b', [0, 1.75, .2], .8], [['MIRÁNDOOS FATAL'], 'mirandoos', 'r', [0, 1.75, .2], 1.6, 1]],
+  x: (c) => { const k = cangrejo(1.2); c.add(k); return (u, cam) => { const s = smooth(tc, tc + .5, u); k.position.set(0, .35 + Math.abs(Math.sin(u * 6)) * .02, lerp(-1.6, .3, s)); k.scale.setScalar(.2 + s * .8 + smooth(R0(a, 'enorme'), R0(a, 'enorme') + .4, u) * .25); pointer(k, cam); }; } }; });
+// 77. Ella grita. Tú gritas más fuerte.
+E(77, (d, a) => { const tt = R0(a, 'gritas'); return { ...SEL, A: [YI({ eyes: [[0, 'wide']], pose: (k, u) => (u > tt ? panicoP(k, u) : k.pose()) }), EI({ eyes: [[0, 'wide']], pose: panicoP })], c: CSEL, shake: () => .025,
+  H: [[['¡AAAH!'], .05, [.5, 1.95, .1], .7], [['¡AAAAAAAH!'], tt, [-.5, 2.0, .15], 1.0]] }; });
+// 78. El cangrejo se va, ofendido.
+E(78, (d, a) => ({ ...SEL, A: [YI({ x: -.55, z: -.6, eyes: [[0, 'wide']], pose: panicoP }), EI({ x: .55, z: -.6, eyes: [[0, 'wide']], pose: panicoP })], c: [[0, .9, 3.2], [0, .7, 0], [0, .85, 2.8], [0, .7, 0]],
+  x: (c) => { const k = cangrejo(1.2); c.add(k); return (u, cam) => { k.position.set(u * 1.3, .35 + Math.abs(Math.sin(u * 9)) * .04, .3); pointer(k, cam); }; } }));
+// 79. Y los dos os quedáis temblando, agarrados del brazo, riendo como tontos.
+E(79, (d, a) => { const tr = R0(a, 'riendo'); return { ...SEL, A: [YI({ x: -.3, eyes: [[0, 'wide'], [tr, 'happy']], pose: (k, u) => (u < tr ? tiembla(k, u) : risa(k, u)) }), EI({ x: .3, eyes: [[0, 'wide'], [tr, 'happy']], pose: (k, u) => k.pose({ armL: [50, 80], armR: [12, 8], bob: u > tr ? Math.abs(Math.sin(u * 12)) * .04 : 0 }) })], c: CM.C,
+  L: [[['TEMBLANDO'], 'temblando', 'w', [0, 1.8, .3], 1.2], [['AGARRADOS DEL BRAZO'], 'agarrados', 'p', [0, 1.8, .3], 1.8, 1]] }; });
+// 80. Y ahí, sin daros cuenta, acaba de pasar algo que la ciencia conoce muy bien.
+E(80, (d, a) => ({ ...SEL, A: [YI({ x: -.3, eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [50, 80] }) }), EI({ x: .3, eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [50, 80], armR: [12, 8] }) })], c: [[0, 1.4, 4.6], [0, 1.25, 0], [0, 1.35, 3.0], [0, 1.3, 0]], lookFn: (u) => ({ vig: .5 + smooth(0, d, u) * .25 }),
+  L: [[['LA CIENCIA LO CONOCE'], R0(a, 'ciencia'), 'p', [0, 1.95, .2], 1.8, 1]], x: (c) => { const h = corazon(c, .3); return (u, cam) => { h.position.set(0, 1.62, .1); pop(h, u, R0(a, 'pasar'), 1e9, cam); h.scale.multiplyScalar(latido(u, 90)); }; } }));
+
+// ---------- CAPÍTULO 5: EL PUENTE DEL MIEDO ----------
+CAP(81, 5, 'EL PUENTE DEL MIEDO', 'puente', {});
+const DOC = (o = {}) => H({ outfit: 'jaleco', glasses: true, glow: 0, ...o });
+// 82. En 1974, dos psicólogos, Donald Dutton y Arthur Aron, hicieron un experimento en Canadá.
+E(82, (d, a) => ({ amb: 'puente', A: [DOC({ x: -.5, z: 2.2, eyes: [[0, 'look']], pose: talkP }), DOC({ x: .5, z: 2.2, hair: 'afro', hairc: '#3A2A1A', eyes: [[0, 'happy']] })], c: [[0, 1.5, 6.6], [0, 1.25, 2.2], [0, 1.5, 6.1], [0, 1.25, 2.2]],
+  L: [[['DOS PSICÓLOGOS'], 'psicologos', 'w', [0, 2.35, 2.2], 1.6], [['DUTTON Y ARON'], 'dutton', 'y', [0, 2.35, 2.2], 1.6], [['CANADÁ'], 'canada', 'r', [0, 2.35, 2.2], 1.0, 1]] }));
+// 83. Usaron dos puentes. Uno era bajo, ancho y firme. Aburrido.
+E(83, (d, a) => ({ amb: 'puente', ambo: { tipo: 'bajo' }, A: [CHICO(1, { x: -.6, z: -1.2, s: 1, eyes: [[0, 'flat']], move: (u) => [-.2, 0, lerp(-5, -1, u / d)], pose: (k, u) => k.walk(u) })], c: [[1.2, 1.8, 3.6], [0, .9, -2.4], [.9, 1.7, 3.1], [0, .9, -2.2]],
+  L: [[['DOS PUENTES'], .05, 'w', [0, 2.2, -1.6], 1.4], [['BAJO, ANCHO Y FIRME'], 'bajo', 'b', [0, 2.2, -1.6], 2.0], [['ABURRIDO'], 'aburrido', 'y', [0, 2.2, -1.6], 1.2, 1]] }));
+// 84. El otro era el puente colgante de Capilano: estrecho, de tablas, colgado de cables, que se balancea sobre un río a decenas de metros.
+E(84, (d, a) => ({ amb: 'puente', A: [CHICO(0, { x: 0, z: -2, s: 1, eyes: [[0, 'wide']], move: (u) => [Math.sin(u * 1.8) * .08, -Math.sin(Math.min(1, (2 + u * .5) / 30) * Math.PI) * 1.6 * 0, -2 - u * .5], pose: (k, u) => { tiembla(k, u, 1.4); k.root.rotation.z = Math.sin(u * 2) * .05; } })],
+  cam: [[2.4, .8, 3.2], [0, 0, -5], [1.4, 1.6, 2.2], [0, .2, -6]],
+  L: [[['CAPILANO'], 'capilano', 'r', [0, 2.1, -3], 1.4], [['ESTRECHO'], 'estrecho', 'w', [0, 2.1, -3], 1.2], [['TABLAS DE MADERA'], 'tablas', 'w', [0, 2.1, -3], 1.8], [['COLGADO DE CABLES'], 'cables', 'w', [0, 2.1, -3], 1.9], [['SE BALANCEA'], 'balancea', 'y', [0, 2.1, -3], 1.5], [['DECENAS DE METROS'], 'decenas', 'r', [0, 2.1, -3], 2.0, 1]] }));
+// 85. Al final de cada puente, una chica le pedía a los chicos que rellenaran una encuesta.
+const ENCUESTADORA = (o = {}) => MUJ(3, { eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [60, 70], armR: [12, 8] }), ...o });
+const hojaEnc = (c) => { const m = cut(canvasTex(300, 400, (x) => { x.fillStyle = '#FBF7EC'; x.fillRect(0, 0, 300, 400); x.strokeStyle = '#9AA8C8'; x.lineWidth = 4; for (let y = 60; y < 400; y += 40) { x.beginPath(); x.moveTo(20, y); x.lineTo(280, y); x.stroke(); } x.fillStyle = '#2A2A34'; x.font = '900 34px Inter'; x.fillText('ENCUESTA', 60, 40); }), .26, .35); m.renderOrder = 4; c.add(m); return m; };
+E(85, (d, a) => ({ amb: 'puente', A: [ENCUESTADORA({ x: .5, z: 1.6 }), CHICO(0, { x: -.5, z: 1.4, s: 1, eyes: [[0, 'wide'], [R0(a, 'encuesta'), 'heart']] })], c: [[0, 1.5, 5.4], [0, 1.2, 1.5], [0, 1.45, 4.8], [0, 1.2, 1.5]],
+  L: [[['UNA CHICA'], 'chica', 'p', [0, 2.3, 1.5], 1.2], [['ENCUESTA'], 'encuesta', 'w', [0, 2.3, 1.5], 1.2, 1]], x: (c, A) => { const h = hojaEnc(c); return (u, cam) => { enMano(h, A[0], -.05, .1, .1); pointer(h, cam); }; } }));
+// 86. Y luego les daba su número de teléfono, por si querían preguntar algo más.
+E(86, (d, a) => ({ amb: 'puente', A: [ENCUESTADORA({ x: .5, z: 1.6, pose: (k) => k.pose({ armL: [12, 8], armR: [80, 40] }) }), CHICO(0, { x: -.5, z: 1.4, s: 1, eyes: [[0, 'heart']] })], c: CM.C.map((p, i) => (i % 2 ? [p[0], p[1], 1.5] : [p[0], p[1], p[2] + 1.5])),
+  x: (c, A) => { const t = tarjeta(c, 'SU TELÉFONO', .7, [0, 0, 0], { bg: '#FBF7EC' }); const r = rubor(A[1]); return (u, cam) => { enMano(t, A[0], -.25, .05, .1); pointer(t, cam); pop(t, u, R0(a, 'numero') - .2, 1e9); r(.5); }; } }));
+// 87. ¿Quién la llamó más? Los del puente del miedo. Muchos más que los del puente seguro.
+E(87, (d, a) => { const tl = R0(a, 'los'); return { amb: 'puente', A: [], look: { bloom: .12, exposure: .95 }, c: [[0, 1.4, 4.4], [0, 1.4, 0], [0, 1.4, 4.0], [0, 1.4, 0]],
+  x: (c) => { const b0 = barras(c, [['PUENTE\nSEGURO', .001, '#8A9AB0'], ['PUENTE\nDEL MIEDO', .001, '#C8361F']], 2.4, [0, 1.35, 0], { title: '¿QUIÉN LLAMÓ MÁS?' }); const b1 = barras(c, [['PUENTE\nSEGURO', .18, '#8A9AB0'], ['PUENTE\nDEL MIEDO', .95, '#C8361F']], 2.4, [0, 1.35, .01], { title: '¿QUIÉN LLAMÓ MÁS?' }); const m = lab(c, ['MUCHOS MÁS'], 1.3, [.55, 2.25, .1], RED);
+    return (u, cam) => { pop(b0, u, .05, tl, cam); pop(b1, u, tl, 1e9, cam); pop(m, u, R0(a, 'muchos') - .2, 1e9, cam); }; } }; });
+// 88. ¿Por qué? Porque el miedo y la atracción se sienten parecido. Corazón a mil. Manos sudando. Respiración rápida.
+E(88, (d, a) => { const tc = R0(a, 'corazon'), tm = R0(a, 'manos'), tr = R0(a, 'respiracion'); return { amb: 'puente', A: [CHICO(0, { x: -.8, z: 0, s: 1, eyes: [[0, 'wide']], pose: (k, u) => (u > tm ? tiembla(k, u, 1.5) : k.pose()) })], c: [[0, 1.4, 4.6], [0, 1.25, 0], [0, 1.4, 4.2], [0, 1.25, 0]],
+  L: [[['MIEDO ≈ ATRACCIÓN'], 'atraccion', 'p', [0, 2.3, 0], 2.0], [['CORAZÓN A MIL'], tc, 'r', [0, 2.3, 0], 1.6], [['MANOS SUDANDO'], tm, 'w', [0, 2.3, 0], 1.6], [['RESPIRACIÓN RÁPIDA'], tr, 'b', [0, 2.3, 0], 1.9, 1]],
+  x: (c, A) => { const e = ecgM(c, 1.4, [.75, 1.3, .1]); const h = corazon(c, .35); const g = gotas(c, 5, '#BFE6F2'); return (u, cam) => { pop(e, u, tc - .1, 1e9, cam); const v = new THREE.Vector3(); A[0].torso.getWorldPosition(v); h.position.set(v.x, v.y + .05, v.z + .15); h.visible = u > tc; h.scale.setScalar(latido(u, 170)); const p = hand(A[0]); g(u, [p.x, p.y, p.z, .05], u > tm ? 1 : 0); }; } }; });
+// 89. Y el cerebro, a veces, se confunde. Cree que el corazón te late por la persona… cuando en realidad te late por el puente.
+E(89, (d, a) => { const tp = R0(a, 'persona'), tr = R0(a, 'realidad'); return { amb: 'puente', A: [], look: { bloom: .15 }, c: [[0, 1.45, 4.2], [0, 1.45, 0], [0, 1.45, 3.8], [0, 1.45, 0]],
+  x: (c) => { const on = cerebro(c, [0, 1.5, 0], 1.4); const q = lab(c, ['?'], .4, [.75, 2.1, .1], { w: 260, size: 120 }); const h = corazon(c, .45); const l1 = lw(c, ['¿POR LA PERSONA?'], 1.4, [-.85, .8, .1]); const l2 = lab(c, ['¿O POR EL PUENTE?'], 1.4, [.85, .8, .1], RED);
+    return (u, cam) => { on(Math.sin(u * 6) > 0); pop(q, u, R0(a, 'confunde') - .2, 1e9, cam); h.position.set(lerp(-.85, .85, smooth(tr, tr + .8, u)), 1.15, .2); h.visible = u > tp - .3; h.scale.setScalar(latido(u, 120)); pop(l1, u, tp - .3, 1e9, cam); pop(l2, u, tr, 1e9, cam); }; } }; });
+// 90. Ojo: el estudio tiene sus límites. No midieron el corazón de nadie, y fue hace mucho. Pero la idea se ha estudiado mucho desde entonces.
+E(90, (d, a) => ({ amb: 'puente', A: [DOC({ x: -1.5, z: .2, eyes: [[0, 'look']], pose: point })], c: [[0, 1.4, 4.8], [0, 1.3, 0], [0, 1.4, 4.4], [0, 1.3, 0]],
+  x: (c) => { const L0 = [lab(c, ['OJO: TIENE LÍMITES'], 2.0, [.4, 2.2, 0]), lw(c, ['✕ NO MIDIERON EL CORAZÓN'], 2.2, [.4, 1.65, 0]), lw(c, ['✕ FUE EN 1974'], 1.4, [.4, 1.2, 0]), lab(c, ['✓ SE HA ESTUDIADO MUCHO'], 2.2, [.4, .75, 0], { bg: '#5AB04A', fg: '#fff' })]; const T = [.05, R0(a, 'midieron'), R0(a, 'fue'), R0(a, 'idea')];
+    return (u, cam) => L0.forEach((m, i) => pop(m, u, T[i] - .1, 1e9, cam)); } }));
+// 91. Así que ahora piensa en vuestra situación. Un naufragio. Una isla. Un cangrejo asesino.
+E(91, (d, a) => { const tc = R0(a, 'cangrejo'); return { amb: 'playa', ambo: { mode: 'dia' }, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'look']] })], c: CM.M,
+  L: [[['UN NAUFRAGIO'], 'naufragio', 'b', [0, 2.25, 0], 1.6], [['UNA ISLA'], 'isla', 'y', [0, 2.25, 0], 1.2], [['UN CANGREJO ASESINO'], tc, 'r', [0, 2.25, 0], 2.1, 1]],
+  x: (c) => { const k = cangrejo(.6); c.add(k); return (u, cam) => { k.position.set(1.4, .3, .6); k.visible = u > tc; k.position.y = .3 + Math.abs(Math.sin(u * 7)) * .03; pointer(k, cam); }; } }; });
+// 92. Si el miedo une… vosotros vais a acabar muy, muy unidos.
+E(92, (d, a) => ({ ...SEL, A: [YI({ x: -.25, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [12, 8], armR: [50, 80] }) }), EI({ x: .25, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [50, 80], armR: [12, 8] }) })], c: CM.C,
+  L: [[['EL MIEDO UNE'], .05, 'p', [0, 1.8, .3], 1.4], [['MUY, MUY UNIDOS'], 'unidos', 'y', [0, 1.8, .3], 1.6, 1]], x: (c) => { const h = corazon(c, .3); return (u, cam) => { h.position.set(0, 1.5, .1); pop(h, u, R0(a, 'unidos'), 1e9, cam); h.scale.multiplyScalar(latido(u, 100)); }; } }));
+// 93. Ella te suelta el brazo. Se pone roja. "Lo de agarrarte ha sido por el cangrejo. Que conste." "Claro. El cangrejo."
+E(93, (d, a) => { const tl = R0(a, 'lo'), tc = R0(a, 'claro'); return { ...SEL, A: [YI({ x: -.5, eyes: [[0, 'look'], [tc, 'happy']], talk: [[tc, d]] }), EI({ x: .5, eyes: [[0, 'look'], [R0(a, 'roja'), 'down'], [tl, 'flat']], talk: [[tl, tc]] })], c: CM.C,
+  H: [[['Lo de agarrarte ha sido', 'por el cangrejo.'], tl, [.4, 1.85, .2], 1.3], [['Que conste.'], 'conste', [.5, 1.85, .2], .8, tc - .1], [['Claro. El cangrejo.'], tc, [-.5, 1.85, .2], 1.1]], x: (c, A) => { const r = rubor(A[1]); return (u) => r(smooth(R0(a, 'roja'), R0(a, 'roja') + .4, u) * .65); } }; });
+// 94. Seguís andando. Y entonces la oyes. Agua.
+E(94, (d, a) => { const tg = R0(a, 'agua'); return { ...SEL, A: [YI({ x: -.4, eyes: [[0, 'look'], [tg - .5, 'wide']], move: (u) => [-.4, 0, -u * .4], pose: (k, u) => (u < tg - 1 ? k.walk(u * 1.3) : k.pose()) }), EI({ x: .4, eyes: [[0, 'look'], [tg - .5, 'wide']], move: (u) => [.4, 0, -u * .4], pose: (k, u) => (u < tg - 1 ? k.walk(u * 1.3) : otea(k, u)) })], c: CSEL,
+  L: [[['¡AGUA!'], tg - .1, 'b', [0, 2.1, -1], .9, 1]] }; });
+// 95. Un hilo de agua que baja por las rocas hasta una pequeña poza. Agua dulce. Agua de verdad.
+E(95, (d, a) => ({ amb: 'poza', A: [YI({ x: -1.6, z: .6, eyes: [[0, 'wide'], [R0(a, 'dulce'), 'happy']] }), EI({ x: -.9, z: .8, eyes: [[0, 'wide'], [R0(a, 'dulce'), 'happy']] })], cam: [[-1.5, 1.6, 5.2], [0, 1.4, -2], [-.5, 1.5, 4.6], [0, 1.3, -2]],
+  L: [[['UNA POZA'], 'poza', 'b', [.4, 2.8, -2], 1.3], [['AGUA DULCE'], 'dulce', 'b', [.4, 2.8, -2], 1.5], [['AGUA DE VERDAD'], 'verdad', 'y', [.4, 2.8, -2], 1.9, 1]] }));
+// 96. Llenáis la botella. Bebéis. Os mojáis la cara. Os reís otra vez.
+E(96, (d, a) => { const tb = R0(a, 'bebeis'), tm = R0(a, 'mojais'), tr = R0(a, 'reis'); return { amb: 'poza', A: [YI({ x: -.5, z: -.2, eyes: [[0, 'look'], [tb, 'shut'], [tr, 'happy']], pose: (k, u) => (u > tb && u < tm ? bebeP(k, u) : u > tr ? risa(k, u) : k.pose({ armL: [12, 8], armR: [70, 50] })) }), EI({ x: .5, z: -.2, eyes: [[0, 'look'], [tm, 'shut'], [tr, 'happy']], pose: (k, u) => (u > tm && u < tr ? k.pose({ armL: [120, 140], armR: [120, 140] }) : u > tr ? risa(k, u) : k.pose()) })],
+  c: [[0, 1.4, 3.4], [0, 1.2, -.2], [0, 1.35, 3.0], [0, 1.2, -.2]], x: (c, A) => { const b = botella(); b.scale.setScalar(1.3); c.add(b); const g = gotas(c, 10, '#BFE6F2'); return (u) => { enMano(b, A[0], 0, .05, .1); g(u, [.5, 1.4, -.1, .3], u > tm && u < tr + 1 ? 1 : 0); }; } }; });
+// 97. Tenéis agua. Tenéis cocos. Por un momento, parece que todo va a salir bien.
+E(97, (d, a) => { const tg = R0(a, 'agua'), tc = R0(a, 'cocos'); return { amb: 'poza', A: [YI({ x: -.5, z: -.2, eyes: [[0, 'happy']] }), EI({ x: .5, z: -.2, eyes: [[0, 'happy']] })], c: [[0, 1.4, 4.2], [0, 1.2, -.2], [0, 1.4, 3.8], [0, 1.2, -.2]],
+  x: (c) => { const c1 = check(c, .3, [-.95, 2.1, 0]), c2 = check(c, .3, [.35, 2.1, 0]); const l1 = lw(c, ['AGUA'], .8, [-.4, 2.1, 0]), l2 = lw(c, ['COCOS'], .9, [.95, 2.1, 0]); const B = brillos(c, 10); return (u, cam) => { pop(c1, u, tg, 1e9, cam); pop(l1, u, tg, 1e9, cam); pop(c2, u, tc, 1e9, cam); pop(l2, u, tc, 1e9, cam); B(u, [0, 1.5, 0, 1], smooth(R0(a, 'momento'), R0(a, 'momento') + .6, u)); }; } }; });
+// 98. Pero el cielo, detrás de las palmeras, se está poniendo de un color muy raro.
+E(98, (d, a) => ({ amb: 'playa', ambo: { mode: 'tarde', seed: 9 }, A: [YI({ x: -.3, eyes: [[0, 'wide']], pose: otea }), EI({ x: .3, eyes: [[0, 'wide']] })], cam: [[0, 1.1, 5], [0, 1.4, 0], [0, 1.0, 5.6], [0, 2.4, -6]], lookFn: (u) => ({ exposure: lerp(1.05, .8, smooth(0, d, u)), vig: .6 + smooth(0, d, u) * .15 }) }));
+
+// ---------- CAPÍTULO 6: LA TORMENTA ----------
+CAP(99, 6, 'LA TORMENTA', 'playa', { mode: 'tormenta', flashes: [1.5] });
+const TOR = (fl = []) => ({ amb: 'playa', ambo: { mode: 'tormenta', flashes: fl } });
+// 100. Volvéis corriendo a la playa. El viento ya empuja la arena. Necesitáis un refugio. Y lo necesitáis ya.
+E(100, (d, a) => { const tn = R0(a, 'necesitais'); return { ...TOR(), A: [YI({ x: -2.5, eyes: [[0, 'wide']], move: (u) => [lerp(-2.5, -.4, smooth(0, tn, u)), 0, 0], pose: (k, u) => (u < tn ? corre(k, u) : k.pose()) }), EI({ x: -1.8, eyes: [[0, 'wide']], move: (u) => [lerp(-1.8, .4, smooth(0, tn, u)), 0, 0], pose: (k, u) => (u < tn ? corre(k, u) : k.pose()) })], c: CM.M, lookFn: () => LK.tormenta,
+  L: [[['VIENTO'], 'viento', 'w', [0, 2.25, 0], 1.0], [['UN REFUGIO'], tn, 'r', [0, 2.25, 0], 1.4], [['¡YA!'], R0(a, 'ya'), 'r', [0, 2.25, 0], .7, 1]],
+  x: (c) => { const A0 = []; for (let i = 0; i < 40; i++) { const g = glowSprite('#D8C8A0', .08, .5); c.add(g); A0.push(g); } return (u) => A0.forEach((g, i) => g.position.set(-4 + ((u * 3 + i * .37) % 8), .1 + (i % 5) * .08 + Math.sin(u * 5 + i) * .05, -.5 + (i % 7) * .3)); } }; });
+// 101. Acuérdate: tres horas sin refugio, si las cosas se ponen feas.
+E(101, (d, a) => ({ ...TOR(), A: [], look: { bloom: .15 }, c: [[0, 1.4, 3.4], [0, 1.4, 0], [0, 1.4, 3.0], [0, 1.4, 0]], x: (c) => { const [n, q, col] = REGLA[1]; const m = cut(reglaT(n, q, col), 1.1, 1.1 * 520 / 420); m.position.set(0, 1.35, 0); m.renderOrder = 5; c.add(m); const l = lab(c, ['ACUÉRDATE'], 1.2, [0, 2.2, .1]); return (u, cam) => { pop(m, u, .05, 1e9, cam); m.scale.multiplyScalar(1 + Math.sin(u * 4) * .02); pop(l, u, .1, 1e9, cam); }; } }));
+// 102. Ella tiene un plan. Tú tienes otro. Ella: junto a las rocas. Tú: en la playa, para que os vean los barcos.
+E(102, (d, a) => { const tt = R0(a, 'tu'), tq = R0(a, 'tu', tt + 1); return { ...TOR(), A: [YI({ eyes: [[0, 'look']], pose: (k, u) => (u > tq ? point(k) : k.pose()) }), EI({ eyes: [[0, 'look']], pose: (k, u) => (u > R0(a, 'rocas') - .8 && u < tq ? point(k) : k.pose()) })], c: CM.M, lookFn: () => LK.tormenta,
+  P: [[['JUNTO A LAS ROCAS', '(PARA EL VIENTO)'], R0(a, 'quiere'), [.85, 1.95, 0], 1.4], [['EN LA PLAYA', '(PARA QUE NOS VEAN)'], tq, [-.85, 1.95, 0], 1.4]] }; });
+// 103. Discutís. Mucho. "¡Si estamos en la playa nos encuentran!" "¡Si estamos en la playa nos lleva el agua!"
+E(103, (d, a) => { const t1 = R0(a, 'si'), t2 = R0(a, 'si', t1 + 1); return { ...TOR(), A: [YI({ eyes: [[0, 'angry']], talk: [[t1, t2]], pose: (k, u) => (u > t1 && u < t2 ? talkP(k, u) : k.pose({ armL: [12, 8], armR: [100, 0] })) }), EI({ eyes: [[0, 'angry']], talk: [[t2, d]], pose: (k, u) => (u > t2 ? talkP(k, u) : cruzaB(k)) })], c: CM.C, lookFn: () => LK.tormenta,
+  L: [[['DISCUTÍS'], .05, 'r', [0, 1.8, .3], 1.1, t1 - .2]], H: [[['¡Si estamos en la playa', 'nos encuentran!'], t1, [-.5, 1.85, .2], 1.3, t2 - .1], [['¡Si estamos en la playa', 'nos lleva el agua!'], t2, [.5, 1.85, .2], 1.3]] }; });
+// 104. Y gana ella. Porque tiene razón. Y lo sabes. Y te molesta.
+E(104, (d, a) => ({ ...TOR(), A: [YI({ eyes: [[0, 'flat'], [R0(a, 'molesta'), 'angry']], pose: cruzaB }), EI({ eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [150, 30], armR: [12, 8] }) })], c: CM.C, lookFn: () => LK.tormenta,
+  L: [[['GANA ELLA'], .05, 'p', [.5, 1.8, .3], 1.1], [['TIENE RAZÓN'], 'razon', 'w', [.5, 1.8, .3], 1.2], [['LO SABES'], 'sabes', 'y', [-.5, 1.8, .3], 1.0], [['TE MOLESTA'], 'molesta', 'r', [-.5, 1.8, .3], 1.1, 1]] }));
+// 105–108: construir el refugio
+const REF = (q0, q1, o = {}) => (d, a) => ({ ...TOR(o.fl || []), A: o.A || [YI({ x: -1.6, z: .8, eyes: [[0, 'look']], pose: (k, u) => k.pose({ armL: [60, 70], armR: [60 + Math.sin(u * 4) * 20, 70] }) }), EI({ x: 1.6, z: .8, eyes: [[0, 'look']], pose: (k, u) => k.pose({ armL: [60 + Math.sin(u * 4 + 1) * 20, 70], armR: [60, 70] }) })],
+  c: o.c || [[0, 1.5, 6.2], [0, 1.1, .4], [0, 1.5, 5.7], [0, 1.1, .4]], lookFn: o.lookFn || (() => LK.tormenta), L: o.L, x: (c, A) => { const r = refugio(q0); r.position.set(0, 0, -.8); if (o.torcida) r.rotation.z = .06; c.add(r); const X = o.x ? o.x(c, A, a, d) : null; return (u, cam) => { r.set(lerp(q0, q1, smooth(0, d, u))); if (X) X(u, cam); }; } });
+// 105. Juntáis ramas largas. Las apoyáis contra una roca. Ponéis hojas de palmera encima, como si fueran tejas.
+E(105, REF(0, .62, { L: [[['RAMAS LARGAS'], 'ramas', 'w', [0, 2.3, .4], 1.4], [['CONTRA UNA ROCA'], 'roca', 'w', [0, 2.3, .4], 1.6], [['HOJAS DE PALMERA'], 'hojas', 'b', [0, 2.3, .4], 1.8, 1]] }));
+// 106. Muchas hojas. Más hojas.
+E(106, REF(.62, .9, { L: [[['MUCHAS HOJAS'], .05, 'b', [0, 2.3, .4], 1.5], [['MÁS HOJAS'], 'mas', 'y', [0, 2.3, .4], 1.2, 1]] }));
+// 107. Os queda una cabaña torcida, fea, que parece que se va a caer si la miras fuerte.
+E(107, REF(.95, .95, { torcida: true, A: [YI({ x: -1.5, z: 1, eyes: [[0, 'flat']] }), EI({ x: 1.5, z: 1, eyes: [[0, 'flat']] })], L: [[['TORCIDA'], 'torcida', 'w', [0, 2.3, .4], 1.1], [['FEA'], 'fea', 'w', [0, 2.3, .4], .7, 1]] }));
+// 108. Y justo cuando metéis la última hoja… empieza a llover.
+E(108, (d, a) => { const tl = R0(a, 'llover'); return REF(.95, 1, { fl: [tl], lookFn: rayo([tl], LK.tormenta), A: [YI({ x: -.8, z: .9, eyes: [[0, 'happy'], [tl, 'wide']], pose: (k, u) => (u < tl ? k.pose({ armL: [12, 8], armR: [140, 60] }) : k.pose({ armL: [150, 30], armR: [150, 30] })) }), EI({ x: .8, z: .9, eyes: [[0, 'happy'], [tl, 'wide']] })],
+  L: [[['LA ÚLTIMA HOJA'], .1, 'b', [0, 2.3, .4], 1.7], [['¡A LLOVER!'], tl, 'r', [0, 2.3, .4], 1.3, 1]] })(d, a); });
+// 109. No llueve. Diluvia. Truenos. Relámpagos. El mar rugiendo a unos metros.
+E(109, (d, a) => { const tt = R0(a, 'truenos'), tr = R0(a, 'relampagos'); return REF(1, 1, { fl: [tt, tr, tr + .9], lookFn: rayo([tt, tr, tr + .9], LK.tormenta), A: [], c: [[0, 2.2, 8.5], [0, 1.2, -1], [0, 2.0, 7.6], [0, 1.2, -1]],
+  L: [[['DILUVIA'], 'diluvia', 'b', [0, 3.0, -1], 1.6], [['TRUENOS'], tt, 'r', [0, 3.0, -1], 1.6], [['RELÁMPAGOS'], tr, 'y', [0, 3.0, -1], 2.0], [['EL MAR RUGIENDO'], 'mar', 'w', [0, 3.0, -1], 2.4, 1]] })(d, a); });
+// 110–117: dentro del refugio
+const DENTROR = (o = {}) => (d, a) => ({ ...TOR(o.fl || []), A: o.A, c: o.c || [[0, .95, 2.6], [0, .85, -.6], [0, .95, 2.3], [0, .85, -.6]], lookFn: o.lookFn || ((u) => ({ ...LK.tormenta, exposure: .9 })), L: o.L, H: o.H, P: o.P,
+  x: (c, A) => { const r = refugio(1); r.position.set(0, 0, -1.1); r.scale.set(.9, .9, .9); c.add(r); calida(c, [0, 1.3, .6], 1.2, 4); const X = o.x ? o.x(c, A, a, d) : null; return (u, cam) => { if (X) X(u, cam); }; } });
+const YD = (o = {}) => SA(YO, -.22, -.6, { eyes: [[0, 'look']], ...o });
+const ED = (o = {}) => SA(ELLA, .22, -.6, { eyes: [[0, 'look']], ...o });
+// 110. Os metéis dentro. Es muy pequeña. Muy, muy pequeña.
+E(110, DENTROR({ A: [YD({ eyes: [[0, 'wide']] }), ED({ eyes: [[0, 'wide']] })], L: [[['MUY PEQUEÑA'], 'pequena', 'w', [0, 1.45, -.4], 1.1], [['MUY, MUY PEQUEÑA'], 'muy', 'r', [0, 1.45, -.4], 1.4, 1]] }));
+// 111. Estáis hombro con hombro. Mojados. Temblando de frío.
+E(111, DENTROR({ A: [YD({ eyes: [[0, 'small']], pose: (k, u) => tiembla(k, u, 1.2) }), ED({ eyes: [[0, 'small']], pose: (k, u) => tiembla(k, u, 1.2) })], L: [[['HOMBRO CON HOMBRO'], .05, 'w', [0, 1.45, -.4], 1.5], [['MOJADOS'], 'mojados', 'b', [0, 1.45, -.4], 1.0], [['TEMBLANDO'], 'temblando', 'b', [0, 1.45, -.4], 1.2, 1]] }));
+// 112. Ella saca la sudadera de la mochila. La mira. Te mira a ti. Y la abre por encima de los dos, como una manta.
+const manta = (c) => { const m = cut(mantaT(), 1.25, .62); m.renderOrder = 3; c.add(m); return m; };
+E(112, (d, a) => { const tm = R0(a, 'mira'), tt = R0(a, 'te'), ta = R0(a, 'abre'); return DENTROR({ A: [YD({ eyes: [[0, 'small'], [tt, 'wide']] }), ED({ eyes: [[0, 'look'], [tm, 'down'], [tt, 'look']], pose: (k, u) => (u < ta ? k.pose({ armL: [12, 8], armR: [70, 50] }) : k.pose({ armL: [110, 30], armR: [12, 8] })) })],
+  x: (c, A) => { const s0 = sudaderaM(.35); c.add(s0); const m = manta(c); return (u, cam) => { s0.visible = u < ta; enMano(s0, A[1], -.05, .05, .1); pointer(s0, cam); m.visible = u > ta; const k = smooth(ta, ta + .8, u); m.position.set(0, .62 + (1 - k) * .4, -.78); m.scale.set(.5 + k * .65, .5 + k * .65, 1); pointer(m, cam); }; } })(d, a); });
+const MANTA = (c) => { const m = manta(c); m.scale.setScalar(1.15); m.position.set(0, .62, -.78); return (u, cam) => pointer(m, cam); };
+// 113. Nadie dice nada durante un rato largo. Solo se oye la lluvia sobre las hojas.
+E(113, DENTROR({ A: [YD({ eyes: [[0, 'look']] }), ED({ eyes: [[0, 'down']] })], c: [[0, 1.0, 3.0], [0, .85, -.6], [0, .95, 2.2], [0, .85, -.6]], x: (c) => MANTA(c) }));
+// 114. Y entonces ella pregunta, muy bajito: "¿Tienes miedo?"
+E(114, (d, a) => DENTROR({ A: [YD({ eyes: [[0, 'look']] }), ED({ eyes: [[0, 'look']], talk: [[R0(a, 'tienes'), d]] })], H: [[['¿Tienes miedo?'], R0(a, 'tienes') - .1, [.35, 1.42, -.4], 1.0, 1e9, 56]], x: (c) => MANTA(c) })(d, a));
+// 115. Podrías mentir. Podrías hacerte el valiente. "Un poco." "Yo también."
+E(115, (d, a) => { const tu = R0(a, 'un'), ty = R0(a, 'yo'); return DENTROR({ A: [YD({ eyes: [[0, 'look'], [tu, 'small']], talk: [[tu, ty]] }), ED({ eyes: [[0, 'look'], [ty, 'happy']], talk: [[ty, d]] })], P: [[['¿MENTIR?'], .05, [-.55, 1.45, -.4], .8], [['¿HACERTE EL VALIENTE?'], 'hacerte', [-.55, 1.45, -.4], 1.1]],
+  H: [[['Un poco.'], tu, [-.3, 1.42, -.4], .7, ty - .1, 56], [['Yo también.'], ty, [.35, 1.42, -.4], .8, 1e9, 56]], x: (c) => MANTA(c) })(d, a); });
+// 116. Y pone su cabeza en tu hombro. Seguramente por el frío. Seguro que es por el frío.
+E(116, (d, a) => DENTROR({ A: [YD({ eyes: [[0, 'wide'], [1.2, 'heart']] }), ED({ x: .17, eyes: [[0, 'shut']], pose: (k) => k.pose({ lean: 14, head: 16 }) })], c: [[0, .95, 2.2], [0, .85, -.6], [0, .95, 1.9], [0, .85, -.6]],
+  L: [[['POR EL FRÍO'], 'frio', 'w', [0, 1.3, -.3], .9, 1]], x: (c, A) => { const M0 = MANTA(c); const r = rubor(A[0]); return (u, cam) => { M0(u, cam); r(smooth(.5, 1.2, u) * .7); }; } })(d, a));
+// 117. Pero si alguien hubiera puesto un monitor en tu pecho, habría visto que el corazón no te late así por el frío.
+E(117, (d, a) => { const tm = R0(a, 'monitor'), tc = R0(a, 'corazon'); return DENTROR({ A: [YD({ eyes: [[0, 'heart']] }), ED({ x: .17, eyes: [[0, 'shut']], pose: (k) => k.pose({ lean: 14, head: 16 }) })], c: [[0, .95, 2.2], [0, .85, -.6], [0, .95, 1.9], [0, .85, -.6]],
+  x: (c, A) => { const M0 = MANTA(c); const e = ecgM(c, .9, [-.55, 1.15, -.3]); const h = corazon(c, .25); const l = lab(c, ['NO ES POR EL FRÍO'], 1.1, [.1, 1.42, -.3], RED); return (u, cam) => { M0(u, cam); pop(e, u, tm, 1e9, cam); const v = new THREE.Vector3(); A[0].torso.getWorldPosition(v); h.position.set(v.x, v.y + .05, v.z + .2); h.visible = u > tc - .3; h.scale.setScalar(latido(u, 180) * .9); pop(l, u, R0(a, 'frio') - .3, 1e9, cam); }; } })(d, a); });
+
+// ===================== ESCENAS 118–161: fuego, náufragos de Tonga, la noche y final =====================
+const NOC = { amb: 'playa', ambo: { mode: 'noche' } };
+const conRefugio = (c, x = -2.3, z = -1.6) => { const r = refugio(1, true); r.position.set(x, 0, z); r.rotation.y = .5; c.add(r); return r; };
+const FOGON = (c, pos = [0, 0, .9], k0 = 1) => { const f = fogata(); f.position.set(...pos); c.add(f); const ch = chispas(c, [pos[0], pos[1] + .3, pos[2]]); return (u) => { f.tick(u); f.scale.setScalar(k0); ch(u); }; };
+CAP(118, 7, 'EL FUEGO', 'playa', { mode: 'noche' }, null, (c) => { conRefugio(c, -1.5, 0); return null; });
+// 119. La tormenta se va tan rápido como vino. Ya es de noche. Hace frío. Y tenéis la ropa empapada.
+E(119, (d, a) => ({ ...NOC, A: [YI({ eyes: [[0, 'small']], pose: (k, u) => tiembla(k, u) }), EI({ eyes: [[0, 'small']], pose: (k, u) => tiembla(k, u) })], c: CM.M,
+  L: [[['YA ES DE NOCHE'], 'noche', 'b', [0, 2.25, 0], 1.7], [['FRÍO'], 'frio', 'w', [0, 2.25, 0], .8], [['ROPA EMPAPADA'], 'empapada', 'b', [0, 2.25, 0], 1.6, 1]], x: (c) => { conRefugio(c); return null; } }));
+// 120. Necesitáis fuego. Tú has visto vídeos. Muchos vídeos. Frotas un palo contra otro palo. Fácil.
+E(120, (d, a) => ({ ...NOC, A: [YI({ eyes: [[0, 'look'], [R0(a, 'videos'), 'happy']], pose: pulgares }), EI({ eyes: [[0, 'flat']] })], c: CM.C,
+  L: [[['NECESITÁIS FUEGO'], .05, 'r', [0, 1.8, .3], 1.6]], P: [[['HE VISTO VÍDEOS'], 'videos', [-.6, 1.85, .2], 1.2], [['MUCHOS VÍDEOS'], 'muchos', [-.6, 1.85, .2], 1.2], [['PALO + PALO = FUEGO'], 'frotas', [-.6, 1.85, .2], 1.4]], x: (c) => { conRefugio(c); return null; } }));
+// 121. Te pones. Frotas. Frotas. Frotas. Cinco minutos. Diez minutos.
+const palosEnMano = (c, A, i = 0) => { const p1 = paloI(.6), p2 = paloI(.6); p1.rotation.z = 1.2; p2.rotation.z = -.3; c.add(p1, p2); return () => { const v = new THREE.Vector3(); A[i].arms.L.hand.getWorldPosition(v); p1.position.set(v.x + .1, v.y, v.z + .1); const w = hand(A[i]); p2.position.set(w.x - .1, w.y, w.z + .12); }; };
+E(121, (d, a) => { const t5 = R0(a, 'cinco'), t10 = R0(a, 'diez'); return { ...NOC, A: [SA(YO, -.1, .3, { eyes: [[0, 'angry'], [t10, 'small']], pose: frotaP }), SA(ELLA, 1.1, -.2, { eyes: [[0, 'look'], [t10, 'flat']] })], c: [[0, 1.25, 3.9], [0, .95, 0], [0, 1.25, 3.5], [0, .95, 0]],
+  L: [[['FROTAS'], .05, 'y', [-.1, 1.62, .3], .9], [['FROTAS'], R0(a, 'frotas', 1), 'y', [-.1, 1.62, .3], .9], [['FROTAS'], R0(a, 'frotas', 1.8), 'y', [-.1, 1.62, .3], .9], [['5 MINUTOS'], t5, 'w', [-.1, 1.62, .3], 1.1], [['10 MINUTOS'], t10, 'r', [-.1, 1.62, .3], 1.2, 1]], x: (c, A) => { conRefugio(c); const P0 = palosEnMano(c, A); return () => P0(); } }; });
+// 122. Te duelen los brazos. Te salen ampollas.
+E(122, (d, a) => ({ ...NOC, A: [SA(YO, -.1, .3, { eyes: [[0, 'shut']], pose: (k, u) => k.pose({ armL: [40, 50], armR: [40 + Math.sin(u * 3) * 5, 50], head: -6 }) })], c: CUx(-.1, 1.05, 2.9),
+  L: [[['TE DUELEN LOS BRAZOS'], .05, 'w', [-.1, 1.62, .3], 1.6], [['AMPOLLAS'], 'ampollas', 'r', [-.1, 1.62, .3], 1.0, 1]], x: (c, A) => { conRefugio(c); const P0 = palosEnMano(c, A); return () => P0(); } }));
+// 123. Sale humo. ¡Sale humo! Y se apaga.
+E(123, (d, a) => { const ta = R0(a, 'apaga'); return { ...NOC, A: [SA(YO, -.4, .3, { eyes: [[0, 'wide'], [R0(a, 'sale', .6), 'happy'], [ta, 'sad']], pose: (k, u) => (u > R0(a, 'sale', .6) && u < ta ? pulgares(k) : k.pose({ armL: [40, 50], armR: [40, 50] })) })], c: [[0, 1.2, 3.9], [0, .8, .4], [0, 1.2, 3.5], [0, .8, .4]],
+  L: [[['¡SALE HUMO!'], R0(a, 'sale', .6), 'y', [.2, 1.55, .5], 1.2, ta - .1], [['SE APAGA'], ta, 'r', [.2, 1.55, .5], 1.0, 1]], x: (c) => { conRefugio(c); const H0 = humo(c, [.2, .15, .6]); const ra = new THREE.Group(); for (let i = 0; i < 6; i++) { const p = paloI(.4); p.rotation.set(Math.PI / 2, i, 0); p.position.set(.2, .04, .6); ra.add(p); } c.add(ra); return (u) => H0(u, smooth(0, .5, u) * (1 - smooth(ta, ta + .6, u))); } }; });
+// 124. Ella te mira con cara de pena. Y de risa. Sobre todo de risa.
+E(124, (d, a) => { const tr = R0(a, 'risa'); return { ...NOC, A: [YI({ eyes: [[0, 'sad']] }), EI({ eyes: [[0, 'sad'], [tr, 'happy']], pose: (k, u) => (u > tr ? risa(k, u) : k.pose()) })], c: CM.C, L: [[['PENA'], 'pena', 'b', [.5, 1.8, .3], .7], [['RISA'], tr, 'y', [.5, 1.8, .3], .7], [['SOBRE TODO RISA'], 'sobre', 'y', [.5, 1.8, .3], 1.4, 1]], x: (c) => { conRefugio(c); return null; } }; });
+// 125. Entonces coge sus gafas de sol. No, espera, eso no funciona de noche.
+E(125, (d, a) => { const tn = R0(a, 'no'); return { ...NOC, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'happy'], [tn, 'flat']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 60] }) })], c: CM.C,
+  x: (c, A) => { conRefugio(c); const g = gafas(); g.scale.setScalar(2.2); c.add(g); const x0 = lab(c, ['✕ DE NOCHE NO'], 1.2, [.5, 1.8, .3], RED); return (u, cam) => { const v = new THREE.Vector3(); A[1].head.getWorldPosition(v); g.position.set(v.x, v.y + .02, v.z + .2); pop(x0, u, tn, 1e9, cam); }; } }; });
+// 126. Coge el mechero. Lo ha tenido toda la tarde secándose al sol, encima de una roca.
+ES(126, ['lo'], [
+  (d, a) => ({ ...NOC, A: [YI({ eyes: [[0, 'look']] }), EI({ eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 60] }) })], c: CM.C, x: (c, A) => { conRefugio(c); const m = mechero(); m.scale.setScalar(2); c.add(m); return () => enMano(m, A[1], -.05, .08, .12); } }),
+  (d, a) => ({ amb: 'playa', ambo: { mode: 'tarde' }, A: [], c: [[0, .7, 1.8], [0, .45, 0], [0, .7, 1.5], [0, .45, 0]], look: { ...LK.tarde, bloom: .55, vig: .6 },
+    L: [[['TODA LA TARDE AL SOL'], -1, 'y', [0, .78, .2], 1.2, 1]], x: (c) => { roca(c, 0, 0, .35, '#8A8278', 2); const m = mechero(); m.scale.setScalar(1.8); m.position.set(0, .4, .05); m.rotation.z = 1.4; c.add(m); const B = brillos(c, 6); return (u) => B(u, [0, .45, .1, .15]); } }) ]);
+// 127. Clic. Nada. Clic. Nada. Clic. Fuego.
+E(127, (d, a) => { const tf = R0(a, 'fuego'); return { ...NOC, A: [], c: [[0, 1.25, 1.7], [0, 1.2, 0], [0, 1.25, 1.45], [0, 1.2, 0]], look: { ...LK.noche, exposure: 1.0, bloom: .45 },
+  x: (c) => { const m = mechero(); m.scale.setScalar(2.4); m.position.set(0, 1.05, 0); c.add(m); const f = llama(.9); f.position.set(0, 1.25, .02); c.add(f); const T = [0, R0(a, 'clic', .5), R0(a, 'clic', 2.3)]; calida(c, [0, 1.3, .5], .6, 3);
+    const L = SEQX(c, a, [[['CLIC'], .02, 'w', [0, 1.55, 0], .45], [['NADA'], 'nada', 'r', [0, 1.55, 0], .45], [['CLIC'], T[1], 'w', [0, 1.55, 0], .45], [['NADA'], R0(a, 'nada', T[1] + .1), 'r', [0, 1.55, 0], .45], [['CLIC'], T[2], 'w', [0, 1.55, 0], .45], [['¡FUEGO!'], tf, 'y', [0, 1.55, 0], .6, 1]], [0, 0, 0]);
+    return (u, cam) => { f.tick(u, smooth(tf, tf + .15, u) + T.reduce((s0, t) => s0 + (u > t && u < t + .12 ? .3 : 0), 0)); L(u, cam); }; } }; });
+// 128. Una llamita pequeña. La protegéis con las manos. Le dais hojas secas… Ramitas. Palos. Y la hoguera crece.
+E(128, (d, a) => { const th = R0(a, 'hoguera'); return { ...NOC, A: [SA(YO, -.45, .5, { eyes: [[0, 'look']], pose: (k) => k.pose({ armL: [12, 8], armR: [60, 40], lean: -8 }) }), SA(ELLA, .45, .5, { eyes: [[0, 'look']], pose: (k) => k.pose({ armL: [60, 40], armR: [12, 8], lean: 8 }) })], c: [[0, 1.15, 3.7], [0, .9, .5], [0, 1.15, 3.3], [0, .9, .5]],
+  L: [[['UNA LLAMITA'], .05, 'y', [0, 1.62, .6], 1.2], [['HOJAS SECAS'], 'hojas', 'w', [0, 1.62, .6], 1.2], [['RAMITAS'], 'ramitas', 'w', [0, 1.62, .6], 1.0], [['PALOS'], 'palos', 'w', [0, 1.62, .6], .8], [['¡CRECE!'], th, 'r', [0, 1.62, .6], .9, 1]],
+  x: (c) => { conRefugio(c); const f = llama(.6); f.position.set(0, .05, .8); c.add(f); const F = fogata(); F.position.set(0, 0, .8); c.add(F); return (u) => { const k = smooth(th, th + 1.2, u); f.tick(u, .8 + smooth(0, th, u) * 1.5); f.visible = k < .9; F.visible = k > .05; F.scale.setScalar(.3 + k * .7); F.tick(u); }; } }; });
+// 129. Naranja. Caliente. Preciosa.
+E(129, (d, a) => ({ ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'happy']] }), SA(ELLA, .6, .5, { eyes: [[0, 'happy']] })], c: [[0, 1.2, 4.0], [0, .98, .5], [0, 1.2, 3.6], [0, .98, .5]], look: { ...LK.noche, bloom: .65 },
+  L: [[['NARANJA'], .05, 'y', [0, 1.66, .6], 1.0], [['CALIENTE'], 'caliente', 'r', [0, 1.66, .6], 1.0], [['PRECIOSA'], 'preciosa', 'p', [0, 1.66, .6], 1.1, 1]], x: (c) => { conRefugio(c); return FOGON(c, [0, 0, .9]); } }));
+// 130. "Tres horas frotando palos", dice ella. "Y lo arregla un mechero de un euro." "Yo he hecho humo. El humo es un paso."
+E(130, (d, a) => { const ty = R0(a, 'yo'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'flat'], [ty, 'happy']], talk: [[ty, d]] }), SA(ELLA, .6, .5, { eyes: [[0, 'happy']], talk: [[0, ty]] })], c: [[0, 1.2, 4.0], [0, .98, .5], [0, 1.2, 3.6], [0, .98, .5]],
+  H: [[['Tres horas frotando palos.'], .05, [.6, 1.62, .6], 1.3], [['Y lo arregla un mechero', 'de un euro.'], 'y', [.6, 1.62, .6], 1.3, ty - .1], [['Yo he hecho humo.'], ty, [-.6, 1.62, .6], 1.1], [['El humo es un paso.'], 'el', [-.6, 1.62, .6], 1.2]], x: (c) => { conRefugio(c); return FOGON(c, [0, 0, .9]); } }; });
+// 131. Os reís tanto que os duele la barriga.
+E(131, (d, a) => ({ ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'happy']], pose: risa }), SA(ELLA, .6, .5, { eyes: [[0, 'happy']], pose: (k, u) => risa(k, u + .4) })], c: [[0, 1.2, 4.0], [0, .98, .5], [0, 1.2, 3.5], [0, .98, .5]], look: { ...LK.noche, bloom: .6 }, x: (c) => { conRefugio(c); return FOGON(c, [0, 0, .9]); } }));
+
+// ---------- CAPÍTULO 8: NO SOIS LOS PRIMEROS ----------
+CAP(132, 8, 'NO SOIS LOS PRIMEROS', 'playa', { mode: 'noche' }, null, (c) => { conRefugio(c, -1.5, 0); const F = FOGON(c, [.8, 0, 1.5]); return (u) => F(u); });
+const JUNTOFUEGO = (eY = [[0, 'look']], eE = [[0, 'look']], o = {}) => ({ ...NOC, A: [SA(YO, -.6, .5, { eyes: eY, talk: o.ty }), SA(ELLA, .6, .5, { eyes: eE, talk: o.te, pose: o.pe })], c: [[0, 1.2, 4.0], [0, .98, .5], [0, 1.2, 3.6], [0, .98, .5]] });
+const XF = (c) => { conRefugio(c); return FOGON(c, [0, 0, .9]); };
+// 133. Sentados junto al fuego, ella pregunta: "¿Tú crees que alguien ha sobrevivido mucho tiempo en una isla así? Pero de verdad. No en las pelis."
+E(133, (d, a) => ({ ...JUNTOFUEGO([[0, 'look']], [[0, 'look']], { te: [[R0(a, 'tu'), d]] }), H: [[['¿Tú crees que alguien ha sobrevivido', 'mucho tiempo en una isla así?'], R0(a, 'tu') - .1, [.5, 1.62, .6], 1.7], [['Pero de verdad.', 'No en las pelis.'], 'pero', [.6, 1.62, .6], 1.1]], x: XF }));
+// 134. Y la respuesta es sí.
+E(134, (d, a) => ({ ...JUNTOFUEGO([[0, 'happy']]), L: [[['SÍ'], R0(a, 'si') - .1, 'y', [0, 1.62, .6], .6, 1]], x: XF }));
+// Tonga
+const SEIS = (o = {}) => [0, 1, 2, 3, 4, 5].map((i) => CHICO(i, { x: -1.5 + i * .6, z: (i % 2) * .4, eyes: [[0, o.eyes || 'look']], ...(o.f ? o.f(i) : {}) }));
+// 135. En 1965, seis chicos de Tonga, en el océano Pacífico, de entre trece y dieciocho años, se escaparon del internado en una barca.
+E(135, (d, a) => ({ amb: 'ata', ambo: { x: 60, z: -160 }, A: SEIS({ eyes: 'happy', f: (i) => ({ x: -.6 + (i % 3) * .55, z: -1.2 + Math.floor(i / 3) * 1.4, y: .4, s: .7 }) }), c: [[3.5, 2.2, 5.5], [0, .9, 0], [3.0, 2.0, 4.8], [0, .9, 0]],
+  L: [[['TONGA · PACÍFICO'], 'tonga', 'b', [0, 2.2, 0], 2.0], [['DE 13 A 18 AÑOS'], 'trece', 'w', [0, 2.2, 0], 1.8], [['SE ESCAPAN DEL INTERNADO'], 'escaparon', 'y', [0, 2.2, 0], 2.6, 1]], x: (c) => { const b = barca(); c.add(b); return (u) => { b.position.y = Math.sin(u * 1.4) * .08; b.rotation.z = Math.sin(u * 1.1) * .04; }; } }));
+// 136. Una tormenta les rompió la vela y el timón, y acabaron en una isla deshabitada llamada 'Ata.
+E(136, (d, a) => { const ti = R0(a, 'acabaron'); return { amb: 'ata', ambo: { x: 0, z: -70 }, A: SEIS({ eyes: 'wide', f: (i) => ({ x: -.6 + (i % 3) * .55, z: -1.2 + Math.floor(i / 3) * 1.4, y: .4, s: .7, pose: (k, u) => tiembla(k, u, 1.5) }) }), c: [[3.5, 2.2, 5.5], [0, .9, 0], [2.0, 2.4, 6.5], [0, 2, -20]],
+  lookFn: (u) => ({ exposure: lerp(.75, 1.0, smooth(ti, ti + 1, u)), vig: .65 }), L: [[['VELA ROTA'], 'vela', 'r', [0, 2.5, 0], 1.3], [['TIMÓN ROTO'], 'timon', 'r', [0, 2.5, 0], 1.4], [["ISLA 'ATA · DESHABITADA"], 'deshabitada', 'y', [0, 3.6, -16], 5.5, 1]],
+  x: (c) => { const b = barca(); b.vela.visible = false; c.add(b); lluviaI(c, 20, [], 3); return (u) => { b.position.y = Math.sin(u * 2.4) * .14; b.rotation.z = Math.sin(u * 2) * .09; b.position.z = -u * .2; }; } }; });
+// 137. Estuvieron allí quince meses. Quince.
+E(137, (d, a) => ({ amb: 'ata', ambo: { x: 0, z: -90 }, A: [], cam: [[0, 2, 8], [0, 8, -90], [0, 2.2, 7], [0, 8, -90]], blur: 2,
+  x: (c) => { const t = lab(c, ['15 MESES'], 3.2, [0, 2.6, 0], { bg: '#F2C14E', fg: '#2A2A34', size: 120 }); return (u, cam) => { pop(t, u, R0(a, 'quince') - .1, 1e9, cam); t.scale.multiplyScalar(1 + smooth(R0(a, 'quince', 1), R0(a, 'quince', 1) + .3, u) * .15); }; } }));
+// 138. Y no se pelearon a muerte, como en las novelas. Hicieron todo lo contrario.
+E(138, (d, a) => ({ amb: 'playa', ambo: { mode: 'dia', seed: 77 }, A: SEIS({ eyes: 'happy', f: (i) => ({ pose: (k) => k.pose({ armL: [70, 100], armR: [70, 100] }) }) }), c: [[0, 1.5, 5.6], [0, 1.0, .2], [0, 1.45, 5.1], [0, 1.0, .2]],
+  L: [[['✕ NO SE PELEARON'], .05, 'r', [0, 2.2, .2], 1.9], [['TODO LO CONTRARIO'], 'contrario', 'p', [0, 2.2, .2], 2.0, 1]] }));
+// 139. Se organizaron por turnos. Cultivaron un huerto. Guardaron agua de lluvia. Y mantuvieron un fuego encendido sin dejar que se apagara.
+E(139, (d, a) => { const tf = R0(a, 'fuego'); return { amb: 'playa', ambo: { mode: 'dia', seed: 77 }, A: SEIS({ f: (i) => ({ x: [-2.2, -1.5, -.2, .5, 1.6, 2.3][i], z: [.2, -.2, .3, -.3, .2, -.2][i], pose: (k, u) => (i < 2 ? k.pose({ armL: [60, 60], armR: [60 + Math.sin(u * 4 + i) * 20, 60] }) : k.pose()) }) }), c: [[0, 1.7, 6.6], [0, .9, 0], [0, 1.6, 6.0], [0, .9, 0]],
+  L: [[['TURNOS'], 'turnos', 'b', [0, 2.4, 0], 1.0], [['UN HUERTO'], 'huerto', 'y', [0, 2.4, 0], 1.2], [['AGUA DE LLUVIA'], 'lluvia', 'b', [0, 2.4, 0], 1.6], [['FUEGO SIEMPRE ENCENDIDO'], tf, 'r', [0, 2.4, 0], 2.5, 1]],
+  x: (c) => { huerto(c, -1.8, -1.6); const F = fogata(); F.position.set(1.95, 0, .8); c.add(F); for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.18, .15, .4, 14), std('#8A6A44')); b.position.set(-.1 + i * .4, .2, -1.2); c.add(b); } return (u) => F.tick(u); } }; });
+// 140. En septiembre de 1966, un capitán australiano, Peter Warner, pasó con su barco cerca de la isla.
+E(140, (d, a) => ({ amb: 'ata', ambo: { x: -25, z: -120 }, A: [H({ outfit: 'terno', hair: 'old', hairc: '#E8E2D8', glow: 0, x: 0, z: 2, y: 2.2, eyes: [[0, 'look']], pose: otea })], c: [[6, 3.6, 9], [0, 2.6, 0], [5, 3.4, 8], [0, 2.6, 0]],
+  L: [[['PETER WARNER'], 'peter', 'y', [0, 4.2, 0], 2.2], [['CAPITÁN AUSTRALIANO'], 'capitan', 'w', [0, 4.2, 0], 2.6]], x: (c) => { const p = pesquero(); c.add(p); return (u) => { p.position.set(0, Math.sin(u * 1.2) * .1, 0); p.rotation.z = Math.sin(u) * .02; }; } }));
+// 141. Vio manchas de hierba quemada en los acantilados. Y se acercó.
+E(141, (d, a) => ({ amb: 'ata', ambo: { x: 0, z: -80 }, A: [], cam: [[0, 4, 10], [0, 12, -60], [0, 6, -10], [0, 14, -60]], blur: 2,
+  L: [[['HIERBA QUEMADA'], 'quemada', 'r', [0, 10, -40], 6, 1]] }));
+// 142. Los encontró a los seis. Vivos. En casa ya los daban por muertos.
+E(142, (d, a) => ({ amb: 'playa', ambo: { mode: 'dia', seed: 77 }, A: SEIS({ eyes: 'happy', f: (i) => ({ pose: (k, u) => k.cheer(u, i) }) }), c: [[0, 1.5, 5.6], [0, 1.0, .2], [0, 1.45, 5.0], [0, 1.0, .2]],
+  L: [[['LOS SEIS'], .05, 'y', [0, 2.2, .2], 1.1], [['VIVOS'], 'vivos', 'p', [0, 2.2, .2], 1.0], [['LOS DABAN POR MUERTOS'], 'muertos', 'w', [0, 2.2, .2], 2.4, 1]] }));
+// 143. Ella se queda pensando. "O sea, que si nos ayudamos… salimos." "Eso parece."
+E(143, (d, a) => { const to = R0(a, 'o'), te = R0(a, 'eso'); return { ...JUNTOFUEGO([[0, 'look'], [te, 'happy']], [[0, 'look']], { te: [[to, te]], ty: [[te, d]] }), H: [[['O sea, que si nos ayudamos…'], to, [.6, 1.62, .6], 1.4, R0(a, 'salimos') - .1], [['…salimos.'], 'salimos', [.6, 1.62, .6], .7, te - .1], [['Eso parece.'], te, [-.6, 1.62, .6], .8]],
+  P: [[['…'], .05, [.6, 1.62, .6], .5]], x: XF }; });
+// 144. "Pues entonces, regla número uno de la isla", dice. "No nos peleamos más."
+E(144, (d, a) => ({ ...JUNTOFUEGO([[0, 'happy']], [[0, 'happy']], { te: [[0, d]], pe: (k) => k.pose({ armL: [12, 8], armR: [150, 30] }) }), L: [[['REGLA Nº 1'], 'regla', 'y', [-.6, 1.62, .6], 1.1]], H: [[['No nos peleamos más.'], 'no', [.6, 1.62, .6], 1.2]], x: XF }));
+// 145. "Pero lo del refugio tenías tú razón." "Ya lo sé."
+E(145, (d, a) => { const ty = R0(a, 'ya'); return { ...JUNTOFUEGO([[0, 'look']], [[0, 'happy']], { ty: [[0, ty]], te: [[ty, d]] }), H: [[['Pero lo del refugio', 'tenías tú razón.'], .05, [-.6, 1.62, .6], 1.2, ty - .1], [['Ya lo sé.'], ty, [.6, 1.62, .6], .7]], x: XF }; });
+
+// ---------- CAPÍTULO 9: LA NOCHE ----------
+CAP(146, 9, 'LA NOCHE', 'playa', { mode: 'noche' }, [[0, 1.6, 9.5], [0, 2.6, 3.4], [0, 1.6, 8.8], [0, 2.9, 3.4]], (c) => { viaLactea(c, .4); return null; });
+// 147. El fuego chisporrotea. Las estrellas salen todas de golpe. Nunca habías visto tantas.
+E(147, (d, a) => { const te = R0(a, 'estrellas'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'look'], [te, 'wide']] }), SA(ELLA, .6, .5, { eyes: [[0, 'look'], [te, 'wide']] })], cam: [[0, 1.2, 4.0], [0, .98, .5], [0, 1.0, 4.4], [0, 3.6, -8]],
+  L: [[['NUNCA HABÍAS VISTO TANTAS'], 'nunca', 'y', [0, 3.2, -6], 3.4, 1]], x: (c) => { viaLactea(c, .4); conRefugio(c); return FOGON(c, [0, 0, .9]); } }; });
+// 148. Ella está medio dormida, con la sudadera puesta. Y el cuaderno, otra vez, en las manos. Lo abre. Escribe algo. Lo cierra.
+E(148, (d, a) => { const tab = R0(a, 'abre'), tes = R0(a, 'escribe'), tc = R0(a, 'cierra'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'look']] }), SA(EIS, .6, .5, { eyes: [[0, 'small'], [tes, 'down'], [tc, 'small']], pose: (k, u) => (u > tes && u < tc ? escribeS(k, u) : k.pose({ armL: [50, 60], armR: [50, 60] })) })], c: [[.3, 1.2, 3.6], [.3, .98, .5], [.3, 1.2, 3.2], [.4, .98, .5]],
+  L: [[['CON LA SUDADERA'], 'sudadera', 'p', [.6, 1.4, .6], 1.3], [['EL CUADERNO'], 'cuaderno', 'w', [.6, 1.4, .6], 1.2, 1]], x: (c, A) => { conRefugio(c); const F = FOGON(c, [0, 0, .9]); const q = cuadernoS(); c.add(q); return (u) => { F(u); enMano(q, A[1], -.1, .05, .12); q.rotation.x = u > tab && u < tc ? -1.1 : 0; }; } }; });
+// 149. "Oye", dice sin mirarte. "En el barco… antes de la ola. Venías hacia mí. ¿Qué me ibas a decir?"
+E(149, (d, a) => { const tq = R0(a, 'que'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'look'], [tq, 'wide']] }), SA(EIS, .6, .5, { eyes: [[0, 'down'], [tq, 'look']], talk: [[0, d]] })], c: [[0, 1.2, 3.9], [0, .98, .5], [0, 1.2, 3.5], [0, .98, .5]],
+  H: [[['Oye.'], .05, [.6, 1.62, .6], .5], [['En el barco…', 'antes de la ola.'], 'en', [.6, 1.62, .6], 1.0], [['Venías hacia mí.'], 'venias', [.6, 1.62, .6], 1.0], [['¿Qué me ibas a decir?'], tq, [.6, 1.62, .6], 1.2]], x: XF }; });
+// 150. Se te para el corazón. Tres meses ensayando la frase. Tres meses.
+E(150, (d, a) => ({ ...NOC, A: [SA(YO, -.3, .5, { eyes: [[0, 'wide']] })], c: CUx(-.3, 1.05, 2.7),
+  L: [[['3 MESES'], 'tres', 'y', [-.3, 1.52, .3], .9], [['ENSAYANDO LA FRASE'], 'ensayando', 'w', [-.3, 1.52, .3], 1.5], [['3 MESES'], R0(a, 'tres', R0(a, 'ensayando') + .5), 'p', [-.3, 1.52, .3], .9, 1]],
+  x: (c, A) => { XF(c); const h = corazon(c, .25); return (u) => { const v = new THREE.Vector3(); A[0].torso.getWorldPosition(v); h.position.set(v.x, v.y + .05, v.z + .2); h.scale.setScalar(u < .8 ? latido(u, 150) : u < 2.2 ? 1 : latido(u, 150)); }; } }));
+// 151. Y ahora, en una isla, sin público, sin profesores, sin nadie… es el momento perfecto.
+E(151, (d, a) => ({ ...JUNTOFUEGO([[0, 'look']], [[0, 'look']]), A: [SA(YO, -.6, .5, { eyes: [[0, 'look']] }), SA(EIS, .6, .5, { eyes: [[0, 'look']] })], c: [[0, 1.0, 3.6], [0, .98, .5], [0, 1.15, 3.2], [0, .98, .5]], look: { ...LK.noche, bloom: .6 },
+  L: [[['SIN PÚBLICO'], 'publico', 'w', [0, 1.66, .6], 1.1], [['SIN PROFESORES'], 'profesores', 'w', [0, 1.66, .6], 1.4], [['SIN NADIE'], 'nadie', 'w', [0, 1.66, .6], 1.0], [['EL MOMENTO PERFECTO'], 'momento', 'p', [0, 1.66, .6], 1.8, 1]], x: XF }));
+// 152. Abres la boca.
+E(152, (d, a) => ({ ...NOC, A: [SA(YO, -.3, .5, { eyes: [[0, 'open']], pose: (k) => k.pose({ armL: [12, 8], armR: [50, 30] }) })], c: CUx(-.3, 1.05, 2.6), x: XF }));
+// 153. Y en ese mismo instante, tu móvil vibra. El móvil que estaba apagado. El móvil sin cobertura.
+E(153, (d, a) => { const tv = R0(a, 'vibra'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'open'], [tv, 'wide']] }), SA(EIS, .6, .5, { eyes: [[0, 'look'], [tv, 'wide']] })], c: [[0, 1.2, 3.9], [0, .98, .5], [0, 1.2, 3.5], [0, .98, .5]], shake: (u) => (u > tv && u < tv + 1 ? .02 : 0),
+  L: [[['BZZZ'], tv, 'r', [-.6, 1.62, .6], .7], [['ESTABA APAGADO'], 'apagado', 'w', [-.6, 1.62, .6], 1.3], [['SIN COBERTURA'], 'cobertura', 'w', [-.6, 1.62, .6], 1.3, 1]], x: XF }; });
+// 154. Lo sacas. La pantalla se enciende sola. Seis por ciento de batería. Y hay un mensaje nuevo. De un número que no conoces.
+E(154, (d, a) => { const te = R0(a, 'enciende'), tm = R0(a, 'mensaje'); return { ...NOC, A: [SA(YO, -.2, .5, { eyes: [[0, 'wide']], pose: (k) => k.pose({ armL: [12, 8], armR: [80, 70] }) })], c: CUx(.15, 1.1, 2.7),
+  x: (c, A) => { XF(c); const m0 = movilI([''], { bg: '#05060A', hora: '' }), m1 = movilI(['6 %'], { hora: '23:47' }), m2 = movilI(['NUEVO MENSAJE', '', 'NÚMERO', 'DESCONOCIDO'], { hora: '23:47' }); for (const m of [m0, m1, m2]) { m.scale.setScalar(.3); c.add(m); } const gl = glowMovil(c, A[0]); const L = SEQ(c, a, [[['6 %'], 'seis', 'r', [.15, 1.65, .3], .5], [['NÚMERO DESCONOCIDO'], 'numero', 'w', [.15, 1.65, .3], 1.4, 1]], [0, 0, 0]);
+    return (u, cam) => { m0.visible = u < te; m1.visible = u >= te && u < tm; m2.visible = u >= tm; for (const m of [m0, m1, m2]) enMano(m, A[0], -.05, .08, .15); if (u > te) gl(); L(u, cam); }; } }; });
+// 155. Dice solo cuatro palabras: "No estáis solos aquí."
+E(155, (d, a) => ({ ...NOC, A: [], c: [[0, 1.0, 1.75], [0, 1.0, 0], [0, 1.0, 1.45], [0, 1.0, 0]], look: { ...LK.noche, vig: .75 },
+  x: (c) => { const m = movilI(['DESCONOCIDO', '', 'No estáis', 'solos aquí.'], { hora: '23:47' }); m.scale.setScalar(.75); m.position.set(0, 1.0, 0); c.add(m); const l = new THREE.PointLight('#9FC0FF', 2, 2.5, 1.6); l.position.set(0, 1, .5); c.add(l); return (u) => { m.position.y = 1.0 + Math.sin(u * 2) * .01; }; } }));
+// 156. Ella se incorpora de golpe. Tú miras hacia la selva.
+E(156, (d, a) => { const tm = R0(a, 'miras'); return { ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'wide'], [tm, 'lookl']], pose: (k, u) => k.pose({ head: u > tm ? -12 : 0 }) }), EIS({ x: .6, z: .5, eyes: [[0, 'wide']], move: (u) => [.6, lerp(-.55, 0, smooth(0, .5, u)), .5], pose: (k) => k.pose({ armL: [30, 40], armR: [30, 40] }) })], c: [[0, 1.25, 3.9], [0, 1.0, .5], [0, 1.25, 3.5], [0, 1.0, .5]], x: XF }; });
+// 157. Y allí, entre las palmeras, muy lejos, se enciende una luz. Y se apaga.
+E(157, (d, a) => { const te = R0(a, 'enciende'), ta = R0(a, 'apaga'); return { ...NOC, A: [YO({ x: -.3, z: 2.2, eyes: [[0, 'wide']] }), EIS({ x: .3, z: 2.2, eyes: [[0, 'wide']] })], cam: [[0, 1.3, 5.8], [-4, 1.6, -3], [0, 1.3, 5.4], [-4, 1.6, -3]], look: { ...LK.noche, vig: .7 },
+  x: (c) => { const L0 = lucecita(c, [-4.4, 1.7, -3.2], .5); return (u) => L0(smooth(te, te + .3, u) * (1 - smooth(ta, ta + .15, u))); } }; });
+// 158. Fin del día uno.
+E(158, (d, a) => ({ ...NOC, A: [], cam: [[0, 2.2, 8], [0, 2.4, 2], [0, 2.3, 7.4], [0, 2.4, 2]], look: { ...LK.noche, vig: .8 },
+  x: (c) => { conRefugio(c, -1.4, -.5); const F = FOGON(c, [.6, 0, .4]); const t = lab(c, ['FIN DEL DÍA 1'], 3.0, [0, 2.4, 2], { bg: '#2A2A34', fg: '#F2C14E', size: 100 }); return (u, cam) => { F(u); pop(t, u, .05, 1e9, cam); }; } }));
+// 159. ¿Quién mandó ese mensaje? ¿Qué hay en el cuaderno? ¿Y qué le ibas a decir?
+E(159, (d, a) => ({ ...NOC, A: [SA(YO, -.6, .5, { eyes: [[0, 'wide']] }), SA(EIS, .6, .5, { eyes: [[0, 'wide']] })], c: [[0, 1.25, 4.1], [0, 1.0, .5], [0, 1.25, 3.7], [0, 1.0, .5]],
+  L: [[['¿QUIÉN MANDÓ EL MENSAJE?'], .05, 'r', [0, 1.7, .6], 2.2], [['¿QUÉ HAY EN EL CUADERNO?'], 'que', 'p', [0, 1.7, .6], 2.2], [['¿QUÉ LE IBAS A DECIR?'], R0(a, 'y'), 'y', [0, 1.7, .6], 2.0, 1]], x: XF }));
+// 160. Si quieres el día dos, escribe "DÍA 2" en los comentarios. Si llegamos a mil comentarios, lo subo esta misma semana.
+E(160, (d, a) => { const tm = R0(a, 'mil'); return { ...NOC, A: [YI({ x: -1.4, z: .5, eyes: [[0, 'happy']], pose: point }), EIS({ x: 1.4, z: .5, eyes: [[0, 'happy']] })], c: [[0, 1.4, 4.6], [0, 1.4, .5], [0, 1.4, 4.2], [0, 1.4, .5]],
+  x: (c) => { XF(c); const t1 = lab(c, ['ESCRIBE «DÍA 2»'], 2.2, [0, 2.0, .6], { bg: '#F2C14E', fg: '#2A2A34', size: 90 }); const t2 = lw(c, ['EN LOS COMENTARIOS'], 2.0, [0, 1.66, .6]); const t3 = lab(c, ['1.000 COMENTARIOS = ESTA SEMANA'], 2.6, [0, 1.05, .6], RED); return (u, cam) => { pop(t1, u, R0(a, 'escribe') - .1, 1e9, cam); pop(t2, u, R0(a, 'comentarios') - .2, 1e9, cam); pop(t3, u, tm - .2, 1e9, cam); }; } }; });
+// 161. Y si te ha gustado, suscríbete y dale a la campanita… Nos vemos en el día dos.
+Qt(S[161], FIM, (d, a) => sc({ ...NOC, A: [YI({ x: -.5, eyes: [[0, 'happy']], pose: (k, u) => (u > R0(a, 'suscribete') ? wave(k, u) : k.pose()) }), EIS({ x: .5, eyes: [[0, 'happy']], pose: (k, u) => (u > R0(a, 'suscribete') + .3 ? wave(k, u + 1) : k.pose()) })], c: CM.M,
+  x: (c) => { XF(c); const sb = suscribe(1.3); c.add(sb); sb.position.set(0, 2.2, .3); const nv = lab(c, ['NOS VEMOS EN EL DÍA 2'], 2.2, [0, 2.2, .2], { bg: '#F2C14E', fg: '#2A2A34' }); const ht = corazon(c, .3); return (u, cam) => { pop(sb, u, R0(a, 'suscribete') - .1, R0(a, 'nos') - .2, cam); pop(nv, u, R0(a, 'nos') - .1, 1e9, cam); ht.position.set(0, 1.75, .1); pop(ht, u, R0(a, 'gustado'), 1e9, cam); ht.scale.multiplyScalar(latido(u, 90)); }; } }, a, d));
