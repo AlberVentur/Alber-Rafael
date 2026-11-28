@@ -13,6 +13,7 @@
   .oculto { display:none !important; }
   #inicio { min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px max(16px, env(safe-area-inset-left)); }
   .card { background:var(--card); border-radius:18px; padding:24px; width:100%; max-width:420px; box-shadow:0 10px 30px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:10px; }
+  .logo { width:64px; height:64px; margin:0 auto 4px; border-radius:20px; display:grid; place-items:center; font-size:32px; background:linear-gradient(135deg, var(--mio), var(--acc)); }
   h1 { margin:0 0 6px; font-size:24px; text-align:center; }
   p.sub { margin:0 0 8px; color:var(--muted); text-align:center; font-size:14px; }
   input, button { width:100%; padding:13px 14px; border-radius:12px; font-size:16px; font-family:inherit; }
@@ -47,9 +48,11 @@
 
 <div id="inicio">
   <div class="card">
-    <h1>💬 Chat por código</h1>
-    <p class="sub">Crea un código, compártelo y chatea con esa persona.</p>
+    <div class="logo" aria-hidden="true">💬</div>
+    <h1 id="titulo">Chat por código</h1>
+    <p class="sub" id="subtitulo">Crea un chat, comparte el enlace y conversa en tiempo real.</p>
     <input id="nombre" placeholder="Tu nombre" maxlength="30" autocomplete="name">
+    <button id="btnInvitado" class="oculto">Entrar al chat</button>
     <button id="btnGenerar">Generar código</button>
     <button id="btnAgregar" class="sec">Agregar código</button>
     <div id="zonaCodigo" class="oculto" style="display:flex;flex-direction:column;gap:10px">
@@ -66,7 +69,7 @@
     <button id="btnSalir" class="sec" aria-label="Volver">←</button>
     <span class="cod" id="codigoSala"></span>
     <span class="esp"></span>
-    <button id="btnCopiar" class="sec">Copiar código</button>
+    <button id="btnCopiar">Compartir</button>
     <div id="estado">Conectando…</div>
   </header>
   <div id="mensajes"></div>
@@ -197,12 +200,13 @@
   }
 
   function abrir(c, esNuevo) {
+    try { history.replaceState(null, "", "#" + c.replace("-", "")); } catch {}
     codigo = c; vistos = new Set(); historial = leer("hist-" + c, []);
     historial.forEach(m => vistos.add(m.c));
     $("inicio").classList.add("oculto"); $("chat").classList.remove("oculto");
     $("codigoSala").textContent = c; $("mensajes").textContent = ""; $("error").textContent = "";
     $("estado").textContent = "Conectando…";
-    if (esNuevo) sistema("Tu código es " + c + ". Envíaselo a la otra persona para que entre con «Agregar código».");
+    if (esNuevo) sistema("Chat creado. Toca «Compartir» y envíale el enlace a la otra persona: con solo abrirlo entra a este chat.");
     historial.forEach(pintar);
     recordar(c);
     ultimaConexion = 0; conectar();
@@ -221,19 +225,25 @@
     abrir(c, false);
   };
   $("codigoInput").onkeydown = (e) => { if (e.key === "Enter") $("btnEntrar").click(); };
-  $("nombre").onkeydown = (e) => { if (e.key === "Enter") $("btnGenerar").click(); };
 
   $("btnSalir").onclick = () => {
     if (fuente) fuente.close(); fuente = null; codigo = null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+    modoInicio(null);
     $("chat").classList.add("oculto"); $("inicio").classList.remove("oculto"); pintarRecientes();
   };
 
   $("btnCopiar").onclick = async () => {
     const b = $("btnCopiar");
-    const texto = "Entra a " + location.href.split("#")[0] + " y usa el código " + codigo + " para chatear conmigo.";
-    try { await navigator.clipboard.writeText(texto); b.textContent = "¡Copiado!"; }
-    catch { const r = document.createRange(); r.selectNodeContents($("codigoSala")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Cópialo a mano"; }
-    setTimeout(() => b.textContent = "Copiar código", 1800);
+    const enlace = location.href.split("#")[0] + "#" + codigo.replace("-", "");
+    const texto = "Chatea conmigo aquí: " + enlace;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Chat por código", text: "Chatea conmigo aquí:", url: enlace }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(texto); b.textContent = "¡Enlace copiado!"; }
+    catch { sistema("Copia y envía este enlace: " + enlace); b.textContent = "Enlace abajo"; }
+    setTimeout(() => b.textContent = "Compartir", 1800);
   };
 
   $("formMsg").onsubmit = async (e) => {
@@ -252,7 +262,25 @@
     }
   };
 
-  pintarRecientes();
+  // Si se abre con un enlace de invitación (…#ABCD1234) entra directo a ese chat.
+  let invitacion = null;
+  function modoInicio(c) {
+    invitacion = c;
+    $("btnInvitado").classList.toggle("oculto", !c);
+    $("btnGenerar").classList.toggle("oculto", !!c);
+    $("btnAgregar").classList.toggle("oculto", !!c);
+    $("zonaCodigo").classList.add("oculto");
+    $("titulo").textContent = c ? "Te invitaron a un chat" : "Chat por código";
+    $("subtitulo").textContent = c ? "Escribe tu nombre para entrar." : "Crea un chat, comparte el enlace y conversa en tiempo real.";
+    pintarRecientes();
+  }
+  $("btnInvitado").onclick = () => { if (miNombre()) abrir(invitacion, false); };
+  $("nombre").onkeydown = (e) => { if (e.key === "Enter") (invitacion ? $("btnInvitado") : $("btnGenerar")).click(); };
+
+  const desdeEnlace = normalizar(decodeURIComponent(location.hash.slice(1)));
+  modoInicio(desdeEnlace);
+  if (desdeEnlace && leer("nombre", "")) abrir(desdeEnlace, false);
+  else if (desdeEnlace) $("nombre").focus();
 })();
 </script>
 </body>
