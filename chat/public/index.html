@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat por código</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --txt:#e2e8f0; --muted:#94a3b8; --acc:#22c55e; --mio:#2563eb; --otro:#334155; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); height:100dvh; display:flex; justify-content:center; align-items:center; }
+  .card { background:var(--card); border-radius:16px; padding:24px; width:min(420px, 100% - 32px); box-shadow:0 10px 30px #0006; }
+  h1 { margin:0 0 16px; font-size:22px; text-align:center; }
+  input, button { width:100%; padding:12px; border-radius:10px; border:none; font-size:16px; margin-top:10px; }
+  input { background:#0f172a; color:var(--txt); border:1px solid #334155; }
+  button { background:var(--acc); color:#052e16; font-weight:700; cursor:pointer; }
+  button.sec { background:#475569; color:var(--txt); }
+  .error { color:#f87171; min-height:20px; margin-top:8px; text-align:center; }
+  .oculto { display:none !important; }
+  #chat { width:min(700px, 100%); height:100dvh; display:flex; flex-direction:column; background:var(--card); }
+  header { padding:12px 16px; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .codigo { font-family:monospace; font-size:20px; letter-spacing:3px; background:#0f172a; padding:4px 10px; border-radius:8px; }
+  header button { width:auto; margin:0; padding:6px 12px; font-size:14px; }
+  #estado { color:var(--muted); font-size:13px; width:100%; }
+  #mensajes { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:75%; padding:8px 12px; border-radius:14px; word-wrap:break-word; white-space:pre-wrap; }
+  .msg small { display:block; font-size:11px; color:#cbd5e1; opacity:.8; }
+  .mio { align-self:flex-end; background:var(--mio); }
+  .otro { align-self:flex-start; background:var(--otro); }
+  .sis { align-self:center; color:var(--muted); font-size:13px; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid #334155; }
+  form input, form button { margin:0; }
+  form button { width:auto; padding:12px 18px; }
+</style>
+</head>
+<body>
+
+<!-- Pantalla 1: nombre + elegir -->
+<div class="card" id="inicio">
+  <h1>💬 Chat por código</h1>
+  <input id="nombre" placeholder="Tu nombre" maxlength="30">
+  <button id="btnGenerar">Generar código</button>
+  <button id="btnAgregar" class="sec">Agregar código</button>
+  <div id="zonaCodigo" class="oculto">
+    <input id="codigoInput" placeholder="Escribe el código (ej: AB3K9Z)" maxlength="6" style="text-transform:uppercase">
+    <button id="btnEntrar">Entrar al chat</button>
+  </div>
+  <div class="error" id="error"></div>
+</div>
+
+<!-- Pantalla 2: chat -->
+<div id="chat" class="oculto">
+  <header>
+    <div>Código: <span class="codigo" id="codigoSala"></span></div>
+    <button id="btnCopiar" class="sec">Copiar código</button>
+    <div id="estado"></div>
+  </header>
+  <div id="mensajes"></div>
+  <form id="formMsg">
+    <input id="texto" placeholder="Escribe un mensaje..." autocomplete="off">
+    <button>Enviar</button>
+  </form>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const $ = (id) => document.getElementById(id);
+  let miNombre = "";
+  let timerEscribiendo;
+
+  try { $("nombre").value = localStorage.getItem("nombre") || ""; } catch {}
+
+  function pedirNombre() {
+    miNombre = $("nombre").value.trim();
+    if (!miNombre) { $("error").textContent = "Primero escribe tu nombre."; return false; }
+    try { localStorage.setItem("nombre", miNombre); } catch {}
+    return true;
+  }
+
+  function abrirChat(res) {
+    if (!res.ok) { $("error").textContent = res.error; return; }
+    $("inicio").classList.add("oculto");
+    $("chat").classList.remove("oculto");
+    $("codigoSala").textContent = res.codigo;
+    res.historial.forEach(pintarMensaje);
+    $("texto").focus();
+  }
+
+  $("btnGenerar").onclick = () => {
+    if (!pedirNombre()) return;
+    socket.emit("generar", { nombre: miNombre }, (res) => {
+      abrirChat(res);
+      sistema(`Comparte este código con la otra persona: ${res.codigo}`);
+    });
+  };
+
+  $("btnAgregar").onclick = () => {
+    $("zonaCodigo").classList.remove("oculto");
+    $("codigoInput").focus();
+  };
+
+  $("btnEntrar").onclick = () => {
+    if (!pedirNombre()) return;
+    socket.emit("unirse", { nombre: miNombre, codigo: $("codigoInput").value }, abrirChat);
+  };
+  $("codigoInput").onkeydown = (e) => { if (e.key === "Enter") $("btnEntrar").click(); };
+
+  $("btnCopiar").onclick = async () => {
+    try { await navigator.clipboard.writeText($("codigoSala").textContent); $("btnCopiar").textContent = "¡Copiado!"; }
+    catch { $("btnCopiar").textContent = "Cópialo a mano"; }
+    setTimeout(() => $("btnCopiar").textContent = "Copiar código", 1500);
+  };
+
+  $("formMsg").onsubmit = (e) => {
+    e.preventDefault();
+    const t = $("texto").value.trim();
+    if (!t) return;
+    socket.emit("mensaje", t);
+    $("texto").value = "";
+  };
+  $("texto").oninput = () => socket.emit("escribiendo");
+
+  function pintarMensaje(m) {
+    const div = document.createElement("div");
+    const mio = m.id === socket.id;
+    div.className = "msg " + (mio ? "mio" : "otro");
+    const small = document.createElement("small");
+    small.textContent = (mio ? "Tú" : m.de) + " · " + new Date(m.hora).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    div.append(small, document.createTextNode(m.texto)); // textContent: evita inyección de HTML
+    $("mensajes").append(div);
+    $("mensajes").scrollTop = $("mensajes").scrollHeight;
+  }
+
+  function sistema(t) {
+    const div = document.createElement("div");
+    div.className = "sis";
+    div.textContent = t;
+    $("mensajes").append(div);
+    $("mensajes").scrollTop = $("mensajes").scrollHeight;
+  }
+
+  socket.on("mensaje", pintarMensaje);
+  socket.on("sistema", sistema);
+  socket.on("miembros", (lista) => {
+    $("estado").textContent = lista.length < 2 ? "Esperando a que la otra persona entre con el código..." : "Conectados: " + lista.join(" y ");
+  });
+  socket.on("escribiendo", (quien) => {
+    const base = $("estado").textContent.replace(/ · .* está escribiendo\.\.\.$/, "");
+    $("estado").textContent = `${base} · ${quien} está escribiendo...`;
+    clearTimeout(timerEscribiendo);
+    timerEscribiendo = setTimeout(() => $("estado").textContent = base, 1500);
+  });
+  socket.on("disconnect", () => sistema("Se perdió la conexión con el servidor."));
+</script>
+</body>
+</html>
