@@ -12,3 +12,7 @@ VintageDossier-Pack/02-videos/*/vo/*.wav
 VintageDossier-Pack/02-videos/*/vo/*.mp3
 VintageDossier-Pack/02-videos/*/qa/
 VintageDossier-Pack/02-videos/*/in/*.MOV
+VintageDossier-Pack/00-setup/engine/public/claude-viral/
+VintageDossier-Pack/02-videos/claude-viral/vo/*.wav
+VintageDossier-Pack/02-videos/claude-viral/qa/
+VintageDossier-Pack/02-videos/*/in/*.mp3

@@ -1,0 +1,638 @@
+[
+ {
+  "word": "Sabías",
+  "start": 0.0,
+  "end": 0.5,
+  "sent": 0
+ },
+ {
+  "word": "que",
+  "start": 0.5,
+  "end": 0.62,
+  "sent": 0
+ },
+ {
+  "word": "puedes",
+  "start": 0.62,
+  "end": 0.95,
+  "sent": 0
+ },
+ {
+  "word": "hacer",
+  "start": 0.95,
+  "end": 1.2,
+  "sent": 0
+ },
+ {
+  "word": "un",
+  "start": 1.2,
+  "end": 1.3,
+  "sent": 0
+ },
+ {
+  "word": "video",
+  "start": 1.3,
+  "end": 1.64,
+  "sent": 0
+ },
+ {
+  "word": "viral",
+  "start": 1.64,
+  "end": 2.02,
+  "sent": 0
+ },
+ {
+  "word": "sin",
+  "start": 2.02,
+  "end": 2.27,
+  "sent": 0
+ },
+ {
+  "word": "saber",
+  "start": 2.27,
+  "end": 2.59,
+  "sent": 0
+ },
+ {
+  "word": "editar",
+  "start": 2.59,
+  "end": 3.1,
+  "sent": 0
+ },
+ {
+  "word": "Yo",
+  "start": 3.59,
+  "end": 3.71,
+  "sent": 1
+ },
+ {
+  "word": "lo",
+  "start": 3.71,
+  "end": 3.87,
+  "sent": 1
+ },
+ {
+  "word": "hice",
+  "start": 3.87,
+  "end": 4.08,
+  "sent": 1
+ },
+ {
+  "word": "con",
+  "start": 4.08,
+  "end": 4.26,
+  "sent": 1
+ },
+ {
+  "word": "Claude",
+  "start": 4.26,
+  "end": 4.58,
+  "sent": 1
+ },
+ {
+  "word": "Te",
+  "start": 4.899,
+  "end": 4.969,
+  "sent": 2
+ },
+ {
+  "word": "enseño",
+  "start": 4.969,
+  "end": 5.349,
+  "sent": 2
+ },
+ {
+  "word": "cómo",
+  "start": 5.349,
+  "end": 5.659,
+  "sent": 2
+ },
+ {
+  "word": "Paso",
+  "start": 6.139,
+  "end": 6.429,
+  "sent": 3
+ },
+ {
+  "word": "uno",
+  "start": 6.429,
+  "end": 6.739,
+  "sent": 3
+ },
+ {
+  "word": "pídele",
+  "start": 7.074,
+  "end": 7.444,
+  "sent": 4
+ },
+ {
+  "word": "diez",
+  "start": 7.444,
+  "end": 7.814,
+  "sent": 4
+ },
+ {
+  "word": "ideas",
+  "start": 7.814,
+  "end": 8.184,
+  "sent": 4
+ },
+ {
+  "word": "de",
+  "start": 8.184,
+  "end": 8.294,
+  "sent": 4
+ },
+ {
+  "word": "temas",
+  "start": 8.294,
+  "end": 8.634,
+  "sent": 4
+ },
+ {
+  "word": "con",
+  "start": 8.634,
+  "end": 8.804,
+  "sent": 4
+ },
+ {
+  "word": "gancho",
+  "start": 8.804,
+  "end": 9.214,
+  "sent": 4
+ },
+ {
+  "word": "Tú",
+  "start": 9.478,
+  "end": 9.698,
+  "sent": 5
+ },
+ {
+  "word": "eliges",
+  "start": 9.698,
+  "end": 10.098,
+  "sent": 5
+ },
+ {
+  "word": "una",
+  "start": 10.098,
+  "end": 10.368,
+  "sent": 5
+ },
+ {
+  "word": "Paso",
+  "start": 10.768,
+  "end": 11.068,
+  "sent": 6
+ },
+ {
+  "word": "dos",
+  "start": 11.068,
+  "end": 11.438,
+  "sent": 6
+ },
+ {
+  "word": "Claude",
+  "start": 11.757,
+  "end": 12.017,
+  "sent": 7
+ },
+ {
+  "word": "investiga",
+  "start": 12.017,
+  "end": 12.787,
+  "sent": 7
+ },
+ {
+  "word": "busca",
+  "start": 12.787,
+  "end": 13.217,
+  "sent": 7
+ },
+ {
+  "word": "fuentes",
+  "start": 13.217,
+  "end": 13.787,
+  "sent": 7
+ },
+ {
+  "word": "y",
+  "start": 13.787,
+  "end": 13.957,
+  "sent": 7
+ },
+ {
+  "word": "te",
+  "start": 13.957,
+  "end": 14.037,
+  "sent": 7
+ },
+ {
+  "word": "escribe",
+  "start": 14.037,
+  "end": 14.447,
+  "sent": 7
+ },
+ {
+  "word": "el",
+  "start": 14.447,
+  "end": 14.537,
+  "sent": 7
+ },
+ {
+  "word": "guion",
+  "start": 14.537,
+  "end": 14.907,
+  "sent": 7
+ },
+ {
+  "word": "con",
+  "start": 15.037,
+  "end": 15.197,
+  "sent": 7
+ },
+ {
+  "word": "un",
+  "start": 15.197,
+  "end": 15.347,
+  "sent": 7
+ },
+ {
+  "word": "gancho",
+  "start": 15.347,
+  "end": 15.657,
+  "sent": 7
+ },
+ {
+  "word": "en",
+  "start": 15.657,
+  "end": 15.717,
+  "sent": 7
+ },
+ {
+  "word": "los",
+  "start": 15.717,
+  "end": 15.937,
+  "sent": 7
+ },
+ {
+  "word": "primeros",
+  "start": 15.937,
+  "end": 16.477,
+  "sent": 7
+ },
+ {
+  "word": "tres",
+  "start": 16.477,
+  "end": 16.737,
+  "sent": 7
+ },
+ {
+  "word": "segundos",
+  "start": 16.737,
+  "end": 17.397,
+  "sent": 7
+ },
+ {
+  "word": "Paso",
+  "start": 17.794,
+  "end": 18.134,
+  "sent": 8
+ },
+ {
+  "word": "tres",
+  "start": 18.134,
+  "end": 18.554,
+  "sent": 8
+ },
+ {
+  "word": "te",
+  "start": 18.774,
+  "end": 18.894,
+  "sent": 9
+ },
+ {
+  "word": "dice",
+  "start": 18.894,
+  "end": 19.204,
+  "sent": 9
+ },
+ {
+  "word": "qué",
+  "start": 19.204,
+  "end": 19.424,
+  "sent": 9
+ },
+ {
+  "word": "imágenes",
+  "start": 19.424,
+  "end": 19.934,
+  "sent": 9
+ },
+ {
+  "word": "buscar",
+  "start": 19.934,
+  "end": 20.434,
+  "sent": 9
+ },
+ {
+  "word": "y",
+  "start": 20.434,
+  "end": 20.604,
+  "sent": 9
+ },
+ {
+  "word": "te",
+  "start": 20.604,
+  "end": 20.714,
+  "sent": 9
+ },
+ {
+  "word": "da",
+  "start": 20.714,
+  "end": 20.834,
+  "sent": 9
+ },
+ {
+  "word": "los",
+  "start": 20.834,
+  "end": 21.024,
+  "sent": 9
+ },
+ {
+  "word": "prompts",
+  "start": 21.024,
+  "end": 21.414,
+  "sent": 9
+ },
+ {
+  "word": "para",
+  "start": 21.414,
+  "end": 21.604,
+  "sent": 9
+ },
+ {
+  "word": "crearlas",
+  "start": 21.604,
+  "end": 22.184,
+  "sent": 9
+ },
+ {
+  "word": "con",
+  "start": 22.184,
+  "end": 22.314,
+  "sent": 9
+ },
+ {
+  "word": "inteligencia",
+  "start": 22.314,
+  "end": 22.954,
+  "sent": 9
+ },
+ {
+  "word": "artificial",
+  "start": 22.954,
+  "end": 23.624,
+  "sent": 9
+ },
+ {
+  "word": "Paso",
+  "start": 23.995,
+  "end": 24.275,
+  "sent": 10
+ },
+ {
+  "word": "cuatro",
+  "start": 24.275,
+  "end": 24.645,
+  "sent": 10
+ },
+ {
+  "word": "grabas",
+  "start": 24.96,
+  "end": 25.32,
+  "sent": 11
+ },
+ {
+  "word": "tu",
+  "start": 25.32,
+  "end": 25.44,
+  "sent": 11
+ },
+ {
+  "word": "voz",
+  "start": 25.44,
+  "end": 25.86,
+  "sent": 11
+ },
+ {
+  "word": "y",
+  "start": 25.86,
+  "end": 25.98,
+  "sent": 11
+ },
+ {
+  "word": "se",
+  "start": 25.98,
+  "end": 26.1,
+  "sent": 11
+ },
+ {
+  "word": "la",
+  "start": 26.1,
+  "end": 26.2,
+  "sent": 11
+ },
+ {
+  "word": "mandas",
+  "start": 26.2,
+  "end": 26.7,
+  "sent": 11
+ },
+ {
+  "word": "Y",
+  "start": 26.946,
+  "end": 27.076,
+  "sent": 12
+ },
+ {
+  "word": "paso",
+  "start": 27.076,
+  "end": 27.366,
+  "sent": 12
+ },
+ {
+  "word": "cinco",
+  "start": 27.366,
+  "end": 27.806,
+  "sent": 12
+ },
+ {
+  "word": "Claude",
+  "start": 28.046,
+  "end": 28.416,
+  "sent": 13
+ },
+ {
+  "word": "monta",
+  "start": 28.416,
+  "end": 29.006,
+  "sent": 13
+ },
+ {
+  "word": "todo",
+  "start": 29.006,
+  "end": 29.506,
+  "sent": 13
+ },
+ {
+  "word": "Mapas",
+  "start": 29.618,
+  "end": 30.288,
+  "sent": 14
+ },
+ {
+  "word": "animaciones",
+  "start": 30.288,
+  "end": 31.208,
+  "sent": 14
+ },
+ {
+  "word": "efectos",
+  "start": 31.208,
+  "end": 31.658,
+  "sent": 14
+ },
+ {
+  "word": "de",
+  "start": 31.658,
+  "end": 31.768,
+  "sent": 14
+ },
+ {
+  "word": "sonido",
+  "start": 31.768,
+  "end": 32.308,
+  "sent": 14
+ },
+ {
+  "word": "sincronizado",
+  "start": 32.448,
+  "end": 33.258,
+  "sent": 14
+ },
+ {
+  "word": "palabra",
+  "start": 33.258,
+  "end": 33.778,
+  "sent": 14
+ },
+ {
+  "word": "por",
+  "start": 33.778,
+  "end": 33.958,
+  "sent": 14
+ },
+ {
+  "word": "palabra",
+  "start": 33.958,
+  "end": 34.358,
+  "sent": 14
+ },
+ {
+  "word": "con",
+  "start": 34.358,
+  "end": 34.548,
+  "sent": 14
+ },
+ {
+  "word": "tu",
+  "start": 34.548,
+  "end": 34.668,
+  "sent": 14
+ },
+ {
+  "word": "voz",
+  "start": 34.668,
+  "end": 35.008,
+  "sent": 14
+ },
+ {
+  "word": "Si",
+  "start": 35.402,
+  "end": 35.552,
+  "sent": 15
+ },
+ {
+  "word": "quieres",
+  "start": 35.552,
+  "end": 35.832,
+  "sent": 15
+ },
+ {
+  "word": "aprender",
+  "start": 35.832,
+  "end": 36.232,
+  "sent": 15
+ },
+ {
+  "word": "a",
+  "start": 36.232,
+  "end": 36.282,
+  "sent": 15
+ },
+ {
+  "word": "hacer",
+  "start": 36.282,
+  "end": 36.512,
+  "sent": 15
+ },
+ {
+  "word": "estos",
+  "start": 36.512,
+  "end": 36.802,
+  "sent": 15
+ },
+ {
+  "word": "videos",
+  "start": 36.802,
+  "end": 37.172,
+  "sent": 15
+ },
+ {
+  "word": "gratis",
+  "start": 37.172,
+  "end": 37.642,
+  "sent": 15
+ },
+ {
+  "word": "suscríbete",
+  "start": 37.762,
+  "end": 38.522,
+  "sent": 15
+ },
+ {
+  "word": "comenta",
+  "start": 38.632,
+  "end": 39.232,
+  "sent": 15
+ },
+ {
+  "word": "y",
+  "start": 39.332,
+  "end": 39.452,
+  "sent": 15
+ },
+ {
+  "word": "te",
+  "start": 39.452,
+  "end": 39.532,
+  "sent": 15
+ },
+ {
+  "word": "enseño",
+  "start": 39.532,
+  "end": 40.042,
+  "sent": 15
+ }
+]
