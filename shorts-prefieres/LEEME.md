@@ -17,3 +17,5 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - `prefieres_5_mundo_raro.mp4`: gigante/hormiga · castillo/nave espacial · gusanos en el desayuno (1 %)/suscribirte (99 %)
 - `prefieres_6_fama_escuela.mp4`: futbolista/cantante · sin tareas/vacaciones x2 · oler a pescado una semana (1 %)/suscribirte (99 %)
 - `prefieres_7_mascotas_comida.mp4`: pingüino/mono · solo dulces/solo hamburguesas · agua helada todo un año (1 %)/suscribirte (99 %)
+- `prefieres_8_magia_casas.mp4`: varita mágica/alfombra voladora · casa en el árbol/casa bajo el agua · helado de cebolla (1 %)/suscribirte (99 %)
+- `prefieres_9_dia_noche.mp4`: siempre de día/siempre de noche · tobogán gigante/piscina en tu cuarto · bañera de espaguetis fríos (1 %)/suscribirte (99 %)

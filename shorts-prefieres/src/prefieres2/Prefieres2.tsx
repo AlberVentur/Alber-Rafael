@@ -9,6 +9,8 @@ import { VOZ_D } from "./voz_D";
 import { VOZ_E } from "./voz_E";
 import { VOZ_F } from "./voz_F";
 import { VOZ_G } from "./voz_G";
+import { VOZ_H } from "./voz_H";
+import { VOZ_I } from "./voz_I";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -40,8 +42,16 @@ const VIDEOS = {
     { a: "pinguino", ta: "UN PINGÜINO DE MASCOTA", b: "mono", tb: "UN MONO DE MASCOTA", pct: [62, 38] },
     { a: "dulces", ta: "COMER SOLO DULCES", b: "hamburguesas", tb: "COMER SOLO HAMBURGUESAS", pct: [46, 54] },
     { a: "aguahelada", ta: "BAÑARTE CON AGUA HELADA TODO UN AÑO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  H: { voz: VOZ_H, rondas: [
+    { a: "varita", ta: "TENER UNA VARITA MÁGICA", b: "alfombra", tb: "TENER UNA ALFOMBRA VOLADORA", pct: [57, 43] },
+    { a: "casaarbol", ta: "VIVIR EN UNA CASA EN EL ÁRBOL", b: "casaagua", tb: "VIVIR EN UNA CASA BAJO EL AGUA", pct: [48, 52] },
+    { a: "cebolla", ta: "COMER UN HELADO DE CEBOLLA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  I: { voz: VOZ_I, rondas: [
+    { a: "dia", ta: "QUE SIEMPRE SEA DE DÍA", b: "noche", tb: "QUE SIEMPRE SEA DE NOCHE", pct: [61, 39] },
+    { a: "tobogan", ta: "UN TOBOGÁN GIGANTE EN CASA", b: "piscinacuarto", tb: "UNA PISCINA EN TU CUARTO", pct: [53, 47] },
+    { a: "espaguetis", ta: "DORMIR EN UNA BAÑERA DE ESPAGUETIS FRÍOS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
