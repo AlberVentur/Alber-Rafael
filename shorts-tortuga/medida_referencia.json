@@ -1,0 +1,56 @@
+{
+ "general": {
+  "cuadros": 563,
+  "segundos": 18.77,
+  "cortes": 11,
+  "pct_cuadros_camara_moviendose": 95.7,
+  "pct_cuadros_con_zoom": 90.4,
+  "brillo_medio": 0.495,
+  "contraste_medio": 0.257,
+  "saturacion_media": 0.657,
+  "movimientos": 3,
+  "duracion_mediana_movimiento_cuadros": 69
+ },
+ "cortes_en_cuadro": [
+  75,
+  124,
+  154,
+  192,
+  227,
+  306,
+  351,
+  422,
+  506,
+  538,
+  561
+ ],
+ "movimientos": [
+  {
+   "inicio": 2,
+   "fin": 70,
+   "cuadros": 69,
+   "tipo": "alejamiento",
+   "px_por_cuadro_max": 40.75,
+   "zoom_total_pct": -120.9,
+   "pico_en": "54% del tramo"
+  },
+  {
+   "inicio": 76,
+   "fin": 535,
+   "cuadros": 460,
+   "tipo": "acercamiento",
+   "px_por_cuadro_max": 288.91,
+   "zoom_total_pct": 398.27,
+   "pico_en": "82% del tramo"
+  },
+  {
+   "inicio": 539,
+   "fin": 562,
+   "cuadros": 24,
+   "tipo": "alejamiento",
+   "px_por_cuadro_max": 172.61,
+   "zoom_total_pct": -19.82,
+   "pico_en": "91% del tramo"
+  }
+ ]
+}
