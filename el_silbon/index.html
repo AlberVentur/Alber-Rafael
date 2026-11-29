@@ -165,30 +165,90 @@ for (let i = 0; i < 26; i++) {
 }
 
 // ---------- BOY ----------
-const skin = M(0x8a5a3c), shirt = M(0xe8e6ee), shorts = M(0xb8a888), hatMat = M(0xb39a62), hairMat = M(0x16110e);
+function canvasTex(w, h, draw, rep = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t; }
+const strawTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#c9a862'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 16) { const o = (y / 8) % 2 ? 8 : 0;
+    g.fillStyle = 'rgba(255,232,160,0.35)'; g.fillRect(x + o, y, 9, 5); g.fillStyle = 'rgba(110,80,35,0.35)'; g.fillRect(x + o, y + 5, 9, 3); }
+  for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '90,62,25' : '240,215,150'},0.35)`; g.lineWidth = 1; g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + rr(-14, 14), y + rr(-2, 2)); g.stroke(); }
+}, 3);
+const shirtTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#efecf2'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 50; i++) { g.strokeStyle = 'rgba(140,140,165,0.22)'; g.lineWidth = rr(1, 4); g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.quadraticCurveTo(x + rr(-30, 30), y + rr(10, 40), x + rr(-20, 20), y + rr(30, 80)); g.stroke(); }
+  for (let i = 0; i < 7; i++) { const x = rnd() * w, y = h * 0.3 + rnd() * h * 0.7, r = rr(8, 28); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(120,88,55,0.4)'); gr.addColorStop(1, 'rgba(120,88,55,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+});
+const skinTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#9c6644'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '70,40,25' : '190,130,95'},0.08)`; g.fillRect(rnd() * w, rnd() * h, 3, 3); } });
+const shortsTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#b5a37f'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(80,65,40,0.12)'; g.fillRect(0, y, w, 1); } for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(90,70,45,0.25)'; g.beginPath(); g.arc(rnd() * w, rnd() * h, rr(6, 14), 0, 7); g.fill(); } });
+const skin = M(0xffffff, { map: skinTex }), shirt = M(0xffffff, { map: shirtTex }), shorts = M(0xffffff, { map: shortsTex }), hatMat = M(0xffffff, { map: strawTex, side: THREE.DoubleSide }), hairMat = M(0x140e0b);
 const boy = new THREE.Group();
 function limb(w, h, d, mat) { const g = new THREE.BoxGeometry(w, h, d); g.translate(0, -h / 2, 0); return mesh(g, mat); }
-const legL = limb(0.1, 0.5, 0.11, skin), legR = limb(0.1, 0.5, 0.11, skin);
-legL.position.set(-0.08, 0.5, 0); legR.position.set(0.08, 0.5, 0); boy.add(legL, legR);
-const sh = mesh(new THREE.BoxGeometry(0.32, 0.2, 0.2), shorts); sh.position.y = 0.55; boy.add(sh);
-const torso = mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.42, 6), shirt); torso.position.y = 0.84; boy.add(torso);
+function tlimb(r1, r2, h, mat, seg = 6) { const g = new THREE.CylinderGeometry(r1, r2, h, seg); g.translate(0, -h / 2, 0); return mesh(g, mat); }
+// legs + bare feet
+[-1, 1].forEach(s => { const l = tlimb(0.055, 0.045, 0.5, skin); l.position.set(s * 0.08, 0.52, 0); boy.add(l);
+  const f = mesh(new THREE.BoxGeometry(0.08, 0.05, 0.16), skin); f.position.set(s * 0.08, 0.025, 0.03); boy.add(f); });
+const sh = mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.24, 7), shorts); sh.position.y = 0.55; boy.add(sh);
+[-1, 1].forEach(s => { const c = mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.06, 6), shorts); c.position.set(s * 0.085, 0.42, 0); boy.add(c); });
+const torso = mesh(new THREE.CylinderGeometry(0.165, 0.15, 0.42, 8), shirt); torso.position.y = 0.86; boy.add(torso);
+// open V collar
+const vneck = mesh(new THREE.CircleGeometry(0.06, 3), skin); vneck.position.set(0, 1.03, 0.165); vneck.rotation.set(-0.25, 0, -Math.PI / 2); /* vneck removed */
+[-1, 1].forEach(s => { const col = mesh(new THREE.BoxGeometry(0.08, 0.012, 0.05), shirt); col.position.set(s * 0.05, 1.075, 0.13); col.rotation.set(0.3, s * 0.5, s * -0.5); boy.add(col); });
 const armL = new THREE.Group(), armR = new THREE.Group();
-[armL, armR].forEach((a, i) => { const s = limb(0.1, 0.27, 0.1, shirt); a.add(s); const f = limb(0.07, 0.2, 0.07, skin); f.position.y = -0.27; a.add(f); a.userData.fore = f; a.position.set(i ? 0.24 : -0.24, 1.02, 0); boy.add(a); });
-const neck = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 6), skin); neck.position.y = 1.08; boy.add(neck);
-const head = new THREE.Group(); head.position.y = 1.24; boy.add(head);
-const hg = new THREE.IcosahedronGeometry(0.15, 1); hg.scale(0.92, 1.05, 0.95); head.add(mesh(hg, skin));
-const hair = mesh(new THREE.IcosahedronGeometry(0.158, 1), hairMat); hair.scale.set(0.96, 0.8, 0.98); hair.position.set(0, 0.04, -0.02); head.add(hair);
-const eyeW = new THREE.MeshStandardMaterial({ color: 0xf4f0ea, roughness: 0.4 }), pupil = new THREE.MeshStandardMaterial({ color: 0x1a0f08, roughness: 0.2 });
-const boyEyes = [];
+[armL, armR].forEach((a, i) => { const s = tlimb(0.06, 0.055, 0.25, shirt, 6); a.add(s);
+  const cuff = mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.04, 6), shirt); cuff.position.y = -0.23; a.add(cuff);
+  const f = tlimb(0.04, 0.035, 0.22, skin); f.position.y = -0.25; a.add(f); a.userData.fore = f;
+  const hand = mesh(new THREE.IcosahedronGeometry(0.042, 0), skin); hand.position.y = -0.24; f.add(hand);
+  a.position.set(i ? 0.2 : -0.2, 1.04, 0); boy.add(a); });
+const neck = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 6), skin); neck.position.y = 1.1; boy.add(neck);
+const head = new THREE.Group(); head.position.y = 1.26; boy.add(head);
+const hg = new THREE.IcosahedronGeometry(0.17, 2); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+  if (y < 0) { x *= 1 - (-y / 0.17) * 0.22; z *= 1 - (-y / 0.17) * 0.12; } // narrower chin
+  if (z > 0.08 && y < -0.02 && Math.abs(x) > 0.05) z += 0.012; // cheeks
+  p.setXYZ(i, x * 0.92, y * 1.02, z * 0.9); } hg.computeVertexNormals(); }
+head.add(mesh(hg, skin));
+[-1, 1].forEach(s => { const ear = mesh(new THREE.IcosahedronGeometry(0.035, 0), skin); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 0.155, 0, -0.01); ear.castShadow = false; head.add(ear); });
+// hair: cap + spiky tufts + fringe
+const hcap = mesh(new THREE.IcosahedronGeometry(0.172, 1), hairMat); hcap.scale.set(0.95, 0.75, 0.93); hcap.position.set(0, 0.05, -0.025); head.add(hcap);
+for (let i = 0; i < 16; i++) { const a = rr(-2.6, 2.6); const tuft = mesh(new THREE.ConeGeometry(0.035, rr(0.07, 0.12), 4), hairMat);
+  tuft.position.set(Math.sin(a) * 0.15, rr(0.02, 0.09), Math.cos(a) * 0.14 - 0.03); tuft.lookAt(tuft.position.clone().multiplyScalar(3).add(new THREE.Vector3(0, -0.3, -0.2))); tuft.rotateX(Math.PI / 2); head.add(tuft); }
+for (let i = 0; i < 6; i++) { const f = mesh(new THREE.ConeGeometry(0.03, 0.09, 4), hairMat); f.position.set(-0.09 + i * 0.036, 0.095, 0.115); f.rotation.set(2.5, 0, rr(-0.4, 0.4)); head.add(f); }
+// eyes: white, iris, pupil, highlight, upper lid
+const eyeW = new THREE.MeshStandardMaterial({ color: 0xf6f2ec, roughness: 0.35 }), irisMat = new THREE.MeshStandardMaterial({ color: 0x4a2a14, roughness: 0.3 }), pupil = new THREE.MeshStandardMaterial({ color: 0x080404, roughness: 0.2 });
+const hiMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const boyEyes = [], lids = [], brows = [];
 [-1, 1].forEach(s => {
-  const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), eyeW); e.scale.set(1, 1.1, 0.5); e.position.set(s * 0.055, 0.01, 0.128); head.add(e);
-  const p = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), pupil); p.position.set(s * 0.055, 0.006, 0.142); head.add(p); boyEyes.push(p);
-  const br = mesh(new THREE.BoxGeometry(0.06, 0.012, 0.02), hairMat); br.position.set(s * 0.06, 0.06, 0.13); br.rotation.z = s * -0.35; head.add(br);
+  const eg = new THREE.Group(); eg.position.set(s * 0.058, 0.012, 0.118); head.add(eg);
+  const e = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 12), eyeW); e.scale.set(0.95, 1.12, 0.6); eg.add(e);
+  const ir = new THREE.Group(); ir.position.z = 0.02; eg.add(ir); boyEyes.push(ir);
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 10), irisMat); iris.scale.z = 0.4; ir.add(iris);
+  const pu = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), pupil); pu.position.z = 0.006; pu.scale.z = 0.4; ir.add(pu);
+  const hi = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 5), hiMat); hi.position.set(s * 0.006 + 0.004, 0.008, 0.011); ir.add(hi);
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(0.039, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), skin); lid.scale.set(0.97, 1.15, 0.66);
+  const lp = new THREE.Group(); lp.add(lid); eg.add(lp); lp.rotation.x = -0.5; lids.push(lp);
+  const br = mesh(new THREE.BoxGeometry(0.065, 0.016, 0.02), hairMat); br.position.set(s * 0.062, 0.072, 0.135); head.add(br); br.userData.s = s; brows.push(br);
 });
-const nose = mesh(new THREE.ConeGeometry(0.022, 0.05, 4), skin); nose.rotation.x = Math.PI / 2; nose.position.set(0, -0.025, 0.15); head.add(nose);
-const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), M(0x2a100a)); mouth.scale.set(1, 0.7, 0.4); mouth.position.set(0, -0.08, 0.133); head.add(mouth);
-const brim = mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.025, 9), hatMat); brim.position.y = 0.1; head.add(brim);
-const crown = mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.15, 8), hatMat); crown.position.y = 0.18; head.add(crown);
+const nose = mesh(new THREE.IcosahedronGeometry(0.026, 0), skin); nose.scale.set(0.8, 0.75, 1); nose.position.set(0, -0.03, 0.146); nose.castShadow = false; head.add(nose);
+// mouth: dark cavity + teeth + lips, driven by `open`
+const mouthG = new THREE.Group(); mouthG.position.set(0, -0.088, 0.128); head.add(mouthG);
+const cav = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshStandardMaterial({ color: 0x2a0c08, roughness: 0.8 })); cav.scale.set(1, 0.15, 0.35); mouthG.add(cav);
+const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.01), new THREE.MeshStandardMaterial({ color: 0xece4d8 })); teeth.position.set(0, 0.006, 0.006); mouthG.add(teeth);
+const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), new THREE.MeshStandardMaterial({ color: 0x8a3a30 })); tongue.scale.set(1, 0.4, 0.5); tongue.position.set(0, -0.008, 0); mouthG.add(tongue);
+const lipMat = M(0x7a4430);
+const upLip = mesh(new THREE.BoxGeometry(0.05, 0.008, 0.012), lipMat); upLip.position.set(0, 0.008, 0.01); mouthG.add(upLip);
+const loLip = mesh(new THREE.BoxGeometry(0.044, 0.009, 0.012), lipMat); loLip.position.set(0, -0.008, 0.008); mouthG.add(loLip);
+function setMouth(open, wide = 0) {
+  open = Math.max(0, Math.min(1, open));
+  cav.scale.set(1 + wide * 0.3 - open * 0.15, 0.15 + open * 0.75, 0.35);
+  upLip.position.y = 0.006 + open * 0.008; loLip.position.y = -0.006 - open * 0.02; tongue.position.y = -0.006 - open * 0.01;
+  teeth.visible = open > 0.15; mouthG.scale.x = 1 + wide * 0.25;
+}
+setMouth(0.2);
+// straw hat: wavy brim + crown + band
+const brimG = new THREE.CylinderGeometry(0.36, 0.38, 0.022, 14, 1, false); { const p = brimG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r > 0.25) p.setY(i, p.getY(i) + Math.sin(Math.atan2(z, x) * 3) * 0.015 + (r - 0.25) * 0.15 * (z > 0 ? -0.6 : 1)); } brimG.computeVertexNormals(); }
+const brim = mesh(brimG, hatMat); brim.position.y = 0.115; head.add(brim);
+const crown = mesh(new THREE.CylinderGeometry(0.12, 0.165, 0.16, 10), hatMat); crown.position.y = 0.2; head.add(crown);
+const ctop = mesh(new THREE.SphereGeometry(0.12, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), hatMat); ctop.scale.y = 0.35; ctop.position.y = 0.28; head.add(ctop);
+const band = mesh(new THREE.CylinderGeometry(0.157, 0.164, 0.03, 10), M(0x4a2e1a)); band.position.y = 0.145; head.add(band);
 head.rotation.x = 0.05;
 // lantern in right hand
 const lantern = new THREE.Group();
@@ -256,50 +316,63 @@ function silbonWalk(t, speed) {
 }
 function placeLantern() {
   boy.updateMatrixWorld(true);
-  const hand = new THREE.Vector3(0, -0.47, 0); armR.userData.fore.localToWorld(hand);
+  const hand = new THREE.Vector3(0, -0.27, 0); armR.userData.fore.localToWorld(hand);
   lantern.position.copy(hand).add(new THREE.Vector3(0, -0.27, 0));
 }
 
+// lip-sync: per-frame mouth openness (24 fps), loaded from lip.json when present
+window.LIP = null;
+const SPEECH = [4.3, 7.3];
+function lipAt(t) {
+  if (window.LIP) { const i = Math.round(t * 24); return window.LIP[i] || 0; }
+  if (t < SPEECH[0] || t > SPEECH[1]) return 0;
+  const u = t - SPEECH[0]; // placeholder syllables
+  return Math.max(0, Math.sin(u * Math.PI * 7)) * (u > 1.1 && u < 1.4 ? 0.1 : 0.8);
+}
+const BLINKS = [1.2, 4.0, 6.0, 8.9];
+function blinkAt(t) { let b = 0; BLINKS.forEach(x => { const d = Math.abs(t - x); if (d < 0.09) b = Math.max(b, 1 - d / 0.09); }); return b; }
+
 window.renderAt = function (t) {
-  // lantern flicker
   const fl = 1 + 0.18 * Math.sin(t * 23) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 51);
   lanternLight.intensity = 2.6 * fl; lantern.userData.glass.material.emissiveIntensity = 3 * fl;
-  mists.forEach(m => m.position.x += 0);
-  mists.forEach((m, i) => { m.material.rotation = 0; m.position.x = ((i * 7.3) % 28 - 14) + m.userData.v * t * 2; });
-  // boy breathing
+  mists.forEach((m, i) => { m.position.x = ((i * 7.3) % 28 - 14) + m.userData.v * t * 2; });
   torso.scale.set(1, 1 + Math.sin(t * 5) * 0.015, 1);
-  head.rotation.y = Math.sin(t * 0.7) * 0.05;
   const eyes = silbon.userData;
   eyes.eyeMat.emissiveIntensity = 0; eyes.eyeLight.intensity = 0;
+  // face rig
+  const open = lipAt(t);
+  setMouth(open * 0.9 + 0.08, open > 0.5 ? 0.2 : 0);
+  const fear = ease((t - 3.4) / 1.0);
+  lids.forEach(l => l.rotation.x = lerp(lerp(-0.45, -0.85, fear), 0.55, blinkAt(t)));
+  brows.forEach(b => { b.rotation.z = b.userData.s * lerp(-0.15, 0.4, fear); b.position.y = 0.072 + fear * 0.012 + open * 0.006; });
+  boyEyes.forEach(ir => { ir.position.x = Math.sin(t * 1.3) * 0.003; ir.scale.setScalar(lerp(1, 0.85, fear)); });
+  head.rotation.set(0.05 - open * 0.04, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.02);
 
-  if (t < 5.5) {
-    // SHOT 1: over-the-shoulder, the figure approaches down the path
+  if (t < 3.6) {
+    // SHOT 1: over the shoulder; the figure comes down the path
     boy.position.set(0, 0, 0); placeLantern();
-    const z = lerp(-34, -21, t / 5.5);
+    const z = lerp(-34, -26, t / 3.6);
     silbon.position.x = Math.sin(z * 0.05) * 0.6; silbon.position.z = z; silbon.rotation.y = 0; silbonWalk(t, 4.2);
-    const k = ease(t / 5.5);
-    camera.position.set(lerp(0.5, 0.42, k), lerp(1.68, 1.6, k), lerp(2.1, 1.5, k));
-    camera.fov = lerp(42, 34, k); camera.updateProjectionMatrix();
+    const k = ease(t / 3.6);
+    camera.position.set(lerp(0.5, 0.42, k), lerp(1.72, 1.64, k), lerp(2.1, 1.6, k));
+    camera.fov = lerp(42, 36, k); camera.updateProjectionMatrix();
     camera.lookAt(lerp(-4.5, -3.8, k), lerp(-0.6, 0.0, k), -25);
-    if (t > 4.2) { eyes.eyeMat.emissiveIntensity = 6 * ease((t - 4.2) / 0.8); }
-  } else if (t < 8.0) {
-    // SHOT 2: close-up of the boy, lantern-lit, scared
-    const s = (t - 5.5) / 2.5;
+    if (t > 2.6) eyes.eyeMat.emissiveIntensity = 6 * ease((t - 2.6) / 0.8);
+  } else if (t < 7.6) {
+    // SHOT 2: the boy speaks, lantern-lit
+    const s = (t - 3.6) / 4.0;
     boy.position.set(0, 0, 0); placeLantern();
-    silbon.position.set(0, 0, -21); silbonWalk(t, 4.2);
-    head.rotation.y = Math.sin(t * 0.7) * 0.03; head.rotation.x = -0.08;
-    boyEyes.forEach(p => p.scale.setScalar(lerp(1, 0.7, ease(s))));
-    camera.fov = 36; camera.updateProjectionMatrix();
-    camera.position.set(lerp(0.5, 0.3, ease(s)) + Math.sin(t * 9) * 0.003, 1.12, lerp(-1.9, -1.3, ease(s)));
-    camera.lookAt(-0.1, 1.0, 0);
+    silbon.position.set(0, 0, -24); silbonWalk(t, 4.2);
+    camera.fov = 34; camera.updateProjectionMatrix();
+    camera.position.set(lerp(0.34, 0.18, ease(s)) + Math.sin(t * 9) * 0.002, 1.21, lerp(-1.45, -0.95, ease(s)));
+    camera.lookAt(-0.05, lerp(1.14, 1.24, ease(s)), 0);
   } else {
-    // SHOT 3: low angle, it is right there
-    const s = (t - 8.0) / 2.0;
+    // SHOT 3: low angle, it's right there
+    const s = (t - 7.6) / 2.0;
     boy.position.set(0, 0, 0); placeLantern();
-    boyEyes.forEach(p => p.scale.setScalar(1));
-    silbon.position.set(-0.45, 0, -3.6 + ease(s) * 0.5); silbon.rotation.y = 0; silbonWalk(8.0 + s * 0.6, 4.2);
+    silbon.position.set(-0.45, 0, -3.6 + ease(s) * 0.5); silbon.rotation.y = 0; silbonWalk(7.6 + s * 0.6, 4.2);
     silbon.userData.head.rotation.x = lerp(0, 0.35, ease(s * 1.4));
-    eyes.eyeMat.emissiveIntensity = t > 8.6 ? 9 : 0; eyes.eyeLight.intensity = t > 8.6 ? 0.3 : 0;
+    eyes.eyeMat.emissiveIntensity = t > 8.2 ? 9 : 0; eyes.eyeLight.intensity = t > 8.2 ? 0.3 : 0;
     camera.fov = lerp(50, 40, ease(s)); camera.updateProjectionMatrix();
     camera.position.set(0.25 + Math.sin(t * 13) * 0.01, 0.55 + Math.sin(t * 17) * 0.008, -0.4);
     camera.lookAt(-0.4, lerp(1.9, 2.3, ease(s)), -3.3);
@@ -307,5 +380,6 @@ window.renderAt = function (t) {
   renderer.render(scene, camera);
   return renderer.domElement.toDataURL('image/jpeg', 0.94);
 };
-window.ready = true;
+fetch('lip.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { window.LIP = j; window.ready = true; });
+
 </script></body></html>
