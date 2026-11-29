@@ -16,7 +16,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setSize(W, H);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.3;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -74,9 +74,9 @@ scene.add(new THREE.HemisphereLight(0x6f8fd0, 0x101420, 0.9));
 const moonLight = new THREE.DirectionalLight(0xa8c0ff, 2.2);
 moonLight.position.copy(moonDir.clone().multiplyScalar(60)); moonLight.position.y = 28;
 moonLight.castShadow = true; moonLight.shadow.mapSize.set(2048, 2048);
-Object.assign(moonLight.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 140 });
+Object.assign(moonLight.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 160 });
 moonLight.shadow.bias = -0.0008;
-const moonTarget = new THREE.Object3D(); moonTarget.position.set(0, 0, -14); scene.add(moonTarget); moonLight.target = moonTarget;
+const moonTarget = new THREE.Object3D(); moonTarget.position.set(0, 0, -8); scene.add(moonTarget); moonLight.target = moonTarget;
 scene.add(moonLight);
 
 // ---------- GROUND ----------
@@ -186,10 +186,12 @@ const boy = new THREE.Group();
 function limb(w, h, d, mat) { const g = new THREE.BoxGeometry(w, h, d); g.translate(0, -h / 2, 0); return mesh(g, mat); }
 function tlimb(r1, r2, h, mat, seg = 6) { const g = new THREE.CylinderGeometry(r1, r2, h, seg); g.translate(0, -h / 2, 0); return mesh(g, mat); }
 // legs + bare feet
-[-1, 1].forEach(s => { const l = tlimb(0.055, 0.045, 0.5, skin); l.position.set(s * 0.08, 0.52, 0); boy.add(l);
-  const f = mesh(new THREE.BoxGeometry(0.08, 0.05, 0.16), skin); f.position.set(s * 0.08, 0.025, 0.03); boy.add(f); });
+const boyLegs = [];
+[-1, 1].forEach(s => { const l = tlimb(0.055, 0.045, 0.5, skin); l.position.set(s * 0.08, 0.52, 0); boy.add(l); boyLegs.push(l);
+  const f = mesh(new THREE.BoxGeometry(0.08, 0.05, 0.16), skin); f.position.set(0, -0.495, 0.03); l.add(f);
+  const c = mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.06, 6), shorts); c.position.set(0, -0.1, 0); l.add(c); });
 const sh = mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.24, 7), shorts); sh.position.y = 0.55; boy.add(sh);
-[-1, 1].forEach(s => { const c = mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.06, 6), shorts); c.position.set(s * 0.085, 0.42, 0); boy.add(c); });
+
 const torso = mesh(new THREE.CylinderGeometry(0.165, 0.15, 0.42, 8), shirt); torso.position.y = 0.86; boy.add(torso);
 // open V collar
 const vneck = mesh(new THREE.CircleGeometry(0.06, 3), skin); vneck.position.set(0, 1.03, 0.165); vneck.rotation.set(-0.25, 0, -Math.PI / 2); /* vneck removed */
@@ -206,7 +208,7 @@ const head = new THREE.Group(); head.position.y = 1.26; boy.add(head);
 const FR = 0.2, FS = 512, PX = FS / (2 * FR);
 function FP(x, y) { return [(x + FR) / (2 * FR) * FS, (1 - (y + FR) / (2 * FR)) * FS]; }
 function makeFace(o) {
-  o = Object.assign({ skin: '#9c6644', brow: 0.011, browCol: '#140c08', lashes: false, lip: null, age: 0, eyeH: 0.017 }, o);
+  o = Object.assign({ mustache: false, skin: '#9c6644', brow: 0.011, browCol: '#140c08', lashes: false, lip: null, age: 0, eyeH: 0.017 }, o);
   const cv = document.createElement('canvas'); cv.width = cv.height = FS; const g = cv.getContext('2d');
   const base = document.createElement('canvas'); base.width = base.height = FS;
   { const b = base.getContext('2d'); b.fillStyle = o.skin; b.fillRect(0, 0, FS, FS);
@@ -253,6 +255,9 @@ function makeFace(o) {
     }
     g.strokeStyle = '#3a160e'; g.lineWidth = 0.0035 * PX; g.lineCap = 'round';
     g.beginPath(); g.moveTo(lx0, ly0); g.quadraticCurveTo(tx, ty, rx0, ry0); g.stroke();
+    if (o.mustache) { g.fillStyle = '#120a06'; g.beginPath(); const [m1x, m1y] = FP(-0.048, my - 0.016), [m2x, m2y] = FP(0, my + 0.03), [m3x, m3y] = FP(0.048, my - 0.016), [m4x, m4y] = FP(0, my + 0.006);
+      g.moveTo(m1x, m1y); g.quadraticCurveTo(FP(-0.03, my + 0.026)[0], FP(-0.03, my + 0.026)[1], m2x, m2y); g.quadraticCurveTo(FP(0.03, my + 0.026)[0], FP(0.03, my + 0.026)[1], m3x, m3y);
+      g.quadraticCurveTo(FP(0.025, my + 0.004)[0], FP(0.025, my + 0.004)[1], m4x, m4y); g.quadraticCurveTo(FP(-0.025, my + 0.004)[0], FP(-0.025, my + 0.004)[1], m1x, m1y); g.fill(); }
     const [llx, lly] = FP(0, my - 0.012 - open * 0.03); let gr = g.createRadialGradient(llx, lly, 0, llx, lly, 0.02 * PX);
     gr.addColorStop(0, 'rgba(60,25,18,0.35)'); gr.addColorStop(1, 'rgba(60,25,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
     const [nx, ny] = FP(0, -0.052); gr = g.createRadialGradient(nx, ny, 0, nx, ny, 0.03 * PX); gr.addColorStop(0, 'rgba(50,25,15,0.35)'); gr.addColorStop(1, 'rgba(50,25,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
@@ -377,6 +382,32 @@ const mHead = new THREE.Group(); mHead.position.y = 1.6; mother.add(mHead); mHea
 mother.position.set(-2.3 + DX, 0, 10.2 - HD / 2 - 0.15); mother.rotation.y = Math.PI + 0.25;
 const momFill = new THREE.PointLight(0xffb070, 1.2, 4, 1.5); momFill.position.set(mother.position.x + 0.6, 1.7, mother.position.z - 1.1); scene.add(momFill);
 
+// ---------- FATHER ----------
+const fSkin = M(0x87553a), pantsM = M(0xd6cdb8), fShirtM = M(0xffffff, { map: shirtTex }), feltM = M(0x3a2a1c), fHair = M(0x0e0a08);
+const father = new THREE.Group(); father.rotation.order = 'YXZ'; scene.add(father);
+const fLegs = [];
+[-1, 1].forEach(s => { const l = tlimb(0.075, 0.06, 0.88, pantsM); l.position.set(s * 0.1, 0.92, 0); father.add(l); fLegs.push(l);
+  const sh = mesh(new THREE.BoxGeometry(0.1, 0.06, 0.24), M(0x4a3020)); sh.position.set(0, -0.86, 0.04); l.add(sh); });
+{ const hip = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 8), pantsM); hip.position.y = 0.98; father.add(hip);
+  const t = mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.55, 8), fShirtM); t.position.y = 1.35; father.add(t);
+  const belt = mesh(new THREE.TorusGeometry(0.205, 0.018, 4, 10), M(0x8a7050)); belt.rotation.x = Math.PI / 2; belt.position.y = 1.08; father.add(belt);
+  const neck = mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 6), fSkin); neck.position.y = 1.66; father.add(neck); }
+[-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * 0.29, 1.58, 0); father.add(arm);
+  arm.add(tlimb(0.065, 0.06, 0.32, fShirtM)); const fo = tlimb(0.055, 0.05, 0.3, fShirtM); fo.position.y = -0.32; arm.add(fo);
+  const hand = mesh(new THREE.IcosahedronGeometry(0.05, 0), fSkin); hand.position.y = -0.33; fo.add(hand); arm.userData.fo = fo;
+  arm.rotation.z = s * 0.1; father.userData['arm' + s] = arm; });
+const dadFace = makeFace({ skin: '#87553a', brow: 0.013, age: 0.8, eyeH: 0.014, mustache: true });
+const fHead = new THREE.Group(); fHead.position.y = 1.86; fHead.scale.setScalar(1.08); father.add(fHead); fHead.add(makeHeadMesh(dadFace, 0x8e5a3e, 0.24));
+{ const cap = mesh(new THREE.IcosahedronGeometry(0.172, 1), fHair); cap.scale.set(0.97, 0.9, 0.96); cap.position.set(0, 0.05, -0.035); fHead.add(cap);
+  [-1, 1].forEach(s => { const ear = mesh(new THREE.IcosahedronGeometry(0.034, 0), fSkin); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 0.152, -0.01, -0.01); fHead.add(ear); });
+  const brimG = new THREE.CylinderGeometry(0.44, 0.46, 0.025, 10); const p = brimG.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r > 0.3) p.setY(i, p.getY(i) + (r - 0.3) * 0.35 * Math.abs(x) / r); }
+  brimG.computeVertexNormals(); const brim = mesh(brimG, feltM); brim.position.y = 0.12; fHead.add(brim);
+  const crown = mesh(new THREE.CylinderGeometry(0.12, 0.165, 0.17, 8), feltM); crown.position.y = 0.21; fHead.add(crown);
+  const dent = mesh(new THREE.BoxGeometry(0.03, 0.02, 0.2), M(0x2a1e14)); dent.position.y = 0.3; fHead.add(dent);
+  const band = mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.03, 8), M(0x1a120c)); band.position.y = 0.14; fHead.add(band); }
+father.position.set(0, -60, 0);
+
 // ---------- EL SILBON ----------
 const silbon = new THREE.Group();
 { const cloth = M(0x1c1a1c), cloth2 = M(0x262222), bone = M(0x8c8470), hat2 = M(0x2e281e);
@@ -428,79 +459,184 @@ function placeLantern() {
   lantern.position.copy(hand).add(new THREE.Vector3(0, -0.27, 0));
 }
 
-// lip-sync tracks (24 fps) from lip.json: { m: [...], b: [...] }
+// ================= 60s STORY (16:9) =================
 window.LIP = null;
 const lip = (k, t) => (window.LIP && window.LIP[k] && window.LIP[k][Math.round(t * 24)]) || 0;
-const BLINKS = [1.6, 3.6, 5.2, 7.5, 10.8, 12.9];
+const BLINKS = [2.1, 7.4, 9.2, 11.8, 15.1, 17.3, 23.5, 28.9, 33.0, 40.2, 47.8, 55.6];
 function blinkAt(t, off = 0) { let b = 0; BLINKS.forEach(x => { const d = Math.abs(t - x - off); if (d < 0.09) b = Math.max(b, 1 - d / 0.09); }); return b; }
-const T = { s2: 4.4, s3: 6.2, s4: 10.0, s5: 13.6, end: 14.6 };
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const pathX = z => Math.sin(z * 0.05) * 0.6;
+boy.rotation.order = 'YXZ'; mother.rotation.order = 'YXZ';
+
+// silbon fade support
+const silMats = new Set(); silbon.traverse(o => { if (o.material) silMats.add(o.material); });
+function silbonOpacity(a) { silMats.forEach(m => { m.transparent = a < 1; m.opacity = a; m.depthWrite = a > 0.5; }); silbon.visible = a > 0.01; }
+
+// whip (chaparro) held by the mother
+const whipMat = M(0x8a6a44);
+let whip = new THREE.Mesh(new THREE.BufferGeometry(), whipMat); scene.add(whip); whip.visible = false;
+function updateWhip(handPos, dir, u) {
+  // u: 0 = hanging, 1 = fully lashed forward
+  const pts = []; const n = 10, L = 1.6;
+  for (let i = 0; i <= n; i++) { const f = i / n;
+    const hang = new THREE.Vector3(dir.x * 0.15 * f, -L * 0.6 * f + 0.1 * Math.sin(f * 3), dir.z * 0.15 * f);
+    const lash = new THREE.Vector3(dir.x * L * f, Math.sin(f * Math.PI) * 0.25 - f * 0.3, dir.z * L * f);
+    pts.push(handPos.clone().add(hang.lerp(lash, u))); }
+  whip.geometry.dispose(); whip.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.014, 5); whip.visible = true;
+}
+const flash = new THREE.PointLight(0xfff0d0, 0, 6, 1.5); scene.add(flash);
+const camFill = new THREE.PointLight(0xa8c0ff, 0, 4, 1.5); scene.add(camFill);
+
+function boyWalk(ph, amp, lean = 0) {
+  boyLegs[0].rotation.x = Math.sin(ph) * amp; boyLegs[1].rotation.x = -Math.sin(ph) * amp;
+  armL.rotation.x = -Math.sin(ph) * amp * 0.9; armL.rotation.z = 0.12;
+  boy.position.y = Math.abs(Math.cos(ph)) * amp * 0.06; boy.rotation.x = lean;
+}
+function boyStand() { boyLegs.forEach(l => l.rotation.x = 0); armL.rotation.set(0.1, 0, 0.12); boy.position.y = 0; boy.rotation.x = 0; }
+let lanternDrop = null; // {t0, from}
+function lanternAt(t) {
+  if (t < 42.6) { placeLantern(); return 1; }
+  const u = clamp01((t - 42.6) / 0.45);
+  const from = new THREE.Vector3(pathX(2.2) + 0.15, 0.55, 2.55), to = new THREE.Vector3(pathX(2.2) + 0.45, 0.04, 3.2);
+  lantern.position.lerpVectors(from, to, u); lantern.position.y = lerp(0.55, 0.04, u * u);
+  lantern.rotation.z = u * 1.4;
+  return t < 43.2 ? 1 - clamp01((t - 42.9) / 0.3) * 0.9 : Math.max(0, 0.1 - (t - 43.2) * 0.2);
+}
+function cam(px, py, pz, tx, ty, tz, fov = 35) { camera.position.set(px, py, pz); camera.fov = Math.min(70, fov * 1.45); camera.updateProjectionMatrix(); camera.lookAt(tx, ty, tz); }
+const MOM_HOME = mother.position.clone(), MOM_ROT = mother.rotation.y;
+const armM = mother.userData['arm-1'], armW = mother.userData['arm1'];
 
 window.renderAt = function (t) {
+  // defaults
+  let lanternLevel = lanternAt(t);
   const fl = 1 + 0.18 * Math.sin(t * 23) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 51);
-  lanternLight.intensity = 2.6 * fl; lantern.userData.glass.material.emissiveIntensity = 3 * fl;
+  lanternLight.intensity = 2.6 * fl * lanternLevel; lantern.userData.glass.material.emissiveIntensity = 3 * fl * lanternLevel;
+  lantern.children.forEach(c => { if (c.isSprite) c.material.opacity = lanternLevel; });
   porchLight.intensity = 2.4 * (1 + 0.1 * Math.sin(t * 19)); inLight.intensity = 6 * (1 + 0.08 * Math.sin(t * 13));
   mists.forEach((m, i) => { m.position.x = ((i * 7.3) % 28 - 14) + m.userData.v * t * 2; });
-  torso.scale.set(1, 1 + Math.sin(t * 5) * 0.015, 1);
+  torso.scale.set(1, 1 + Math.sin(t * (t > 27 ? 9 : 5)) * 0.015, 1);
   const eyes = silbon.userData; eyes.eyeMat.emissiveIntensity = 0; eyes.eyeLight.intensity = 0;
+  silbonOpacity(1); silbon.userData.head.rotation.x = 0; flash.intensity = 0; camFill.intensity = 0; whip.visible = false;
+  mother.position.copy(MOM_HOME); mother.rotation.set(0, MOM_ROT, 0);
+  armM.rotation.set(-0.4, 0, -1.0); armM.userData.fo.rotation.x = -0.2; armW.rotation.set(-0.15, 0, 0.12); armW.userData.fo.rotation.x = -0.5;
+  boyStand(); boy.rotation.y = 0; head.rotation.set(0.05, 0, 0); mHead.rotation.set(0, 0, 0);
+  silbon.position.set(0, -60, 0);
+
+  father.position.set(0, -60, 0); fLegs.forEach(l => l.rotation.x = 0); father.userData['arm-1'].rotation.set(0, 0, -0.1); father.userData['arm1'].rotation.set(0, 0, 0.1);
+  dadFace.draw(lip('d', t), blinkAt(t, 0.6), t < 55 ? 0.6 : 0.1, 0);
   // faces
   const mo = lip('m', t), bo = lip('b', t);
-  momFace.draw(mo, blinkAt(t, 0.3), 0.25, -0.3);
-  const fear = t > T.s3 ? ease((t - 7.5) / 1.2) : 0;
-  drawFace(bo, blinkAt(t), fear, t < T.s3 ? 0.4 : Math.sin(t * 1.3) * 0.5);
-  mHead.rotation.set(-0.05 + mo * 0.06, Math.sin(t * 0.9) * 0.06, Math.sin(t * 1.4) * 0.03);
+  const momFear = t > 38 ? 1 : 0.2;
+  momFace.draw(mo, blinkAt(t, 0.3), momFear, -0.3);
+  const fear = t < 18 ? 0 : t < 50 ? ease((t - 19.5) / 1.5) : lerp(1, 0.3, ease((t - 55) / 2));
+  drawFace(bo, blinkAt(t), fear, Math.sin(t * 1.3) * 0.5);
   head.rotation.set(0.05 - bo * 0.04, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.02);
-  boy.position.set(0, 0, 0); boy.rotation.y = Math.PI;
+  mHead.rotation.set(-0.05 + mo * 0.06, Math.sin(t * 0.9) * 0.06, Math.sin(t * 1.4) * 0.03);
 
-  if (t < T.s2) {
-    // S1: mother at the door, calling her son
-    const k = ease(t / T.s2);
-    silbon.position.set(0, -50, 0);
-    placeLantern();
-    camera.fov = lerp(40, 33, k); camera.updateProjectionMatrix();
-    const mp = mother.position;
-    camera.position.set(mp.x + lerp(0.55, 0.38, k), 1.58, mp.z - lerp(1.5, 1.05, k));
-    camera.lookAt(mp.x - 0.08, lerp(1.48, 1.56, k), mp.z);
-  } else if (t < T.s3) {
-    // S2: the boy turns to answer
-    const k = ease((t - T.s2) / (T.s3 - T.s2));
-    boy.rotation.y = lerp(Math.PI - 0.6, 0.35, ease((t - T.s2) / 0.6)); placeLantern();
-    silbon.position.set(0, -50, 0);
-    camera.fov = 34; camera.updateProjectionMatrix();
-    camera.position.set(lerp(-0.2, -0.1, k), 1.22, lerp(1.35, 1.1, k));
-    camera.lookAt(-0.02, 1.2, 0);
-  } else if (t < T.s4) {
-    // S3: over the shoulder; the figure comes down the path, far whistle
-    const u = (t - T.s3) / (T.s4 - T.s3), k = ease(u);
-    placeLantern();
-    const z = lerp(-34, -25, u);
-    silbon.position.set(Math.sin(z * 0.05) * 0.6, 0, z); silbon.rotation.y = 0; silbonWalk(t, 4.2);
-    camera.position.set(lerp(0.5, 0.42, k), lerp(1.72, 1.64, k), lerp(2.1, 1.6, k));
-    camera.fov = lerp(42, 36, k); camera.updateProjectionMatrix();
-    camera.lookAt(lerp(-4.5, -3.8, k), lerp(-0.6, 0.0, k), -25);
-    if (t > 9.0) eyes.eyeMat.emissiveIntensity = 6 * ease((t - 9.0) / 0.7);
-  } else if (t < T.s5) {
-    // S4: close-up, terrified
-    const k = ease((t - T.s4) / (T.s5 - T.s4));
-    placeLantern();
-    silbon.position.set(0, 0, -24); silbonWalk(t, 4.2);
-    camera.fov = 34; camera.updateProjectionMatrix();
-    camera.position.set(lerp(0.34, 0.16, k) + Math.sin(t * 9) * 0.002, 1.21, lerp(-1.45, -0.9, k));
-    camera.lookAt(-0.05, lerp(1.14, 1.24, k), 0);
-  } else {
-    // S5: low angle, it is right there
-    const s = (t - T.s5) / 2.0;
-    placeLantern();
-    silbon.position.set(-0.45, 0, -3.6 + ease(s) * 0.5); silbon.rotation.y = 0; silbonWalk(T.s5 + s * 0.6, 4.2);
-    silbon.userData.head.rotation.x = lerp(0, 0.35, ease(s * 1.4));
-    eyes.eyeMat.emissiveIntensity = t > 13.9 ? 9 : 0; eyes.eyeLight.intensity = t > 13.9 ? 0.3 : 0;
-    camera.fov = lerp(50, 40, ease(s)); camera.updateProjectionMatrix();
-    camera.position.set(0.25 + Math.sin(t * 13) * 0.01, 0.55 + Math.sin(t * 17) * 0.008, -0.4);
-    camera.lookAt(-0.4, lerp(1.9, 2.3, ease(s)), -3.3);
+  if (t < 6) {                                   // S1 establishing crane over the llano
+    const k = ease(t / 6);
+    boy.position.set(pathX(-9), 0, -9); boy.rotation.y = 0; placeLantern();
+    cam(lerp(5.5, 2.2, k), lerp(9, 2.6, k), lerp(21, 15.5, k), lerp(-2, 0, k), lerp(-4, 4.5, k), -40, 48);
+  } else if (t < 10.2) {                         // S2 mother calls from the door
+    const k = ease((t - 6) / 4.2), mp = mother.position;
+    boy.position.set(pathX(-9), 0, -9);
+    cam(mp.x + lerp(0.9, 0.6, k), 1.6, mp.z - lerp(1.9, 1.35, k), mp.x - 0.15, 1.5, mp.z, 32);
+  } else if (t < 13.4) {                         // S3 Pedrito answers
+    const k = ease((t - 10.2) / 3.2);
+    boy.position.set(pathX(-9), 0, -9); boy.rotation.y = 0; placeLantern();
+    head.rotation.x = -0.08;
+    cam(boy.position.x - lerp(0.35, 0.25, k), 1.25, -9 + lerp(1.25, 0.95, k), boy.position.x, 1.22, -9, 32);
+  } else if (t < 18) {                           // S4 walking home, side tracking
+    const u = (t - 13.4) / 4.6, z = lerp(-9, -5.8, u);
+    boy.position.set(pathX(z), 0, z); boy.rotation.y = 0; boyWalk((t - 13.4) * 7, 0.45); placeLantern();
+    cam(pathX(z) + 2.3, 1.1, z + 0.7, pathX(z), 0.9, z + 0.1, 36);
+  } else if (t < 22) {                           // S5 crickets stop... he turns his head
+    const z = -5.8; boy.position.set(pathX(z), 0, z); boy.rotation.y = 0; placeLantern();
+    const turn = ease((t - 19) / 1.6);
+    head.rotation.y = turn * 0.9;
+    cam(pathX(z) - 0.25, 1.22, z + lerp(1.15, 0.85, ease((t - 18) / 4)), pathX(z), 1.2, z, 32);
+  } else if (t < 27) {                           // S6 over the shoulder: the figure in the distance
+    const u = (t - 22) / 5, k = ease(u), z = -5.8;
+    boy.position.set(pathX(z), 0, z); boy.rotation.y = Math.PI; placeLantern();
+    const sz = lerp(-34, -27, u); silbon.position.set(pathX(sz), 0, sz); silbon.rotation.y = 0; silbonWalk(t, 4.2);
+    if (t > 25.6) eyes.eyeMat.emissiveIntensity = 7 * ease((t - 25.6) / 0.6);
+    cam(pathX(z) + 0.55, lerp(1.7, 1.6, k), z + lerp(1.9, 1.4, k), pathX(sz) - 2.5, lerp(0.2, 0.9, k), sz, lerp(34, 26, k));
+  } else if (t < 31) {                           // S7 terrified close-up
+    const k = ease((t - 27) / 4), z = -5.8;
+    boy.position.set(pathX(z), 0, z); boy.rotation.y = Math.PI; placeLantern();
+    cam(pathX(z) + lerp(0.3, 0.15, k) + Math.sin(t * 9) * 0.003, 1.21, z - lerp(1.3, 0.85, k), pathX(z) - 0.04, lerp(1.16, 1.23, k), z, 32);
+  } else if (t < 35.5) {                         // S8 he runs home
+    const u = (t - 31) / 4.5, z = lerp(-5.8, 1.4, u);
+    boy.position.set(pathX(z), 0, z); boy.rotation.y = 0; boyWalk((t - 31) * 13, 0.85, 0.22); placeLantern();
+    armR.rotation.x = -0.9 + Math.sin((t - 31) * 13) * 0.25;
+    const sz = lerp(-30, -22, u); silbon.position.set(pathX(sz), 0, sz); silbonWalk(t, 4.2); eyes.eyeMat.emissiveIntensity = 7;
+    cam(pathX(z) + 0.6 + Math.sin(t * 11) * 0.02, 0.95 + Math.sin(t * 13) * 0.02, z + 2.6, pathX(z), 0.9, z - 2, 36);
+  } else if (t < 38.5) {                         // S9 his steps: low angle on the path
+    const u = (t - 35.5) / 3, sz = lerp(-6, -3.2, u);
+    boy.position.set(pathX(3), 0, 3);
+    silbon.position.set(pathX(sz), 0, sz); silbon.rotation.y = 0; silbonWalk(t, 3.2);
+    eyes.eyeMat.emissiveIntensity = 8;
+    cam(pathX(sz) + 0.5, 0.18, sz + lerp(1.6, 1.2, u), pathX(sz), lerp(0.6, 1.9, ease(u)), sz, 40);
+  } else if (t < 42.3) {                         // S10 mother sees it
+    const k = ease((t - 38.5) / 3.8), mp = mother.position;
+    armW.rotation.set(-1.6, 0, 0.2); armW.userData.fo.rotation.x = -0.3;
+    cam(mp.x + lerp(0.7, 0.45, k), 1.6, mp.z - lerp(1.6, 1.15, k), mp.x - 0.1, 1.52, mp.z, 32);
+  } else if (t < 45.5) {                         // S11 he stumbles, the lantern falls and dies
+    const u = (t - 42.3) / 3.2, z = 2.2;
+    const fall = ease((t - 42.5) / 0.5);
+    boy.position.set(pathX(z), -fall * 0.42, z + (1 - fall) * -0.4); boy.rotation.y = 0; boy.rotation.x = fall * 0.35;
+    boyLegs.forEach(l => l.rotation.x = fall * 1.45); armL.rotation.x = -fall * 0.9; armR.rotation.x = -0.9 + fall * 0.2;
+    if (t < 42.5) boyWalk((t - 31) * 13, 0.85, 0.22);
+    const sz = lerp(-12, -9, u); silbon.position.set(pathX(sz), 0, sz); silbonWalk(t, 3.2); eyes.eyeMat.emissiveIntensity = 8;
+    cam(pathX(z) + 0.9, 0.75, z + 2.6, pathX(z), 0.55, z - 0.3, 38);
+  } else if (t < 50) {                           // S12 it towers over him
+    const u = (t - 45.5) / 4.5, z = 2.2;
+    boy.position.set(pathX(z), -0.42, z); boy.rotation.y = Math.PI; boy.rotation.x = 0.1;
+    boyLegs.forEach(l => l.rotation.x = 1.45); armL.rotation.x = -0.5; armR.rotation.set(-0.5, 0, -0.15); head.rotation.x = -0.45;
+    silbon.position.set(pathX(0.5) - 0.1, 0, lerp(-0.2, 0.6, ease(u))); silbonWalk(45.5 + u * 1.2, 3.2);
+    silbon.userData.head.rotation.x = 0.35;
+    eyes.eyeMat.emissiveIntensity = t > 46.3 ? 10 : 2; eyes.eyeLight.intensity = t > 46.3 ? 0.3 : 0;
+    cam(pathX(z) + 0.35 + Math.sin(t * 13) * 0.008, 0.75, z + 1.0, silbon.position.x, lerp(1.7, 2.2, ease(u)), silbon.position.z, lerp(46, 38, ease(u)));
+  } else if (t < 55) {                           // S13 the father drives it away with the whip
+    const z = 2.2;
+    boy.position.set(pathX(z), -0.42, z); boy.rotation.y = Math.PI; boy.rotation.x = 0.1;
+    boyLegs.forEach(l => l.rotation.x = 1.45); armL.rotation.x = -0.5; head.rotation.x = -0.3;
+    father.position.set(pathX(z) - 0.5, 0, z - 0.2 + (1 - ease((t - 50) / 0.8)) * 1.5); father.rotation.y = Math.PI - 0.15;
+    if (t < 50.8) { const ph = (t - 50) * 12; fLegs[0].rotation.x = Math.sin(ph) * 0.7; fLegs[1].rotation.x = -Math.sin(ph) * 0.7; }
+    const aL = father.userData['arm-1'], aW = father.userData['arm1'];
+    aL.rotation.set(-0.3, 0, -0.35);
+    const crack = 53.4, sw = clamp01((t - 52.8) / 0.6);
+    aW.rotation.set(lerp(-2.9, -0.9, ease(sw)), 0, 0.25); aW.userData.fo.rotation.x = lerp(-0.6, 0, sw);
+    fHead.rotation.set(-0.05 + lip('d', t) * 0.06, 0, 0);
+    father.updateMatrixWorld(true);
+    const hand = new THREE.Vector3(0, -0.33, 0); aW.userData.fo.localToWorld(hand);
+    const ry = father.rotation.y; updateWhip(hand, new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), t < 52.8 ? 0 : ease(sw));
+    if (Math.abs(t - crack) < 0.12) { flash.position.copy(hand).add(new THREE.Vector3(0, 0, -1.4)); flash.intensity = 6 * (1 - Math.abs(t - crack) / 0.12); }
+    silbon.position.set(pathX(0.6) - 0.1, 0, 0.3); silbonWalk(47, 3.2); silbon.userData.head.rotation.x = 0.2;
+    const fade = 1 - ease((t - 53.5) / 1.5); silbonOpacity(fade);
+    eyes.eyeMat.emissiveIntensity = 10 * fade;
+    if (t < 52.85) { const fp = father.position; cam(fp.x + 0.45, 1.85, fp.z - 1.35, fp.x, 1.82, fp.z, 32); camFill.position.set(fp.x + 0.6, 2.2, fp.z - 1.2); camFill.intensity = 2.2; }       // father's face
+    else cam(pathX(z) + 2.9, 1.35, z + 0.4, pathX(z) - 0.25, 1.3, z - 0.6, 52);
+  } else if (t < 59.3) {                         // S14 home: the family at the door
+    const k = ease((t - 55) / 4.3), mp = MOM_HOME;
+    boy.position.set(mp.x + 0.05, 0, mp.z - 0.32); boy.rotation.y = MOM_ROT - Math.PI; placeLantern(); lantern.position.set(0, -50, 0);
+    armR.rotation.set(-0.6, 0, -0.3); armL.rotation.set(-0.6, 0, 0.3); head.rotation.x = -0.15;
+    armM.rotation.set(-1.2, 0, -0.35); armM.userData.fo.rotation.x = -0.6; armW.rotation.set(-1.2, 0, 0.35); armW.userData.fo.rotation.x = -0.6;
+    mHead.rotation.x = 0.25;
+    father.position.set(mp.x + 0.55, 0, mp.z - 0.55); father.rotation.y = -2.3;
+    father.userData['arm-1'].rotation.set(-0.9, 0, -0.5); fHead.rotation.set(0.2 - lip('d', t) * 0.05, 0, 0);
+    cam(mp.x - lerp(1.8, 1.45, k), 1.55, mp.z - lerp(1.8, 1.4, k), mp.x + 0.2, 1.5, mp.z - 0.2, 50);
+  } else {                                       // S15 the empty llano... the whistle remains
+    const k = ease((t - 59.3) / 5);
+    boy.position.set(0, -50, 0);
+    cam(pathX(4) + 0.3, lerp(0.9, 1.3, k), lerp(4, 2.5, k), pathX(-30) - 1.5, lerp(2, 5, k), -40, 50);
+    lantern.position.set(pathX(2.2) + 0.45, 0.04, 3.2);
   }
   renderer.render(scene, camera);
   return renderer.domElement.toDataURL('image/jpeg', 0.94);
 };
 fetch('lip.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { window.LIP = j; window.ready = true; });
+
 
 
 </script></body></html>
