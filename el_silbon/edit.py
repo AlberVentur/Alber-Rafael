@@ -21,12 +21,12 @@ SEG = [  # (src_start, src_end)
     (46.2, 47.7),   # end sting: red eyes in the dark
 ]
 LINES = [  # (src_start, src_end, text)
-    (6.4, 9.8, "¡Pedritooo! ¡Vente pa' la casa, mijo!"),
-    (10.6, 11.7, "¡Ya voy, mamá!"),
-    (27.4, 29.9, "¡Ese silbido! ¡Es él, es El Silbón!"),
-    (38.9, 41.7, "¡Pedrito! ¡Corre, mijo, corre!"),
-    (50.3, 52.4, "¡Fuera de aquí, espanto! ¡Fuera!"),
-    (55.6, 58.7, "Ya pasó, mijo, ya pasó. Aquí estamos."),
+    (6.35, 10.1, "Pedrito, vente pa' la casa mijo, que ya está oscuro."),
+    (10.6, 11.6, "Ya voy, mamá."),
+    (27.4, 29.8, "Ese silbido... es él, es el Silbón."),
+    (39.0, 41.0, "Pedrito, corre mijo, corre."),
+    (50.3, 52.3, "Fuera de aquí espanto, fuera."),
+    (55.6, 58.9, "Ya pasó mijo, ya pasó, aquí estamos."),
 ]
 os.makedirs('edit', exist_ok=True); shutil.rmtree('edit/f', ignore_errors=True); os.makedirs('edit/f')
 # video: frame list

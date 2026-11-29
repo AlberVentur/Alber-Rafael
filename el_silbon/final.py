@@ -12,7 +12,7 @@ txt("SI ESCUCHAS ESTE\nSILBIDO EN EL LLANO...", 0.05, 1.5, 76, 'h*0.10', fade=0.
 txt("...NO MIRES\nATRÁS", 1.5, 3.0, 110, 'h*0.10', color='0xff3b2f', border=6, fade=0.08)
 txt("Los Llanos de Venezuela", s[1]+0.3, s[2]-0.1, 48, 'h*0.09', color='0xe8dcc0', border=3)
 for a,b,t in m['subs']:
-    txt('\n'.join(textwrap.wrap(t, 20)), round(a,2), round(b+0.25,2), 70, 'h*0.70')
+    txt('\n'.join(textwrap.wrap(t, 19)), round(a,2), round(b+0.25,2), 70, 'h*0.70')
 txt("Esa noche Pedrito\nvolvió a casa...", s[15]+0.2, s[15]+1.9, 70, 'h*0.68')
 txt("...pero el silbido\nnunca se fue.", s[15]+1.9, s[16]-0.05, 70, 'h*0.68')
 e=s[16]
