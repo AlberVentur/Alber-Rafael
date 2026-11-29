@@ -12,8 +12,8 @@ const server = http.createServer((req, res) => {
   page.on('console', m => console.log('page:', m.text())); page.on('pageerror', e => console.log('ERR', e.message));
   await page.goto('http://localhost:8765/index.html');
   await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
-  const outDir = path.join(root, mode === 'test' ? 'test' : 'frames'); fs.mkdirSync(outDir, { recursive: true });
-  const times = mode === 'test' ? [5.0, 7.2] : null;
+  const outDir = path.join(root, mode === 'test' ? 'test' : (process.env.OUT || 'frames')); fs.mkdirSync(outDir, { recursive: true });
+  const times = mode === 'test' ? [1.0, 2.2, 5.0] : null;
   const list = times ? times.map((t, i) => [t, `t_${t}.jpg`]) : Array.from({ length: +b - +a }, (_, i) => [(+a + i) / 24, `f_${String(+a + i).padStart(4, '0')}.jpg`]);
   for (const [t, name] of list) {
     const st = Date.now();

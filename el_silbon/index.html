@@ -110,6 +110,7 @@ scene.add(moonLight);
   while (i < N) {
     const side = rnd() < 0.5 ? -1 : 1; const z = rr(-90, 8);
     const x = Math.sin(z * 0.05) * 0.6 + side * (1.7 + Math.pow(rnd(), 1.6) * 14);
+    if (z > 4.5 && x < 1.5 && x > -6) continue;
     const clump = Math.floor(rr(4, 12));
     for (let k = 0; k < clump && i < N; k++, i++) {
       d.position.set(x + rr(-0.25, 0.25), 0, z + rr(-0.25, 0.25));
@@ -201,88 +202,87 @@ const armL = new THREE.Group(), armR = new THREE.Group();
   a.position.set(i ? 0.2 : -0.2, 1.04, 0); boy.add(a); });
 const neck = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 6), skin); neck.position.y = 1.1; boy.add(neck);
 const head = new THREE.Group(); head.position.y = 1.26; boy.add(head);
-// ---- painted-face head: faceted geometry + features painted in a texture (lip-sync by redrawing) ----
-const FR = 0.2, FS = 512;
-const faceCanvas = document.createElement('canvas'); faceCanvas.width = faceCanvas.height = FS;
-const fctx = faceCanvas.getContext('2d');
-const skinBase = document.createElement('canvas'); skinBase.width = skinBase.height = FS;
-{ const g = skinBase.getContext('2d'); g.fillStyle = '#9c6644'; g.fillRect(0, 0, FS, FS);
-  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '70,40,25' : '190,130,95'},0.07)`; g.fillRect(rnd() * FS, rnd() * FS, 4, 4); }
-  const cheek = (x) => { const [px, py] = FP(x, -0.045); const gr = g.createRadialGradient(px, py, 0, px, py, 45); gr.addColorStop(0, 'rgba(170,80,60,0.18)'); gr.addColorStop(1, 'rgba(170,80,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS); };
-  cheek(-0.07); cheek(0.07); }
+// ---- painted-face heads: faceted geometry + features painted in a canvas texture (lip-sync by redrawing) ----
+const FR = 0.2, FS = 512, PX = FS / (2 * FR);
 function FP(x, y) { return [(x + FR) / (2 * FR) * FS, (1 - (y + FR) / (2 * FR)) * FS]; }
-const PX = FS / (2 * FR);
-const faceTex = new THREE.CanvasTexture(faceCanvas); faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 4;
-function drawFace(open = 0, blink = 0, fear = 0, look = 0) {
-  const g = fctx; g.drawImage(skinBase, 0, 0);
-  [-1, 1].forEach(s => {
-    const cx = s * 0.058 + 0.0, cy = 0.012;
-    // under-eye shadow / tired look
-    let [px, py] = FP(cx + s * 0.004, cy - 0.022); let gr = g.createRadialGradient(px, py, 0, px, py, 0.034 * PX);
-    gr.addColorStop(0, `rgba(55,28,22,${0.32 + fear * 0.12})`); gr.addColorStop(1, 'rgba(55,28,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
-    // eye socket shade
-    [px, py] = FP(cx, cy + 0.006); gr = g.createRadialGradient(px, py, 0, px, py, 0.04 * PX);
-    gr.addColorStop(0, 'rgba(60,30,20,0.25)'); gr.addColorStop(1, 'rgba(60,30,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
-    // almond eye
-    const w = 0.027, hU = (0.017 + fear * 0.004) * (1 - blink), hL = 0.01 * (1 - blink * 0.8);
-    const inX = cx - s * w, outX = cx + s * w, outY = cy + 0.002, inY = cy - 0.002;
-    const [ix, iy] = FP(inX, inY), [ox, oy] = FP(outX, outY), [ux, uy] = FP(cx + s * 0.004, cy + hU * 1.6), [lx, ly] = FP(cx, cy - hL * 1.7);
-    g.save(); g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(ux, uy, ox, oy); g.quadraticCurveTo(lx, ly, ix, iy); g.closePath();
-    g.fillStyle = '#ece4da'; g.fill(); g.clip();
-    const [irx, iry] = FP(cx + look * 0.006, cy + 0.001);
-    g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(irx, iry, 0.0125 * PX, 0, 7); g.fill();
-    g.fillStyle = '#0b0606'; g.beginPath(); g.arc(irx, iry, 0.0065 * PX, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(irx + 0.004 * PX, iry - 0.004 * PX, 0.0028 * PX, 0, 7); g.fill();
-    // lid shadow on eyeball
-    gr = g.createLinearGradient(0, uy, 0, iry); gr.addColorStop(0, 'rgba(40,20,10,0.55)'); gr.addColorStop(1, 'rgba(40,20,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
-    g.restore();
-    // upper lid line (thick) + crease, lower lid
-    g.lineCap = 'round'; g.strokeStyle = '#1a0f0a'; g.lineWidth = 0.0045 * PX;
-    g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(ux, uy, ox, oy + 2); g.stroke();
-    const [cx2, cy2] = FP(cx + s * 0.004, cy + hU * 1.6 + 0.012 + blink * 0.004);
-    g.strokeStyle = 'rgba(50,25,15,0.55)'; g.lineWidth = 0.0022 * PX; g.beginPath(); const [i2x, i2y] = FP(inX, inY + 0.006); const [o2x, o2y] = FP(outX, outY + 0.006); g.moveTo(i2x, i2y); g.quadraticCurveTo(cx2, cy2, o2x, o2y); g.stroke();
-    g.strokeStyle = 'rgba(60,30,18,0.6)'; g.lineWidth = 0.0018 * PX; g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(lx, ly, ox, oy); g.stroke();
-    // brow: thick, worried (inner end rises with fear)
-    const [b1x, b1y] = FP(s * 0.022, 0.05 + fear * 0.016), [bmx, bmy] = FP(s * 0.055, 0.066 + fear * 0.004), [b2x, b2y] = FP(s * 0.092, 0.05 - fear * 0.006);
-    g.strokeStyle = '#140c08'; g.lineWidth = 0.011 * PX; g.beginPath(); g.moveTo(b1x, b1y); g.quadraticCurveTo(bmx, bmy, b2x, b2y); g.stroke();
-    g.lineWidth = 0.006 * PX; g.beginPath(); g.moveTo(b1x, b1y + 3); g.lineTo(b1x + s * 6, b1y - 6); g.stroke();
-  });
-  // forehead worry lines
-  if (fear > 0.3) { g.strokeStyle = `rgba(60,30,20,${(fear - 0.3) * 0.5})`; g.lineWidth = 2; for (let k = 0; k < 2; k++) { const [a, b] = FP(-0.025, 0.085 + k * 0.012), [c, d] = FP(0.025, 0.085 + k * 0.012); g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, b - 5, c, d); g.stroke(); } }
-  // mouth
-  const my = -0.098, mw = 0.03 - open * 0.006, sad = 0.007;
-  const [lx0, ly0] = FP(-mw, my - sad), [rx0, ry0] = FP(mw, my - sad), [tx, ty] = FP(0, my + 0.004), [bx, by] = FP(0, my - 0.004 - open * 0.03);
-  if (open > 0.05) {
-    g.fillStyle = '#2a0d08'; g.beginPath(); g.moveTo(lx0, ly0); g.quadraticCurveTo(tx, ty - 2, rx0, ry0); g.quadraticCurveTo(bx, by + open * 18, lx0, ly0); g.fill();
-    if (open > 0.3) { g.save(); g.clip(); g.fillStyle = '#e6ddd0'; const [ttx, tty] = FP(-0.018, my + 0.002); g.fillRect(ttx, tty, 0.036 * PX, 0.006 * PX); g.fillStyle = '#7a2a22'; const [tgx, tgy] = FP(0, my - 0.004 - open * 0.025); g.beginPath(); g.ellipse(tgx, tgy, 0.014 * PX, 0.007 * PX, 0, 0, 7); g.fill(); g.restore(); }
+function makeFace(o) {
+  o = Object.assign({ skin: '#9c6644', brow: 0.011, browCol: '#140c08', lashes: false, lip: null, age: 0, eyeH: 0.017 }, o);
+  const cv = document.createElement('canvas'); cv.width = cv.height = FS; const g = cv.getContext('2d');
+  const base = document.createElement('canvas'); base.width = base.height = FS;
+  { const b = base.getContext('2d'); b.fillStyle = o.skin; b.fillRect(0, 0, FS, FS);
+    for (let i = 0; i < 2500; i++) { b.fillStyle = `rgba(${rnd() < .5 ? '70,40,25' : '190,130,95'},0.07)`; b.fillRect(rnd() * FS, rnd() * FS, 4, 4); }
+    [-0.07, 0.07].forEach(x => { const [px, py] = FP(x, -0.045); const gr = b.createRadialGradient(px, py, 0, px, py, 45); gr.addColorStop(0, 'rgba(170,80,60,0.18)'); gr.addColorStop(1, 'rgba(170,80,60,0)'); b.fillStyle = gr; b.fillRect(0, 0, FS, FS); });
+    if (o.age) { b.strokeStyle = 'rgba(60,30,20,0.3)'; b.lineWidth = 2; [-1, 1].forEach(s => { const [a1, a2] = FP(s * 0.03, -0.06), [c1, c2] = FP(s * 0.045, -0.105); b.beginPath(); b.moveTo(a1, a2); b.quadraticCurveTo(a1 + s * 10, (a2 + c2) / 2, c1, c2); b.stroke(); }); } }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  function draw(open = 0, blink = 0, fear = 0, look = 0) {
+    g.drawImage(base, 0, 0);
+    [-1, 1].forEach(s => {
+      const cx = s * 0.058, cy = 0.012;
+      let [px, py] = FP(cx + s * 0.004, cy - 0.022); let gr = g.createRadialGradient(px, py, 0, px, py, 0.034 * PX);
+      gr.addColorStop(0, `rgba(55,28,22,${0.26 + fear * 0.12 + o.age * 0.1})`); gr.addColorStop(1, 'rgba(55,28,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
+      [px, py] = FP(cx, cy + 0.006); gr = g.createRadialGradient(px, py, 0, px, py, 0.04 * PX);
+      gr.addColorStop(0, 'rgba(60,30,20,0.25)'); gr.addColorStop(1, 'rgba(60,30,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
+      const w = 0.027, hU = (o.eyeH + fear * 0.004) * (1 - blink), hL = 0.01 * (1 - blink * 0.8);
+      const inX = cx - s * w, outX = cx + s * w, outY = cy + 0.002, inY = cy - 0.002;
+      const [ix, iy] = FP(inX, inY), [ox, oy] = FP(outX, outY), [ux, uy] = FP(cx + s * 0.004, cy + hU * 1.6), [lx, ly] = FP(cx, cy - hL * 1.7);
+      g.save(); g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(ux, uy, ox, oy); g.quadraticCurveTo(lx, ly, ix, iy); g.closePath();
+      g.fillStyle = '#ece4da'; g.fill(); g.clip();
+      const [irx, iry] = FP(cx + look * 0.006, cy + 0.001);
+      g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(irx, iry, 0.0125 * PX, 0, 7); g.fill();
+      g.fillStyle = '#0b0606'; g.beginPath(); g.arc(irx, iry, 0.0065 * PX, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(irx + 0.004 * PX, iry - 0.004 * PX, 0.0028 * PX, 0, 7); g.fill();
+      gr = g.createLinearGradient(0, uy, 0, iry); gr.addColorStop(0, 'rgba(40,20,10,0.55)'); gr.addColorStop(1, 'rgba(40,20,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
+      g.restore();
+      g.lineCap = 'round'; g.strokeStyle = '#1a0f0a'; g.lineWidth = (o.lashes ? 0.006 : 0.0045) * PX;
+      g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(ux, uy, ox, oy + 2); g.stroke();
+      if (o.lashes && blink < 0.5) { g.lineWidth = 0.003 * PX; g.beginPath(); g.moveTo(ox, oy + 2); g.lineTo(ox + s * 0.008 * PX, oy - 0.006 * PX); g.stroke(); }
+      const [cx2, cy2] = FP(cx + s * 0.004, cy + hU * 1.6 + 0.012 + blink * 0.004);
+      g.strokeStyle = 'rgba(50,25,15,0.55)'; g.lineWidth = 0.0022 * PX; g.beginPath(); const [i2x, i2y] = FP(inX, inY + 0.006); const [o2x, o2y] = FP(outX, outY + 0.006); g.moveTo(i2x, i2y); g.quadraticCurveTo(cx2, cy2, o2x, o2y); g.stroke();
+      g.strokeStyle = 'rgba(60,30,18,0.6)'; g.lineWidth = 0.0018 * PX; g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(lx, ly, ox, oy); g.stroke();
+      const [b1x, b1y] = FP(s * 0.022, 0.05 + fear * 0.016), [bmx, bmy] = FP(s * 0.055, 0.066 + fear * 0.004), [b2x, b2y] = FP(s * 0.092, 0.05 - fear * 0.006);
+      g.strokeStyle = o.browCol; g.lineWidth = o.brow * PX; g.beginPath(); g.moveTo(b1x, b1y); g.quadraticCurveTo(bmx, bmy, b2x, b2y); g.stroke();
+    });
+    if (fear > 0.3) { g.strokeStyle = `rgba(60,30,20,${(fear - 0.3) * 0.5})`; g.lineWidth = 2; for (let k = 0; k < 2; k++) { const [a, b] = FP(-0.025, 0.085 + k * 0.012), [c, d] = FP(0.025, 0.085 + k * 0.012); g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, b - 5, c, d); g.stroke(); } }
+    const my = -0.098, mw = 0.03 - open * 0.006, sad = o.lip ? 0.002 : 0.007;
+    const [lx0, ly0] = FP(-mw, my - sad), [rx0, ry0] = FP(mw, my - sad), [tx, ty] = FP(0, my + 0.004), [bx, by] = FP(0, my - 0.004 - open * 0.03);
+    if (o.lip) { // fuller coloured lips
+      g.fillStyle = o.lip; g.beginPath(); const [a1, a2] = FP(0, my + 0.009), [c1, c2] = FP(0, my - 0.013 - open * 0.03); g.moveTo(lx0, ly0); g.quadraticCurveTo(a1, a2 - 4, rx0, ry0); g.quadraticCurveTo(c1, c2 + 6, lx0, ly0); g.fill(); }
+    if (open > 0.05) {
+      g.fillStyle = '#2a0d08'; g.beginPath(); g.moveTo(lx0, ly0); g.quadraticCurveTo(tx, ty - 2, rx0, ry0); g.quadraticCurveTo(bx, by + open * 18, lx0, ly0); g.fill();
+      if (open > 0.3) { g.save(); g.clip(); g.fillStyle = '#e6ddd0'; const [ttx, tty] = FP(-0.018, my + 0.002); g.fillRect(ttx, tty, 0.036 * PX, 0.006 * PX); g.fillStyle = '#7a2a22'; const [tgx, tgy] = FP(0, my - 0.004 - open * 0.025); g.beginPath(); g.ellipse(tgx, tgy, 0.014 * PX, 0.007 * PX, 0, 0, 7); g.fill(); g.restore(); }
+    }
+    g.strokeStyle = '#3a160e'; g.lineWidth = 0.0035 * PX; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(lx0, ly0); g.quadraticCurveTo(tx, ty, rx0, ry0); g.stroke();
+    const [llx, lly] = FP(0, my - 0.012 - open * 0.03); let gr = g.createRadialGradient(llx, lly, 0, llx, lly, 0.02 * PX);
+    gr.addColorStop(0, 'rgba(60,25,18,0.35)'); gr.addColorStop(1, 'rgba(60,25,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
+    const [nx, ny] = FP(0, -0.052); gr = g.createRadialGradient(nx, ny, 0, nx, ny, 0.03 * PX); gr.addColorStop(0, 'rgba(50,25,15,0.35)'); gr.addColorStop(1, 'rgba(50,25,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
+    tex.needsUpdate = true;
   }
-  g.strokeStyle = '#3a160e'; g.lineWidth = 0.0035 * PX; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(lx0, ly0); g.quadraticCurveTo(tx, ty, rx0, ry0); g.stroke();
-  // lower lip shade + chin
-  const [llx, lly] = FP(0, my - 0.012 - open * 0.03); let gr = g.createRadialGradient(llx, lly, 0, llx, lly, 0.02 * PX);
-  gr.addColorStop(0, 'rgba(60,25,18,0.35)'); gr.addColorStop(1, 'rgba(60,25,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
-  // nose shadow + nostrils
-  const [nx, ny] = FP(0, -0.052); gr = g.createRadialGradient(nx, ny, 0, nx, ny, 0.03 * PX); gr.addColorStop(0, 'rgba(50,25,15,0.35)'); gr.addColorStop(1, 'rgba(50,25,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, FS, FS);
-  faceTex.needsUpdate = true;
+  draw();
+  return { tex, draw };
 }
-drawFace();
-const faceMat = M(0xffffff, { map: faceTex });
-const hg = new THREE.IcosahedronGeometry(0.17, 2); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-  if (y < 0) { x *= 1 - (-y / 0.17) * 0.3; z *= 1 - (-y / 0.17) * 0.12; } // jaw tapers to chin
-  if (y < -0.12) z += 0.01;                                              // chin forward
-  if (z > 0.1 && y > -0.02 && y < 0.05 && Math.abs(x) < 0.09) z -= 0.008; // eye sockets
-  p.setXYZ(i, x * 0.9, y * 1.13, z * 0.9); }
+function makeHeadMesh(face, noseCol = 0xa87050, jaw = 0.3) {
+  const grp = new THREE.Group();
+  const hg = new THREE.IcosahedronGeometry(0.17, 2); const p = hg.attributes.position;
+  for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < 0) { x *= 1 - (-y / 0.17) * jaw; z *= 1 - (-y / 0.17) * 0.12; }
+    if (y < -0.12) z += 0.01;
+    if (z > 0.1 && y > -0.02 && y < 0.05 && Math.abs(x) < 0.09) z -= 0.008;
+    p.setXYZ(i, x * 0.9, y * 1.13, z * 0.9); }
   const uv = []; for (let i = 0; i < p.count; i += 3) { const zc = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
     for (let k = 0; k < 3; k++) { if (zc < 0.03) uv.push(0.03, 0.03); else uv.push((p.getX(i + k) + FR) / (2 * FR), (p.getY(i + k) + FR) / (2 * FR)); } }
-  hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.computeVertexNormals(); }
-head.add(mesh(hg, faceMat));
-// faceted nose
-{ const v = [[0, 0.012, 0.142], [0, -0.042, 0.168], [-0.026, -0.05, 0.146], [0.026, -0.05, 0.146], [0, -0.056, 0.152]];
+  hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.computeVertexNormals();
+  grp.add(mesh(hg, M(0xffffff, { map: face.tex })));
+  const v = [[0, 0.012, 0.142], [0, -0.042, 0.168], [-0.026, -0.05, 0.146], [0.026, -0.05, 0.146], [0, -0.056, 0.152]];
   const idx = [0, 1, 2, 0, 3, 1, 2, 1, 4, 1, 3, 4]; const pos = []; idx.forEach(i => pos.push(...v[i]));
   const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ng.computeVertexNormals();
-  const nose = mesh(ng, M(0xa87050, { side: THREE.DoubleSide, emissive: 0x4a2a1c })); nose.castShadow = false; head.add(nose); }
-const boyEyes = [], lids = [], brows = [];
-function setMouth() {}
+  const nose = mesh(ng, M(noseCol, { side: THREE.DoubleSide, emissive: 0x4a2a1c })); nose.castShadow = false; grp.add(nose);
+  return grp;
+}
+const boyFace = makeFace({});
+head.add(makeHeadMesh(boyFace));
+const drawFace = boyFace.draw;
+
 
 [-1, 1].forEach(s => { const ear = mesh(new THREE.IcosahedronGeometry(0.035, 0), skin); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 0.155, 0, -0.01); ear.castShadow = false; head.add(ear); });
 // hair: cap + spiky tufts + fringe
@@ -315,6 +315,67 @@ scene.add(lantern);
 armL.rotation.x = 0.1; armL.rotation.z = 0.12;
 boy.rotation.y = Math.PI; // face -Z
 scene.add(boy);
+
+// ---------- HOUSE (bahareque + palm thatch) ----------
+const house = new THREE.Group(); house.position.set(-2.3, 0, 10.2); scene.add(house);
+const adobeTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9a8468'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '60,45,30' : '200,180,150'},0.12)`; g.fillRect(rnd() * w, rnd() * h, rr(2, 6), rr(2, 6)); }
+  g.strokeStyle = 'rgba(50,35,22,0.5)'; g.lineWidth = 1.5; for (let i = 0; i < 14; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rr(-12, 12); y += rr(4, 14); g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 4; i++) { const x = rnd() * w, y = rnd() * h; g.fillStyle = 'rgba(90,70,45,0.6)'; g.fillRect(x, y, rr(20, 40), rr(10, 20)); g.strokeStyle = 'rgba(60,40,20,0.8)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x + k * 8, y); g.lineTo(x + k * 8 + 3, y + 18); g.stroke(); } } }, 2);
+const thatchTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#5e4a2a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '140,115,70' : '50,38,20'},0.5)`; g.lineWidth = rr(1, 2.5); const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-3, 3), y + rr(15, 35)); g.stroke(); } }, 3);
+const wallM = M(0xffffff, { map: adobeTex }), woodM = M(0x4a3524), thatchM = M(0xffffff, { map: thatchTex, side: THREE.DoubleSide });
+const HW = 4.2, HD = 3.2, HH = 2.3, DX = 0.4, DW = 0.95, DH = 1.9;
+const wall = (w, h, x, y, z, ry = 0) => { const m = mesh(new THREE.BoxGeometry(w, h, 0.18), wallM); m.position.set(x, y, z); m.rotation.y = ry; house.add(m); return m; };
+wall(HW / 2 + DX - DW / 2, HH, (-HW / 2 + DX - DW / 2) / 2 - HW / 4 + HW / 4, HH / 2, -HD / 2);
+{ const lw = (DX - DW / 2) - (-HW / 2), rw = HW / 2 - (DX + DW / 2);
+  house.children.pop(); wall(lw, HH, -HW / 2 + lw / 2, HH / 2, -HD / 2); wall(rw, HH, HW / 2 - rw / 2, HH / 2, -HD / 2);
+  wall(DW, HH - DH, DX, DH + (HH - DH) / 2, -HD / 2); }
+wall(HW, HH, 0, HH / 2, HD / 2); wall(HD, HH, -HW / 2, HH / 2, 0, Math.PI / 2); wall(HD, HH, HW / 2, HH / 2, 0, Math.PI / 2);
+const floorIn = mesh(new THREE.BoxGeometry(HW, 0.04, HD), M(0x3a2c20)); floorIn.position.y = 0.02; house.add(floorIn);
+// door frame
+[[DX - DW / 2 - 0.05, DH / 2], [DX + DW / 2 + 0.05, DH / 2]].forEach(([x, y]) => { const p = mesh(new THREE.BoxGeometry(0.1, DH + 0.1, 0.24), woodM); p.position.set(x, y, -HD / 2); house.add(p); });
+{ const l = mesh(new THREE.BoxGeometry(DW + 0.3, 0.12, 0.26), woodM); l.position.set(DX, DH + 0.05, -HD / 2); house.add(l); }
+// open wooden door leaf
+{ const d = mesh(new THREE.BoxGeometry(DW * 0.95, DH * 0.97, 0.05), M(0x3e2c1c)); d.position.set(DX + DW / 2 + 0.38, DH / 2, -HD / 2 - 0.35); d.rotation.y = -1.2; house.add(d); }
+// thatch roof (hip roof) with overhang + fringe
+{ const r = mesh(new THREE.ConeGeometry(1, 1, 4, 1, true), thatchM); r.rotation.y = Math.PI / 4; r.scale.set((HW + 1.4) / Math.SQRT2, 1.7, (HD + 1.4) / Math.SQRT2); r.position.y = HH + 0.75; house.add(r);
+  for (let i = 0; i < 70; i++) { const f = mesh(new THREE.ConeGeometry(0.06, rr(0.25, 0.45), 3), thatchM); const side = i % 2, u = rr(-1, 1);
+    f.position.set(side ? u * (HW + 1.3) / 2 : (i % 4 < 2 ? -1 : 1) * (HW + 1.3) / 2, HH - 0.02, side ? -(HD + 1.3) / 2 : u * (HD + 1.3) / 2); f.rotation.x = Math.PI; house.add(f); } }
+// porch posts
+[[-HW / 2 - 0.5, -HD / 2 - 0.55], [HW / 2 + 0.5, -HD / 2 - 0.55]].forEach(([x, z]) => { const p = mesh(new THREE.CylinderGeometry(0.06, 0.07, HH, 6), woodM); p.position.set(x, HH / 2, z); house.add(p); });
+// warm interior + porch lantern
+const inLight = new THREE.PointLight(0xff8a3a, 6, 6, 1.5); inLight.position.set(DX, 1.3, 0.2); house.add(inLight);
+const porch = new THREE.Group(); porch.position.set(DX - 0.95, 1.75, -HD / 2 - 0.3); house.add(porch);
+{ const metal = M(0x2a2420); porch.add(mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 8), metal));
+  const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.13, 8), new THREE.MeshStandardMaterial({ color: 0xffb060, emissive: 0xff8a2a, emissiveIntensity: 3 })); gl.position.y = 0.09; porch.add(gl);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex([[0, 'rgba(255,190,110,0.9)'], [0.25, 'rgba(255,140,60,0.3)'], [1, 'rgba(0,0,0,0)']]), depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.scale.set(0.8, 0.8, 1); s.position.y = 0.09; porch.add(s); }
+const porchLight = new THREE.PointLight(0xffa860, 2.4, 6, 1.5); porchLight.position.set(0, 0.05, -0.15); porch.add(porchLight);
+
+// ---------- MOTHER ----------
+const dressTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7a3e3a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) { const x = rnd() * w, y = rnd() * h; g.fillStyle = ['#d9c9a0', '#c98a5a', '#e8dcc0'][i % 3]; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; g.beginPath(); g.arc(x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2.2, 0, 7); g.fill(); } g.fillStyle = '#5a3a1a'; g.beginPath(); g.arc(x, y, 1.5, 0, 7); g.fill(); } }, 2);
+const blouseTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e4d9c4'; g.fillRect(0, 0, w, h); for (let i = 0; i < 25; i++) { g.strokeStyle = 'rgba(120,100,80,0.2)'; g.lineWidth = rr(1, 3); g.beginPath(); const x = rnd() * w; g.moveTo(x, 0); g.quadraticCurveTo(x + rr(-15, 15), h / 2, x + rr(-10, 10), h); g.stroke(); } });
+const mSkin = M(0x8f5a3c), dressM = M(0xffffff, { map: dressTex }), blouseM = M(0xffffff, { map: blouseTex }), mHair = M(0x0e0a08);
+const mother = new THREE.Group(); scene.add(mother);
+{ const skirt = mesh(new THREE.CylinderGeometry(0.2, 0.36, 0.9, 9), dressM); skirt.position.y = 0.47; mother.add(skirt);
+  const apron = mesh(new THREE.BoxGeometry(0.26, 0.45, 0.02), M(0xc8bca8)); apron.position.set(0, 0.7, 0.24); apron.rotation.x = -0.12; mother.add(apron);
+  const torso = mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.48, 8), blouseM); torso.position.y = 1.15; mother.add(torso);
+  const bust = mesh(new THREE.IcosahedronGeometry(0.15, 1), blouseM); bust.scale.set(1.15, 0.65, 0.75); bust.position.set(0, 1.22, 0.07); /* no bust */
+  const neck = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 6), mSkin); neck.position.y = 1.43; mother.add(neck);
+  [-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * 0.21, 1.34, 0); mother.add(arm);
+    arm.add(tlimb(0.055, 0.05, 0.27, blouseM)); const fo = tlimb(0.04, 0.035, 0.25, mSkin); fo.position.y = -0.27; arm.add(fo);
+    const hand = mesh(new THREE.IcosahedronGeometry(0.04, 0), mSkin); hand.position.y = -0.27; fo.add(hand); arm.userData.fo = fo;
+    if (s < 0) { arm.rotation.set(-0.4, 0, -1.0); fo.rotation.x = -0.2; } else { arm.rotation.set(-0.15, 0, 0.12); fo.rotation.x = -0.5; }
+    mother.userData['arm' + s] = arm; }); }
+const momFace = makeFace({ skin: '#8f5a3c', lashes: true, lip: '#7a3a30', brow: 0.0075, age: 0.7, eyeH: 0.015 });
+const mHead = new THREE.Group(); mHead.position.y = 1.6; mother.add(mHead); mHead.add(makeHeadMesh(momFace, 0x9a6448, 0.36));
+{ const cap = mesh(new THREE.IcosahedronGeometry(0.174, 1), mHair); cap.scale.set(0.97, 1.0, 0.96); cap.position.set(0, 0.045, -0.035); mHead.add(cap);
+  const bun = mesh(new THREE.IcosahedronGeometry(0.08, 1), mHair); bun.position.set(0, 0.02, -0.18); mHead.add(bun);
+  [-1, 1].forEach(s => { const side = mesh(new THREE.BoxGeometry(0.05, 0.16, 0.12), mHair); side.position.set(s * 0.14, 0.0, -0.03); side.rotation.z = s * 0.15; mHead.add(side); });
+  [-1, 1].forEach(s => { const ear = mesh(new THREE.IcosahedronGeometry(0.032, 0), mSkin); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 0.152, -0.01, -0.01); mHead.add(ear); }); }
+mother.position.set(-2.3 + DX, 0, 10.2 - HD / 2 - 0.15); mother.rotation.y = Math.PI + 0.25;
+const momFill = new THREE.PointLight(0xffb070, 1.2, 4, 1.5); momFill.position.set(mother.position.x + 0.6, 1.7, mother.position.z - 1.1); scene.add(momFill);
 
 // ---------- EL SILBON ----------
 const silbon = new THREE.Group();
@@ -367,56 +428,71 @@ function placeLantern() {
   lantern.position.copy(hand).add(new THREE.Vector3(0, -0.27, 0));
 }
 
-// lip-sync: per-frame mouth openness (24 fps), loaded from lip.json when present
+// lip-sync tracks (24 fps) from lip.json: { m: [...], b: [...] }
 window.LIP = null;
-const SPEECH = [4.3, 7.3];
-function lipAt(t) {
-  if (window.LIP) { const i = Math.round(t * 24); return window.LIP[i] || 0; }
-  if (t < SPEECH[0] || t > SPEECH[1]) return 0;
-  const u = t - SPEECH[0]; // placeholder syllables
-  return Math.max(0, Math.sin(u * Math.PI * 7)) * (u > 1.1 && u < 1.4 ? 0.1 : 0.8);
-}
-const BLINKS = [1.2, 4.0, 6.0, 8.9];
-function blinkAt(t) { let b = 0; BLINKS.forEach(x => { const d = Math.abs(t - x); if (d < 0.09) b = Math.max(b, 1 - d / 0.09); }); return b; }
+const lip = (k, t) => (window.LIP && window.LIP[k] && window.LIP[k][Math.round(t * 24)]) || 0;
+const BLINKS = [1.6, 3.6, 5.2, 7.5, 10.8, 12.9];
+function blinkAt(t, off = 0) { let b = 0; BLINKS.forEach(x => { const d = Math.abs(t - x - off); if (d < 0.09) b = Math.max(b, 1 - d / 0.09); }); return b; }
+const T = { s2: 4.4, s3: 6.2, s4: 10.0, s5: 13.6, end: 14.6 };
 
 window.renderAt = function (t) {
   const fl = 1 + 0.18 * Math.sin(t * 23) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 51);
   lanternLight.intensity = 2.6 * fl; lantern.userData.glass.material.emissiveIntensity = 3 * fl;
+  porchLight.intensity = 2.4 * (1 + 0.1 * Math.sin(t * 19)); inLight.intensity = 6 * (1 + 0.08 * Math.sin(t * 13));
   mists.forEach((m, i) => { m.position.x = ((i * 7.3) % 28 - 14) + m.userData.v * t * 2; });
   torso.scale.set(1, 1 + Math.sin(t * 5) * 0.015, 1);
-  const eyes = silbon.userData;
-  eyes.eyeMat.emissiveIntensity = 0; eyes.eyeLight.intensity = 0;
-  // face rig
-  const open = lipAt(t);
-  const fear = ease((t - 3.4) / 1.0);
-  drawFace(open, blinkAt(t), fear, Math.sin(t * 1.3) * 0.5);
-  head.rotation.set(0.05 - open * 0.04, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.02);
+  const eyes = silbon.userData; eyes.eyeMat.emissiveIntensity = 0; eyes.eyeLight.intensity = 0;
+  // faces
+  const mo = lip('m', t), bo = lip('b', t);
+  momFace.draw(mo, blinkAt(t, 0.3), 0.25, -0.3);
+  const fear = t > T.s3 ? ease((t - 7.5) / 1.2) : 0;
+  drawFace(bo, blinkAt(t), fear, t < T.s3 ? 0.4 : Math.sin(t * 1.3) * 0.5);
+  mHead.rotation.set(-0.05 + mo * 0.06, Math.sin(t * 0.9) * 0.06, Math.sin(t * 1.4) * 0.03);
+  head.rotation.set(0.05 - bo * 0.04, Math.sin(t * 0.7) * 0.05, Math.sin(t * 1.1) * 0.02);
+  boy.position.set(0, 0, 0); boy.rotation.y = Math.PI;
 
-  if (t < 3.6) {
-    // SHOT 1: over the shoulder; the figure comes down the path
-    boy.position.set(0, 0, 0); placeLantern();
-    const z = lerp(-34, -26, t / 3.6);
-    silbon.position.x = Math.sin(z * 0.05) * 0.6; silbon.position.z = z; silbon.rotation.y = 0; silbonWalk(t, 4.2);
-    const k = ease(t / 3.6);
+  if (t < T.s2) {
+    // S1: mother at the door, calling her son
+    const k = ease(t / T.s2);
+    silbon.position.set(0, -50, 0);
+    placeLantern();
+    camera.fov = lerp(40, 33, k); camera.updateProjectionMatrix();
+    const mp = mother.position;
+    camera.position.set(mp.x + lerp(0.55, 0.38, k), 1.58, mp.z - lerp(1.5, 1.05, k));
+    camera.lookAt(mp.x - 0.08, lerp(1.48, 1.56, k), mp.z);
+  } else if (t < T.s3) {
+    // S2: the boy turns to answer
+    const k = ease((t - T.s2) / (T.s3 - T.s2));
+    boy.rotation.y = lerp(Math.PI - 0.6, 0.35, ease((t - T.s2) / 0.6)); placeLantern();
+    silbon.position.set(0, -50, 0);
+    camera.fov = 34; camera.updateProjectionMatrix();
+    camera.position.set(lerp(-0.2, -0.1, k), 1.22, lerp(1.35, 1.1, k));
+    camera.lookAt(-0.02, 1.2, 0);
+  } else if (t < T.s4) {
+    // S3: over the shoulder; the figure comes down the path, far whistle
+    const u = (t - T.s3) / (T.s4 - T.s3), k = ease(u);
+    placeLantern();
+    const z = lerp(-34, -25, u);
+    silbon.position.set(Math.sin(z * 0.05) * 0.6, 0, z); silbon.rotation.y = 0; silbonWalk(t, 4.2);
     camera.position.set(lerp(0.5, 0.42, k), lerp(1.72, 1.64, k), lerp(2.1, 1.6, k));
     camera.fov = lerp(42, 36, k); camera.updateProjectionMatrix();
     camera.lookAt(lerp(-4.5, -3.8, k), lerp(-0.6, 0.0, k), -25);
-    if (t > 2.6) eyes.eyeMat.emissiveIntensity = 6 * ease((t - 2.6) / 0.8);
-  } else if (t < 7.6) {
-    // SHOT 2: the boy speaks, lantern-lit
-    const s = (t - 3.6) / 4.0;
-    boy.position.set(0, 0, 0); placeLantern();
+    if (t > 9.0) eyes.eyeMat.emissiveIntensity = 6 * ease((t - 9.0) / 0.7);
+  } else if (t < T.s5) {
+    // S4: close-up, terrified
+    const k = ease((t - T.s4) / (T.s5 - T.s4));
+    placeLantern();
     silbon.position.set(0, 0, -24); silbonWalk(t, 4.2);
     camera.fov = 34; camera.updateProjectionMatrix();
-    camera.position.set(lerp(0.34, 0.18, ease(s)) + Math.sin(t * 9) * 0.002, 1.21, lerp(-1.45, -0.95, ease(s)));
-    camera.lookAt(-0.05, lerp(1.14, 1.24, ease(s)), 0);
+    camera.position.set(lerp(0.34, 0.16, k) + Math.sin(t * 9) * 0.002, 1.21, lerp(-1.45, -0.9, k));
+    camera.lookAt(-0.05, lerp(1.14, 1.24, k), 0);
   } else {
-    // SHOT 3: low angle, it's right there
-    const s = (t - 7.6) / 2.0;
-    boy.position.set(0, 0, 0); placeLantern();
-    silbon.position.set(-0.45, 0, -3.6 + ease(s) * 0.5); silbon.rotation.y = 0; silbonWalk(7.6 + s * 0.6, 4.2);
+    // S5: low angle, it is right there
+    const s = (t - T.s5) / 2.0;
+    placeLantern();
+    silbon.position.set(-0.45, 0, -3.6 + ease(s) * 0.5); silbon.rotation.y = 0; silbonWalk(T.s5 + s * 0.6, 4.2);
     silbon.userData.head.rotation.x = lerp(0, 0.35, ease(s * 1.4));
-    eyes.eyeMat.emissiveIntensity = t > 8.2 ? 9 : 0; eyes.eyeLight.intensity = t > 8.2 ? 0.3 : 0;
+    eyes.eyeMat.emissiveIntensity = t > 13.9 ? 9 : 0; eyes.eyeLight.intensity = t > 13.9 ? 0.3 : 0;
     camera.fov = lerp(50, 40, ease(s)); camera.updateProjectionMatrix();
     camera.position.set(0.25 + Math.sin(t * 13) * 0.01, 0.55 + Math.sin(t * 17) * 0.008, -0.4);
     camera.lookAt(-0.4, lerp(1.9, 2.3, ease(s)), -3.3);
@@ -425,5 +501,6 @@ window.renderAt = function (t) {
   return renderer.domElement.toDataURL('image/jpeg', 0.94);
 };
 fetch('lip.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { window.LIP = j; window.ready = true; });
+
 
 </script></body></html>

@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR = 48000; D = 10.0; N = int(SR * D)
+SR = 48000; D = 16.0; N = int(SR * D)
 rng = np.random.default_rng(7)
 t = np.arange(N) / SR
 
@@ -37,7 +37,7 @@ for f0, rate, ph, amp in [(4300, 28, 0.0, 0.05), (4700, 33, 0.4, 0.035), (3900, 
     group = (np.sin(2 * np.pi * 1.3 * t + ph * 3) > -0.2).astype(float)
     crick += amp * np.sin(2 * np.pi * f0 * t) * pulse * group
 crick = conv(crick, np.ones(30) / 30) * 1.0
-crick *= np.clip((3.6 - t) / 0.03, 0, 1)
+crick *= np.clip((9.0 - t) / 0.03, 0, 1)
 
 # --- whistle synth
 def whistle(notes, start, dur_note, amp, glide=0.06):
@@ -59,23 +59,23 @@ def whistle(notes, start, dur_note, amp, glide=0.06):
 
 # famous ascending scale (do re mi fa sol la si), heard far away
 scale = [1046, 1175, 1318, 1397, 1568, 1760, 1976]
-far = whistle(scale, 0.3, 0.4, 0.12)
+far = whistle(scale, 6.5, 0.4, 0.12)
 far = conv(far, np.ones(8) / 8)  # distance: duller
 far = reverb(far, 2.6, 0.7)
 # close whistle in shot 3: single long rising-falling note, loud and dry
-close = whistle([1568, 1760, 1976, 1976], 7.55, 0.3, 0.32, glide=0.12)
-close *= np.clip((9.25 - t) / 0.08, 0, 1)
+close = whistle([1568, 1760, 1976, 1976], 13.5, 0.3, 0.32, glide=0.12)
+close *= np.clip((14.6 - t) / 0.08, 0, 1)
 close = reverb(close, 1.0, 0.25)
 
 # --- drone rising in shot 2-3
-drone_f = 55 + 10 * np.clip((t - 3.6) / 4.6, 0, 1)
+drone_f = 55 + 10 * np.clip((t - 9.0) / 5.0, 0, 1)
 dph = 2 * np.pi * np.cumsum(drone_f) / SR
 drone = (np.sin(dph) + 0.5 * np.sin(1.01 * 2 * dph) + 0.25 * np.sin(3.03 * dph)) * 0.16
-drone *= np.clip((t - 3.4) / 1.5, 0, 1) * np.clip((9.25 - t) / 0.05, 0, 1)
+drone *= np.clip((t - 8.8) / 1.5, 0, 1) * np.clip((14.6 - t) / 0.05, 0, 1)
 
 # --- heartbeat during close-up
 hb = np.zeros(N)
-for bt in np.arange(3.8, 7.6, 0.62):
+for bt in np.arange(10.0, 13.6, 0.62):
     for off, g in [(0, 1.0), (0.16, 0.7)]:
         m = t >= bt + off; tt = t[m] - (bt + off)
         hb[m] += g * np.sin(2 * np.pi * 48 * tt) * np.exp(-tt * 22)
@@ -83,16 +83,16 @@ hb *= 0.3
 
 # --- stinger when eyes light up (8.6s) + tail on title
 st = np.zeros(N)
-m = t >= 8.2; tt = t[m] - 8.2
+m = t >= 13.9; tt = t[m] - 13.9
 st[m] += np.sin(2 * np.pi * (60 * np.exp(-tt * 1.5) + 30) * tt) * np.exp(-tt * 2.2) * 0.7
 st[m] += rng.standard_normal(m.sum()) * np.exp(-tt * 9) * 0.25
 for hz in [1244, 1318, 1864]:
     st[m] += np.sin(2 * np.pi * hz * tt) * np.exp(-tt * 3) * 0.05
 st = reverb(st, 2.5, 0.35)
-m = t >= 9.35; tt = t[m] - 9.35
+m = t >= 14.75; tt = t[m] - 14.75
 st[m] += np.sin(2 * np.pi * 38 * tt) * np.exp(-tt * 1.6) * 0.35  # boom on title
 
-mix = wind * np.clip((9.3 - t) / 0.1, 0, 1) + crick + far + close + drone + hb + st
+mix = wind * np.clip((14.6 - t) / 0.1, 0, 1) + crick + far + close + drone + hb + st
 mix *= np.clip(t / 0.3, 0, 1) * np.clip((D - t) / 0.25, 0, 1)
 mix /= np.max(np.abs(mix)) * 1.12
 # simple stereo: far whistle slightly right, rest centre
