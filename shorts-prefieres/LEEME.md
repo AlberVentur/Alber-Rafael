@@ -19,3 +19,5 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - `prefieres_7_mascotas_comida.mp4`: pingüino/mono · solo dulces/solo hamburguesas · agua helada todo un año (1 %)/suscribirte (99 %)
 - `prefieres_8_magia_casas.mp4`: varita mágica/alfombra voladora · casa en el árbol/casa bajo el agua · helado de cebolla (1 %)/suscribirte (99 %)
 - `prefieres_9_dia_noche.mp4`: siempre de día/siempre de noche · tobogán gigante/piscina en tu cuarto · bañera de espaguetis fríos (1 %)/suscribirte (99 %)
+- `prefieres_10_viajes.mp4`: coche volador/barco pirata · viajar al pasado/al futuro · lavarte los dientes con mostaza (1 %)/suscribirte (99 %)
+- `prefieres_11_superfuerza.mp4`: el más rápido/el más fuerte · parque de diversiones/zoológico en casa · pastel de lodo (1 %)/suscribirte (99 %)

@@ -7,7 +7,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { Escena, Op } from "./world";
 import { Escena2, Op2 } from "./world2";
-const OPS2 = ["invisible", "volar", "respirar", "teletransporte", "brocoli", "pizzavida", "helado", "playa", "montana", "cactus", "espacio", "fondomar", "unicornio", "dinosaurio", "calcetines", "suscribirte", "videojuego", "bateria", "perrohabla", "gatovuela", "jabon", "gigante", "hormiga", "castillo", "nave", "gusanos", "futbol", "cantante", "sintareas", "vacaciones", "pescado", "pinguino", "mono", "dulces", "hamburguesas", "aguahelada", "varita", "alfombra", "casaarbol", "casaagua", "cebolla", "dia", "noche", "tobogan", "piscinacuarto", "espaguetis"];
+const OPS2 = ["invisible", "volar", "respirar", "teletransporte", "brocoli", "pizzavida", "helado", "playa", "montana", "cactus", "espacio", "fondomar", "unicornio", "dinosaurio", "calcetines", "suscribirte", "videojuego", "bateria", "perrohabla", "gatovuela", "jabon", "gigante", "hormiga", "castillo", "nave", "gusanos", "futbol", "cantante", "sintareas", "vacaciones", "pescado", "pinguino", "mono", "dulces", "hamburguesas", "aguahelada", "varita", "alfombra", "casaarbol", "casaagua", "cebolla", "dia", "noche", "tobogan", "piscinacuarto", "espaguetis", "cochevolador", "barcopirata", "pasado", "futuro", "mostaza", "rapido", "fuerte", "parque", "zoo", "lodo"];
 import { InkPass, noInkFallback } from "../zanzibar/ink";
 import { LensBlur } from "../zanzibar/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../zanzibar/grade";
