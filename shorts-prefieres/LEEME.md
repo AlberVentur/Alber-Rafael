@@ -15,3 +15,5 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - Composición: `src/prefieres2/Prefieres2.tsx` (prop `v` = A/B/C); escenas: `src/cartas/world2.ts`; voces: `voz_videos/`.
 - `prefieres_4_tecnologia_mascotas.mp4`: videojuego/teléfono infinito · perro que habla/gato que vuela · sándwich de jabón (1 %)/suscribirte (99 %)
 - `prefieres_5_mundo_raro.mp4`: gigante/hormiga · castillo/nave espacial · gusanos en el desayuno (1 %)/suscribirte (99 %)
+- `prefieres_6_fama_escuela.mp4`: futbolista/cantante · sin tareas/vacaciones x2 · oler a pescado una semana (1 %)/suscribirte (99 %)
+- `prefieres_7_mascotas_comida.mp4`: pingüino/mono · solo dulces/solo hamburguesas · agua helada todo un año (1 %)/suscribirte (99 %)

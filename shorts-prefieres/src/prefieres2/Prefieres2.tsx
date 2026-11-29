@@ -7,6 +7,8 @@ import { VOZ_B } from "./voz_B";
 import { VOZ_C } from "./voz_C";
 import { VOZ_D } from "./voz_D";
 import { VOZ_E } from "./voz_E";
+import { VOZ_F } from "./voz_F";
+import { VOZ_G } from "./voz_G";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -30,8 +32,16 @@ const VIDEOS = {
     { a: "gigante", ta: "SER UN GIGANTE", b: "hormiga", tb: "SER DEL TAMAÑO DE UNA HORMIGA", pct: [66, 34] },
     { a: "castillo", ta: "VIVIR EN UN CASTILLO", b: "nave", tb: "VIVIR EN UNA NAVE ESPACIAL", pct: [42, 58] },
     { a: "gusanos", ta: "COMER GUSANOS EN EL DESAYUNO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  F: { voz: VOZ_F, rondas: [
+    { a: "futbol", ta: "SER FUTBOLISTA FAMOSO", b: "cantante", tb: "SER CANTANTE FAMOSO", pct: [55, 45] },
+    { a: "sintareas", ta: "NO TENER TAREAS NUNCA MÁS", b: "vacaciones", tb: "VACACIONES EL DOBLE DE LARGAS", pct: [49, 51] },
+    { a: "pescado", ta: "OLER A PESCADO TODA UNA SEMANA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  G: { voz: VOZ_G, rondas: [
+    { a: "pinguino", ta: "UN PINGÜINO DE MASCOTA", b: "mono", tb: "UN MONO DE MASCOTA", pct: [62, 38] },
+    { a: "dulces", ta: "COMER SOLO DULCES", b: "hamburguesas", tb: "COMER SOLO HAMBURGUESAS", pct: [46, 54] },
+    { a: "aguahelada", ta: "BAÑARTE CON AGUA HELADA TODO UN AÑO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
