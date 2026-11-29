@@ -27,7 +27,7 @@ export const textTex = (txt: string, w: number, h: number, size: number, fill = 
 /** globo de diálogo (tarjeta sin luz) */
 export const bubbleDraw = (txt: string, size = 80) => (p: Pen) => { const g = p.g, w = 512, h = 256; g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(14, 14, w - 28, h - 70, 50); g.fill(); g.stroke(); g.beginPath(); g.moveTo(200, h - 58); g.lineTo(230, h - 8); g.lineTo(270, h - 58); g.closePath(); g.fill(); g.stroke(); g.fillRect(196, h - 70, 80, 16); g.fillStyle = INK; g.font = `bold ${size}px Arial Rounded MT Bold, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, (h - 56) / 2 + 8); };
 // ---- animales y criaturas en el lienzo de diseño (600x1000, pies en 975 / ancho 2000x1400, suelo en 1375) ----
-const dogDraw = (light: number) => (p: Pen) => {
+export const dogDraw = (light: number) => (p: Pen) => {
   const g = p.g; g.save(); g.translate(260, 975); g.scale(1.8, 1.8); g.lineWidth = 6; g.strokeStyle = INK;
   const body = "#c88a4a", dark = "#8a5a2e";
   for (const lx of [-58, 58]) { g.fillStyle = dark; g.beginPath(); g.roundRect(lx - 14, -58, 28, 58, 12); g.fill(); g.stroke(); }

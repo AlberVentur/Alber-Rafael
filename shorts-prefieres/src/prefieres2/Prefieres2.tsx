@@ -5,6 +5,8 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame, delayRender, continueRe
 import { VOZ_A } from "./voz_A";
 import { VOZ_B } from "./voz_B";
 import { VOZ_C } from "./voz_C";
+import { VOZ_D } from "./voz_D";
+import { VOZ_E } from "./voz_E";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -20,8 +22,16 @@ const VIDEOS = {
     { a: "espacio", ta: "VIAJAR AL ESPACIO", b: "fondomar", tb: "VIAJAR AL FONDO DEL MAR", pct: [58, 42] },
     { a: "unicornio", ta: "TENER UN UNICORNIO", b: "dinosaurio", tb: "TENER UN DINOSAURIO", pct: [44, 56] },
     { a: "calcetines", ta: "USAR CALCETINES MOJADOS TODO UN AÑO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  D: { voz: VOZ_D, rondas: [
+    { a: "videojuego", ta: "VIVIR DENTRO DE UN VIDEOJUEGO", b: "bateria", tb: "UN TELÉFONO QUE NUNCA SE DESCARGA", pct: [64, 36] },
+    { a: "perrohabla", ta: "TENER UN PERRO QUE HABLA", b: "gatovuela", tb: "TENER UN GATO QUE VUELA", pct: [47, 53] },
+    { a: "jabon", ta: "COMER UN SÁNDWICH DE JABÓN", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  E: { voz: VOZ_E, rondas: [
+    { a: "gigante", ta: "SER UN GIGANTE", b: "hormiga", tb: "SER DEL TAMAÑO DE UNA HORMIGA", pct: [66, 34] },
+    { a: "castillo", ta: "VIVIR EN UN CASTILLO", b: "nave", tb: "VIVIR EN UNA NAVE ESPACIAL", pct: [42, 58] },
+    { a: "gusanos", ta: "COMER GUSANOS EN EL DESAYUNO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));

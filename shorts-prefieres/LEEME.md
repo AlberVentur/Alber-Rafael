@@ -13,3 +13,5 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - `prefieres_2_vida_diaria.mp4`: pizza/helado toda la vida · playa/montaña · cama de cactus (1 %)/suscribirte (99 %)
 - `prefieres_3_aventura.mp4`: espacio/fondo del mar · unicornio/dinosaurio · calcetines mojados un año (1 %)/suscribirte (99 %)
 - Composición: `src/prefieres2/Prefieres2.tsx` (prop `v` = A/B/C); escenas: `src/cartas/world2.ts`; voces: `voz_videos/`.
+- `prefieres_4_tecnologia_mascotas.mp4`: videojuego/teléfono infinito · perro que habla/gato que vuela · sándwich de jabón (1 %)/suscribirte (99 %)
+- `prefieres_5_mundo_raro.mp4`: gigante/hormiga · castillo/nave espacial · gusanos en el desayuno (1 %)/suscribirte (99 %)
