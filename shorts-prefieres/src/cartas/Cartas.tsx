@@ -6,15 +6,17 @@ import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { Escena, Op } from "./world";
+import { Escena2, Op2 } from "./world2";
+const OPS2 = ["invisible", "volar", "respirar", "teletransporte", "brocoli", "pizzavida", "helado", "playa", "montana", "cactus", "espacio", "fondomar", "unicornio", "dinosaurio", "calcetines", "suscribirte"];
 import { InkPass, noInkFallback } from "../zanzibar/ink";
 import { LensBlur } from "../zanzibar/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../zanzibar/grade";
 
 export const CW3 = 1290, CH3 = 840;
 const fwd = new THREE.Vector3();
-const Inner: React.FC<{ op: Op }> = ({ op }) => {
+const Inner: React.FC<{ op: Op | Op2 }> = ({ op }) => {
   const { camera, scene, gl, size } = useThree();
-  const world = useMemo(() => new Escena(op), [op]);
+  const world = useMemo(() => (OPS2.includes(op) ? new Escena2(op as Op2) : new Escena(op as Op)), [op]);
   const fx = useMemo(() => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
     return { ink: new InkPass(scene, camera as THREE.PerspectiveCamera), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom, tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day) };
@@ -30,7 +32,7 @@ const Inner: React.FC<{ op: Op }> = ({ op }) => {
   return <primitive object={world.root} dispose={null} />;
 };
 export const CartaFoto: React.FC = () => {
-  const op = ((getInputProps() as { op?: Op }).op ?? "animales") as Op;
+  const op = ((getInputProps() as { op?: string }).op ?? "animales") as Op | Op2;
   return (
     <AbsoluteFill style={{ background: "#9fd0f4" }}>
       <ThreeCanvas width={CW3} height={CH3} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 36, near: 0.1, far: 1000 }}><Inner op={op} /></ThreeCanvas>

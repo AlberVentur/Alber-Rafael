@@ -1,0 +1,123 @@
+// «¿Qué prefieres?» (videos 1-3, prop v = A/B/C), vertical 1080x1920, 30 s; ronda final contra «Suscribirte». Pantalla dividida naranja/rojo con cuenta 3-2-1 y
+// porcentajes. Las imágenes son fotos 3D propias (public/cartas, motor de la skill). Voz añadida con ffmpeg.
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame, delayRender, continueRender, getInputProps } from "remotion";
+import { VOZ_A } from "./voz_A";
+import { VOZ_B } from "./voz_B";
+import { VOZ_C } from "./voz_C";
+
+export const TOTAL2 = 900;
+const VIDEOS = {
+  A: { voz: VOZ_A, rondas: [
+    { a: "invisible", ta: "SER INVISIBLE", b: "volar", tb: "PODER VOLAR", pct: [41, 59] },
+    { a: "respirar", ta: "RESPIRAR BAJO EL AGUA", b: "teletransporte", tb: "TELETRANSPORTARTE", pct: [63, 37] },
+    { a: "brocoli", ta: "BAÑARTE EN GELATINA DE BRÓCOLI", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  B: { voz: VOZ_B, rondas: [
+    { a: "pizzavida", ta: "COMER PIZZA TODA LA VIDA", b: "helado", tb: "COMER HELADO TODA LA VIDA", pct: [52, 48] },
+    { a: "playa", ta: "VIVIR EN LA PLAYA", b: "montana", tb: "VIVIR EN LA MONTAÑA", pct: [61, 39] },
+    { a: "cactus", ta: "DORMIR EN UNA CAMA DE CACTUS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  C: { voz: VOZ_C, rondas: [
+    { a: "espacio", ta: "VIAJAR AL ESPACIO", b: "fondomar", tb: "VIAJAR AL FONDO DEL MAR", pct: [58, 42] },
+    { a: "unicornio", ta: "TENER UN UNICORNIO", b: "dinosaurio", tb: "TENER UN DINOSAURIO", pct: [44, 56] },
+    { a: "calcetines", ta: "USAR CALCETINES MOJADOS TODO UN AÑO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+};
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" }).v ?? "A")];
+
+const FONT = "Luckiest Guy, Arial Black, sans-serif";
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
+const back = (x: number) => { const u = clamp01(x), c = 1.6; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
+const tiempos = (r: number) => {
+  const VOZ = sel().voz;
+  const pa = VOZ[1 + 3 * r], pb = VOZ[2 + 3 * r], pc = VOZ[3 + 3 * r];
+  return { inA: pa.inicio - 0.15, inB: pb.inicio - 0.15, nums: pc.palabras.map((w) => pc.inicio + w.t0), res: pc.inicio + pc.palabras[pc.palabras.length - 1].t1 + 0.05, fin: r < 2 ? VOZ[1 + 3 * (r + 1)].inicio - 0.35 : 99 };
+};
+const useFonts = () => {
+  const [h] = useState(() => delayRender("fuentes"));
+  useEffect(() => {
+    const fs = [new FontFace("Luckiest Guy", `url(${staticFile("fonts/luckiest.woff2")})`)];
+    Promise.all(fs.map((f) => f.load().then((l) => (document.fonts as unknown as { add: (x: FontFace) => void }).add(l)))).then(() => continueRender(h)).catch(() => continueRender(h));
+  }, [h]);
+};
+const W = 900, H = Math.round(900 / 1.536);
+const Card: React.FC<{ src: string; t: number; t0: number; dim: number }> = ({ src, t, t0, dim }) => {
+  const k = 1.04 + 0.06 * clamp01((t - t0) / 6);
+  return (
+    <div style={{ width: W, height: H, borderRadius: 30, overflow: "hidden", border: "9px solid #ffffff", boxShadow: "0 14px 0 rgba(0,0,0,0.28), 0 0 0 4px rgba(0,0,0,0.15)", position: "relative", background: "#000" }}>
+      <Img src={staticFile(`cartas/${src}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${k})` }} />
+      <div style={{ position: "absolute", inset: 0, background: `rgba(0,0,0,${0.45 * dim})` }} />
+    </div>
+  );
+};
+const Label: React.FC<{ txt: string; top: number; op: number }> = ({ txt, top, op }) => (
+  <div style={{ position: "absolute", left: 50, right: 50, top, textAlign: "center", opacity: op, fontFamily: FONT, fontSize: txt.length > 28 ? 52 : 62, color: "#ffffff", letterSpacing: 1, lineHeight: 1.05, WebkitTextStroke: "10px #1a0f1c", paintOrder: "stroke fill", textShadow: "0 7px 0 #1a0f1c" }}>{txt}</div>
+);
+const Rays: React.FC<{ t: number; col: string; cy: number }> = ({ t, col, cy }) => (
+  <svg width={1080} height={960} style={{ position: "absolute", left: 0, top: 0 }}>
+    <g transform={`translate(540,${cy}) rotate(${t * 8})`} opacity={0.18}>
+      {Array.from({ length: 18 }, (_, i) => <path key={i} d="M0,0 L1600,-140 L1600,140 Z" fill={col} transform={`rotate(${i * 20})`} />)}
+    </g>
+  </svg>
+);
+const Pct: React.FC<{ v: number; win: boolean; top: number; p: number }> = ({ v, win, top, p }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", transform: `scale(${0.5 + 0.5 * back(p)})`, fontFamily: FONT, fontSize: 150, color: win ? "#4cff3a" : "#ff2a2a", WebkitTextStroke: "14px #ffffff", paintOrder: "stroke fill", textShadow: "0 10px 0 #1a0f1c" }}>{Math.round(v * smooth(p * 1.4))}%</div>
+);
+
+export const Prefieres2Short: React.FC = () => {
+  useFonts();
+  const f = useCurrentFrame(), t = f / 30;
+  const RONDAS = sel().rondas;
+  const r = t < tiempos(1).inA - 0.3 ? 0 : t < tiempos(2).inA - 0.3 ? 1 : 2, R = RONDAS[r], T = tiempos(r);
+  const inA = back((t - T.inA) / 0.45), inB = back((t - T.inB) / 0.45), out = smooth((t - T.fin) / 0.3);
+  const res = clamp01((t - T.res) / 0.5);
+  let num = 0, ring = 0; for (let i = 0; i < 3; i++) if (t >= T.nums[i]) { num = 3 - i; ring = clamp01((t - T.nums[i]) / 0.55); }
+  if (t >= T.res) num = 0;
+  const numPop = num > 0 ? back((t - T.nums[3 - num]) / 0.2) : 0;
+  const title = smooth(t / 0.25) * (1 - smooth((t - 1.25) / 0.2));
+  const [pa, pb] = R.pct, winA = pa > pb;
+  const topA = 115 - (1 - inA) * 900 - out * 900, topB = 1145 + (1 - inB) * 900 + out * 900;
+  const sig = smooth((t - (T.res + 0.5)) / 0.3), sPulse = 1 + 0.06 * Math.sin(t * 9);
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 30%, #ffc64a, #f09a14 70%)" }}>
+      <Rays t={t} col="#ffffff" cy={420} />
+      <AbsoluteFill style={{ top: 960, background: "radial-gradient(circle at 50% 30%, #f0303a, #b8060f 75%)", overflow: "hidden" }}><Rays t={-t} col="#ffffff" cy={460} /></AbsoluteFill>
+      {/* opción A */}
+      <div style={{ position: "absolute", left: 90, top: topA }}><Card src={R.a} t={t} t0={T.inA} dim={res > 0 && !winA ? smooth(res * 2) : 0} /></div>
+      <Label txt={R.ta} top={topA + H + 14} op={inA > 0 ? 1 : 0} />
+      {/* opción B */}
+      <Label txt={R.tb} top={topB - (R.tb.length > 28 ? 130 : 84)} op={inB > 0 ? 1 : 0} />
+      <div style={{ position: "absolute", left: 90, top: topB }}><Card src={R.b} t={t} t0={T.inB} dim={res > 0 && winA ? smooth(res * 2) : 0} /></div>
+      {/* línea central y círculo */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 950, height: 20, background: "#140a16", boxShadow: "0 0 0 4px rgba(255,255,255,0.25)" }} />
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <circle cx={540} cy={960} r={84} fill="#140a16" stroke="#ffffff" strokeWidth={6} />
+        {num > 0 && <circle cx={540} cy={960} r={66} fill="none" stroke="#ffe14a" strokeWidth={12} strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 66 * (1 - ring)} 999`} transform="rotate(-90 540 960)" />}
+        {num > 0 && <text x={540} y={990} textAnchor="middle" fontFamily={FONT} fontSize={88} fill="#ffffff" transform={`translate(540 960) scale(${numPop}) translate(-540 -960)`}>{num}</text>}
+        {num === 0 && res === 0 && <text x={540} y={984} textAnchor="middle" fontFamily={FONT} fontSize={54} fill="#ffffff">VS</text>}
+        {res > 0 && <text x={540} y={984} textAnchor="middle" fontFamily={FONT} fontSize={54} fill="#ffe14a">✓</text>}
+      </svg>
+      {title > 0 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 880, textAlign: "center", transform: `scale(${0.6 + 0.4 * back(title)})`, opacity: title }}>
+          <span style={{ display: "inline-block", padding: "26px 60px 14px", borderRadius: 90, background: "#140a16", border: "8px solid #ffffff", fontFamily: FONT, fontSize: 104, color: "#ffe14a" }}>¿QUÉ PREFIERES?</span>
+        </div>
+      )}
+      {r === 2 && t > T.inA && t < T.res && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 26, textAlign: "center", opacity: smooth((t - T.inA) / 0.3) }}>
+          <span style={{ display: "inline-block", padding: "12px 40px 4px", borderRadius: 50, background: "#140a16", fontFamily: FONT, fontSize: 48, color: "#ffe14a" }}>RONDA FINAL</span>
+        </div>
+      )}
+      {r < 2 && t > T.inA && t < T.res && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 26, textAlign: "center", opacity: smooth((t - T.inA) / 0.3) * (1 - out) }}>
+          <span style={{ display: "inline-block", padding: "12px 40px 4px", borderRadius: 50, background: "#140a16", fontFamily: FONT, fontSize: 44, color: "#ffffff" }}>RONDA {r + 1}</span>
+        </div>
+      )}
+      {res > 0 && <Pct v={pa} win={winA} top={topA + H - 130} p={res} />}
+      {res > 0 && <Pct v={pb} win={!winA} top={topB + 10} p={res} />}
+      {r === 2 && t > T.res + 0.5 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1745, textAlign: "center", opacity: sig, transform: `scale(${(0.7 + 0.3 * sig) * sPulse})` }}>
+          <span style={{ display: "inline-block", padding: "22px 70px 10px", borderRadius: 90, background: "#ffffff", border: "9px solid #140a16", fontFamily: FONT, fontSize: 84, color: "#e8202a", boxShadow: "0 10px 0 #140a16" }}>¡SUSCRÍBETE!</span>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};

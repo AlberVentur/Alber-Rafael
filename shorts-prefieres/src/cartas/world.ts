@@ -9,23 +9,23 @@ import { TONE, CHAR, twoTone, untone } from "../zanzibar/shade";
 import { rep, ctex, facadeHD, planksHD, grassHD, cloudHD, CLOUD_DAY } from "../zanzibar/paint";
 
 export type Op = "animales" | "idiomas" | "dragon" | "robot" | "pizza" | "seguirme";
-const INK = "#241726";
-const KID: Outfit = { jacket: "#2fb3b8", pants: "#3a4a8a", boots: "#3a2a1a", hat: "cap", cap: "#ff8a1a", skin: SKINS[0] };
-const KID2: Outfit = { jacket: "#e8323a", pants: "#2a2a34", boots: "#3a2a1a", hat: "hair", hair: "#5a3b2a", skin: SKINS[1] };
-const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
-const lam = (p: THREE.MeshLambertMaterialParameters) => twoTone(new THREE.MeshLambertMaterial(p));
-const solid = (c: string) => lam({ color: c });
-const box = (p: THREE.Object3D, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: THREE.Material | THREE.Material[], cast = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.castShadow = cast; b.receiveShadow = true; p.add(b); return b; };
-const tree = (p: THREE.Object3D, x: number, z: number, h: number, i: number) => {
+export const INK = "#241726";
+export const KID: Outfit = { jacket: "#2fb3b8", pants: "#3a4a8a", boots: "#3a2a1a", hat: "cap", cap: "#ff8a1a", skin: SKINS[0] };
+export const KID2: Outfit = { jacket: "#e8323a", pants: "#2a2a34", boots: "#3a2a1a", hat: "hair", hair: "#5a3b2a", skin: SKINS[1] };
+export const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+export const lam = (p: THREE.MeshLambertMaterialParameters) => twoTone(new THREE.MeshLambertMaterial(p));
+export const solid = (c: string) => lam({ color: c });
+export const box = (p: THREE.Object3D, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, m: THREE.Material | THREE.Material[], cast = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.castShadow = cast; b.receiveShadow = true; p.add(b); return b; };
+export const tree = (p: THREE.Object3D, x: number, z: number, h: number, i: number) => {
   const t = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * h / 4, 0.22 * h / 4, h * 0.6, 8), solid("#7a5030")); t.position.set(x, h * 0.3, z); t.castShadow = true; p.add(t);
   for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(h * (0.28 + 0.05 * hh(i * 3 + k)), 1), solid(k % 2 ? "#4f9a3a" : "#5aa844")); c.position.set(x + (hh(i * 3 + k, 2) - 0.5) * h * 0.4, h * (0.72 + 0.12 * k), z + (hh(i * 3 + k, 3) - 0.5) * h * 0.3); c.castShadow = true; c.receiveShadow = true; p.add(c); }
 };
-const textTex = (txt: string, w: number, h: number, size: number, fill = INK, bg?: string) => ctex(`txt|${txt}|${w}|${bg}`, w, h, (g) => {
+export const textTex = (txt: string, w: number, h: number, size: number, fill = INK, bg?: string) => ctex(`txt|${txt}|${w}|${bg}`, w, h, (g) => {
   if (bg) { g.fillStyle = bg; g.strokeStyle = INK; g.lineWidth = 14; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, h * 0.3); g.fill(); g.stroke(); }
   g.fillStyle = fill; g.font = `bold ${size}px Arial Rounded MT Bold, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2 + 4);
 });
 /** globo de diálogo (tarjeta sin luz) */
-const bubbleDraw = (txt: string, size = 80) => (p: Pen) => { const g = p.g, w = 512, h = 256; g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(14, 14, w - 28, h - 70, 50); g.fill(); g.stroke(); g.beginPath(); g.moveTo(200, h - 58); g.lineTo(230, h - 8); g.lineTo(270, h - 58); g.closePath(); g.fill(); g.stroke(); g.fillRect(196, h - 70, 80, 16); g.fillStyle = INK; g.font = `bold ${size}px Arial Rounded MT Bold, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, (h - 56) / 2 + 8); };
+export const bubbleDraw = (txt: string, size = 80) => (p: Pen) => { const g = p.g, w = 512, h = 256; g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(14, 14, w - 28, h - 70, 50); g.fill(); g.stroke(); g.beginPath(); g.moveTo(200, h - 58); g.lineTo(230, h - 8); g.lineTo(270, h - 58); g.closePath(); g.fill(); g.stroke(); g.fillRect(196, h - 70, 80, 16); g.fillStyle = INK; g.font = `bold ${size}px Arial Rounded MT Bold, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, (h - 56) / 2 + 8); };
 // ---- animales y criaturas en el lienzo de diseño (600x1000, pies en 975 / ancho 2000x1400, suelo en 1375) ----
 const dogDraw = (light: number) => (p: Pen) => {
   const g = p.g; g.save(); g.translate(260, 975); g.scale(1.8, 1.8); g.lineWidth = 6; g.strokeStyle = INK;

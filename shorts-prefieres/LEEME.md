@@ -7,3 +7,9 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - `cartas/`: las 6 imágenes, renderizadas en 3D con el motor de la skill (`src/cartas/`, `node src/cartas.mjs`).
 - `src/prefieres/`: composición (`Prefieres.tsx`), tiempos de la voz (`voz.ts`).
 - Tipografía: Luckiest Guy (licencia Apache-2.0, paquete npm @fontsource/luckiest-guy).
+
+## Videos 1-3 (ronda final contra «Suscribirte al canal»)
+- `prefieres_1_superpoderes.mp4`: invisible/volar · respirar bajo el agua/teletransportarte · gelatina de brócoli (1 %)/suscribirte (99 %)
+- `prefieres_2_vida_diaria.mp4`: pizza/helado toda la vida · playa/montaña · cama de cactus (1 %)/suscribirte (99 %)
+- `prefieres_3_aventura.mp4`: espacio/fondo del mar · unicornio/dinosaurio · calcetines mojados un año (1 %)/suscribirte (99 %)
+- Composición: `src/prefieres2/Prefieres2.tsx` (prop `v` = A/B/C); escenas: `src/cartas/world2.ts`; voces: `voz_videos/`.
