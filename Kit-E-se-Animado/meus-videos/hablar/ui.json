@@ -1,0 +1,65 @@
+{
+ "duracao": 534.0,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "crush.",
+  "hablar.",
+  "desconecta.",
+  "catorce",
+  "oso.",
+  "adrenalina.",
+  "pijama,",
+  "Demasiado.",
+  "jaja",
+  "emoji.",
+  "boli.",
+  "pista.",
+  "peligros.",
+  "guerra.",
+  "teorías.",
+  "amigos.",
+  "novio.",
+  "dinero.",
+  "Borrar.",
+  "psicópata.",
+  "escribiendo…",
+  "saber.",
+  "serpiente,",
+  "cincuenta",
+  "eternos.",
+  "Uf.",
+  "perro",
+  "llamarme?",
+  "doscientos.",
+  "abuela",
+  "novio?",
+  "fingir.",
+  "comentarios.",
+  "desastre.",
+  "devolvió."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 151.5,
+   "fim": 157.5,
+   "numero": "2001",
+   "rotulo": "BAUMEISTER Y OTROS · \"LO MALO PESA MÁS\""
+  },
+  {
+   "tipo": "placa",
+   "inicio": 326.6,
+   "fim": 332.6,
+   "numero": "2016",
+   "rotulo": "UNIVERSITY COLLEGE LONDON · NATURE COMMUNICATIONS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 387.3,
+   "fim": 393.3,
+   "numero": "2007",
+   "rotulo": "STETSON, FIESTA Y EAGLEMAN · PLOS ONE"
+  }
+ ]
+}
