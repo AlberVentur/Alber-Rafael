@@ -1,0 +1,28 @@
+EL SILBÓN — "No abras la puerta" (30 s, diálogo)
+Personajes: MAMÁ, PEDRITO (niño de 9 años), PAPÁ (Ramón, llega borracho)
+Etiquetas para ElevenLabs (modelo Eleven v3), van al inicio de cada frase entre corchetes.
+Generar cada línea por separado y nombrar el archivo como se indica.
+
+1) PEDRITO  ->  pedrito_1.mp3
+[whispers] [scared] Mamá… ¿escuchaste eso?
+
+2) MAMÁ  ->  mama_1.mp3
+[whispers] Shhh… cállate, mijo. Apaga esa lámpara.
+
+3) PAPÁ  ->  papa_1.mp3
+[drunk] [laughs] ¡Abran la puerta, que llegó el rey del llano!
+
+4) MAMÁ  ->  mama_2.mp3
+[shouting] [scared] ¡Entra rápido, Ramón! ¡Se está oyendo el silbido!
+
+5) PAPÁ  ->  papa_2.mp3
+[drunk] [laughs] ¿El Silbón? Ese es un cuento pa' asustar muchachitos.
+
+6) PEDRITO  ->  pedrito_2.mp3
+[scared] [trembling] Papá… ya no se escucha.
+
+7) MAMÁ  ->  mama_3.mp3
+[whispers] [terrified] Entonces… está cerca.
+
+8) PAPÁ  ->  papa_3.mp3
+[whispers] [terrified] Mija… alguien me está tocando el hombro.
