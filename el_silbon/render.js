@@ -5,7 +5,8 @@ const [, , mode = 'test', a = '0', b = '240'] = process.argv;
 const server = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
   fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' }); res.end(d); });
+    const ext = p.split('.').pop().toLowerCase(); const ct = { js: 'text/javascript', json: 'application/json', gltf: 'model/gltf+json', glb: 'model/gltf-binary', bin: 'application/octet-stream', png: 'image/png', jpg: 'image/jpeg', html: 'text/html' }[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': ct }); res.end(d); });
 }).listen(+(process.env.PORT || 8765), async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: +(process.env.VW || 720), height: +(process.env.VH || 1280) } });

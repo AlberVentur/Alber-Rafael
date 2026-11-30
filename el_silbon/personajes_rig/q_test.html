@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { loadClips, makeCharacter } from './q_chars.js';
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H); renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8a96a8);
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
+scene.add(new THREE.HemisphereLight(0xdde6f5, 0x5a4a3a, 1.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 4, 3); sun.castShadow = true; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x5a5040 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+await loadClips();
+const LL = { clothMap: 'q/outfits/T_Llanero_BaseColor.png' };
+const dad = await makeCharacter({ ...LL, outfit: 'Male_Peasant', base: 'Superhero_Male_FullBody', hair: ['Hair_Beard', 'Eyebrows_Regular', 'Hair_SimpleParted'], skinMap: 'q/outfits/T_Regular_Male_Dark_BaseColor_LL.png', headMap: 'q/base/T_Superhero_Male_Dark_LL.png' });
+const mom = await makeCharacter({ ...LL, outfit: 'Female_Peasant', base: 'Superhero_Female_FullBody', hair: ['Hair_Buns', 'Eyebrows_Female'], skinMap: 'q/outfits/T_Regular_Female_Dark_BaseColor_LL.png', headMap: 'q/base/T_Superhero_Female_Dark_BaseColor_LL.png' });
+const kid = await makeCharacter({ ...LL, outfit: 'Male_Peasant', base: 'Superhero_Male_FullBody', hair: ['Hair_SimpleParted', 'Eyebrows_Regular'], scale: 0.7, headScale: 1.18, skinMap: 'q/outfits/T_Regular_Male_Dark_BaseColor_LL.png', headMap: 'q/base/T_Superhero_Male_Dark_LL.png' });
+const bb = new THREE.Box3(); [dad, mom, kid].forEach(c => { c.pose('Idle_Loop', 0); c.root.updateMatrixWorld(true); const v = new THREE.Vector3(); c.headBones[0].getWorldPosition(v); const f = new THREE.Vector3(); c.bone('foot_l')[0].getWorldPosition(f); console.log('H head', v.y.toFixed(3), 'foot', f.y.toFixed(3), 'z', v.z.toFixed(3)); });
+dad.root.position.set(-0.8, 0, 0); mom.root.position.set(0.1, 0, 0.1); kid.root.position.set(0.85, 0, 0.2);
+[dad, mom, kid].forEach(c => scene.add(c.root));
+window.renderAt = function (t) {
+  dad.pose('Idle_Loop', 0); mom.pose('Idle_Loop', t); kid.pose('Walk_Loop', t);
+  dad.jaw(t > 30 ? 1 : 0); mom.jaw(t > 30 ? 1 : 0);
+  if (t < 10) camera.position.set(0, 1.3, 4.2), camera.lookAt(0, 0.95, 0);
+  else if (t < 20) camera.position.set(-0.75, 1.72, 0.9), camera.lookAt(-0.8, 1.65, 0);
+  else if (t < 30) camera.position.set(-0.8, 1.62, 0.6), camera.lookAt(-0.8, 1.6, 0);
+  else camera.position.set(-0.8, 1.62, 0.6), camera.lookAt(-0.8, 1.6, 0);
+  renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.92);
+};
+window.ready = true;
+</script></body></html>
