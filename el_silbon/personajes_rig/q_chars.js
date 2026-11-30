@@ -39,7 +39,7 @@ function addJawMorph(mesh, headBone) {
 
 const TL = new THREE.TextureLoader();
 const tex = url => { const t = TL.load(url); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t; };
-export async function makeCharacter({ outfit, base, hair = [], scale = 1, headScale = 1, skinTint = null, clothTint = null, clothMap = null, skinMap = null, headMap = null, hairColor = 0x1c140e }) {
+export async function makeCharacter({ faceted = false, outfit, base, hair = [], scale = 1, headScale = 1, skinTint = null, clothTint = null, clothMap = null, skinMap = null, headMap = null, hairColor = 0x1c140e }) {
   if (typeof clothMap === 'string') clothMap = tex(clothMap); if (typeof skinMap === 'string') skinMap = tex(skinMap); if (typeof headMap === 'string') headMap = tex(headMap);
   const root = new THREE.Group(); const parts = [];
   const add = async (url, fn) => { const g = await load(url); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); fn && fn(g.scene); root.add(g.scene); parts.push(g.scene); return g.scene; };
@@ -57,6 +57,7 @@ export async function makeCharacter({ outfit, base, hair = [], scale = 1, headSc
   for (const h of hair) await add(`q/hair/${h}.gltf`, sc => sc.traverse(o => { if (o.isMesh) o.material.color.set(hairColor); }));
   root.traverse(o => { if (o.isBone && o.name === 'Head') headBones.push(o); });
   root.scale.setScalar(scale);
+  if (faceted) root.traverse(o => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { m.flatShading = true; m.normalMap = null; m.roughness = 0.95; m.metalness = 0; m.needsUpdate = true; }); } });
   const mixers = parts.map(p => new THREE.AnimationMixer(p));
   const ch = { root, parts, mixers, headBones, jawMesh, headScale, actions: {} };
   ch.pose = (clipName, time, speed = 1) => {      // stateless: set the clip time for every part
