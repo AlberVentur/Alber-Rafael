@@ -1,0 +1,71 @@
+{
+ "duracao": 491.8,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "gimnasio",
+  "discoteca",
+  "director",
+  "parejas",
+  "crush.",
+  "instituto.",
+  "Google",
+  "pies.",
+  "rojo.",
+  "Darwin",
+  "humana",
+  "tomate.",
+  "mancha",
+  "pelo.",
+  "foco",
+  "trampa.",
+  "mitad.",
+  "cuatro",
+  "foco.",
+  "pista.",
+  "ridículo",
+  "pasillo.",
+  "pises.",
+  "fría.",
+  "pisas",
+  "sincronizados,",
+  "endorfinas,",
+  "acerca.",
+  "luz.",
+  "linterna",
+  "nadie.",
+  "secreto?",
+  "sorteo…",
+  "semana.",
+  "nerviosa",
+  "agrado",
+  "equivocados.",
+  "aplaudir.",
+  "comentarios.",
+  "huellas",
+  "tuyas."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 131.6,
+   "fim": 136.6,
+   "numero": "2000",
+   "rotulo": "GILOVICH, MEDVEC Y SAVITSKY · UNIVERSIDAD DE CORNELL"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 305.7,
+   "fim": 310.7,
+   "numero": "2015",
+   "rotulo": "TARR, LAUNAY, COHEN Y DUNBAR · UNIVERSIDAD DE OXFORD"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 419.7,
+   "fim": 424.7,
+   "numero": "2018",
+   "rotulo": "BOOTHBY Y OTROS · PSYCHOLOGICAL SCIENCE"
+  }
+ ]
+}
