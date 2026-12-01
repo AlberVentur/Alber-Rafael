@@ -23,3 +23,9 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - `prefieres_11_superfuerza.mp4`: el más rápido/el más fuerte · parque de diversiones/zoológico en casa · pastel de lodo (1 %)/suscribirte (99 %)
 - `prefieres_12_naturaleza_aventura.mp4`: isla desierta/ciudad gigante · montar un tiburón/un águila gigante · sándwich de arena (1 %)/suscribirte (99 %)
 - `prefieres_13_superpoderes2.mp4`: láser en los ojos/congelar todo · helicóptero/montaña rusa en casa · ducharte con jugo de tomate (1 %)/suscribirte (99 %)
+
+## Videos 14–17
+- 14 Comida 2: chocolate vs pizza · chef robot vs nevera infinita · leche agria vs SUSCRIBIRTE
+- 15 Animales 2: peces vs pájaros · tortuga gigante vs conejo gigante · dormir con zorrillo vs SUSCRIBIRTE
+- 16 Escuela: maestro vs director · recreo 3 h vs salir a las 10 · tareas fines de semana vs SUSCRIBIRTE
+- 17 Fantasía 2: hada vs genio · vivir en las nubes vs volcán · besar un sapo vs SUSCRIBIRTE

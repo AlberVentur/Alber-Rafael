@@ -15,6 +15,10 @@ import { VOZ_J } from "./voz_J";
 import { VOZ_K } from "./voz_K";
 import { VOZ_L } from "./voz_L";
 import { VOZ_M } from "./voz_M";
+import { VOZ_N } from "./voz_N";
+import { VOZ_O } from "./voz_O";
+import { VOZ_P } from "./voz_P";
+import { VOZ_Q } from "./voz_Q";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -70,8 +74,24 @@ const VIDEOS = {
     { a: "laser", ta: "TENER LÁSER EN LOS OJOS", b: "congelar", tb: "PODER CONGELAR TODO", pct: [52, 48] },
     { a: "helicoptero", ta: "TENER UN HELICÓPTERO", b: "montanarusa", tb: "UNA MONTAÑA RUSA EN CASA", pct: [43, 57] },
     { a: "tomate", ta: "DUCHARTE CON JUGO DE TOMATE", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] } ] },
+  N: { voz: VOZ_N, rondas: [
+    { a: "chocolate", ta: "QUE TODO SEPA A CHOCOLATE", b: "pizzatodo", tb: "QUE TODO SEPA A PIZZA", pct: [57, 43] },
+    { a: "chefrobot", ta: "TENER UN CHEF ROBOT", b: "nevera", tb: "UNA NEVERA QUE NUNCA SE VACÍA", pct: [38, 62] },
+    { a: "lecheagria", ta: "BEBER LECHE AGRIA TODA UNA SEMANA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  O: { voz: VOZ_O, rondas: [
+    { a: "peces", ta: "HABLAR CON LOS PECES", b: "pajaros", tb: "HABLAR CON LOS PÁJAROS", pct: [41, 59] },
+    { a: "tortugagigante", ta: "TENER UNA TORTUGA GIGANTE", b: "conejogigante", tb: "UN CONEJO GIGANTE", pct: [46, 54] },
+    { a: "zorrillo", ta: "DORMIR CON UN ZORRILLO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  P: { voz: VOZ_P, rondas: [
+    { a: "maestro", ta: "SER EL MAESTRO POR UN DÍA", b: "director", tb: "SER EL DIRECTOR POR UN DÍA", pct: [44, 56] },
+    { a: "recreo", ta: "RECREO DE 3 HORAS", b: "salirtemprano", tb: "SALIR DE CLASE A LAS 10", pct: [52, 48] },
+    { a: "tareasfinde", ta: "TAREAS TODOS LOS FINES DE SEMANA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  Q: { voz: VOZ_Q, rondas: [
+    { a: "hada", ta: "TENER UN HADA", b: "genio", tb: "TENER UN GENIO DE LA LÁMPARA", pct: [27, 73] },
+    { a: "nubes", ta: "VIVIR EN LAS NUBES", b: "volcan", tb: "VIVIR EN UN VOLCÁN", pct: [84, 16] },
+    { a: "sapo", ta: "BESAR UN SAPO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
