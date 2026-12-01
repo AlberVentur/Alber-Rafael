@@ -29,3 +29,8 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - 15 Animales 2: peces vs pájaros · tortuga gigante vs conejo gigante · dormir con zorrillo vs SUSCRIBIRTE
 - 16 Escuela: maestro vs director · recreo 3 h vs salir a las 10 · tareas fines de semana vs SUSCRIBIRTE
 - 17 Fantasía 2: hada vs genio · vivir en las nubes vs volcán · besar un sapo vs SUSCRIBIRTE
+
+## Videos 18–20
+- 18 Deportes: Mundial vs Olimpiadas · patines con cohete vs zapatillas con resortes · caminar descalzo sobre legos vs SUSCRIBIRTE
+- 19 Espacio: Marte vs Luna · amigo extraterrestre vs perro robot · sopa de cucarachas vs SUSCRIBIRTE
+- 20 Navidad: Navidad todos los días vs cumpleaños todos los días · muñeco de nieve gigante vs guerra de bolas de nieve · carbón de regalo vs SUSCRIBIRTE

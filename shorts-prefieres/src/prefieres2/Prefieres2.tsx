@@ -19,6 +19,9 @@ import { VOZ_N } from "./voz_N";
 import { VOZ_O } from "./voz_O";
 import { VOZ_P } from "./voz_P";
 import { VOZ_Q } from "./voz_Q";
+import { VOZ_R } from "./voz_R";
+import { VOZ_S } from "./voz_S";
+import { VOZ_T } from "./voz_T";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -90,8 +93,20 @@ const VIDEOS = {
     { a: "hada", ta: "TENER UN HADA", b: "genio", tb: "TENER UN GENIO DE LA LÁMPARA", pct: [27, 73] },
     { a: "nubes", ta: "VIVIR EN LAS NUBES", b: "volcan", tb: "VIVIR EN UN VOLCÁN", pct: [84, 16] },
     { a: "sapo", ta: "BESAR UN SAPO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  R: { voz: VOZ_R, rondas: [
+    { a: "mundial", ta: "JUGAR UN MUNDIAL DE FÚTBOL", b: "olimpiadas", tb: "GANAR UNAS OLIMPIADAS", pct: [63, 37] },
+    { a: "patinescohete", ta: "PATINES CON COHETE", b: "resortes", tb: "ZAPATILLAS CON RESORTES", pct: [55, 45] },
+    { a: "legos", ta: "CAMINAR DESCALZO SOBRE LEGOS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  S: { voz: VOZ_S, rondas: [
+    { a: "marte", ta: "VIVIR EN MARTE", b: "luna", tb: "VIVIR EN LA LUNA", pct: [47, 53] },
+    { a: "alien", ta: "UN AMIGO EXTRATERRESTRE", b: "perrorobot", tb: "UN PERRO ROBOT", pct: [58, 42] },
+    { a: "cucarachas", ta: "COMER SOPA DE CUCARACHAS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  T: { voz: VOZ_T, rondas: [
+    { a: "navidad", ta: "NAVIDAD TODOS LOS DÍAS", b: "cumpleanos", tb: "TU CUMPLEAÑOS TODOS LOS DÍAS", pct: [61, 39] },
+    { a: "muneconieve", ta: "UN MUÑECO DE NIEVE GIGANTE", b: "bolasnieve", tb: "UNA GUERRA DE BOLAS DE NIEVE", pct: [36, 64] },
+    { a: "carbon", ta: "RECIBIR CARBÓN DE REGALO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
