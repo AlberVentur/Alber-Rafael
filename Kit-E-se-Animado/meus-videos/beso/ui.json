@@ -1,0 +1,69 @@
+{
+ "duracao": 456.8,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "beso.",
+  "segundo.",
+  "lunes.",
+  "nada.",
+  "memoria.",
+  "borras.",
+  "sábado.",
+  "domingo.",
+  "normal.",
+  "viernes.",
+  "beso.",
+  "soñado?",
+  "real.",
+  "cambia",
+  "Loftus",
+  "estrellaron",
+  "cristales",
+  "palabra",
+  "grabación.",
+  "construir.",
+  "error.",
+  "tú?",
+  "pruebas.",
+  "emoji.",
+  "sonrojada.",
+  "útil.",
+  "bonito.",
+  "olvido.",
+  "mitad.",
+  "importante.",
+  "seguros.",
+  "exacto.",
+  "jueves,",
+  "mentí.",
+  "todo.",
+  "miedo.",
+  "poco.",
+  "comentarios.",
+  "enfrente."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 166.3,
+   "fim": 171.3,
+   "numero": "1974",
+   "rotulo": "LOFTUS Y PALMER · \"RECONSTRUCCIÓN DE UN ACCIDENTE\""
+  },
+  {
+   "tipo": "placa",
+   "inicio": 278.1,
+   "fim": 283.1,
+   "numero": "1885",
+   "rotulo": "HERMANN EBBINGHAUS · \"SOBRE LA MEMORIA\""
+  },
+  {
+   "tipo": "placa",
+   "inicio": 333.3,
+   "fim": 338.3,
+   "numero": "2001",
+   "rotulo": "TALARICO Y RUBIN · UNIVERSIDAD DE DUKE"
+  }
+ ]
+}
