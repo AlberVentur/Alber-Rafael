@@ -40,3 +40,8 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - 22 Casa: cuarto de juguetes vs cuarto de dulces · cama elástica vs cine en casa · araña gigante en tu cuarto vs SUSCRIBIRTE
 - 23 Vacaciones: campamento vs hotel de lujo · globo vs submarino · vacaciones haciendo tareas vs SUSCRIBIRTE
 - 24 Animales 3: elefante vs jirafa · pulpo vs loro que habla · dormir con una serpiente vs SUSCRIBIRTE
+
+## Videos 25–27
+- 25 Tecnología: dron vs gafas de realidad virtual · patineta voladora vs mochila cohete · un año sin internet vs SUSCRIBIRTE
+- 26 Halloween: vampiro vs hombre lobo · casa embrujada vs barco fantasma · bañera de babas vs SUSCRIBIRTE
+- 27 Piratas: pirata vs capitán de crucero · tesoro vs isla secreta · algas con kétchup vs SUSCRIBIRTE

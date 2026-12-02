@@ -26,6 +26,9 @@ import { VOZ_U } from "./voz_U";
 import { VOZ_V } from "./voz_V";
 import { VOZ_W } from "./voz_W";
 import { VOZ_X } from "./voz_X";
+import { VOZ_Y } from "./voz_Y";
+import { VOZ_Z } from "./voz_Z";
+import { VOZ_AA } from "./voz_AA";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -125,8 +128,20 @@ const VIDEOS = {
     { a: "elefante", ta: "MONTAR UN ELEFANTE", b: "jirafa", tb: "MONTAR UNA JIRAFA", pct: [56, 44] },
     { a: "pulpo", ta: "UN PULPO DE MASCOTA", b: "loro", tb: "UN LORO QUE HABLA", pct: [33, 67] },
     { a: "serpiente", ta: "DORMIR CON UNA SERPIENTE", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  Y: { voz: VOZ_Y, rondas: [
+    { a: "dron", ta: "TENER UN DRON", b: "gafasvr", tb: "GAFAS DE REALIDAD VIRTUAL", pct: [46, 54] },
+    { a: "patinetavoladora", ta: "UNA PATINETA VOLADORA", b: "mochilacohete", tb: "UNA MOCHILA COHETE", pct: [52, 48] },
+    { a: "sininternet", ta: "UN AÑO SIN INTERNET", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  Z: { voz: VOZ_Z, rondas: [
+    { a: "vampiro", ta: "SER UN VAMPIRO", b: "lobo", tb: "SER UN HOMBRE LOBO", pct: [44, 56] },
+    { a: "casaembrujada", ta: "DORMIR EN UNA CASA EMBRUJADA", b: "barcofantasma", tb: "DORMIR EN UN BARCO FANTASMA", pct: [62, 38] },
+    { a: "babas", ta: "BAÑARTE EN UNA BAÑERA DE BABAS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AA: { voz: VOZ_AA, rondas: [
+    { a: "pirata", ta: "SER UN PIRATA", b: "crucero", tb: "SER CAPITÁN DE UN CRUCERO", pct: [68, 32] },
+    { a: "tesoro", ta: "ENCONTRAR UN TESORO", b: "islasecreta", tb: "ENCONTRAR UNA ISLA SECRETA", pct: [57, 43] },
+    { a: "algas", ta: "COMER ALGAS CON KÉTCHUP", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
