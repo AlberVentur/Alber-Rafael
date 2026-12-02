@@ -22,6 +22,10 @@ import { VOZ_Q } from "./voz_Q";
 import { VOZ_R } from "./voz_R";
 import { VOZ_S } from "./voz_S";
 import { VOZ_T } from "./voz_T";
+import { VOZ_U } from "./voz_U";
+import { VOZ_V } from "./voz_V";
+import { VOZ_W } from "./voz_W";
+import { VOZ_X } from "./voz_X";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -105,8 +109,24 @@ const VIDEOS = {
     { a: "navidad", ta: "NAVIDAD TODOS LOS DÍAS", b: "cumpleanos", tb: "TU CUMPLEAÑOS TODOS LOS DÍAS", pct: [61, 39] },
     { a: "muneconieve", ta: "UN MUÑECO DE NIEVE GIGANTE", b: "bolasnieve", tb: "UNA GUERRA DE BOLAS DE NIEVE", pct: [36, 64] },
     { a: "carbon", ta: "RECIBIR CARBÓN DE REGALO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  U: { voz: VOZ_U, rondas: [
+    { a: "alas", ta: "TENER ALAS", b: "sirena", tb: "TENER COLA DE SIRENA", pct: [71, 29] },
+    { a: "plantas", ta: "HABLAR CON LAS PLANTAS", b: "clima", tb: "CONTROLAR EL CLIMA", pct: [24, 76] },
+    { a: "pastelsardinas", ta: "COMER PASTEL DE SARDINAS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  V: { voz: VOZ_V, rondas: [
+    { a: "juguetes", ta: "UN CUARTO LLENO DE JUGUETES", b: "cuartodulces", tb: "UN CUARTO LLENO DE DULCES", pct: [48, 52] },
+    { a: "camaelastica", ta: "UNA CAMA ELÁSTICA EN CASA", b: "cine", tb: "UN CINE EN CASA", pct: [42, 58] },
+    { a: "arana", ta: "COMPARTIR CUARTO CON UNA ARAÑA GIGANTE", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  W: { voz: VOZ_W, rondas: [
+    { a: "campamento", ta: "IR DE CAMPAMENTO", b: "hotel", tb: "IR A UN HOTEL DE LUJO", pct: [39, 61] },
+    { a: "globo", ta: "VIAJAR EN GLOBO", b: "submarino", tb: "VIAJAR EN SUBMARINO", pct: [54, 46] },
+    { a: "vacatareas", ta: "VACACIONES HACIENDO TAREAS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  X: { voz: VOZ_X, rondas: [
+    { a: "elefante", ta: "MONTAR UN ELEFANTE", b: "jirafa", tb: "MONTAR UNA JIRAFA", pct: [56, 44] },
+    { a: "pulpo", ta: "UN PULPO DE MASCOTA", b: "loro", tb: "UN LORO QUE HABLA", pct: [33, 67] },
+    { a: "serpiente", ta: "DORMIR CON UNA SERPIENTE", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
