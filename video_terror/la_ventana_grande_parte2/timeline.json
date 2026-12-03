@@ -1,0 +1,975 @@
+{
+ "total": 292.754,
+ "shots": [
+  {
+   "id": "cold_two",
+   "mode": "cctv",
+   "cam": "CAM 1",
+   "clock": "03:21",
+   "sfx": [
+    [
+     "static",
+     0
+    ],
+    [
+     "hum",
+     0
+    ],
+    [
+     "glitch",
+     "L0+1.6"
+    ],
+    [
+     "boom",
+     "L0+1.7"
+    ]
+   ],
+   "start": 0.0,
+   "dur": 10.293,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... ¿a cuál de las dos te vas a llevar?",
+     "fx": "double",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_b44a829ef1_double.wav",
+     "s": 6.0,
+     "e": 8.093
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "mode": "card",
+   "text": "LA VENTANA GRANDE",
+   "sub": "PARTE 2",
+   "start": 10.293,
+   "dur": 4.5,
+   "lines": []
+  },
+  {
+   "id": "recap",
+   "mode": "recap",
+   "start": 14.793,
+   "dur": 19.92,
+   "lines": []
+  },
+  {
+   "id": "misma_noche",
+   "mode": "card",
+   "text": "03:21 AM",
+   "start": 34.713,
+   "dur": 2.6,
+   "lines": []
+  },
+  {
+   "id": "hall_choice",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "knock",
+     "L0+0.2"
+    ],
+    [
+     "low",
+     "L3+0.1"
+    ]
+   ],
+   "start": 37.313,
+   "dur": 22.479,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi, vení. Te quiero mostrar algo.",
+     "fx": "fake",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_a7a92ba290_fake.wav",
+     "s": 3.0,
+     "e": 5.183
+    },
+    {
+     "who": "sofi",
+     "text": "¡Papi! ¡Preguntale algo que solo yo sepa!",
+     "fx": "behind_door",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_7e293e088b_behind_door.wav",
+     "s": 5.783,
+     "e": 7.973
+    },
+    {
+     "who": "papa",
+     "text": "¿Cómo se llama tu conejo de peluche?",
+     "fx": "hall",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_d08256960e_hall.wav",
+     "s": 9.373,
+     "e": 11.647
+    },
+    {
+     "who": "sofi",
+     "text": "Pelusa.",
+     "fx": "fake",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_863cdc6950_fake.wav",
+     "s": 14.447,
+     "e": 15.344
+    },
+    {
+     "who": "sofi",
+     "text": "¡Pelusa! ¡Se llama Pelusa!",
+     "fx": "behind_door",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_3f833db777_behind_door.wav",
+     "s": 15.744,
+     "e": 17.195
+    },
+    {
+     "who": "sofi",
+     "text": "¿Ves, papi? Las dos sabemos todo.",
+     "fx": "fake",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_c5db7c083a_fake.wav",
+     "s": 18.595,
+     "e": 20.679
+    }
+   ]
+  },
+  {
+   "id": "hall_think",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "breath",
+     0.5
+    ]
+   ],
+   "start": 59.792,
+   "dur": 11.883,
+   "lines": [
+    {
+     "who": "papa",
+     "text": "El vecino dijo que no vaya cuando me llama...",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_80b752f7a3_whisper.wav",
+     "s": 1.2,
+     "e": 3.781
+    },
+    {
+     "who": "papa",
+     "text": "Nunca dijo nada de que ella pueda venir.",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_640bb40fcc_whisper.wav",
+     "s": 4.781,
+     "e": 7.363
+    },
+    {
+     "who": "papa",
+     "text": "Si sos Sofi... vení vos.",
+     "fx": "hall",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_2f652e5f99_hall.wav",
+     "s": 8.963,
+     "e": 10.683
+    }
+   ]
+  },
+  {
+   "id": "hall_reveal2",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "boom",
+     "L1+0.3"
+    ],
+    [
+     "door_bang",
+     "L2+0.3"
+    ],
+    [
+     "door_bang",
+     "L2+0.6"
+    ]
+   ],
+   "start": 71.674,
+   "dur": 11.061,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "No puedo, papi.",
+     "fx": "fake",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_ada8433611_fake.wav",
+     "s": 4.0,
+     "e": 5.365
+    },
+    {
+     "who": "sofi",
+     "text": "Vení vos.",
+     "fx": "fake",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_c9f2714b80_fake.wav",
+     "s": 6.565,
+     "e": 7.613
+    },
+    {
+     "who": "papa",
+     "text": "¡Sofi! ¡Alejate de la puerta!",
+     "fx": "hall",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_59ddcc4bdc_hall.wav",
+     "s": 8.613,
+     "e": 10.461
+    }
+   ]
+  },
+  {
+   "id": "room_rescue",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "run",
+     0.0
+    ]
+   ],
+   "start": 82.735,
+   "dur": 13.381,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "¡Papi! ¡Sabía que ibas a saber!",
+     "fx": "room",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_2e13e928e5_room.wav",
+     "s": 0.5,
+     "e": 2.252
+    },
+    {
+     "who": "papa",
+     "text": "Nos vamos de acá. Ahora.",
+     "fx": "room",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_f552bf9cf9_room.wav",
+     "s": 2.852,
+     "e": 4.519
+    },
+    {
+     "who": "sofi",
+     "text": "¿Y ella?",
+     "fx": "room",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_046bcbcd55_room.wav",
+     "s": 5.319,
+     "e": 5.964
+    },
+    {
+     "who": "papa",
+     "text": "No hay nadie, Sofi. Vamos.",
+     "fx": "room",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_4367f5528f_room.wav",
+     "s": 8.564,
+     "e": 10.381
+    }
+   ]
+  },
+  {
+   "id": "hall_escape",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "steps_hall",
+     0.6
+    ],
+    [
+     "low",
+     "L3+0.1"
+    ]
+   ],
+   "start": 96.116,
+   "dur": 18.628,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... te olvidaste de mí.",
+     "fx": "behind_door",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_1ad2108df1_behind_door.wav",
+     "s": 1.5,
+     "e": 2.813
+    },
+    {
+     "who": "sofi",
+     "text": "No la mires, papi. No te des vuelta.",
+     "fx": "hall",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_5fd1b8f6b9_hall.wav",
+     "s": 3.713,
+     "e": 5.742
+    },
+    {
+     "who": "papa",
+     "text": "No me doy vuelta.",
+     "fx": "hall",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_499174d3b5_hall.wav",
+     "s": 6.242,
+     "e": 7.664
+    },
+    {
+     "who": "papa",
+     "text": "Sofi... vení con papá.",
+     "fx": "fake",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_ad47127f3c_fake.wav",
+     "s": 10.064,
+     "e": 11.912
+    },
+    {
+     "who": "sofi",
+     "text": "Ese no sos vos... ¿no?",
+     "fx": "hall",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_e8b1f4f072_hall.wav",
+     "s": 12.912,
+     "e": 14.364
+    },
+    {
+     "who": "papa",
+     "text": "No. Seguí caminando.",
+     "fx": "hall",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_68b07349a6_hall.wav",
+     "s": 15.164,
+     "e": 16.628
+    }
+   ]
+  },
+  {
+   "id": "ext_night",
+   "mode": "normal",
+   "sfx": [
+    [
+     "dusk",
+     0
+    ],
+    [
+     "steps_walk",
+     0.3
+    ],
+    [
+     "boom",
+     "L2+0.4"
+    ]
+   ],
+   "start": 114.744,
+   "dur": 11.463,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... está en mi ventana.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_c70b7d754a_none.wav",
+     "s": 3.0,
+     "e": 4.316
+    },
+    {
+     "who": "papa",
+     "text": "No la mires. Seguí caminando.",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_53a9487412_none.wav",
+     "s": 4.916,
+     "e": 6.665
+    },
+    {
+     "who": "sofi",
+     "text": "Chau, papi.",
+     "fx": "memory",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_32ad7617b7_memory.wav",
+     "s": 8.865,
+     "e": 9.963
+    }
+   ]
+  },
+  {
+   "id": "secreto",
+   "mode": "normal",
+   "sfx": [
+    [
+     "dusk",
+     0
+    ],
+    [
+     "low",
+     "L3+0.2"
+    ]
+   ],
+   "start": 126.207,
+   "dur": 10.801,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... ella me contó un secreto.",
+     "fx": "room_small",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_f808a41213_room_small.wav",
+     "s": 1.0,
+     "e": 2.674
+    },
+    {
+     "who": "papa",
+     "text": "¿Qué secreto?",
+     "fx": "room_small",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_3a0ffb07f8_room_small.wav",
+     "s": 3.274,
+     "e": 4.261
+    },
+    {
+     "who": "sofi",
+     "text": "Que no viene de adentro del ropero.",
+     "fx": "room_small",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_14cc553b61_room_small.wav",
+     "s": 5.061,
+     "e": 6.822
+    },
+    {
+     "who": "sofi",
+     "text": "Viene de adentro de la cámara.",
+     "fx": "room_small",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_603b1a0afd_room_small.wav",
+     "s": 7.722,
+     "e": 9.201
+    }
+   ]
+  },
+  {
+   "id": "manana",
+   "mode": "card",
+   "text": "A LA MAÑANA SIGUIENTE",
+   "start": 137.008,
+   "dur": 2.8,
+   "lines": []
+  },
+  {
+   "id": "fence2",
+   "mode": "normal",
+   "sfx": [
+    [
+     "day",
+     0
+    ]
+   ],
+   "start": 139.808,
+   "dur": 46.607,
+   "lines": [
+    {
+     "who": "vecino",
+     "text": "¿Se van?",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_1180a08b79_none.wav",
+     "s": 3.0,
+     "e": 3.762
+    },
+    {
+     "who": "papa",
+     "text": "Usted sabía todo. ¿Por qué no me lo dijo?",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_26808e3aea_none.wav",
+     "s": 4.262,
+     "e": 6.758
+    },
+    {
+     "who": "vecino",
+     "text": "Porque a mí tampoco me creyeron.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_c33c6b643b_none.wav",
+     "s": 7.958,
+     "e": 10.267
+    },
+    {
+     "who": "papa",
+     "text": "¿A usted?",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_e29e7ea245_none.wav",
+     "s": 10.767,
+     "e": 11.577
+    },
+    {
+     "who": "vecino",
+     "text": "Antes de mudarme acá al lado... yo vivía en esa casa.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_5dd0a32f74_none.wav",
+     "s": 12.977,
+     "e": 16.55
+    },
+    {
+     "who": "vecino",
+     "text": "Con mi hija, Lucía. Ella también eligió el cuarto de la ventana grande.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_203a17fa74_none.wav",
+     "s": 17.35,
+     "e": 22.159
+    },
+    {
+     "who": "papa",
+     "text": "¿Y dónde está Lucía ahora?",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_775368e76e_none.wav",
+     "s": 22.959,
+     "e": 24.645
+    },
+    {
+     "who": "vecino",
+     "text": "Todavía me llama. Todas las noches.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_367ba39bb9_none.wav",
+     "s": 26.845,
+     "e": 29.383
+    },
+    {
+     "who": "vecino",
+     "text": "Y yo todavía no sé... cuál de las dos era la verdadera.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_98671c6a9e_none.wav",
+     "s": 30.583,
+     "e": 34.196
+    },
+    {
+     "who": "vecino",
+     "text": "Una cosa más.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_5ecb973927_none.wav",
+     "s": 35.596,
+     "e": 36.939
+    },
+    {
+     "who": "vecino",
+     "text": "Si alguna vez su hija le dice papá, en vez de papi...",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_0b8f35beee_none.wav",
+     "s": 37.439,
+     "e": 40.897
+    },
+    {
+     "who": "papa",
+     "text": "¿Qué?",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_03ad556863_none.wav",
+     "s": 41.397,
+     "e": 41.891
+    },
+    {
+     "who": "vecino",
+     "text": "No es ella.",
+     "fx": "none",
+     "lip": "vecino",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/vecino_9535ffc04e_none.wav",
+     "s": 43.291,
+     "e": 44.407
+    }
+   ]
+  },
+  {
+   "id": "window_day",
+   "mode": "normal",
+   "sfx": [
+    [
+     "day",
+     0
+    ],
+    [
+     "low",
+     "L3+0.2"
+    ]
+   ],
+   "start": 186.415,
+   "dur": 21.011,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... Pelusa se quedó en mi cuarto.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_728cfa36e3_none.wav",
+     "s": 2.5,
+     "e": 4.37
+    },
+    {
+     "who": "papa",
+     "text": "Te compro otro, mi amor.",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_4109953a75_none.wav",
+     "s": 4.97,
+     "e": 6.506
+    },
+    {
+     "who": "sofi",
+     "text": "No hace falta. Lucía lo está cuidando.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_aa48b09204_none.wav",
+     "s": 7.506,
+     "e": 9.524
+    },
+    {
+     "who": "sofi",
+     "text": "Chau, Lucía.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_2f1856b1fa_none.wav",
+     "s": 11.124,
+     "e": 12.0
+    },
+    {
+     "who": "papa",
+     "text": "¿Quién es Lucía?",
+     "fx": "none",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_9813d3b334_none.wav",
+     "s": 12.8,
+     "e": 13.973
+    },
+    {
+     "who": "sofi",
+     "text": "La nena de la ventana.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_20d2b57555_none.wav",
+     "s": 14.573,
+     "e": 15.69
+    },
+    {
+     "who": "sofi",
+     "text": "Dice que la próxima vez... le toca a otra familia.",
+     "fx": "none",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_9969048e10_none.wav",
+     "s": 16.49,
+     "e": 19.011
+    }
+   ]
+  },
+  {
+   "id": "semanas",
+   "mode": "card",
+   "text": "DOS SEMANAS DESPUÉS",
+   "sub": "Casa nueva",
+   "start": 207.426,
+   "dur": 3.5,
+   "lines": []
+  },
+  {
+   "id": "new_tuck",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night_in",
+     0
+    ],
+    [
+     "switch",
+     "L4+1.6"
+    ]
+   ],
+   "start": 210.926,
+   "dur": 15.047,
+   "lines": [
+    {
+     "who": "papa",
+     "text": "Casa nueva, cuarto nuevo... y sin ropero.",
+     "fx": "room",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_a7c9e93fa2_room.wav",
+     "s": 1.2,
+     "e": 3.763
+    },
+    {
+     "who": "sofi",
+     "text": "Gracias, papi.",
+     "fx": "room",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_93cbd41fd0_room.wav",
+     "s": 4.363,
+     "e": 5.45
+    },
+    {
+     "who": "papa",
+     "text": "Te quiero, Sofi.",
+     "fx": "room",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_f703c9a89a_room.wav",
+     "s": 6.35,
+     "e": 7.654
+    },
+    {
+     "who": "sofi",
+     "text": "Yo también te quiero...",
+     "fx": "room",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_250d7f5a2e_room.wav",
+     "s": 8.354,
+     "e": 9.616
+    },
+    {
+     "who": "sofi",
+     "text": "papá.",
+     "fx": "room",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_aca4515939_room.wav",
+     "s": 10.916,
+     "e": 11.547
+    }
+   ]
+  },
+  {
+   "id": "new_bed",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night",
+     0
+    ],
+    [
+     "clock",
+     0
+    ],
+    [
+     "notif",
+     "L0+1.6"
+    ]
+   ],
+   "start": 225.973,
+   "dur": 14.784,
+   "lines": [
+    {
+     "who": "papa",
+     "text": "Por fin... una noche tranquila.",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_ed6a3a71f8_whisper.wav",
+     "s": 4.0,
+     "e": 5.728
+    },
+    {
+     "who": "papa",
+     "text": "¿Cámara uno... conectada?",
+     "fx": "room_small",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_d69ee5d717_room_small.wav",
+     "s": 8.728,
+     "e": 10.291
+    },
+    {
+     "who": "papa",
+     "text": "Nunca la desinstalé.",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_c3526a72e8_whisper.wav",
+     "s": 11.691,
+     "e": 13.184
+    }
+   ]
+  },
+  {
+   "id": "cctv_old",
+   "mode": "cctv",
+   "cam": "CAM 1 - CASA VIEJA",
+   "clock": "03:17",
+   "sfx": [
+    [
+     "static",
+     0
+    ],
+    [
+     "hum",
+     0
+    ]
+   ],
+   "start": 240.758,
+   "dur": 11.195,
+   "lines": [
+    {
+     "who": "papa",
+     "text": "Esa es... Sofi.",
+     "fx": "whisper",
+     "lip": "",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_82835e12cf_whisper.wav",
+     "s": 8.0,
+     "e": 9.195
+    }
+   ]
+  },
+  {
+   "id": "new_realize",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night",
+     0
+    ],
+    [
+     "clock",
+     0
+    ],
+    [
+     "steps_room",
+     "L2+0.6"
+    ],
+    [
+     "creak",
+     "L2+2.6"
+    ]
+   ],
+   "start": 251.952,
+   "dur": 11.804,
+   "lines": [
+    {
+     "who": "papa",
+     "text": "Dijo papá...",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_fffe38489a_whisper.wav",
+     "s": 1.0,
+     "e": 1.96
+    },
+    {
+     "who": "papa",
+     "text": "Si Sofi está ahí...",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_7e94477243_whisper.wav",
+     "s": 3.16,
+     "e": 4.547
+    },
+    {
+     "who": "papa",
+     "text": "¿A quién traje conmigo?",
+     "fx": "whisper",
+     "lip": "papa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/papa_59f88c137e_whisper.wav",
+     "s": 5.747,
+     "e": 7.304
+    }
+   ]
+  },
+  {
+   "id": "doorway",
+   "mode": "normal",
+   "sfx": [
+    [
+     "night",
+     0
+    ],
+    [
+     "boom",
+     "L0+1.0"
+    ]
+   ],
+   "start": 263.756,
+   "dur": 9.211,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... ¿por qué estás mirando la cámara?",
+     "fx": "room",
+     "lip": "falsa",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_0f3209e0ad_room.wav",
+     "s": 3.2,
+     "e": 5.211
+    }
+   ]
+  },
+  {
+   "id": "cctv_old_end",
+   "mode": "cctv",
+   "cam": "CAM 1 - CASA VIEJA",
+   "clock": "03:18",
+   "sfx": [
+    [
+     "static",
+     0
+    ],
+    [
+     "glitch",
+     "L0+2.2"
+    ]
+   ],
+   "start": 272.967,
+   "dur": 7.287,
+   "lines": [
+    {
+     "who": "sofi",
+     "text": "Papi... vení a buscarme. Por favor.",
+     "fx": "monitor",
+     "lip": "sofi",
+     "file": "/tmp/claude-0/-home-user-Alber-Rafael/cce6a2e1-111e-59ce-9a7a-62bcbed836d6/scratchpad/p6/vox/sofi_fbd5cbb32f_monitor.wav",
+     "s": 1.5,
+     "e": 3.287
+    }
+   ]
+  },
+  {
+   "id": "pregunta",
+   "mode": "card",
+   "text": "¿A quién se llevó el papá?",
+   "sfx": [
+    [
+     "low",
+     0
+    ]
+   ],
+   "start": 280.254,
+   "dur": 5.5,
+   "lines": []
+  },
+  {
+   "id": "parte3",
+   "mode": "card",
+   "text": "PARTE 3",
+   "sub": "Comentá: ¿cuál Sofi está en la casa nueva?",
+   "start": 285.754,
+   "dur": 7.0,
+   "lines": []
+  }
+ ]
+}

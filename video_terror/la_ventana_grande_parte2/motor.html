@@ -1,0 +1,846 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// =====================================================================
+//  LA VENTANA GRANDE — motor 3D de todas las tomas (render cuadro a cuadro)
+// =====================================================================
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 200);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, W, H); ao.updateGtaoMaterial({ radius: 0.5, scale: 1.2, thickness: 1 }); ao.blendIntensity = 0.55;
+composer.addPass(ao); composer.addPass(new OutputPass());
+
+// ---------------- utilidades ----------------
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o));
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d, mat, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
+const loader = new THREE.TextureLoader();
+function tex(file, rx, ry, color = true) {
+  const t = loader.load('tex/' + file); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8;
+  if (color) t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function canvasTex(w, h, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.canvas = c; return t;
+}
+const fabric = (base, stain, nStains = 14) => canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(0,0,0,${0.05 + rnd() * 0.05})`; g.fillRect(0, y, w, 1); }
+  for (let x = 0; x < w; x += 4) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.04})`; g.fillRect(x, 0, 1, h); }
+  for (let i = 0; i < 40; i++) { const r = 20 + rnd() * 60, x = rnd() * w, y = rnd() * h;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${0.12 + rnd() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < nStains; i++) { g.fillStyle = stain; g.globalAlpha = 0.5 + rnd() * 0.4; g.beginPath();
+    const x = rnd() * w, y = rnd() * h; g.ellipse(x, y, 2 + rnd() * 5, 4 + rnd() * 12, rnd() * 3, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+});
+const grunge = (base, tint, rx, ry, amt = 0.25) => canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const r = 10 + rnd() * 90, x = rnd() * w, y = rnd() * h;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = rnd() * amt;
+    gr.addColorStop(0, rnd() < .55 ? `rgba(0,0,0,${a})` : `rgba(${tint},${a * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(0,0,0,${rnd() * 0.12})`; g.lineWidth = 1 + rnd() * 2; g.beginPath();
+    const x = rnd() * w; g.moveTo(x, rnd() * h * .3); g.lineTo(x + (rnd() - .5) * 8, h * (.4 + rnd() * .6)); g.stroke(); }
+}, rx, ry);
+const skyTex = (top, bot) => canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const SKY_DAY = skyTex('#9cb6d6', '#efe6d8'), SKY_DUSK = skyTex('#3b3a63', '#e3895a');
+
+// ---------------- personajes ----------------
+function beanGeo(r, hgt) {
+  const pts = [];
+  for (let i = 0; i <= 28; i++) { const a = i / 28, y = a * hgt;
+    let rad = r * (0.97 + 0.06 * Math.sin(a * Math.PI * 0.9));
+    if (a < 0.12) rad *= Math.sin((a / 0.12) * Math.PI / 2) * 0.35 + 0.65;
+    if (a > 0.72) rad *= Math.cos(((a - 0.72) / 0.28) * Math.PI / 2) * 0.6 + 0.4;
+    if (a === 0 || a === 1) rad = 0.001;
+    pts.push(new THREE.Vector2(rad, y)); }
+  return new THREE.LatheGeometry(pts, 40);
+}
+function makePerson(o) {
+  const root = new THREE.Group(), s = o.scale;
+  const skin = M(o.skin, { roughness: .65 }), shirt = M('#ffffff', { map: fabric(o.shirt, o.stain) }),
+        pants = M('#ffffff', { map: fabric(o.pants, 'rgba(255,255,255,.25)', 6) }), hair = M(o.hair, { roughness: .75 });
+  const legLen = o.legLen * s, bodyR = o.bodyR * s, bodyH = o.bodyH * s;
+  const hip = new THREE.Group(); hip.position.y = legLen; root.add(hip);
+  const legs = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * bodyR * 0.45, 0.05 * s, 0); hip.add(g);
+    mesh(new THREE.CylinderGeometry(0.085 * s, 0.08 * s, legLen, 16), pants, 0, -legLen / 2, 0, g);
+    const sh = mesh(new THREE.SphereGeometry(0.1 * s, 16, 10), M(o.shoes, { roughness: .5 }), 0, -legLen + 0.02 * s, 0.04 * s, g); sh.scale.set(0.9, 0.5, 1.4);
+    return g; });
+  const torso = new THREE.Group(); hip.add(torso);
+  mesh(beanGeo(bodyR, bodyH), shirt, 0, 0, 0, torso).scale.z = 0.82;
+  const armLen = o.armLen * s;
+  const hands = [];
+  const arms = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * bodyR * 0.8, bodyH * 0.76, 0); torso.add(g);
+    mesh(new THREE.SphereGeometry(0.088 * s, 16, 12), shirt, 0, 0, 0, g);
+    mesh(new THREE.CapsuleGeometry(0.075 * s, armLen, 6, 14), shirt, 0, -armLen / 2 - 0.02 * s, 0, g);
+    hands.push(mesh(new THREE.SphereGeometry(0.07 * s, 14, 10), skin, 0, -armLen - 0.06 * s, 0.01 * s, g));
+    return g; });
+  const hs = o.head * s;
+  const head = new THREE.Group(); head.position.y = bodyH * 0.97 + hs * 0.8; torso.add(head);
+  mesh(new THREE.SphereGeometry(hs, 32, 24), skin, 0, 0, 0, head);
+  const eyeW = M('#f4f4f0', { roughness: .25 }), eyeB = M('#111', { roughness: .2 });
+  [-1, 1].forEach(sd => { const e = new THREE.Group(); e.position.set(sd * hs * .38, hs * .12, hs * .82); head.add(e);
+    mesh(new THREE.SphereGeometry(hs * .26, 20, 16), eyeW, 0, 0, 0, e).scale.set(1, 1.15, .7);
+    mesh(new THREE.SphereGeometry(hs * .12, 14, 10), eyeB, sd * hs * .03, 0, hs * .16, e).scale.set(1, 1.15, .5); });
+  const mouth = mesh(new THREE.SphereGeometry(hs * .13, 16, 8), M('#4a1c1c', { roughness: .5 }), 0, -hs * .42, hs * .9, head);
+  mouth.scale.set(1, .15, .35);
+  if (!o.bald) { const cap = mesh(new THREE.SphereGeometry(hs * 1.05, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, hs * .02, -hs * .06, head); cap.rotation.x = -0.35; }
+  else { const ring = mesh(new THREE.SphereGeometry(hs * 1.04, 32, 16, 0, Math.PI * 2, Math.PI * .3, Math.PI * .28), hair, 0, 0, -hs * .05, head); ring.rotation.x = -0.5; }
+  if (o.long) { const b = mesh(new THREE.CapsuleGeometry(hs * .78, hs * 1.4, 8, 20), hair, 0, -hs * .75, -hs * .42, head); b.scale.set(1.05, 1, .5); }
+  if (o.bun) mesh(new THREE.SphereGeometry(hs * .35, 16, 12), hair, 0, hs * .95, -hs * .35, head);
+  if (o.beard) { mesh(new THREE.SphereGeometry(hs * 1.03, 28, 12, Math.PI * .1, Math.PI * .8, Math.PI * .58, Math.PI * .34), hair, 0, 0, 0, head); mouth.position.z += hs * .1; }
+  if (o.mustache) { const m = mesh(new THREE.CapsuleGeometry(hs * .09, hs * .45, 4, 8), hair, 0, -hs * .28, hs * .93, head); m.rotation.z = Math.PI / 2; mouth.position.y -= hs * .06; }
+  if (o.glasses) [-1, 1].forEach(sd => mesh(new THREE.TorusGeometry(hs * .27, hs * .03, 8, 24), M('#222', { metalness: .6, roughness: .3 }), sd * hs * .38, hs * .12, hs * 1.0, head));
+  // ojos que brillan (para las copias)
+  const glow = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
+  const glowEyes = [-1, 1].map(sd => mesh(new THREE.SphereGeometry(hs * .2, 12, 10), glow, sd * hs * .38, hs * .12, hs * 1.0, head));
+  glowEyes.forEach(g => g.castShadow = false);
+  scene.add(root);
+  return { root, hip, legs, arms, hands, torso, head, mouth, s, legLen, glow, o };
+}
+function pose(p, { walk = 0, amt = 0, up = 0, wave = 0, mouth = 0, bounce = 0, look = 0, nod = 0, reach = 0, reachR = 0, sit = 0, lie = 0, tiltZ = 0, eyes = 0, armsFwd = 0, knock = 0 } = {}) {
+  const sw = Math.sin(walk) * 0.45 * amt;
+  p.legs[0].rotation.x = sw - sit * 1.5; p.legs[1].rotation.x = -sw - sit * 1.5;
+  p.hip.position.y = p.legLen * (1 - sit * 0.8) + Math.abs(Math.cos(walk)) * 0.025 * amt + bounce;
+  p.arms[0].rotation.x = -sw * 0.9 * (1 - up) - reach * 1.4 - armsFwd * 1.2; p.arms[1].rotation.x = sw * 0.9 * (1 - up) - reachR * 1.4 - armsFwd * 1.2 - knock;
+  p.arms[0].rotation.z = -0.22 - up * 2.5 + Math.sin(wave) * 0.3 * up + armsFwd * 0.15;
+  p.arms[1].rotation.z = 0.22 + up * 2.5 - Math.sin(wave + 1) * 0.3 * up - armsFwd * 0.15;
+  p.torso.rotation.y = Math.sin(walk) * 0.07 * amt; p.torso.rotation.z = Math.sin(walk) * 0.03 * amt;
+  p.head.rotation.y = look; p.head.rotation.x = nod; p.head.rotation.z = tiltZ;
+  p.mouth.scale.y = 0.12 + mouth * 0.7; p.mouth.scale.x = 1 - mouth * 0.25;
+  p.glow.opacity = eyes;
+  p.root.rotation.x = -lie * Math.PI / 2;
+}
+// la "cosa": alta, flaca, brazos larguísimos
+function makeEntity() {
+  const root = new THREE.Group(), blk = M('#070707', { roughness: 1 });
+  const hip = new THREE.Group(); hip.position.y = 1.05; root.add(hip);
+  const legs = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.x = sd * 0.08; hip.add(g); mesh(new THREE.CapsuleGeometry(0.045, 0.95, 4, 8), blk, 0, -0.5, 0, g); return g; });
+  const torso = new THREE.Group(); hip.add(torso);
+  mesh(new THREE.CapsuleGeometry(0.13, 0.75, 6, 12), blk, 0, 0.45, 0, torso).scale.z = 0.6;
+  const arms = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.17, 0.85, 0); torso.add(g);
+    mesh(new THREE.CapsuleGeometry(0.035, 1.25, 4, 8), blk, 0, -0.65, 0, g);
+    for (let f = -1; f <= 1; f++) { const fi = mesh(new THREE.CapsuleGeometry(0.012, 0.2, 3, 6), blk, f * 0.02, -1.38, 0, g); fi.rotation.z = f * 0.15; }
+    return g; });
+  const head = new THREE.Group(); head.position.y = 1.18; torso.add(head);
+  mesh(new THREE.SphereGeometry(0.13, 20, 16), blk, 0, 0, 0, head).scale.set(0.85, 1.35, 0.9);
+  const glow = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
+  [-1, 1].forEach(sd => { const e = mesh(new THREE.SphereGeometry(0.022, 10, 8), glow, sd * 0.045, 0.03, 0.11, head); e.castShadow = false; });
+  scene.add(root);
+  return { root, hip, legs, arms, torso, head, glow };
+}
+
+// ---------------- luces ----------------
+const hemi = new THREE.HemisphereLight(0xfff0dc, 0x9a7a55, 1.5); scene.add(hemi);
+function dirLight(color, size, ext) {
+  const l = new THREE.DirectionalLight(color, 1); l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.radius = 3; l.shadow.bias = -0.0005;
+  Object.assign(l.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: 60 }); scene.add(l); scene.add(l.target); return l;
+}
+const sun = dirLight(0xffd6a0, 4096, 13);
+const roomSun = dirLight(0xffd29a, 2048, 5);
+const pt = (c, i, d, x, y, z, shadow = false) => { const l = new THREE.PointLight(c, i, d, 1.4); l.position.set(x, y, z); l.castShadow = shadow; if (shadow) { l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.002; } scene.add(l); return l; };
+const LIGHTS = {};
+
+// ======================= EXTERIOR (casa) =======================
+const ext = new THREE.Group(); scene.add(ext);
+const grass = mesh(new THREE.PlaneGeometry(90, 90), M('#a9b896', { map: tex('grasslight-big.jpg', 20, 20) }), 0, 0, 0, ext); grass.rotation.x = -Math.PI / 2;
+const slabM = M('#ffffff', { map: grunge('#b4b0a8', '255,255,255', 1, 1, .3) });
+for (let i = 0; i < 16; i++) { const st = mesh(new THREE.BoxGeometry(1.25, 0.05, 0.72), slabM, 0.8 + (rnd() - .5) * .08, 0.02, 0.45 + i * 0.78, ext); st.rotation.y = (rnd() - .5) * .06; }
+const house = new THREE.Group(); ext.add(house);
+const brick = (rx, ry) => M('#d9c3b6', { map: tex('brick_diffuse.jpg', rx, ry), bumpMap: tex('brick_bump.jpg', rx, ry, false), bumpScale: 2.5, roughness: 0.95 });
+// pared frontal con hueco de puerta (0.15..1.45) y de ventana derecha (3.75..5.45 x 1.025..2.175)
+box(7.65, 3.0, 0.3, brick(3.06, 1.3), -3.675, 1.5, -0.15, house);
+box(1.3, 0.7, 0.3, brick(0.52, 0.3), 0.8, 2.65, -0.15, house);
+box(2.3, 3.0, 0.3, brick(0.92, 1.3), 2.6, 1.5, -0.15, house);
+box(2.05, 3.0, 0.3, brick(0.82, 1.3), 6.475, 1.5, -0.15, house);
+box(1.7, 1.025, 0.3, brick(0.68, 0.45), 4.6, 0.5125, -0.15, house);
+box(1.7, 0.825, 0.3, brick(0.68, 0.35), 4.6, 2.5875, -0.15, house);
+box(0.3, 3.0, 8, brick(3.2, 1.3), -7.5, 1.5, -4, house); box(0.3, 3.0, 8, brick(3.2, 1.3), 7.5, 1.5, -4, house);
+box(15, 3.0, 0.3, brick(6, 1.3), 0, 1.5, -8, house);
+box(15.6, 0.28, 0.75, M('#3b2a22'), 0, 3.12, 0.1, house);
+const roofM = M('#ffffff', { map: grunge('#6b3a2c', '120,60,40', 4, 1) });
+box(15.6, 0.2, 4.6, roofM, 0, 3.6, -2.0, house).rotation.x = -0.2;
+box(15.6, 0.2, 4.6, roofM, 0, 3.6, -6.0, house).rotation.x = 0.2;
+const tileM = M('#7a3b2a', { roughness: .8 });
+for (let i = 0; i < 52; i++) { const tl = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.45, 12, 1, false, 0, Math.PI), tileM, -7.65 + i * 0.3, 3.25, 0.32, house); tl.rotation.x = Math.PI / 2; tl.rotation.z = Math.PI; }
+const frameM = M('#e2ddd3');
+box(1.3, 0.12, 0.34, frameM, 0.8, 2.26, 0.02, house); [0.16, 1.44].forEach(x => box(0.1, 2.26, 0.34, frameM, x, 1.13, 0.02, house));
+const hall0 = new THREE.Group(); hall0.position.set(0.8, 0, -0.3); house.add(hall0);
+const hallWallM = M('#ffffff', { map: grunge('#9b9a96', '255,255,255', 1, 1, .2) });
+box(0.05, 2.4, 4, hallWallM, -0.6, 1.2, -2, hall0); box(0.05, 2.4, 4, hallWallM, 0.6, 1.2, -2, hall0);
+box(1.2, 2.4, 0.05, hallWallM, 0, 1.2, -4, hall0); box(1.2, 0.05, 4, M('#cfcac2'), 0, 2.4, -2, hall0);
+mesh(new THREE.PlaneGeometry(1.2, 4), M('#8a6d58', { map: tex('hardwood2_diffuse.jpg', 1, 2) }), 0, 0.01, -2, hall0).rotation.x = -Math.PI / 2;
+box(0.04, 0.42, 0.32, M('#546070'), 0.55, 1.5, -2.2, hall0);
+LIGHTS.hall0 = new THREE.PointLight(0xfff0d8, 1.5, 4); LIGHTS.hall0.position.set(0, 2.2, -2.5); hall0.add(LIGHTS.hall0);
+const doorPivot = new THREE.Group(); doorPivot.position.set(1.4, 0, -0.05); house.add(doorPivot);
+box(1.15, 2.18, 0.06, M('#6b4a36', { map: tex('hardwood2_diffuse.jpg', 0.5, 1) }), -0.575, 1.1, 0, doorPivot); doorPivot.rotation.y = -1.25;
+function windowAt(x, parent, glass = true) {
+  box(1.9, 0.12, 0.32, M('#3a3530'), x, 2.2, 0.02, parent); box(1.9, 0.12, 0.32, M('#3a3530'), x, 1.0, 0.02, parent);
+  box(0.12, 1.3, 0.32, M('#3a3530'), x - 0.9, 1.6, 0.02, parent); box(0.12, 1.3, 0.32, M('#3a3530'), x + 0.9, 1.6, 0.02, parent);
+  box(0.05, 1.15, 0.2, M('#3a3530'), x - 0.3, 1.6, 0.0, parent);
+  if (glass) box(1.7, 1.15, 0.33, M('#2a3440', { roughness: .08, metalness: .5 }), x, 1.6, 0.03, parent);
+  else { const g = box(1.7, 1.15, 0.02, new THREE.MeshStandardMaterial({ color: '#9fb4c4', transparent: true, opacity: 0.18, roughness: .05 }), x, 1.6, 0.0, parent); g.castShadow = false; }
+  box(2.1, 0.08, 0.42, M('#8d8a84'), x, 0.92, 0.1, parent);
+}
+windowAt(-3.8, house); windowAt(4.6, house, false);
+// cuarto visible por la ventana de la derecha
+const winRoom = new THREE.Group(); winRoom.position.set(4.6, 0, -0.3); house.add(winRoom);
+const wrM = M('#ffffff', { map: grunge('#4a74bd', '150,180,230', 1, 1, .12) });
+box(2.6, 2.8, 0.05, wrM, 0, 1.4, -2.2, winRoom); box(0.05, 2.8, 2.2, wrM, -1.3, 1.4, -1.1, winRoom); box(0.05, 2.8, 2.2, wrM, 1.3, 1.4, -1.1, winRoom);
+box(2.6, 0.05, 2.2, M('#d9d6cf'), 0, 2.8, -1.1, winRoom); box(2.6, 0.05, 2.2, M('#6a4c3a'), 0, 0.02, -1.1, winRoom);
+LIGHTS.winRoom = new THREE.PointLight(0xffc98a, 0, 5, 1.2); LIGHTS.winRoom.position.set(0, 2.3, -1.0); winRoom.add(LIGHTS.winRoom);
+// árbol fuera de cuadro (sombras de hojas)
+const canopy = new THREE.Group(); canopy.position.set(-2.2, 5.6, 5.0); ext.add(canopy);
+for (let i = 0; i < 260; i++) { const l = mesh(new THREE.IcosahedronGeometry(0.07 + rnd() * .16, 0), M('#3c5a2a'), (rnd() - .5) * 6, (rnd() - .5) * 2.2, (rnd() - .5) * 3, canopy); l.receiveShadow = false; }
+for (let i = 0; i < 6; i++) mesh(new THREE.IcosahedronGeometry(0.32 + rnd() * .15, 1), M('#4a6a34', { flatShading: true }), -6.8 + i * 0.9 + (i > 2 ? 9.8 : 0), 0.28, 0.5, ext);
+// cerco lateral + casa del vecino
+const fenceM = M('#ffffff', { map: tex('hardwood2_diffuse.jpg', 0.2, 1), color: '#8a6a4c' });
+for (let i = 0; i < 40; i++) box(0.12, 1.35, 0.03, fenceM, 9.5, 0.68, -6 + i * 0.36, ext).rotation.y = Math.PI / 2;
+box(0.06, 0.08, 14.4, M('#5e4632'), 9.45, 1.1, 1.2, ext); box(0.06, 0.08, 14.4, M('#5e4632'), 9.45, 0.3, 1.2, ext);
+box(0.3, 3.0, 12, brick(4.8, 1.3), 15.5, 1.5, 0, ext);
+box(0.9, 0.12, 12, M('#3b2a22'), 15.2, 3.05, 0, ext);
+windowAt(0, (() => { const g = new THREE.Group(); g.position.set(15.33, 0, 2.5); g.rotation.y = -Math.PI / 2; ext.add(g); return g; })());
+
+// ======================= CUARTO DE SOFI (x=100) =======================
+const RX = 100;
+const room = new THREE.Group(); room.position.set(RX, 0, 0); scene.add(room);
+const wallM = M('#ffffff', { map: grunge('#4a74bd', '150,180,230', 3, 2, .12), roughness: .95 });
+mesh(new THREE.PlaneGeometry(5, 5), M('#7c5e4a', { map: tex('hardwood2_diffuse.jpg', 2.5, 2.5), bumpMap: tex('hardwood2_bump.jpg', 2.5, 2.5, false), bumpScale: 1, roughness: .7 }), 0, 0, 0, room).rotation.x = -Math.PI / 2;
+mesh(new THREE.PlaneGeometry(5, 5), M('#d9d6cf'), 0, 2.8, 0, room).rotation.x = Math.PI / 2;
+box(5, 2.8, 0.1, wallM, 0, 1.4, -2.5, room); box(0.1, 2.8, 5, wallM, 2.5, 1.4, 0, room);
+// pared del frente con puerta (x 1.2..2.1)
+box(3.7, 2.8, 0.1, wallM, -0.65, 1.4, 2.5, room); box(0.4, 2.8, 0.1, wallM, 2.3, 1.4, 2.5, room); box(0.9, 0.7, 0.1, wallM, 1.65, 2.45, 2.5, room);
+const rDoorPiv = new THREE.Group(); rDoorPiv.position.set(2.1, 0, 2.48); room.add(rDoorPiv);
+box(0.9, 2.08, 0.05, M('#5e4232', { map: tex('hardwood2_diffuse.jpg', 0.5, 1) }), -0.45, 1.04, 0, rDoorPiv);
+box(5, 0.1, 0.03, M('#2c2a28'), 0, 0.05, -2.44, room); box(0.03, 0.1, 5, M('#2c2a28'), 2.44, 0.05, 0, room);
+box(0.1, 0.8, 5, wallM, -2.5, 0.4, 0, room); box(0.1, 0.5, 5, wallM, -2.5, 2.55, 0, room);
+box(0.1, 1.5, 1.2, wallM, -2.5, 1.55, -1.9, room); box(0.1, 1.5, 1.2, wallM, -2.5, 1.55, 1.9, room);
+const wf = M('#4a3426');
+box(0.22, 0.09, 2.7, wf, -2.48, 0.8, 0, room); box(0.22, 0.09, 2.7, wf, -2.48, 2.3, 0, room);
+[-1.3, 0, 1.3].forEach(z => box(0.22, 1.5, 0.09, wf, -2.48, 1.55, z, room));
+box(0.35, 0.05, 2.8, M('#7a6a5a'), -2.35, 0.82, 0, room);
+const nb = mesh(new THREE.PlaneGeometry(10, 5), M('#d9c3b6', { map: tex('brick_diffuse.jpg', 4, 2) }), -4.2, 1.5, -0.5, room); nb.rotation.y = Math.PI / 2 - 0.5;
+const skyP = mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshBasicMaterial({ map: SKY_DAY }), -8, 3, 0, room); skyP.rotation.y = Math.PI / 2;
+const bed = new THREE.Group(); bed.position.set(-1.2, 0, -1.55); room.add(bed);
+const darkWood = M('#4a3226', { roughness: .7 });
+box(1.1, 0.3, 1.9, darkWood, 0, 0.2, 0, bed); box(1.14, 0.85, 0.08, darkWood, 0, 0.43, -0.96, bed);
+box(1.05, 0.16, 1.85, M('#e9e6e0'), 0, 0.43, 0, bed);
+const blanketM = M('#ffffff', { map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#25407a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.55)';
+  for (let i = 0; i < 70; i++) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 2 + rnd() * 2, 0, 7); g.fill(); } }) });
+const blanketFlat = box(1.12, 0.1, 1.3, blanketM, 0, 0.55, 0.3, bed);
+const blanketBody = box(1.0, 0.36, 1.4, blanketM, 0, 0.66, 0.25, bed);   // tapa a Sofi acostada
+box(0.75, 0.13, 0.35, M('#f2f0ea'), 0, 0.57, -0.7, bed);
+box(0.45, 0.55, 0.4, darkWood, -0.25, 0.28, -2.25, room);
+const lampShade = mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.25, 12), M('#e6d8b8', { emissive: '#000000' }), -0.25, 0.68, -2.25, room);
+const rug = mesh(new THREE.PlaneGeometry(1.6, 1.1), M('#ffffff', { map: canvasTex(128, 96, (g, w, h) => { g.fillStyle = '#2f4f74'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9b57c'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.strokeRect(22, 22, w - 44, h - 44); }) }), -0.2, 0.012, 0.25, room); rug.rotation.x = -Math.PI / 2;
+// hoja de dibujo + crayones
+const paper = box(0.42, 0.005, 0.3, M('#f7f4ea'), -0.2, 0.02, 0.62, room);
+['#d22', '#222', '#e8c020', '#2a5'].forEach((c, i) => box(0.08, 0.015, 0.015, M(c), 0.1 + i * 0.03, 0.02, 0.5 + i * 0.04, room).rotation.y = i);
+const ward = new THREE.Group(); ward.position.set(2.2, 0, -0.9); room.add(ward);
+const wardM = M('#5e4232', { map: tex('hardwood2_diffuse.jpg', 0.5, 1) });
+box(0.55, 2.2, 1.4, wardM, 0, 1.1, 0, ward);
+box(0.02, 2.0, 1.3, M('#030303'), -0.28, 1.1, 0, ward);
+box(0.06, 2.0, 0.66, wardM, -0.29, 1.1, -0.33, ward);
+const wdPiv = new THREE.Group(); wdPiv.position.set(-0.29, 0, 0.65); ward.add(wdPiv);
+box(0.06, 2.0, 0.65, wardM, 0, 1.1, -0.325, wdPiv);
+box(0.05, 0.15, 0.04, M('#c8b27a', { metalness: .8, roughness: .3 }), -0.05, 1.1, -0.6, wdPiv);
+const wardEyes = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0 });
+[-1, 1].forEach(sd => mesh(new THREE.SphereGeometry(0.018, 8, 6), wardEyes, -0.2, 1.75, -0.05 + sd * 0.045, ward).castShadow = false);
+// cámara de seguridad en la esquina
+const camObj = new THREE.Group(); camObj.position.set(2.3, 2.55, 2.3); room.add(camObj);
+box(0.14, 0.1, 0.2, M('#eeeeee'), 0, 0, 0, camObj); mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12), M('#111'), 0, 0, -0.11, camObj).rotation.x = Math.PI / 2;
+const camLed = mesh(new THREE.SphereGeometry(0.012, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2020' }), 0.04, 0.03, -0.1, camObj);
+camObj.rotation.y = Math.PI * 0.78; camObj.rotation.x = -0.3;
+LIGHTS.roomFill = pt(0xffdcb0, 16, 10, RX + 0.5, 2.5, 1.5);
+LIGHTS.lamp = pt(0xffb46a, 0, 6, RX - 0.25, 0.95, -2.05, true);
+LIGHTS.moon = dirLight(0x8fa8ff, 2048, 5);
+LIGHTS.ir = pt(0xffffff, 0, 12, RX + 2.2, 2.4, 2.2);
+
+// ======================= CUARTO DEL PAPÁ (x=200) =======================
+const DX = 200;
+const droom = new THREE.Group(); droom.position.set(DX, 0, 0); scene.add(droom);
+const dwM = M('#ffffff', { map: grunge('#6d6a62', '200,190,170', 2, 1, .2) });
+mesh(new THREE.PlaneGeometry(5, 5), M('#5e4a3e', { map: tex('hardwood2_diffuse.jpg', 2, 2) }), 0, 0, 0, droom).rotation.x = -Math.PI / 2;
+box(5, 2.8, 0.1, dwM, 0, 1.4, -1.6, droom); box(0.1, 2.8, 5, dwM, -1.8, 1.4, 0.5, droom); box(0.1, 2.8, 5, dwM, 1.8, 1.4, 0.5, droom);
+box(3.6, 0.05, 5, M('#bdb8ae'), 0, 2.8, 0.5, droom);
+box(1.5, 0.3, 2.0, darkWood, 0, 0.2, -0.55, droom); box(1.52, 1.0, 0.08, darkWood, 0, 0.5, -1.55, droom);
+box(1.45, 0.16, 1.95, M('#e2ded6'), 0, 0.43, -0.55, droom);
+box(1.5, 0.22, 1.3, M('#ffffff', { map: fabric('#7d2f36', 'rgba(0,0,0,.2)', 4) }), 0, 0.62, -0.05, droom);
+box(0.6, 0.14, 0.3, M('#f2f0ea'), -0.35, 0.6, -1.35, droom); box(0.6, 0.14, 0.3, M('#f2f0ea'), 0.35, 0.6, -1.35, droom);
+box(0.45, 0.55, 0.4, darkWood, 1.15, 0.28, -1.25, droom);
+const clockTex = canvasTex(256, 96, () => { });
+function setClock(txt) { const c = clockTex.userData.canvas, g = c.getContext('2d'); if (clockTex.userData.txt === txt) return;
+  g.fillStyle = '#080404'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff2a1a'; g.font = 'bold 72px monospace'; g.textAlign = 'center'; g.fillText(txt, 128, 74);
+  clockTex.needsUpdate = true; clockTex.userData.txt = txt; }
+const clk = box(0.3, 0.12, 0.12, M('#151515'), 1.12, 0.62, -1.2, droom);
+const clkFace = mesh(new THREE.PlaneGeometry(0.26, 0.1), new THREE.MeshBasicMaterial({ map: clockTex }), 1.12, 0.62, -1.139, droom); clkFace.castShadow = false;
+box(0.06, 1.3, 1.1, M('#2a2622'), -1.76, 1.5, 0.2, droom);
+const dwin = mesh(new THREE.PlaneGeometry(1.0, 1.2), new THREE.MeshBasicMaterial({ color: '#1d2a44' }), -1.72, 1.5, 0.2, droom); dwin.rotation.y = Math.PI / 2;
+const phone = new THREE.Group(); scene.add(phone);
+box(0.09, 0.17, 0.012, M('#111'), 0, 0, 0, phone);
+const phoneScreen = mesh(new THREE.PlaneGeometry(0.08, 0.15), new THREE.MeshBasicMaterial({ color: '#9fe8a8' }), 0, 0, 0.007, phone);
+LIGHTS.phone = new THREE.PointLight(0xa8f0c0, 0, 2.2, 1.6); phone.add(LIGHTS.phone); LIGHTS.phone.position.set(0, 0, 0.18);
+LIGHTS.dmoon = pt(0x6f86c8, 0, 8, DX - 1.2, 1.8, 0.4);
+
+// ======================= PASILLO (x=300) =======================
+const HX = 300;
+const hall = new THREE.Group(); hall.position.set(HX, 0, 0); scene.add(hall);
+const hwM = M('#ffffff', { map: grunge('#8f8a80', '220,210,190', 3, 1, .25) });
+mesh(new THREE.PlaneGeometry(1.6, 11), M('#6e5444', { map: tex('hardwood2_diffuse.jpg', 0.8, 4) }), 0, 0, -3.5, hall).rotation.x = -Math.PI / 2;
+box(1.6, 0.05, 11, M('#b9b4aa'), 0, 2.6, -3.5, hall);
+// pared izq. (x=-0.75) con puertas en z=-1.2 y -5.6 ; pared der. (x=0.75) con puerta de Sofi en z=-3
+function wallWithDoors(x, doors, parent) {
+  const zs = [2, ...doors.flatMap(d => [d + 0.45, d - 0.45]), -9];
+  for (let i = 0; i < zs.length; i += 2) { const a = zs[i], b = zs[i + 1]; box(0.1, 2.6, a - b, hwM, x, 1.3, (a + b) / 2, parent); }
+  doors.forEach(d => box(0.1, 0.5, 0.9, hwM, x, 2.35, d, parent));
+}
+wallWithDoors(-0.75, [-1.2, -5.6], hall); wallWithDoors(0.75, [-3.0], hall);
+[-1.2, -5.6].forEach(z => box(0.04, 2.1, 0.88, M('#4e3a2c'), -0.72, 1.05, z, hall));
+const sDoorPiv = new THREE.Group(); sDoorPiv.position.set(0.74, 0, -2.55); hall.add(sDoorPiv);
+box(0.04, 2.08, 0.9, M('#5e4232', { map: tex('hardwood2_diffuse.jpg', 0.5, 1) }), 0, 1.04, -0.45, sDoorPiv);
+box(0.06, 0.06, 0.12, M('#c8b27a', { metalness: .8, roughness: .3 }), -0.04, 1.0, -0.82, sDoorPiv);
+box(1.6, 2.6, 0.1, hwM, 0, 1.3, -9, hall);
+box(0.9, 1.1, 0.12, M('#2a2622'), 0, 1.5, -8.95, hall);
+mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshBasicMaterial({ color: '#5d74a8' }), 0, 1.5, -8.88, hall);
+box(0.04, 0.4, 0.3, M('#d8d4cc'), -0.72, 1.55, -3.5, hall); box(0.04, 0.3, 0.22, M('#384050'), -0.7, 1.55, -3.5, hall);
+LIGHTS.hmoon = pt(0x7d95d8, 0, 9, HX, 1.6, -8.4, true);
+LIGHTS.hamb = pt(0x7080b0, 0, 12, HX, 2.3, -2.5); LIGHTS.hamb.userData.p0 = LIGHTS.hamb.position.clone();
+LIGHTS.hface = pt(0x8fa0e0, 0, 3, HX, 1.0, -6.9);
+
+// ======================= PERSONAJES =======================
+const DAD_O = { scale: 1.0, bodyR: 0.27, bodyH: 0.78, legLen: 0.62, armLen: 0.42, head: 0.19,
+  skin: '#e4b48e', shirt: '#2f5a4c', stain: 'rgba(210,200,150,.6)', pants: '#3b4a68', hair: '#2b1d14', shoes: '#2a2624', beard: true };
+const KID_O = { scale: 0.62, bodyR: 0.3, bodyH: 0.72, legLen: 0.5, armLen: 0.42, head: 0.25,
+  skin: '#f0c29e', shirt: '#d9a62a', stain: 'rgba(120,70,20,.5)', pants: '#d9a62a', hair: '#5a3418', shoes: '#a8324a', long: true, bun: true };
+const dad = makePerson(DAD_O), kid = makePerson(KID_O);
+const fakeDad = makePerson(DAD_O), fakeKid = makePerson(KID_O);
+const vecino = makePerson({ scale: 0.97, bodyR: 0.3, bodyH: 0.8, legLen: 0.58, armLen: 0.42, head: 0.19,
+  skin: '#d9a582', shirt: '#7a5a3a', stain: 'rgba(40,30,20,.5)', pants: '#55524c', hair: '#c9c6c0', shoes: '#2a2624', bald: true, mustache: true, glasses: true });
+const ent = makeEntity();
+const ALL = [dad, kid, fakeDad, fakeKid, vecino, ent];
+const hideAll = () => ALL.forEach(c => c.root.visible = false);
+const place = (c, x, y, z, ry = 0) => { c.root.visible = true; c.root.position.set(x, y, z); c.root.rotation.set(0, ry, 0); };
+
+// ======================= ILUMINACIÓN POR AMBIENTE =======================
+function lights(preset) {
+  const all = [LIGHTS.hface, sun, roomSun, LIGHTS.roomFill, LIGHTS.lamp, LIGHTS.moon, LIGHTS.ir, LIGHTS.phone, LIGHTS.dmoon, LIGHTS.hmoon, LIGHTS.hamb, LIGHTS.winRoom, LIGHTS.hall0];
+  all.forEach(l => l.visible = false);
+  ext.visible = room.visible = droom.visible = hall.visible = false; phone.visible = false;
+  ao.enabled = true; lampShade.material.emissive.set('#000');
+  const on = (l, i) => { l.visible = true; l.intensity = i; };
+  if (preset === 'day' || preset === 'dusk') {
+    ext.visible = true; on(LIGHTS.hall0, 1.5);
+    const d = preset === 'dusk';
+    scene.background = d ? SKY_DUSK : SKY_DAY;
+    hemi.color.set(d ? 0x8a7ab0 : 0xfff0dc); hemi.groundColor.set(d ? 0x4a3a30 : 0x9a7a55); hemi.intensity = d ? 0.7 : 1.5;
+    sun.color.set(d ? 0xff8a4a : 0xffd6a0); on(sun, d ? 2.2 : 3.2);
+    sun.position.set(d ? -14 : -6, d ? 4 : 12, d ? 10 : 14); sun.target.position.set(0, 0, 2);
+    renderer.toneMappingExposure = d ? 1.15 : 1.3;
+    if (d) on(LIGHTS.winRoom, 14);
+  }
+  if (preset.startsWith('room')) {
+    room.visible = true; scene.background = new THREE.Color('#000');
+    skyP.material.map = preset === 'room_day' ? SKY_DAY : skyTex('#05070f', '#131a2c'); skyP.material.needsUpdate = true;
+    if (preset === 'room_day') {
+      hemi.color.set(0xfff0dc); hemi.groundColor.set(0x9a7a55); hemi.intensity = 1.45;
+      on(roomSun, 3.6); roomSun.position.set(RX - 6, 6, 1.5); roomSun.target.position.set(RX + 0.3, 0, 0.6); on(LIGHTS.roomFill, 16); LIGHTS.roomFill.color.set(0xffdcb0);
+      renderer.toneMappingExposure = 1.3;
+    } else if (preset === 'room_lamp') {
+      hemi.color.set(0x8090c0); hemi.groundColor.set(0x302820); hemi.intensity = 0.55;
+      on(LIGHTS.lamp, 16); on(LIGHTS.roomFill, 2.0); LIGHTS.roomFill.color.set(0xffb070); lampShade.material.emissive.set('#ffb060');
+      on(LIGHTS.moon, 0.6); LIGHTS.moon.position.set(RX - 6, 5, 1); LIGHTS.moon.target.position.set(RX, 0, 0);
+      renderer.toneMappingExposure = 1.25;
+    } else if (preset === 'room_moon') {
+      hemi.color.set(0x6070a0); hemi.groundColor.set(0x101018); hemi.intensity = 0.55;
+      on(LIGHTS.roomFill, 4.5); LIGHTS.roomFill.color.set(0x7d8fd0); on(LIGHTS.moon, 1.8); LIGHTS.moon.position.set(RX - 6, 5, 1); LIGHTS.moon.target.position.set(RX, 0, 0);
+      renderer.toneMappingExposure = 1.2;
+    } else if (preset === 'room_ir') {          // cámara infrarroja: todo visible, plano
+      hemi.color.set(0xffffff); hemi.groundColor.set(0x666666); hemi.intensity = 1.6;
+      on(LIGHTS.ir, 10); renderer.toneMappingExposure = 1.0; ao.enabled = false;
+    }
+  }
+  if (preset === 'dadroom') {
+    droom.visible = true; phone.visible = true; scene.background = new THREE.Color('#000');
+    hemi.color.set(0x5060a0); hemi.groundColor.set(0x101010); hemi.intensity = 0.18;
+    on(LIGHTS.phone, 2.2); on(LIGHTS.dmoon, 2.4); renderer.toneMappingExposure = 1.25;
+  }
+  if (preset === 'hall') {
+    hall.visible = true; scene.background = new THREE.Color('#000');
+    hemi.color.set(0x5060a0); hemi.groundColor.set(0x101010); hemi.intensity = 0.25;
+    on(LIGHTS.hmoon, 5); on(LIGHTS.hamb, 4.2); renderer.toneMappingExposure = 1.3;
+  }
+}
+
+// ======================= HERRAMIENTAS DE ANIMACIÓN =======================
+const lerp = (a, b, x) => a + (b - a) * x, cl = x => Math.min(1, Math.max(0, x)), ease = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function cam(p, l, fov = 50) { camera.position.copy(p); camera.lookAt(l); camera.fov = fov; camera.updateProjectionMatrix(); }
+function camMove(p0, l0, p1, l1, k, fov = 50) { cam(p0.clone().lerp(p1, k), l0.clone().lerp(l1, k), fov); }
+window.AMP = {}; window.FPS = 24;
+const amp = (k, t) => ((window.AMP[k] || [])[Math.round(t * window.FPS)] || 0);
+let T = 0;                                         // tiempo global (para la boca)
+const mouthOf = k => amp(k, T);
+// quién habla ahora en la toma (para cortar planos)
+const speaking = (sh, lt) => { for (const l of sh.lines) if (lt >= l.s - 0.15 && lt < l.e + 0.25) return l; return null; };
+const lineAt = (sh, i) => sh.lines[i] || { s: 0, e: 0 };
+
+// --- poses reutilizables ---
+const RB = { x: RX - 1.2, z: -1.55 };                // cama de Sofi
+function kidAsleep(breath = 0) {                     // acostada boca arriba, tapada
+  place(kid, RB.x, 0.7, -1.3); pose(kid, { lie: 1, nod: 0 }); kid.head.rotation.x = -0.15;
+  kid.torso.scale.y = 1 + Math.sin(breath) * 0.015;
+  blanketBody.visible = true; blanketFlat.visible = false;
+}
+function kidSitBed(look = 0, m = 0) {
+  place(kid, RB.x, 0.55 - 0.5 * 0.62 * 0.2, -1.95); pose(kid, { sit: 1, look, mouth: m });
+  blanketBody.visible = false; blanketFlat.visible = true;
+}
+function bedNormal() { blanketBody.visible = false; blanketFlat.visible = true; kid.torso.scale.y = 1; }
+function dadInBed(lt, { m = 0, sitUp = 0, look = 0 } = {}) {
+  place(dad, DX, 0.42, -1.05, 0); pose(dad, { sit: 1, armsFwd: 0.85, mouth: m, nod: 0.25 - sitUp * 0.2, look });
+  dad.root.position.y = 0.42 + sitUp * 0.04;
+  // celular en las manos, frente a la cara
+  phone.position.set(DX + 0.0, 1.2, -0.58); phone.rotation.set(0.3, Math.PI, 0);
+}
+function cctvCam() { cam(V(RX + 2.25, 2.45, 2.25), V(RX - 0.4, 0.7, -1.6), 48); }
+
+// ======================= TOMAS =======================
+const SHOT = {};
+// ---- fakeDad parado al lado de la cama (apertura y giro) ----
+function fakeDadScene(lt, turn) {
+  lights('room_ir'); hideAll(); kidAsleep(lt * 1.6);
+  wdPiv.rotation.y = -0.15;
+  place(fakeDad, RB.x + 0.85, 0, -1.55, -Math.PI / 2 + 0.25);
+  const k = ease(turn);
+  pose(fakeDad, { look: k * 1.35, eyes: k, tiltZ: k * 0.25 });
+  fakeDad.torso.rotation.y = k * 0.35;
+  cctvCam();
+}
+SHOT.cold_cctv = (lt, sh) => fakeDadScene(lt, 0);
+SHOT.cctv_fakedad = (lt, sh) => fakeDadScene(lt, 0);
+SHOT.cold_turn = (lt, sh) => fakeDadScene(lt, (lt - 0.4) / 0.9);
+SHOT.cctv_fakedad_turn = (lt, sh) => fakeDadScene(lt, (lt - 1.2) / 1.2);
+// ---- papá en la cama mirando el celular ----
+function dadRoom(lt, sh, clock, opts = {}) {
+  lights('dadroom'); hideAll(); setClock(clock);
+  const sp = speaking(sh, lt), m = sp && sp.lip === 'papa' ? mouthOf('papa') : 0;
+  dadInBed(lt, { m, sitUp: opts.sitUp || 0, look: opts.look || 0 });
+  const push = ease(lt / Math.max(sh.dur, 1)) * (opts.push ?? 0.35);
+  cam(V(DX + 0.75, 1.5, 1.7 - push), V(DX - 0.05, 1.05, -0.9), 42);
+  LIGHTS.phone.intensity = 2.2 + Math.sin(lt * 7) * 0.06;
+}
+SHOT.cold_dad = (lt, sh) => dadRoom(lt, sh, '03:17', { sitUp: 1, push: 0.5 });
+SHOT.dad_answer = (lt, sh) => dadRoom(lt, sh, '03:17', { sitUp: 1, push: 0.5 });
+SHOT.dad_wait = (lt, sh) => dadRoom(lt, sh, '03:15', { push: 0.25 });
+SHOT.dad_hears = (lt, sh) => dadRoom(lt, sh, '03:16', { sitUp: ease((lt - lineAt(sh, 0).e) / 0.5) });
+SHOT.dad_realize = (lt, sh) => dadRoom(lt, sh, '03:17', { sitUp: 1, push: 0.6, look: Math.sin(lt * 1.3) * 0.15 * ease(lt - 3) });
+SHOT.dad_back = (lt, sh) => dadRoom(lt, sh, '03:17', { push: 0.3 });
+// ---- llegada a la casa ----
+SHOT.arrive = (lt, sh) => {
+  lights('day'); hideAll();
+  const sp = speaking(sh, lt);
+  const dw = ease((lt - 0.3) / 4.5), kw = ease((lt - 0.3) / 4.7);
+  place(dad, 0.4, 0, lerp(9.5, 1.7, dw), Math.PI - 1.35 * ease((lt - 4.9) / 0.5));
+  pose(dad, { walk: lt * 6.2, amt: dw < 1 ? 1 : 0, mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0, reach: 0.5 * ease((lt - 9.5) / .5) });
+  place(kid, 1.3, 0, lerp(9.3, 2.1, kw), Math.PI + 1.45 * ease((lt - 5.2) / 0.5));
+  const last = lineAt(sh, 4);
+  const runIn = ease((lt - last.e + 0.1) / 1.2);
+  if (runIn > 0) { kid.root.position.set(lerp(1.3, 0.9, runIn), 0, lerp(2.1, -0.6, runIn)); kid.root.rotation.y = Math.PI; }
+  const jump = (lt > lineAt(sh, 1).s - 0.1 && lt < lineAt(sh, 1).e + 0.4) ? Math.abs(Math.sin((lt - lineAt(sh, 1).s) * 8.5)) * 0.12 : 0;
+  pose(kid, { walk: lt * 9, amt: (kw < 1 || runIn > 0 && runIn < 1) ? 1 : 0, mouth: sp && sp.who === 'sofi' ? mouthOf('sofi') : 0, bounce: jump,
+              up: jump > 0 ? 1 : 0, wave: lt * 14 });
+  const c = ease((lt - 0.2) / 6);
+  cam(V(lerp(0.95, 1.2, c), lerp(1.55, 1.35, c), lerp(11, 3.9, c)), V(lerp(0.85, 0.9, c), lerp(1.15, 1.1, c), lerp(4, 1.2, c)), 50);
+};
+// ---- el cuarto de día ----
+SHOT.room_day = (lt, sh) => {
+  lights('room_day'); hideAll(); bedNormal();
+  const sp = speaking(sh, lt), L3 = lineAt(sh, 3);
+  place(dad, RX + 1.55, 0, 1.35, Math.PI + 0.6); pose(dad, { mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0, nod: -0.05 });
+  const opened = ease((lt - (lineAt(sh, 2).e + 1.0)) / 1.6);
+  wdPiv.rotation.y = -0.5 * opened;
+  const looking = ease((lt - (lineAt(sh, 2).e + 1.4)) / 0.4);
+  const up = ease((lt - 0.2) / 0.25) * (1 - ease((lt - lineAt(sh, 0).e) / 0.3));
+  place(kid, RX - 0.1 + Math.sin(lt * 2) * 0.05 * up, 0, -0.35, 0.45 + looking * 1.0);
+  pose(kid, { up, wave: lt * 12, mouth: sp && sp.who === 'sofi' ? mouthOf('sofi') : 0, bounce: Math.abs(Math.sin(lt * 7)) * 0.07 * up });
+  dad.head.rotation.y = looking * 0.5;
+  if (lt < lineAt(sh, 2).e + 1.0) cam(V(RX + 0.65, 1.45, 2.2), V(RX - 0.15, 0.75, -0.4), 52);
+  else if (lt < L3.s) camMove(V(RX + 0.65, 1.45, 2.2), V(RX - 0.15, 0.75, -0.4), V(RX + 0.6, 1.4, 1.6), V(RX + 2.0, 1.15, -0.8), ease((lt - lineAt(sh, 2).e - 1.0) / 1.5), 52);
+  else if (lt < lineAt(sh, 4).s - 0.2) cam(V(RX - 0.6, 0.95, 0.9), V(RX - 0.05, 0.75, -0.35), 45);
+  else cam(V(RX + 0.2, 1.5, 0.2), V(RX + 1.5, 1.55, 1.4), 48);
+};
+// ---- Sofi dibujando ----
+SHOT.drawing_scene = (lt, sh) => {
+  lights('room_day'); hideAll(); bedNormal(); wdPiv.rotation.y = -0.12;
+  const sp = speaking(sh, lt);
+  place(kid, RX - 0.2, 0, 0.3, 0.1); pose(kid, { sit: 1, mouth: sp && sp.who === 'sofi' ? mouthOf('sofi') : 0, armsFwd: 0.6 + Math.sin(lt * 9) * 0.05 * (1 - ease(lt - 2)), nod: 0.35 - (sp && sp.who === 'sofi' ? 0.3 : 0) });
+  kid.root.position.y = 0;
+  place(dad, RX + 1.0, 0, 1.6, Math.PI + 0.65); pose(dad, { mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0, nod: 0.25 });
+  if (!sp || sp.who === 'papa') cam(V(RX - 1.5, 1.35, -0.9), V(RX + 0.6, 0.8, 1.2), 50);
+  else cam(V(RX + 0.35, 0.8, 1.35), V(RX - 0.2, 0.45, 0.3), 45);
+};
+// ---- el vecino en el cerco ----
+SHOT.fence = (lt, sh) => {
+  lights('day'); hideAll();
+  const sp = speaking(sh, lt);
+  const away = ease((lt - lineAt(sh, 13).e - 0.4) / 1.8);
+  place(dad, 8.6, 0, 3.5, Math.PI / 2); pose(dad, { mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0 });
+  place(vecino, 10.15 + away * 0.6, 0, 3.4 - away * 2.2, -Math.PI / 2 + away * 2.0);
+  pose(vecino, { mouth: sp && sp.who === 'vecino' ? mouthOf('vecino') : 0, walk: lt * 5, amt: away > 0 && away < 1 ? 1 : 0, nod: sp && sp.who === 'vecino' ? 0.05 : 0 });
+  if (lt < 1.3) cam(V(9.0, 1.5, 7.8), V(9.3, 1.1, 3.4), 45);
+  else if (!sp) cam(V(9.0, 1.45, 6.8), V(9.3, 1.15, 3.4), 45);
+  else if (sp.who === 'vecino') cam(V(7.6, 1.6, 4.3), V(10.15, 1.45, 3.3), 42);
+  else cam(V(11.0, 1.6, 2.7), V(8.6, 1.45, 3.6), 42);
+};
+// ---- desde el jardín: Sofi en la ventana y algo detrás ----
+SHOT.window_look = (lt, sh) => {
+  lights('dusk'); hideAll();
+  place(dad, 3.2, 0, 6.2, Math.PI - 0.15); pose(dad, { nod: -0.1 });
+  place(kid, 4.5, 0.45, -1.0, 0); pose(kid, { up: 0.55, wave: lt * 6 });
+  const e = ease((lt - 5.6) / 0.25);
+  place(ent, 5.1, 0, -1.9 + 0.0, -0.2); ent.root.visible = e > 0; ent.glow.opacity = 0; ent.arms[0].rotation.x = -0.2;
+  if (lt > 8.0) LIGHTS.winRoom.intensity = 0;
+  const k = ease(lt / 5.5);
+  if (lt < 5.6) camMove(V(3.4, 1.6, 10.5), V(4.5, 1.6, 0), V(4.0, 1.6, 8.0), V(4.55, 1.6, 0), k, 40);
+  else cam(V(4.4, 1.6, 5.0), V(4.6, 1.55, -0.8), 30);
+};
+// ---- instalando la cámara ----
+SHOT.install = (lt, sh) => {
+  const off = lt > lineAt(sh, 7).e + 1.0;
+  lights(off ? 'room_moon' : 'room_lamp'); hideAll();
+  const sp = speaking(sh, lt), L = i => lineAt(sh, i);
+  kidSitBed(0, sp && sp.who === 'sofi' ? mouthOf('sofi') : 0);
+  if (off) { kidAsleep(lt); }
+  // papá: instala (L0-L1), va a la cama (L2-L4), al ropero (L5), vuelve (L6-L7)
+  let px = RX + 1.95, pz = 2.0, ry = Math.PI * 0.75, walk = 0;
+  const toBed = ease((lt - L(1).e - 0.2) / 1.6), toWard = ease((lt - L(4).e - 0.2) / 1.6), back = ease((lt - L(5).e - 0.6) / 1.6);
+  if (toBed > 0) { px = lerp(px, RX - 0.25, toBed); pz = lerp(pz, -1.2, toBed); ry = lerp(ry, -Math.PI / 2 - 0.3, toBed); walk = toBed < 1; }
+  if (toWard > 0) { px = lerp(RX - 0.25, RX + 1.4, toWard); pz = lerp(-1.2, -0.7, toWard); ry = lerp(-Math.PI / 2 - 0.3, Math.PI / 2, toWard); walk = toWard < 1; }
+  if (back > 0) { px = lerp(RX + 1.4, RX - 0.25, back); pz = lerp(-0.7, -1.2, back); ry = lerp(Math.PI / 2, -Math.PI / 2 - 0.3, back); walk = back < 1; }
+  place(dad, px, 0, pz, ry);
+  pose(dad, { walk: lt * 6, amt: walk ? 1 : 0, mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0, reach: lt < L(1).e + 0.2 ? 1.3 : 0, reachR: lt < L(1).e + 0.2 ? 1.3 : (toWard >= 1 && back <= 0 ? 0.8 : 0),
+             nod: lt < L(1).e + 0.2 ? -0.35 : 0.1 });
+  camLed.visible = Math.floor(lt * 2) % 2 === 0;
+  wdPiv.rotation.y = -0.9 * ease((lt - L(4).e - 1.8) / 0.5) * (1 - ease((lt - L(5).e - 0.3) / 0.4));
+  if (off) dad.root.visible = false;
+  if (off) { cam(V(RX + 0.4, 1.5, 1.8), V(RX - 0.8, 0.7, -1.4), 55); return; }
+  if (lt < L(1).e + 0.2) cam(V(RX - 0.6, 1.35, -0.2), V(RX + 1.8, 1.9, 2.0), 52);
+  else if (sp && sp.who === 'sofi') cam(V(RX - 0.55, 1.05, 0.2), V(RX - 1.2, 0.85, -1.9), 45);
+  else if (toWard > 0 && back < 1) cam(V(RX - 0.4, 1.4, 1.2), V(RX + 1.8, 1.2, -0.8), 50);
+  else cam(V(RX + 0.6, 1.4, 0.9), V(RX - 0.6, 0.9, -1.4), 50);
+};
+// ---- cámara: el ropero se abre ----
+SHOT.cctv_ropero = (lt, sh) => {
+  lights('room_ir'); hideAll(); kidAsleep(lt * 1.6);
+  wdPiv.rotation.y = -0.7 * ease((lt - 3.0) / 6.0);
+  wardEyes.opacity = lt > 10.5 ? (Math.floor(lt * 3) % 4 ? 1 : 0) : 0;
+  cctvCam();
+};
+SHOT.cctv_asleep = (lt, sh) => { lights('room_ir'); hideAll(); kidAsleep(lt * 1.6); wdPiv.rotation.y = -0.7; wardEyes.opacity = 1; cctvCam(); };
+// ---- la cosa sale del ropero ----
+SHOT.cctv_emerge = (lt, sh) => {
+  lights('room_ir'); hideAll(); kidAsleep(lt * 1.6); wardEyes.opacity = 0;
+  wdPiv.rotation.y = -0.7 - 0.6 * ease((lt - 1.0) / 2.0);
+  const arm = ease((lt - 1.5) / 2.0), step = ease((lt - 4.0) / 3.0), walk = ease((lt - 7.5) / 2.5), lean = ease((lt - 10.5) / 2.0), turn = ease((lt - 14.0) / 0.6);
+  place(ent, RX + 2.15 - step * 0.75 - walk * 1.6, 0, -0.9 - walk * 0.55, -Math.PI / 2 + walk * 0.25);
+  ent.arms[0].rotation.x = -1.2 * (1 - step) * arm; ent.arms[1].rotation.x = -0.1 - lean * 0.9;
+  ent.torso.rotation.x = lean * 0.6; ent.head.rotation.x = lean * 0.3;
+  ent.legs[0].rotation.x = Math.sin(lt * 3) * 0.3 * (walk > 0 && walk < 1); ent.legs[1].rotation.x = -ent.legs[0].rotation.x;
+  ent.head.rotation.y = turn * 1.2; ent.glow.opacity = turn;
+  if (arm <= 0) ent.root.visible = false;
+  cctvCam();
+};
+// ---- el papá corre por el pasillo ----
+SHOT.hall_run = (lt, sh) => {
+  lights('hall'); hideAll();
+  const k = ease(lt / 3.6);
+  place(dad, HX + 0.1, 0, lerp(1.2, -2.75, k), Math.PI + (lt > 3.6 ? -Math.PI / 2 * ease((lt - 3.6) / 0.3) : 0));
+  pose(dad, { walk: lt * 11, amt: k < 1 ? 1.3 : 0, reachR: ease((lt - 3.9) / 0.2) });
+  sDoorPiv.rotation.y = -1.3 * ease((lt - 4.15) / 0.25);
+  phone.visible = true; phone.position.set(HX + 0.3, 1.1, dad.root.position.z - 0.3); LIGHTS.phone.visible = true; LIGHTS.phone.intensity = 2.5;
+  const dz = dad.root.position.z;
+  cam(V(HX - 0.35, 1.6, dz + 1.9), V(HX + 0.1, 1.25, dz - 2), 55);
+};
+// ---- entra al cuarto: no hay nadie ----
+SHOT.room_burst = (lt, sh) => {
+  lights('room_moon'); hideAll(); wdPiv.rotation.y = 0; wardEyes.opacity = 0;
+  const sp = speaking(sh, lt);
+  rDoorPiv.rotation.y = 1.3;
+  kidSitBed(0, sp && sp.who === 'sofi' ? mouthOf('sofi') : 0);
+  const k = ease(lt / 1.6);
+  place(dad, lerp(RX + 1.65, RX + 0.3, k), 0, lerp(2.3, -0.4, k), Math.PI + 0.55); pose(dad, { walk: lt * 8, amt: k < 1 ? 1 : 0, mouth: sp && sp.who === 'papa' ? mouthOf('papa') : 0 });
+  
+  if (lt < 1.8) cam(V(RX - 1.8, 1.5, -0.2), V(RX + 1.5, 1.1, 2.0), 55);
+  else if (sp && sp.who === 'sofi') cam(V(RX - 0.4, 1.15, 0.2), V(RX - 1.2, 0.85, -1.9), 45);
+  else cam(V(RX - 1.3, 1.25, -1.0), V(RX + 0.3, 1.45, -0.4), 45);
+};
+// ---- puerta trabada ----
+SHOT.hall_door = (lt, sh) => {
+  lights('hall'); hideAll(); sDoorPiv.rotation.y = 0;
+  const sp = speaking(sh, lt);
+  const turn = ease((lt - lineAt(sh, 2).e - 0.2) / 1.2);
+  place(dad, HX + 0.25, 0, -3.0, Math.PI / 2 + turn * Math.PI / 2 * 0.9);
+  const kn = lt > lineAt(sh, 0).s - 0.3 && lt < lineAt(sh, 1).e ? Math.max(0, Math.sin(lt * 14)) * 0.5 : 0;
+  pose(dad, { mouth: sp && sp.lip === 'papa' ? mouthOf('papa') : 0, reachR: 0.9 + kn, look: turn * 0.3 });
+  phone.visible = true; phone.position.set(HX + 0.1, 1.0, -2.75); LIGHTS.phone.visible = true; LIGHTS.phone.intensity = 2.2;
+  cam(V(HX - 0.55, 1.55, -1.2), V(HX + 0.5, 1.2, -3.2), 50);
+};
+// ---- la otra Sofi al final del pasillo ----
+SHOT.hall_reveal = (lt, sh) => {
+  lights('hall'); hideAll();
+  const sp = speaking(sh, lt), L = i => lineAt(sh, i);
+  place(dad, HX + 0.25, 0, -3.05, Math.PI + 0.15); pose(dad, { reachR: 0.3, look: sp && sp.lip === '' ? 0.9 : 0 });
+  place(fakeKid, HX + 0.02, 0, -8.0, 0.0); pose(fakeKid, { tiltZ: 0.18, mouth: sp && sp.lip === 'falsa' ? mouthOf('falsa') : 0, eyes: ease((lt - L(2).s) / 0.4) });
+  LIGHTS.hmoon.intensity = 5 + Math.sin(lt * 23) * 0.6 * (lt > L(2).s); LIGHTS.hface.visible = true; LIGHTS.hface.intensity = 1.6;
+  if (lt < L(0).s) camMove(V(HX + 0.15, 1.6, -2.2), V(HX + 0.05, 0.9, -8), V(HX + 0.1, 1.5, -3.4), V(HX + 0.02, 0.75, -8), ease(lt / L(0).s), 45);
+  else if (lt < L(0).e + 0.2) camMove(V(HX + 0.1, 1.2, -5.0), V(HX + 0.02, 0.7, -8), V(HX + 0.05, 0.95, -6.3), V(HX + 0.02, 0.7, -8), ease((lt - L(0).s) / (L(0).e - L(0).s)), 40);
+  else if (lt < L(2).s - 0.1) cam(V(HX - 0.35, 1.6, -4.2), V(HX + 0.25, 1.55, -3.05), 42);
+  else camMove(V(HX + 0.02, 0.8, -7.0), V(HX + 0.02, 0.78, -8), V(HX + 0.02, 0.78, -7.45), V(HX + 0.02, 0.78, -8), ease((lt - L(2).s) / 1.2), 40);
+};
+// ---- final: la cosa saluda a la cámara, la cama vacía ----
+SHOT.cctv_end = (lt, sh) => {
+  lights('room_ir'); hideAll(); bedNormal(); wdPiv.rotation.y = -1.2;
+  place(ent, RX + 0.6, 0, -0.1, Math.PI * 0.2); ent.glow.opacity = 1;
+  ent.arms[1].rotation.z = 2.4 + Math.sin(lt * 4) * 0.35; ent.arms[0].rotation.x = 0; ent.torso.rotation.x = 0; ent.head.rotation.set(0, 0, 0.3);
+  cctvCam();
+};
+
+// ======================= PARTE 2: elementos y tomas nuevas =======================
+// Lucía (la hija del vecino) y el conejo Pelusa
+const lucia = makePerson({ scale: 0.62, bodyR: 0.3, bodyH: 0.72, legLen: 0.5, armLen: 0.42, head: 0.25,
+  skin: '#e8b896', shirt: '#3f6b52', stain: 'rgba(20,30,20,.5)', pants: '#3f6b52', hair: '#151010', shoes: '#333', long: true });
+ALL.push(lucia);
+const pelusa = new THREE.Group(); scene.add(pelusa);
+{ const wm = M('#f1eee8', { roughness: .95 });
+  mesh(new THREE.SphereGeometry(0.07, 14, 10), wm, 0, 0, 0, pelusa).scale.set(1, 1.2, 0.9);
+  mesh(new THREE.SphereGeometry(0.055, 14, 10), wm, 0, 0.1, 0.01, pelusa);
+  [-1, 1].forEach(sd => { const e = mesh(new THREE.CapsuleGeometry(0.014, 0.08, 4, 8), wm, sd * 0.025, 0.18, 0, pelusa); e.rotation.z = sd * 0.2; });
+  [-1, 1].forEach(sd => mesh(new THREE.SphereGeometry(0.008, 6, 6), M('#111'), sd * 0.02, 0.11, 0.05, pelusa)); }
+pelusa.visible = false;
+// valijas
+const bags = new THREE.Group(); ext.add(bags);
+box(0.45, 0.6, 0.2, M('#6b2a2a', { roughness: .6 }), 0, 0.32, 0, bags); box(0.1, 0.04, 0.04, M('#222'), 0, 0.64, 0, bags);
+box(0.38, 0.5, 0.18, M('#2a3a5a', { roughness: .6 }), 0.5, 0.27, 0.1, bags);
+bags.position.set(8.3, 0, 3.0); bags.visible = false;
+// pared con puerta en el cuarto del papá (para la última escena)
+box(2.5, 2.8, 0.1, dwM, 0.55, 1.4, 2.1, droom); box(0.5, 2.8, 0.1, dwM, -1.55, 1.4, 2.1, droom); box(0.8, 0.7, 0.1, dwM, -0.9, 2.45, 2.1, droom);
+box(3.6, 0.05, 2.0, M('#bdb8ae'), 0, 2.8, 3.1, droom); mesh(new THREE.PlaneGeometry(1.4, 2.4), M('#3a3a3a'), -0.9, 0.01, 3.1, droom).rotation.x = -Math.PI / 2;
+box(0.1, 2.8, 2.0, dwM, -1.6, 1.4, 3.1, droom); box(0.1, 2.8, 2.0, dwM, -0.2, 1.4, 3.1, droom); box(1.4, 2.8, 0.1, dwM, -0.9, 1.4, 4.1, droom);
+LIGHTS.dhall = pt(0x8090c0, 0, 4, DX - 0.9, 2.2, 3.4);
+// paredes de la casa nueva (beige)
+const wallNewMap = grunge('#c9b58e', '240,230,200', 3, 2, .12);
+const wallOldMap = wallM.map;
+
+function lights2(preset) {
+  bags.visible = false; pelusa.visible = false; ward.visible = true; wallM.map = wallOldMap;
+  LIGHTS.dhall.visible = false;
+  if (preset === 'night_ext') {
+    lights('day'); scene.background = skyTex('#04060f', '#1b2440');
+    hemi.color.set(0x5060a0); hemi.groundColor.set(0x101018); hemi.intensity = 0.45;
+    sun.color.set(0x8fa8ff); sun.intensity = 0.9; sun.position.set(-6, 14, 10);
+    LIGHTS.winRoom.visible = true; LIGHTS.winRoom.intensity = 9; LIGHTS.winRoom.color.set(0xffb070);
+    LIGHTS.hall0.intensity = 2.5; renderer.toneMappingExposure = 1.35;
+    return;
+  }
+  if (preset === 'day') { lights('day'); LIGHTS.winRoom.visible = true; LIGHTS.winRoom.intensity = 4; LIGHTS.winRoom.color.set(0xfff0dc); return; }
+  lights(preset);
+}
+const carry = (k, d) => {        // nena en brazos del papá (mirando hacia atrás por el hombro)
+  const r = d.root.rotation.y, fx = Math.sin(r), fz = Math.cos(r);
+  const rx = Math.cos(r), rz = -Math.sin(r);
+  place(k, d.root.position.x + rx * 0.27 + fx * 0.08, 0.98, d.root.position.z + rz * 0.27 + fz * 0.08, r + Math.PI);
+};
+const sp2 = (sh, lt) => speaking(sh, lt);
+const M_ = (sp, who) => sp && sp.lip === who ? mouthOf(who) : 0;
+
+// ---- dos Sofis sentadas en la cama ----
+SHOT.cold_two = (lt, sh) => {
+  lights2('room_ir'); hideAll(); bedNormal(); wdPiv.rotation.y = -0.35;
+  const L0 = lineAt(sh, 0), up = ease((lt - (L0.s - 1.6)) / 0.6), glow = ease((lt - L0.e - 0.8) / 0.5);
+  [[kid, -0.22], [fakeKid, 0.22]].forEach(([c, dx]) => {
+    place(c, RB.x + dx, 0.55 - 0.5 * 0.62 * 0.2, -1.95); pose(c, { sit: 1, nod: 0.35 * (1 - up), look: up * 0.55, eyes: glow, tiltZ: up * 0.12 * Math.sign(dx) });
+  });
+  cam(V(RX + 2.25, 2.45, 2.25), V(RB.x, 0.85, -1.95), 26 - 4 * ease(lt / sh.dur));
+};
+// ---- pasillo: la prueba ----
+SHOT.hall_choice = (lt, sh) => {
+  lights2('hall'); hideAll(); sDoorPiv.rotation.y = 0;
+  const sp = sp2(sh, lt);
+  place(dad, HX + 0.22, 0, -3.0, Math.PI); pose(dad, { mouth: M_(sp, 'papa'), look: sp && sp.lip === '' ? -1.2 : 0, reachR: 0.2 });
+  place(fakeKid, HX, 0, -8.0, 0); pose(fakeKid, { tiltZ: 0.15, mouth: M_(sp, 'falsa'), eyes: 0 });
+  phone.visible = true; phone.position.set(HX + 0.4, 1.0, -3.25); LIGHTS.phone.visible = true; LIGHTS.phone.intensity = 2.0;
+  LIGHTS.hface.visible = true; LIGHTS.hface.intensity = 1.6;
+  if (!sp) camMove(V(HX + 0.1, 1.6, -1.6), V(HX + 0.05, 1.0, -8), V(HX + 0.1, 1.55, -2.3), V(HX + 0.05, 0.9, -8), ease(lt / 4), 45);
+  else if (sp.lip === 'falsa') camMove(V(HX + 0.05, 1.1, -5.6), V(HX, 0.72, -8), V(HX + 0.03, 0.95, -6.4), V(HX, 0.72, -8), ease((lt - sp.s) / 3), 40);
+  else if (sp.lip === '') cam(V(HX - 0.45, 1.5, -2.0), V(HX + 0.6, 1.2, -3.1), 48);
+  else cam(V(HX - 0.1, 1.55, -3.9), V(HX + 0.22, 1.45, -3.0), 45);
+};
+SHOT.hall_think = (lt, sh) => {
+  lights2('hall'); hideAll(); const sp = sp2(sh, lt);
+  place(dad, HX + 0.22, 0, -3.0, Math.PI); pose(dad, { mouth: M_(sp, 'papa'), nod: sp && sp.fx === 'whisper' ? 0.15 : -0.05 });
+  place(fakeKid, HX, 0, -8.0, 0); pose(fakeKid, { tiltZ: 0.15 });
+  phone.visible = true; phone.position.set(HX + 0.4, 1.0, -3.25); LIGHTS.phone.visible = true; LIGHTS.phone.intensity = 2.0;
+  const k = ease(lt / sh.dur);
+  cam(V(HX + 0.05, 1.55, -3.95 + k * 0.25), V(HX + 0.22, 1.45, -3.0), 42);
+};
+SHOT.hall_reveal2 = (lt, sh) => {
+  lights2('hall'); hideAll(); const sp = sp2(sh, lt), L = i => lineAt(sh, i);
+  const kick = ease((lt - L(2).e - 0.15) / 0.25);
+  place(dad, HX + 0.22, 0, -3.0, Math.PI - kick * Math.PI / 2); pose(dad, { mouth: M_(sp, 'papa') });
+  if (kick > 0) dad.legs[1].rotation.x = -1.3 * Math.sin(Math.PI * cl((lt - L(2).e - 0.25) / 0.35));
+  sDoorPiv.rotation.y = -1.4 * ease((lt - L(2).e - 0.5) / 0.2);
+  place(fakeKid, HX, 0, -8.0 + ease((lt - 1) / 3) * 0.0, 0); pose(fakeKid, { tiltZ: 0.15 + ease((lt - L(1).s) / 1) * 0.25, mouth: M_(sp, 'falsa'), eyes: ease((lt - L(1).s) / 0.5) });
+  LIGHTS.hface.visible = true; LIGHTS.hface.intensity = 1.6 + Math.sin(lt * 31) * 0.8 * (lt > L(1).s);
+  LIGHTS.hmoon.intensity = 5 + Math.sin(lt * 23) * 1.5 * (lt > L(1).s);
+  if (lt < L(2).s - 0.1) camMove(V(HX + 0.1, 1.3, -4.5), V(HX, 0.75, -8), V(HX + 0.02, 0.85, -6.9), V(HX, 0.75, -8), ease(lt / (L(2).s)), 42);
+  else cam(V(HX - 0.5, 1.55, -1.8), V(HX + 0.4, 1.2, -3.0), 50);
+};
+// ---- rescate en el cuarto ----
+SHOT.room_rescue = (lt, sh) => {
+  lights2('room_moon'); hideAll(); bedNormal(); const sp = sp2(sh, lt), L = i => lineAt(sh, i);
+  rDoorPiv.rotation.y = 1.3;
+  const k = ease(lt / 1.4), run = ease((lt - 0.6) / 1.2);
+  place(dad, lerp(RX + 1.65, RX + 0.75, k), 0, lerp(2.3, 0.8, k), Math.PI + 0.55);
+  pose(dad, { walk: lt * 8, amt: k < 1 ? 1 : 0, mouth: M_(sp, 'papa'), armsFwd: run * 0.8 });
+  place(kid, lerp(RB.x, RX + 0.5, run), 0, lerp(-1.3, 0.4, run), 0.55 + Math.PI * 0);
+  kid.root.rotation.y = Math.atan2(0.75 - (-1.2), 0.8 - (-1.3)) * 0 + 0.75;
+  pose(kid, { walk: lt * 10, amt: run > 0 && run < 1 ? 1 : 0, up: run >= 1 ? 0.8 : 0, mouth: M_(sp, 'sofi') });
+  const look = sp && sp.lip === 'sofi' && sp === lineAt(sh, 2);
+  if (lt < 2.2) cam(V(RX - 1.8, 1.5, -0.2), V(RX + 1.0, 1.0, 1.4), 55);
+  else if (lt > L(2).s - 0.1 && lt < L(3).s) cam(V(RX - 0.2, 1.5, -0.6), V(RX + 1.65, 1.2, 2.6), 45);
+  else if (sp && sp.lip === 'sofi') cam(V(RX + 1.6, 1.1, 1.6), V(RX + 0.5, 0.75, 0.4), 45);
+  else cam(V(RX - 0.6, 1.4, -0.4), V(RX + 0.75, 1.45, 0.8), 45);
+};
+// ---- huida por el pasillo (sin darse vuelta) ----
+SHOT.hall_escape = (lt, sh) => {
+  lights2('hall'); hideAll(); sDoorPiv.rotation.y = -1.4; const sp = sp2(sh, lt);
+  const z = lerp(-3.0, 0.6, ease(lt / sh.dur));
+  place(dad, HX + 0.1, 0, z, 0); pose(dad, { walk: lt * 5, amt: 1, mouth: M_(sp, 'papa'), armsFwd: 0.7 });
+  carry(kid, dad); pose(kid, { sit: 1, mouth: M_(sp, 'sofi'), up: 0.3 });
+  LIGHTS.hamb.position.set(HX, 2.2, z + 0.9); LIGHTS.hamb.intensity = 4.5;
+  cam(V(HX - 0.1, 1.5, z + 1.6), V(HX + 0.1, 1.2, z - 2.5), 50);
+};
+// ---- salen de noche: la otra Sofi en la ventana ----
+SHOT.ext_night = (lt, sh) => {
+  lights2('night_ext'); hideAll(); const sp = sp2(sh, lt), L = i => lineAt(sh, i);
+  const k = ease((lt - 0.3) / 6.0);
+  place(dad, 0.8, 0, lerp(0.9, 5.8, k), 0); pose(dad, { walk: lt * 5.5, amt: k < 1 ? 1 : 0, mouth: M_(sp, 'papa'), armsFwd: 0.7 });
+  carry(kid, dad); pose(kid, { sit: 1, mouth: M_(sp, 'sofi'), up: 0.3, look: -0.4 });
+  place(fakeKid, 4.5, 0.45, -1.0, 0); pose(fakeKid, { up: lt > L(2).s - 0.3 ? 0.55 : 0, wave: lt * 5, tiltZ: 0.15, eyes: ease((lt - L(2).s) / 0.6) * 0.8 });
+  if (lt < L(0).s) cam(V(2.2, 1.6, 9.5), V(1.5, 1.2, 1.5), 45);
+  else if (lt < L(2).s - 0.4) cam(V(1.5, 1.55, 8.6), V(1.0, 1.3, 4.0), 42);
+  else camMove(V(4.0, 1.6, 6.5), V(4.55, 1.55, -0.8), V(4.4, 1.6, 3.6), V(4.55, 1.55, -0.8), ease((lt - L(2).s + 0.4) / 2.5), 32);
+};
+SHOT.secreto = (lt, sh) => {
+  lights2('night_ext'); hideAll(); const sp = sp2(sh, lt);
+  place(dad, 0.8, 0, 6.2, Math.PI * 0.15); pose(dad, { armsFwd: 0.7, mouth: M_(sp, 'papa'), look: sp && sp.lip === 'sofi' ? 0.3 : 0 });
+  carry(kid, dad); pose(kid, { sit: 1, mouth: M_(sp, 'sofi'), up: 0.3, look: 0.4 });
+  const k = ease(lt / sh.dur);
+  cam(V(1.7, 1.55, 7.6 - k * 0.3), V(0.85, 1.35, 6.1), 42);
+};
+// ---- el vecino confiesa (con valijas) ----
+SHOT.fence2 = (lt, sh) => {
+  lights2('day'); hideAll(); bags.visible = true; const sp = sp2(sh, lt);
+  place(dad, 8.6, 0, 3.5, Math.PI / 2); pose(dad, { mouth: M_(sp, 'papa') });
+  place(kid, 8.4, 0, 2.6, Math.PI / 2 - 0.3); pose(kid, {});
+  place(vecino, 10.15, 0, 3.4, -Math.PI / 2); pose(vecino, { mouth: M_(sp, 'vecino'), nod: sp && sp.lip === 'vecino' ? 0.08 : 0.15 });
+  const n = sh.lines.length, last = lineAt(sh, n - 1);
+  if (lt < 2.8) cam(V(9.0, 1.5, 7.8), V(9.3, 1.1, 3.4), 45);
+  else if (lt > last.s - 0.2) camMove(V(7.6, 1.6, 4.3), V(10.15, 1.45, 3.3), V(9.0, 1.5, 3.55), V(10.15, 1.5, 3.4), ease((lt - last.s) / 2.5), 40);
+  else if (!sp) cam(V(9.0, 1.45, 6.8), V(9.3, 1.15, 3.4), 45);
+  else if (sp.lip === 'vecino') cam(V(7.6, 1.6, 4.3), V(10.15, 1.45, 3.3), 42);
+  else cam(V(11.0, 1.6, 2.7), V(8.6, 1.45, 3.6), 42);
+};
+// ---- Lucía en la ventana con Pelusa ----
+SHOT.window_day = (lt, sh) => {
+  lights2('day'); hideAll(); const sp = sp2(sh, lt), L = i => lineAt(sh, i);
+  place(dad, 3.7, 0, 6.6, Math.PI); pose(dad, { mouth: M_(sp, 'papa'), look: sp && sp.lip === 'papa' ? -0.5 : 0 });
+  const wv = lt > L(3).s - 0.2 && lt < L(3).e + 1.0;
+  place(kid, 4.35, 0, 6.5, Math.PI); pose(kid, { mouth: M_(sp, 'sofi'), up: wv ? 0.6 : 0, wave: lt * 8, look: sp && sp.lip === 'sofi' && !wv ? 0.5 : 0 });
+  place(lucia, 4.5, 0.45, -1.0, 0); pose(lucia, { armsFwd: 0.7, up: wv ? 0.5 : 0, wave: lt * 5, tiltZ: 0.12 });
+  pelusa.visible = true; pelusa.position.set(4.5, 0.45 + 0.62, -0.72); pelusa.rotation.set(0, 0, 0);
+  if (lt < L(0).s) cam(V(4.0, 1.6, 10.5), V(4.4, 1.4, 0), 40);
+  else if (sp && sp.lip === 'sofi' && !wv) cam(V(4.1, 0.9, 5.2), V(4.3, 0.8, 6.5), 45);
+  else if (sp && sp.lip === 'papa') cam(V(3.2, 1.5, 5.0), V(3.7, 1.4, 6.6), 45);
+  else cam(V(4.2, 1.5, 7.6), V(4.55, 1.45, -0.6), 26);
+};
+// ---- casa nueva: la arropa ----
+SHOT.new_tuck = (lt, sh) => {
+  const off = lt > lineAt(sh, 4).e + 1.6;
+  lights2(off ? 'room_moon' : 'room_lamp'); hideAll(); wallM.map = wallNewMap; ward.visible = false;
+  const sp = sp2(sh, lt), L = i => lineAt(sh, i);
+  kidAsleep(lt); pose(kid, { lie: 1, mouth: M_(sp, 'sofi') }); kid.head.rotation.x = -0.15;
+  if (!off) { place(dad, RB.x + 0.85, 0, -1.55, -Math.PI / 2); pose(dad, { mouth: M_(sp, 'papa'), nod: 0.35, reach: 0.5 }); }
+  if (off) { cam(V(RX - 0.2, 1.4, 0.3), V(RB.x, 0.8, -1.9), 45); return; }
+  if (lt > L(4).s - 0.3) camMove(V(RX - 0.6, 1.25, -1.2), V(RB.x, 0.75, -2.2), V(RX - 0.85, 1.05, -1.75), V(RB.x, 0.72, -2.2), ease((lt - L(4).s) / 2), 40);
+  else if (sp && sp.lip === 'sofi') cam(V(RX - 0.3, 1.4, -0.6), V(RB.x, 0.75, -2.2), 40);
+  else cam(V(RX - 1.6, 1.2, 0.2), V(RX - 0.35, 1.5, -1.55), 45);
+};
+// ---- casa nueva: el papá en la cama ----
+function dadRoom2(lt, sh, clock, opts = {}) {
+  dadRoom(lt, sh, clock, opts);
+  const nt = opts.notif ?? -1;
+  phoneScreen.material.color.set(nt >= 0 && lt > nt && lt < nt + 1.5 && Math.floor(lt * 6) % 2 ? '#ff6060' : '#9fe8a8');
+}
+SHOT.new_bed = (lt, sh) => { lights2('dadroom'); dadRoom2(lt, sh, '03:16', { notif: lineAt(sh, 0).e + 1.6, sitUp: ease((lt - lineAt(sh, 1).s) / 0.6) }); };
+SHOT.new_realize = (lt, sh) => { lights2('dadroom'); dadRoom2(lt, sh, '03:17', { sitUp: 1, push: 0.6, look: -0.6 * ease((lt - lineAt(sh, 2).e - 0.8) / 1.0) }); };
+SHOT.doorway = (lt, sh) => {
+  lights2('dadroom'); hideAll(); setClock('03:18'); LIGHTS.dhall.visible = true; LIGHTS.dhall.intensity = 7;
+  const sp = sp2(sh, lt), L0 = lineAt(sh, 0);
+  dadInBed(lt, { sitUp: 1, look: -0.8 });
+  place(fakeKid, DX - 0.9, 0, 2.35, Math.PI); pose(fakeKid, { mouth: M_(sp, 'falsa'), tiltZ: 0.12, eyes: ease((lt - L0.e - 0.8) / 0.6) });
+  const k = ease((lt - L0.s) / (sh.dur - L0.s));
+  cam(V(DX + 0.55, 1.45, -0.6 + k * 1.2), V(DX - 0.9, 0.85, 2.35), 30 - k * 12);
+};
+// ---- cámara de la casa vieja ----
+SHOT.cctv_old = (lt, sh) => {
+  lights2('room_ir'); hideAll(); kidAsleep(lt * 1.6); wdPiv.rotation.y = -1.0;
+  place(ent, RB.x + 0.85, 0, -1.45, -Math.PI / 2 + 0.2); ent.torso.rotation.x = 0.35; ent.arms[1].rotation.x = -0.7;
+  cctvCam();
+};
+SHOT.cctv_old_end = (lt, sh) => {
+  lights2('room_ir'); hideAll(); bedNormal(); wdPiv.rotation.y = -1.0; const sp = sp2(sh, lt), L0 = lineAt(sh, 0);
+  kidSitBed(0.55, M_(sp, 'sofi'));
+  pose(kid, { sit: 1, look: 0.55, mouth: M_(sp, 'sofi'), up: lt > L0.e + 0.6 ? 0.55 : 0, wave: lt * 4 });
+  place(ent, RB.x + 0.75, 0, -1.7, -Math.PI / 2 + 0.6); ent.glow.opacity = ease((lt - L0.e - 0.3) / 0.5);
+  ent.head.rotation.y = 0.9 * ease((lt - L0.e) / 0.6); ent.arms[0].rotation.x = -1.0; ent.arms[0].rotation.z = 0.4;
+  cctvCam();
+};
+
+// ======================= RENDER =======================
+window.TL = null;
+window.DBG = null;
+window.renderAt = function (t) {
+  T = t;
+  const sh = window.TL.shots.find(s => t >= s.start && t < s.start + s.dur) || window.TL.shots[window.TL.shots.length - 1];
+  if (!SHOT[sh.id]) return 'skip';
+  // estado por defecto
+  rDoorPiv.rotation.y = 0; wardEyes.opacity = 0; LIGHTS.hamb.position.copy(LIGHTS.hamb.userData.p0); camLed.visible = true; kid.torso.scale.y = 1;
+  ent.arms.forEach(a => a.rotation.set(0, 0, 0)); ent.torso.rotation.set(0, 0, 0); ent.head.rotation.set(0, 0, 0);
+  SHOT[sh.id](t - sh.start, sh);
+  if (window.DBG) cam(V(...window.DBG[0]), V(...window.DBG[1]), 40);
+  composer.render();
+  return sh.id;
+};
+THREE.DefaultLoadingManager.onLoad = () => { window.READY = true; };
+</script></body></html>
