@@ -20,20 +20,12 @@ def step(amp,dark):
     n=int(.09*SR); tt=np.arange(n)/SR; return bp(rng.standard_normal(n),dark,dark*6)*np.exp(-tt*55)*amp
 for st in np.arange(1.15,3.6,0.507): add(step(.32,120),-.1,st)
 for st in np.arange(1.1,3.8,0.349): add(step(.18,260),.15,st)
-# música suave (pad + notas tipo piano) hasta 8.8
-def note(f,d,a):
-    n=int(d*SR); tt=np.arange(n)/SR; return (np.sin(2*np.pi*f*tt)+.35*np.sin(4*np.pi*f*tt)+.12*np.sin(6*np.pi*f*tt))*np.exp(-tt*1.6)*a
-mel=[(1.3,440),(1.9,523.25),(2.5,659.25),(3.4,587.33),(4.0,523.25),(4.6,493.88),(5.8,440),(6.4,523.25),(7.0,659.25),(7.6,698.46),(8.2,659.25)]
-for at,f in mel: add(note(f,2.0,.05), .2, at); add(note(f/2,2.4,.05), -.2, at)
-for at,f in [(1.3,220),(4.0,174.6),(5.8,220),(7.6,174.6)]:
-    add(sum(np.sin(2*np.pi*f*m*t) for m in (1,1.5,2))*0.012*env(at,at+2.2,.5,.6))
 # interior: tono de cuarto
 add(bp(rng.standard_normal(N),80,600)*0.012*env(5.8,10,.05,.3))
 # ropero: crujido + drone grave
 n=int(1.0*SR); tt=np.arange(n)/SR
 creak=sosfilt(butter(2,[400,3000],'band',fs=SR,output='sos'),(np.sin(2*np.pi*np.cumsum(28+18*np.sin(tt*5)+rng.normal(0,4,n))/SR)>0.6).astype(float)-0.2)
 add(creak*np.sin(np.pi*tt/1.0)*0.22, .5, 8.85)
-add((np.sin(2*np.pi*43*t)+.8*np.sin(2*np.pi*43.7*t))*0.12*env(8.7,10,.8,.05))
 n=int(.8*SR); tt=np.arange(n)/SR; add(np.sin(2*np.pi*np.cumsum(70-40*tt)/SR)*np.exp(-tt*4)*.5, 0, 9.55)
 # voces
 def V(f): return sf.read(f)[0]

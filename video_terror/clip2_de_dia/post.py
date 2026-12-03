@@ -13,7 +13,7 @@ for i in range(300):
         if t<1.6: img=Image.fromarray((np.asarray(img)*((t-1.3)/.3)).astype(np.uint8))
         if t>9.6: img=Image.fromarray((np.asarray(img)*max(0,(10-t-.1)/.3)).astype(np.uint8))
         a=np.asarray(img).astype(np.float32); yy,xx=np.mgrid[0:H,0:W]
-        a*= (1-0.35*(((xx-W/2)/W)**2+((yy-H/2)/H)**2)*2.5)[...,None]; img=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+        a*= (1-0.15*(((xx-W/2)/W)**2+((yy-H/2)/H)**2)*2.5)[...,None]; img=Image.fromarray(np.clip(a,0,255).astype(np.uint8))
         d=ImageDraw.Draw(img)
         for a_,b,s in SUBS:
             if a_<=t<b: d.text(((W-d.textlength(s,font=f))/2,H-110),s,font=f,fill=(255,255,255),stroke_width=4,stroke_fill=(0,0,0))
