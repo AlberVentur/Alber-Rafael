@@ -1,0 +1,78 @@
+{
+ "duracao": 620.0,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "Navidad.",
+  "crush.",
+  "mesa.",
+  "rojo.",
+  "ti.",
+  "clase.",
+  "ella.",
+  "celo.",
+  "¡Uuuuuh!",
+  "mirando.",
+  "abra!",
+  "escapatoria.",
+  "papel.",
+  "ilusión.",
+  "expectativas.",
+  "favor.",
+  "nada.",
+  "deuda.",
+  "Joe,",
+  "refrescos.",
+  "doble",
+  "devolverlo.",
+  "bufanda.",
+  "fea",
+  "patata.",
+  "semanas.",
+  "todos.",
+  "nunca.",
+  "aplaude.",
+  "euros.",
+  "detalle.",
+  "etiqueta.",
+  "octubre.",
+  "devolverás.",
+  "quedé.",
+  "Ooooooh.",
+  "chocolatina.",
+  "felices.",
+  "nevar.",
+  "tuya.",
+  "comentarios."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 163.2,
+   "fim": 168.2,
+   "numero": "2020",
+   "rotulo": "RIXOM, MAS Y RIXOM · UNIVERSIDAD DE NEVADA"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 236.2,
+   "fim": 241.2,
+   "numero": "1971",
+   "rotulo": "DENNIS REGAN · \"UN FAVOR Y LA SIMPATÍA\""
+  },
+  {
+   "tipo": "placa",
+   "inicio": 395.1,
+   "fim": 400.1,
+   "numero": "2009",
+   "rotulo": "FLYNN Y ADAMS · STANFORD Y COLUMBIA"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 558.5,
+   "fim": 563.5,
+   "numero": "2008",
+   "rotulo": "DUNN, AKNIN Y NORTON · SCIENCE"
+  }
+ ]
+}
