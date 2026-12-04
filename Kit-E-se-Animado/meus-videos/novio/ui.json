@@ -1,0 +1,82 @@
+{
+ "duracao": 573.5,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "noche.",
+  "crush.",
+  "hombro.",
+  "quieto.",
+  "mueves.",
+  "golpe.",
+  "mano.",
+  "amor.",
+  "calla.",
+  "cabezas.",
+  "respira.",
+  "abuela,",
+  "postre.",
+  "¿Desde",
+  "cariño?",
+  "explota.",
+  "ardiendo",
+  "sueño",
+  "edificio",
+  "inercia",
+  "confundidos.",
+  "delante.",
+  "últimas.",
+  "apagado.",
+  "quemara.",
+  "Rojísima.",
+  "abuela!",
+  "flan",
+  "soñando.",
+  "¿Conmigo?",
+  "continuidad",
+  "importa.",
+  "casualidad.",
+  "distinta.",
+  "estuche.",
+  "celosos",
+  "cerca",
+  "experimento",
+  "ojos,",
+  "cariño",
+  "ríe.",
+  "timbre.",
+  "mano",
+  "comentarios.",
+  "postre."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 169.6,
+   "fim": 174.6,
+   "numero": "2000",
+   "rotulo": "TASSI Y MUZET · \"SLEEP INERTIA\""
+  },
+  {
+   "tipo": "placa",
+   "inicio": 311.0,
+   "fim": 316.0,
+   "numero": "2003",
+   "rotulo": "SCHREDL Y HOFMANN · LA CONTINUIDAD DE LOS SUEÑOS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 383.0,
+   "fim": 388.0,
+   "numero": "2014",
+   "rotulo": "SELTERMAN, APETROAIA, RIELA Y ARON"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 465.3,
+   "fim": 470.3,
+   "numero": "1989",
+   "rotulo": "KELLERMAN, LEWIS Y LAIRD · \"MIRARSE Y AMARSE\""
+  }
+ ]
+}
