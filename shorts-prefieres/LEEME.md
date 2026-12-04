@@ -51,3 +51,7 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - 29 Restaurante: restaurante propio vs heladería propia · palillos vs con las manos · calcetín frito vs SUSCRIBIRTE
 - 30 Granja: vaca vs caballo · sandías gigantes vs gallina de huevos de oro · limpiar el corral de los cerdos vs SUSCRIBIRTE
 - 31 Profesiones: bombero vs doctor · chef vs piloto de avión · limpiar baños todo el día vs SUSCRIBIRTE
+
+## Videos 32–33
+- 32 Verano vs invierno: siempre verano vs siempre invierno · delfines vs surf · mayonesa como protector solar vs SUSCRIBIRTE
+- 33 Dinosaurios: T-rex bebé vs pterodáctilo · vivir con dinosaurios vs fósiles gigantes · huevo de dino podrido vs SUSCRIBIRTE

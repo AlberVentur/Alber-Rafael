@@ -33,6 +33,8 @@ import { VOZ_AB } from "./voz_AB";
 import { VOZ_AC } from "./voz_AC";
 import { VOZ_AD } from "./voz_AD";
 import { VOZ_AE } from "./voz_AE";
+import { VOZ_AF } from "./voz_AF";
+import { VOZ_AG } from "./voz_AG";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -160,8 +162,16 @@ const VIDEOS = {
     { a: "bombero", ta: "SER BOMBERO", b: "doctor", tb: "SER DOCTOR", pct: [55, 45] },
     { a: "chef", ta: "SER CHEF", b: "piloto", tb: "SER PILOTO DE AVIÓN", pct: [37, 63] },
     { a: "banos", ta: "LIMPIAR BAÑOS TODO EL DÍA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AF: { voz: VOZ_AF, rondas: [
+    { a: "verano", ta: "SIEMPRE VERANO", b: "invierno", tb: "SIEMPRE INVIERNO", pct: [74, 26] },
+    { a: "delfines", ta: "NADAR CON DELFINES", b: "surf", tb: "SURFEAR OLAS GIGANTES", pct: [61, 39] },
+    { a: "mayonesa", ta: "MAYONESA COMO PROTECTOR SOLAR", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AG: { voz: VOZ_AG, rondas: [
+    { a: "trexbebe", ta: "UN T-REX BEBÉ", b: "pterodactilo", tb: "UN PTERODÁCTILO DE MASCOTA", pct: [64, 36] },
+    { a: "epocadinos", ta: "VIVIR CON LOS DINOSAURIOS", b: "fosiles", tb: "ENCONTRAR FÓSILES GIGANTES", pct: [47, 53] },
+    { a: "huevopodrido", ta: "COMER UN HUEVO DE DINO PODRIDO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" | "AB" | "AC" | "AD" | "AE" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" | "AB" | "AC" | "AD" | "AE" | "AF" | "AG" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
