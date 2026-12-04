@@ -45,3 +45,9 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 - 25 Tecnología: dron vs gafas de realidad virtual · patineta voladora vs mochila cohete · un año sin internet vs SUSCRIBIRTE
 - 26 Halloween: vampiro vs hombre lobo · casa embrujada vs barco fantasma · bañera de babas vs SUSCRIBIRTE
 - 27 Piratas: pirata vs capitán de crucero · tesoro vs isla secreta · algas con kétchup vs SUSCRIBIRTE
+
+## Videos 28–31
+- 28 Música: batería vs guitarra · cantar en un estadio vs bailar en la tele · la misma canción para siempre vs SUSCRIBIRTE
+- 29 Restaurante: restaurante propio vs heladería propia · palillos vs con las manos · calcetín frito vs SUSCRIBIRTE
+- 30 Granja: vaca vs caballo · sandías gigantes vs gallina de huevos de oro · limpiar el corral de los cerdos vs SUSCRIBIRTE
+- 31 Profesiones: bombero vs doctor · chef vs piloto de avión · limpiar baños todo el día vs SUSCRIBIRTE

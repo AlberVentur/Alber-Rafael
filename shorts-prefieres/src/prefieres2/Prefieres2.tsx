@@ -29,6 +29,10 @@ import { VOZ_X } from "./voz_X";
 import { VOZ_Y } from "./voz_Y";
 import { VOZ_Z } from "./voz_Z";
 import { VOZ_AA } from "./voz_AA";
+import { VOZ_AB } from "./voz_AB";
+import { VOZ_AC } from "./voz_AC";
+import { VOZ_AD } from "./voz_AD";
+import { VOZ_AE } from "./voz_AE";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -140,8 +144,24 @@ const VIDEOS = {
     { a: "pirata", ta: "SER UN PIRATA", b: "crucero", tb: "SER CAPITÁN DE UN CRUCERO", pct: [68, 32] },
     { a: "tesoro", ta: "ENCONTRAR UN TESORO", b: "islasecreta", tb: "ENCONTRAR UNA ISLA SECRETA", pct: [57, 43] },
     { a: "algas", ta: "COMER ALGAS CON KÉTCHUP", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AB: { voz: VOZ_AB, rondas: [
+    { a: "tocarbateria", ta: "TOCAR LA BATERÍA", b: "guitarra", tb: "TOCAR LA GUITARRA", pct: [53, 47] },
+    { a: "estadio", ta: "CANTAR EN UN ESTADIO LLENO", b: "baile", tb: "BAILAR EN LA TELE", pct: [41, 59] },
+    { a: "mismacancion", ta: "LA MISMA CANCIÓN PARA SIEMPRE", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AC: { voz: VOZ_AC, rondas: [
+    { a: "restaurante", ta: "TU PROPIO RESTAURANTE", b: "heladeria", tb: "TU PROPIA HELADERÍA", pct: [35, 65] },
+    { a: "palillos", ta: "COMER SIEMPRE CON PALILLOS", b: "manos", tb: "COMER SIEMPRE CON LAS MANOS", pct: [58, 42] },
+    { a: "calcetinfrito", ta: "COMER UN CALCETÍN FRITO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AD: { voz: VOZ_AD, rondas: [
+    { a: "vaca", ta: "TENER UNA VACA", b: "caballo", tb: "TENER UN CABALLO", pct: [29, 71] },
+    { a: "sandias", ta: "COSECHAR SANDÍAS GIGANTES", b: "huevosoro", tb: "GALLINA DE HUEVOS DE ORO", pct: [22, 78] },
+    { a: "cerdos", ta: "LIMPIAR EL CORRAL DE LOS CERDOS", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AE: { voz: VOZ_AE, rondas: [
+    { a: "bombero", ta: "SER BOMBERO", b: "doctor", tb: "SER DOCTOR", pct: [55, 45] },
+    { a: "chef", ta: "SER CHEF", b: "piloto", tb: "SER PILOTO DE AVIÓN", pct: [37, 63] },
+    { a: "banos", ta: "LIMPIAR BAÑOS TODO EL DÍA", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" | "AB" | "AC" | "AD" | "AE" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
