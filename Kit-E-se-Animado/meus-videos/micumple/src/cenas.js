@@ -1440,7 +1440,7 @@ E(61, (d, a) => { const th = R0(a, 'humano'), tc = R0(a, 'cercano'); return { ..
 // 62. Ojo, que no siempre funciona. Si el que tiraba el café no era tan listo, gustaba menos.
 E(62, (d, a) => { const tl = R0(a, 'listo'), tg = R0(a, 'gustaba'); return { amb: 'concurso', fov: 30, A: [CONC({ eyes: [[0, 'wide'], [tg, 'sad']], pose: (k) => k.pose({ armL: [12, 8], armR: [30, 40], lean: -6 }) })], cam: CCON,
   L: [[['OJO: NO SIEMPRE FUNCIONA'], .1, 'r', [0, 2.2, -.6], 2.1], [['GUSTABA MENOS'], tg - .1, 'r', [-1.0, 2.2, -.6], 1.3, 1]],
-  x: (c, A) => { const M = manchaC(c, A[0]); const n = contador(c, [1.0, 2.0, -.6], 1.0, () => '✓ 2', { w: 400, h: 200, size: 120, bg: '#7A5A3A', fg: '#fff' }); return (u) => { M(); n.userData.upd(u); n.visible = u > tl - .2; }; } }; });
+  x: (c, A) => { const M = manchaC(c, A[0]); const n = contador(c, [1.15, 1.62, -.6], .8, () => '✓ 2', { w: 400, h: 200, size: 120, bg: '#7A5A3A', fg: '#fff' }); return (u) => { M(); n.userData.upd(u); n.visible = u > tl - .2; }; } }; });
 // 63. Pero esta noche… el café eras tú. Y a ella le ha encantado.
 E(63, (d, a) => { const tc = R0(a, 'cafe'), te = R0(a, 'encantado'); return { ...FST, A: [YC2({ x: -.3, z: -.7, eyes: [[0, 'shut'], [tc + .3, 'happy']], pose: (k) => { nataK(k); k.nata.children[1].visible = false; k.pose(); } }), EC2({ x: .35, z: -.75, eyes: [[0, 'happy'], [te - .2, 'heart']] })], cam: CFM(0, 2.8, 1.4),
   L: [[['EL CAFÉ ERAS TÚ ☕'], tc - .1, 'y', [0, 2.0, -.6], 1.6], [['¡LE HA ENCANTADO!'], te - .3, 'p', [0, 2.0, -.6], 1.6, 1]], x: (c, A) => { const F = FX(c, { tarta: false }); const h = corazon(c, .28); const r = rubor(A[1]); return (u, cam) => { F(u, 0); h.visible = u > te - .2; h.position.set(.35, 1.78, -.6); h.scale.setScalar(latido(u)); pointer(h, cam); r(smooth(te - .3, te + .3, u) * .7); }; } }; });
@@ -1455,7 +1455,7 @@ E(66, (d, a) => ({ ...FST, A: [SOFAY({ x: -.6, eyes: [[0, 'look'], [1.0, 'heart'
   L: [[['Y AL FINAL…'], .05, 'w', [-.15, 1.66, -1.7], 1.0], [['LA BOLSITA DE PAPEL'], 'bolsita', 'p', [-.15, 1.66, -1.7], 1.4, 1]], x: (c, A) => { FX(c); const b = bolsita(c, .9); return () => naMao(b, A[1], -.28); } }));
 // 67. "Es una tontería", dice. "No es nada."
 E(67, (d, a) => { const tn = R0(a, 'no'); return { ...FST, A: [SOFAY({ x: -.6, eyes: [[0, 'heart']], p2: hold }), EC2({ x: .25, z: -1.6, eyes: [[0, 'down']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [12, 8], head: Math.sin(u * 2) * 5 - 6 }) })], cam: [[-.15, 1.5, 1.7], [-.15, 1.15, -2.0], [-.15, 1.45, 1.4], [-.15, 1.15, -2.0]],
-  H: [[['ES UNA TONTERÍA'], .05, [.5, 1.6, -1.5], .9, tn - .1, 54], [['NO ES NADA'], tn, [.5, 1.6, -1.5], .75, 1e9, 56]], x: (c, A) => { FX(c); const b = bolsita(c, .9); const r = rubor(A[1]); return () => { naMao(b, A[0], -.2); r(.6); }; } }; });
+  H: [[['ES UNA TONTERÍA'], .05, [.55, 1.85, -1.2], 1.1, tn - .1, 60], [['NO ES NADA'], tn, [.55, 1.85, -1.2], 1.0, 1e9, 64]], x: (c, A) => { FX(c); const b = bolsita(c, .9); const r = rubor(A[1]); return () => { naMao(b, A[0], -.2); r(.6); }; } }; });
 // 68. Dentro hay una pulsera. Hecha a mano. Con hilos de tus colores favoritos.
 E(68, (d, a) => { const th = R0(a, 'hecha'), tc = R0(a, 'colores'); return { amb: 'gris', fov: 28, A: [], cam: [[0, 1.3, 1.8], [0, 1.2, -.3], [0, 1.3, 1.5], [0, 1.2, -.3]], look: { bloom: .5, vig: .6 },
   L: [[['UNA PULSERA'], .1, 'p', [0, 1.52, -.2], .9], [['HECHA A MANO'], th - .1, 'y', [0, 1.52, -.2], 1.0], [['TUS COLORES FAVORITOS'], tc - .2, 'w', [0, 1.52, -.2], 1.4, 1]],
@@ -1491,7 +1491,7 @@ E(76, (d, a) => ({ amb: 'gris', fov: 28, A: [], cam: [[0, 1.3, 2.4], [0, 1.2, -.
   H: [[['«SÉ CUÁLES SON TUS', 'COLORES FAVORITOS»'], 'se', [0, 1.5, -.2], 1.2, 1e9, 52]], x: (c) => { LUZ(c); const p = pulsera(c, .2); p.position.set(0, .95, -.3); return (u) => p.rotation.set(.4, u * .6, 0); } }));
 // 77. Te la pones. Ella sonríe.
 E(77, (d, a) => { const ts = R0(a, 'sonrie'); return { ...FST, A: [SOFAY({ x: -.6, eyes: [[0, 'happy']], p2: (k) => k.pose({ armL: [12, 8], armR: [100, 30] }) }), EC2({ x: .25, z: -1.6, eyes: [[0, 'look'], [ts, 'happy']] })], cam: [[-.15, 1.5, 1.7], [-.15, 1.15, -2.0], [-.15, 1.45, 1.4], [-.15, 1.15, -2.0]],
-  L: [[['TE LA PONES'], .05, 'y', [-.15, 1.66, -1.7], 1.0], [['ELLA SONRÍE'], ts - .1, 'p', [-.15, 1.66, -1.7], 1.0, 1]], x: (c, A) => { FX(c); const P = pulsMano(c, A[0]); const r = rubor(A[1]); return (u) => { P(); r(smooth(ts, ts + .4, u) * .6); }; } }; });
+  L: [[['TE LA PONES'], .05, 'y', [-.15, 1.82, -1.1], 1.0], [['ELLA SONRÍE'], ts - .1, 'p', [-.15, 1.82, -1.1], 1.0, 1]], x: (c, A) => { FX(c); const P = pulsMano(c, A[0]); const r = rubor(A[1]); return (u) => { P(); r(smooth(ts, ts + .4, u) * .6); }; } }; });
 // 78. Pero hay algo que no has visto. Dentro de la bolsita, en el fondo, hay un papel doblado.
 E(78, (d, a) => { const tp = R0(a, 'papel'); return { amb: 'gris', fov: 28, A: [], cam: [[0, 1.6, 2.2], [0, .85, -.4], [0, 1.45, 1.8], [0, .8, -.4]], look: { bloom: .5, vig: .7 },
   L: [[['ALGO QUE NO HAS VISTO…'], .1, 'w', [0, 1.18, 0], 1.3], [['UN PAPEL DOBLADO'], tp - .1, 'p', [0, 1.18, 0], 1.1, 1]],
@@ -1522,13 +1522,13 @@ E(82, (d, a) => ({ ...FSTN, look: { exposure: .9, bloom: .45, vig: .65 }, A: [EC
 // 83. Os quedáis los dos en la puerta.
 E(83, (d, a) => ({ ...PTAN, A: DOSP(), cam: PDOS, L: [[['LOS DOS EN LA PUERTA'], .05, 'w', [-.55, 2.4, -2.0], 1.6, 1]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
 // 84. "Gracias por venir", le dices.
-E(84, (d, a) => ({ ...PTAN, A: DOSP({ pose: talkP }), cam: PDOS, H: [[['GRACIAS POR VENIR'], .05, [-1.0, 2.15, -1.9], 1.1, 1e9, 58]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
+E(84, (d, a) => ({ ...PTAN, A: DOSP({ pose: talkP }), cam: PDOS, H: [[['GRACIAS POR VENIR'], .05, [-1.25, 2.1, -1.4], 1.1, 1e9, 60]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
 // 85. "Gracias por invitarme", dice ella. "Y a los otros veintisiete."
 E(85, (d, a) => { const ty = R0(a, 'y'); return { ...PTAN, A: DOSP({ eyes: [[0, 'happy'], [ty + .4, 'wide']] }, { pose: talkP, eyes: [[0, 'happy'], [ty, 'smug']] }), cam: PDOS,
   H: [[['GRACIAS POR INVITARME'], .05, [.45, 2.2, -2.3], 1.5, ty - .1, 64], [['Y A LOS OTROS', 'VEINTISIETE'], ty, [.45, 2.2, -2.3], 1.35, 1e9, 64]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }; });
 // 86. Se ríe. Tú te pones rojo otra vez.
 E(86, (d, a) => { const tr = R0(a, 'rojo'); return { ...PTAN, A: DOSP({ eyes: [[0, 'wide'], [tr, 'shut']], pose: (k, u) => tiembla(k, u, .3) }, { pose: risa }), cam: [[-.55, 1.6, 1.4], [-.55, 1.45, -2.3], [-.55, 1.58, 1.1], [-.55, 1.45, -2.3]],
-  L: [[['ROJO OTRA VEZ'], tr - .1, 'r', [-1.1, 2.0, -1.9], .9, 1]], H: [[['JAJAJA'], .05, [.55, 2.0, -2.3], .6, 1e9, 64]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); const r = rubor(A[0]); return (u) => { P(); r(smooth(tr - .2, tr + .4, u) * 1.2); }; } }; });
+  L: [[['ROJO OTRA VEZ'], tr - .1, 'r', [-1.15, 2.0, -1.4], .9, 1]], H: [[['JAJAJA'], .05, [.45, 2.05, -2.0], .85, 1e9, 64]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); const r = rubor(A[0]); return (u) => { P(); r(smooth(tr - .2, tr + .4, u) * 1.2); }; } }; });
 // 87. Lo sabe. Sabe por qué invitaste a toda la clase.
 E(87, (d, a) => { const ts = R0(a, 'sabe', .5); return { ...PTAN, A: DOSP({ eyes: [[0, 'wide']] }, { eyes: [[0, 'smug']] }), cam: PDOS,
   L: [[['LO SABE'], .05, 'r', [-.55, 2.42, -2.0], .9], [['SABE POR QUÉ INVITASTE A TODA LA CLASE'], ts - .1, 'y', [-.55, 2.42, -2.0], 2.6, 1]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); const r = rubor(A[0]); return () => { P(); r(1); }; } }; });
