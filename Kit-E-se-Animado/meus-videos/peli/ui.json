@@ -1,0 +1,71 @@
+{
+ "duracao": 569.0,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "crush.",
+  "veinte",
+  "casa",
+  "pulgar",
+  "miedo?\"",
+  "enorme.",
+  "hambre.",
+  "palomitas",
+  "¡PUM!",
+  "volando.",
+  "puente",
+  "setenta",
+  "llamaron",
+  "lía.",
+  "colgante",
+  "pánico.",
+  "concentrado.\"",
+  "tranquilo",
+  "luz.",
+  "bajito,",
+  "mil.",
+  "sincronizaran.",
+  "mismo.",
+  "mano.",
+  "chocolate.",
+  "fuerte.",
+  "grabada",
+  "confesar",
+  "visto.\"",
+  "veces.\"",
+  "elegí.\"",
+  "pulgar.",
+  "comentarios.",
+  "acababa."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 176.0,
+   "fim": 181.0,
+   "numero": "1974",
+   "rotulo": "DUTTON Y ARON · EL PUENTE COLGANTE"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 270.0,
+   "fim": 275.0,
+   "numero": "1986",
+   "rotulo": "ZILLMANN, WEAVER, MUNDORF Y AUST"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 345.2,
+   "fim": 350.2,
+   "numero": "2015",
+   "rotulo": "GOLLAND, ARZOUAN Y LEVIT-BINNUN"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 437.8,
+   "fim": 442.8,
+   "numero": "2014",
+   "rotulo": "BOOTHBY, CLARK Y BARGH · \"SHARED EXPERIENCES\""
+  }
+ ]
+}
