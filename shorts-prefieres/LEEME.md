@@ -55,3 +55,7 @@ del usuario (medido: 37 s, 3 rondas, cámara fija, saturación 0,75), con opcion
 ## Videos 32–33
 - 32 Verano vs invierno: siempre verano vs siempre invierno · delfines vs surf · mayonesa como protector solar vs SUSCRIBIRTE
 - 33 Dinosaurios: T-rex bebé vs pterodáctilo · vivir con dinosaurios vs fósiles gigantes · huevo de dino podrido vs SUSCRIBIRTE
+
+## Videos 34–35
+- 34 Nieve: esquiar vs patinar sobre hielo · trineo con perros vs moto de nieve · lamer un poste congelado vs SUSCRIBIRTE
+- 35 Bichos: mariposa gigante vs mariquita gigante · volar como abeja vs saltar como saltamontes · dormir en un hormiguero vs SUSCRIBIRTE

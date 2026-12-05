@@ -35,6 +35,8 @@ import { VOZ_AD } from "./voz_AD";
 import { VOZ_AE } from "./voz_AE";
 import { VOZ_AF } from "./voz_AF";
 import { VOZ_AG } from "./voz_AG";
+import { VOZ_AH } from "./voz_AH";
+import { VOZ_AI } from "./voz_AI";
 
 export const TOTAL2 = 900;
 const VIDEOS = {
@@ -170,8 +172,16 @@ const VIDEOS = {
     { a: "trexbebe", ta: "UN T-REX BEBÉ", b: "pterodactilo", tb: "UN PTERODÁCTILO DE MASCOTA", pct: [64, 36] },
     { a: "epocadinos", ta: "VIVIR CON LOS DINOSAURIOS", b: "fosiles", tb: "ENCONTRAR FÓSILES GIGANTES", pct: [47, 53] },
     { a: "huevopodrido", ta: "COMER UN HUEVO DE DINO PODRIDO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AH: { voz: VOZ_AH, rondas: [
+    { a: "esquiar", ta: "ESQUIAR EN LA MONTAÑA", b: "patinar", tb: "PATINAR SOBRE HIELO", pct: [58, 42] },
+    { a: "trineo", ta: "UN TRINEO CON PERROS", b: "motonieve", tb: "UNA MOTO DE NIEVE", pct: [45, 55] },
+    { a: "poste", ta: "LAMER UN POSTE CONGELADO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
+  AI: { voz: VOZ_AI, rondas: [
+    { a: "mariposa", ta: "UNA MARIPOSA GIGANTE", b: "mariquita", tb: "UNA MARIQUITA GIGANTE", pct: [51, 49] },
+    { a: "abeja", ta: "VOLAR COMO UNA ABEJA", b: "saltamontes", tb: "SALTAR COMO UN SALTAMONTES", pct: [69, 31] },
+    { a: "hormiguero", ta: "DORMIR EN UN HORMIGUERO", b: "suscribirte", tb: "SUSCRIBIRTE AL CANAL", pct: [1, 99] }] },
 };
-const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" | "AB" | "AC" | "AD" | "AE" | "AF" | "AG" }).v ?? "A")];
+const sel = () => VIDEOS[((getInputProps() as { v?: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "AA" | "AB" | "AC" | "AD" | "AE" | "AF" | "AG" | "AH" | "AI" }).v ?? "A")];
 
 const FONT = "Luckiest Guy, Arial Black, sans-serif";
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
