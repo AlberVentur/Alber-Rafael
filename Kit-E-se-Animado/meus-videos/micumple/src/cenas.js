@@ -1455,7 +1455,7 @@ E(66, (d, a) => ({ ...FST, A: [SOFAY({ x: -.6, eyes: [[0, 'look'], [1.0, 'heart'
   L: [[['Y AL FINAL…'], .05, 'w', [-.15, 1.66, -1.7], 1.0], [['LA BOLSITA DE PAPEL'], 'bolsita', 'p', [-.15, 1.66, -1.7], 1.4, 1]], x: (c, A) => { FX(c); const b = bolsita(c, .9); return () => naMao(b, A[1], -.28); } }));
 // 67. "Es una tontería", dice. "No es nada."
 E(67, (d, a) => { const tn = R0(a, 'no'); return { ...FST, A: [SOFAY({ x: -.6, eyes: [[0, 'heart']], p2: hold }), EC2({ x: .25, z: -1.6, eyes: [[0, 'down']], pose: (k, u) => k.pose({ armL: [12, 8], armR: [12, 8], head: Math.sin(u * 2) * 5 - 6 }) })], cam: [[-.15, 1.5, 1.7], [-.15, 1.15, -2.0], [-.15, 1.45, 1.4], [-.15, 1.15, -2.0]],
-  H: [[['ES UNA TONTERÍA'], .05, [.55, 1.85, -1.2], 1.1, tn - .1, 60], [['NO ES NADA'], tn, [.55, 1.85, -1.2], 1.0, 1e9, 64]], x: (c, A) => { FX(c); const b = bolsita(c, .9); const r = rubor(A[1]); return () => { naMao(b, A[0], -.2); r(.6); }; } }; });
+  H: [[['ES UNA TONTERÍA'], .05, [.55, 1.68, -1.2], 1.1, tn - .1, 60], [['NO ES NADA'], tn, [.55, 1.68, -1.2], 1.0, 1e9, 64]], x: (c, A) => { FX(c); const b = bolsita(c, .9); const r = rubor(A[1]); return () => { naMao(b, A[0], -.2); r(.6); }; } }; });
 // 68. Dentro hay una pulsera. Hecha a mano. Con hilos de tus colores favoritos.
 E(68, (d, a) => { const th = R0(a, 'hecha'), tc = R0(a, 'colores'); return { amb: 'gris', fov: 28, A: [], cam: [[0, 1.3, 1.8], [0, 1.2, -.3], [0, 1.3, 1.5], [0, 1.2, -.3]], look: { bloom: .5, vig: .6 },
   L: [[['UNA PULSERA'], .1, 'p', [0, 1.52, -.2], .9], [['HECHA A MANO'], th - .1, 'y', [0, 1.52, -.2], 1.0], [['TUS COLORES FAVORITOS'], tc - .2, 'w', [0, 1.52, -.2], 1.4, 1]],
@@ -1522,7 +1522,7 @@ E(82, (d, a) => ({ ...FSTN, look: { exposure: .9, bloom: .45, vig: .65 }, A: [EC
 // 83. Os quedáis los dos en la puerta.
 E(83, (d, a) => ({ ...PTAN, A: DOSP(), cam: PDOS, L: [[['LOS DOS EN LA PUERTA'], .05, 'w', [-.55, 2.4, -2.0], 1.6, 1]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
 // 84. "Gracias por venir", le dices.
-E(84, (d, a) => ({ ...PTAN, A: DOSP({ pose: talkP }), cam: PDOS, H: [[['GRACIAS POR VENIR'], .05, [-1.25, 2.1, -1.4], 1.1, 1e9, 60]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
+E(84, (d, a) => ({ ...PTAN, A: DOSP({ pose: talkP }), cam: PDOS, H: [[['GRACIAS POR VENIR'], .05, [-1.2, 2.05, -1.4], 1.35, 1e9, 66]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }));
 // 85. "Gracias por invitarme", dice ella. "Y a los otros veintisiete."
 E(85, (d, a) => { const ty = R0(a, 'y'); return { ...PTAN, A: DOSP({ eyes: [[0, 'happy'], [ty + .4, 'wide']] }, { pose: talkP, eyes: [[0, 'happy'], [ty, 'smug']] }), cam: PDOS,
   H: [[['GRACIAS POR INVITARME'], .05, [.45, 2.2, -2.3], 1.5, ty - .1, 64], [['Y A LOS OTROS', 'VEINTISIETE'], ty, [.45, 2.2, -2.3], 1.35, 1e9, 64]], x: (c, A) => { PUERTA(c, 1); const P = pulsMano(c, A[0]); return () => P(); } }; });
