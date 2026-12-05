@@ -46,6 +46,7 @@ button:disabled{opacity:.5;cursor:default}
 .board svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cell{border:0;box-shadow:none;background:transparent;border-radius:0;min-height:0;padding:0;display:grid;place-items:center}
 .cell:active{transform:none;box-shadow:none}
+.cell:disabled{opacity:1;cursor:default}
 .cell:not(:disabled):hover{background:color-mix(in srgb,var(--hl) 25%,transparent)}
 .cell svg{width:72%;height:72%;overflow:visible}
 .cell path,.cell circle{fill:none;stroke-width:11;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:draw .35s ease-out forwards}
