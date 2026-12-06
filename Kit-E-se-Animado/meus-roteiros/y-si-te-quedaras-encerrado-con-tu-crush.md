@@ -2,7 +2,7 @@
 
 Ganchos: la puerta se cierra en los primeros segundos, la promesa de un giro final (alguien sabía cómo salir desde el principio), suscripción hacia el segundo 45, un cierre con gancho en cada capítulo y un final abierto que pide comentar.
 
-Duración estimada: unas 1.500 palabras → 9,5–10,5 min (a unas 147 palabras por minuto).
+Duración estimada: unas 1.650 palabras → unos 10 min (a unas 165 palabras por minuto, el ritmo de tu voz de ElevenLabs).
 
 ## Narración (para la voz)
 
@@ -47,6 +47,14 @@ Nada.
 Ella grita más fuerte. "¡Socorro!"
 
 Nada.
+
+Intentas abrir la puerta con un cono. Luego con una regla. Luego con una horquilla que te presta ella, como en las películas.
+
+En las películas funciona. Aquí, la horquilla se parte en dos.
+
+"Era mi favorita", dice ella.
+
+Genial. Llevas cinco minutos encerrado y ya le has roto algo.
 
 Es viernes por la tarde. Todo el mundo se ha ido. Y el conserje no vuelve hasta las siete.
 
@@ -162,6 +170,10 @@ Ella se ríe. Pero bajito. De esas risas que no hacen daño.
 
 Y luego te cuenta otro. Y tú otro. Y otro más.
 
+Que de pequeña quería ser astronauta. Que tú todavía no sabes atarte bien los cordones. Que los dos odiáis las aceitunas. Que los dos tenéis miedo de no aprobar mates.
+
+Y cada vez que ella te cuenta algo, tú tienes más ganas de contarle algo a ella.
+
 Y sin daros cuenta, se os pasa media hora.
 
 Y esto, otra vez, tiene explicación.
@@ -205,6 +217,12 @@ Una lucecita. Pequeña. Como la que tiene ella en su cuarto.
 "Ya está", le dices. "Ya hay luz."
 
 Ella respira. Despacio. Y se acerca a ti. Hasta que vuestros hombros se tocan.
+
+"Gracias", te dice. Muy bajito.
+
+Y para que no piense en la oscuridad, le cuentas cosas. Lo de tu perro, que se come los calcetines. Lo de tu abuela, que manda audios de diez minutos. Lo de Paco, el esqueleto, que seguro que también tiene miedo.
+
+Ella se ríe. Y poco a poco, deja de respirar rápido.
 
 Y os quedáis así. Mirando la lucecita. Sin decir nada.
 
