@@ -1431,7 +1431,7 @@ E(11, (d, a) => ({ ...SOT, A: [], cam: [[-1.5, 1.4, 0], [-2.05, 1.1, -2.6], [-1.
 // 12. En los próximos minutos vas a descubrir por qué pasar un mal rato con alguien hace que quieras estar a su lado,
 E(12, (d, a) => { const tm = R0(a, 'mal'); return { ...SOT, A: [PY({ eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u, .5) }), PE({ eyes: [[0, 'wide']], pose: (k, u) => tiembla(k, u, .5) })], cam: CSO(0, -.8, 4.0), L: [[['EN ESTE VÍDEO…'], .05, 'w', LSO(0, -.8, 4.0), 1.2, tm - .3], [['POR QUÉ UN MAL RATO UNE 😱🤝'], tm - .2, 'y', LSO(0, -.8, 4.0), 2.2, 1]] }; });
 // 13. por qué hacer el ridículo puede hacer que le caigas mejor a alguien,
-E(13, (d, a) => ({ ...SOT, A: [PY({ x: -.3, eyes: [[0, 'flat']], pose: (k) => tumbaY(.14)(k) }), PE({ x: .8, eyes: [[0, 'happy']], pose: ríe })], cam: CSO(.2, -.8, 3.8), L: [[['POR QUÉ HACER EL RIDÍCULO AYUDA 🙃'], .05, 'p', LSO(.2, -.8, 3.8), 2.4, 1]] }));
+E(13, (d, a) => ({ ...SOT, A: [PY({ x: -.3, eyes: [[0, 'flat']], pose: (k) => tumbaY(.14)(k) }), PE({ x: .8, eyes: [[0, 'happy']], pose: rieP })], cam: CSO(.2, -.8, 3.8), L: [[['POR QUÉ HACER EL RIDÍCULO AYUDA 🙃'], .05, 'p', LSO(.2, -.8, 3.8), 2.4, 1]] }));
 // 14. y qué pasa en tu cerebro cuando le cuentas un secreto a otra persona.
 E(14, (d, a) => ({ ...SOT, A: [SUE(YC2, -.4, -2.1, { eyes: [[0, 'look']] }), SUE(EC2, .4, -2.1, { eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [50 + Math.sin(u * 8) * 12, 30], armR: [8, 6] }) })], cam: CSO(0, -2.1, 3.2, .85), L: [[['QUÉ PASA AL CONTAR UN SECRETO 🤫'], .05, 'b', LSO(0, -2.1, 3.2, .85), 2.4, 1]], x: (c) => { COLCH(c, 0, -2.0); return () => {}; } }));
 // 15. Y al final… vas a descubrir que alguien sabía cómo salir desde el principio.
