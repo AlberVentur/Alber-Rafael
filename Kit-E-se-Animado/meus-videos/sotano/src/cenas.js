@@ -37,7 +37,15 @@ const lab = (c, lines, w, pos, o0 = {}) => { const L0 = Array.isArray(lines) ? l
 const lw = (c, lines, w, pos, o = {}) => lab(c, lines, w, pos, { bg: '#FBF7EC', fg: '#2A2A34', ...o });
 const lp = (c, lines, w, pos, o = {}) => lab(c, lines, w, pos, { bg: '#6A3AB8', fg: '#FFFFFF', ...o });
 const gl = (c, txt, w, pos, size) => { const m = globo(txt, w, size || Math.min(80, Math.floor(470 / (txt.length * .62)))); m.position.set(...pos); m.renderOrder = 5; c.add(m); return m; };
-const pop = (m, u, a, b = 1e9, cam) => { const k = smooth(a, a + .2, u) * (1 - smooth(b, b + .2, u)); m.visible = k > .01; m.scale.setScalar(Math.max(.001, .5 + .5 * k)); if (cam) pointer(m, cam); };
+// encaja rótulos y globos dentro del cuadro (margen 5%): los desplaza en el plano de la cámara si se salen
+const _fv = new THREE.Vector3(), _fr = new THREE.Vector3(), _fu = new THREE.Vector3();
+const fitView = (m, cam) => { const ud = m.userData; if (ud.fOff && ud.fLast && m.position.equals(ud.fLast)) m.position.sub(ud.fOff); ud.fOff = null; const g = m.geometry && m.geometry.parameters; if (!m.visible || !g || !g.width || !cam.isPerspectiveCamera) return;
+  cam.updateMatrixWorld(); m.updateMatrixWorld(); m.getWorldPosition(_fv); const dist = _fv.distanceTo(cam.position); _fv.project(cam); if (_fv.z > 1 || _fv.z < -1) return;
+  const hh = Math.tan(cam.fov * Math.PI / 360) * dist, hw = hh * cam.aspect, s = m.scale.x, W = g.width * s / 2 / hw, H = g.height * s / 2 / hh, lim = .95; let dx = 0, dy = 0;
+  if (W < lim) { if (_fv.x + W > lim) dx = lim - (_fv.x + W); else if (_fv.x - W < -lim) dx = -lim - (_fv.x - W); }
+  if (H < lim) { if (_fv.y + H > lim) dy = lim - (_fv.y + H); else if (_fv.y - H < -lim) dy = -lim - (_fv.y - H); }
+  if (!dx && !dy) return; _fr.setFromMatrixColumn(cam.matrixWorld, 0); _fu.setFromMatrixColumn(cam.matrixWorld, 1); const wo = new THREE.Vector3(); m.getWorldPosition(wo); const w1 = wo.clone().addScaledVector(_fr, dx * hw).addScaledVector(_fu, dy * hh); const off = m.parent ? m.parent.worldToLocal(w1).sub(m.parent.worldToLocal(wo.clone())) : w1.sub(wo); m.position.add(off); ud.fOff = off; ud.fLast = m.position.clone(); };
+const pop = (m, u, a, b = 1e9, cam) => { const k = smooth(a, a + .2, u) * (1 - smooth(b, b + .2, u)); m.visible = k > .01; m.scale.setScalar(Math.max(.001, .5 + .5 * k)); if (cam) { pointer(m, cam); fitView(m, cam); } };
 const wave = (k, u) => k.pose({ armL: [12, 8], armR: [150 + Math.sin(u * 9) * 18, 20] });
 const clap = (k, u) => { const s = Math.abs(Math.sin(u * 10)); k.pose({ armL: [70 + s * 12, 70 + s * 30], armR: [70 + s * 12, 70 + s * 30] }); };
 const nod = (k, u) => k.pose({ head: Math.sin(u * 7) * 6, bob: Math.abs(Math.sin(u * 7)) * .02 });
@@ -1335,7 +1343,7 @@ AMBS.almacen = (c, o = {}) => { const dark = !!o.dark; c.background = new THREE.
   for (let i = 0; i < 3; i++) { const k = SOcono(); k.position.set(2.2 - i * .4, 0, 1.6 + (i % 2) * .3); c.add(k); }
   // colchonetas apiladas a la izquierda, canasta de balones al fondo
   if (o.pila !== false) PILA(c, -2.75, .3, 5, Math.PI / 2);
-  const cesta = new THREE.Group(); cesta.add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .3, .5, 20, 1, true), std('#C9A06A', { roughness: .9, side: THREE.DoubleSide }))); cesta.children[0].position.y = .25; for (let i = 0; i < 6; i++) { const b = SObola(SOCOLS[(i + 2) % 6], .12); b.position.set(Math.sin(i) * .15, .45 + (i % 2) * .1, Math.cos(i) * .15); cesta.add(b); } cesta.position.set(-.2, 0, -2.25); c.add(cesta);
+  const cesta = new THREE.Group(); cesta.add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .3, .5, 20, 1, true), std('#C9A06A', { roughness: .9, side: THREE.DoubleSide }))); cesta.children[0].position.y = .25; for (let i = 0; i < 6; i++) { const b = SObola(SOCOLS[(i + 2) % 6], .12); b.position.set(Math.sin(i) * .15, .45 + (i % 2) * .1, Math.cos(i) * .15); cesta.add(b); } cesta.position.set(-1.55, 0, -2.25); c.add(cesta);
   if (o.esq !== false) c.userData.esq = ESQ(c, ...(o.esqP || [2.0, .4]));
   // luz: bombilla colgante
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#FFE2A8', emissiveIntensity: dark ? 0 : 2.2 })); bulb.position.set(0, 2.75, -.3); c.add(bulb); c.add(box(.01, .5, .01, '#111', 0, 3.05, -.3, false));
@@ -1404,7 +1412,7 @@ E(1, (d, a) => { const tm = R0(a, 'mucha'); return { ...GEF, A: [PROFEF({ x: 0, 
   L: [[['EL PROFEF TIENE PRISA ⏱'], .05, 'y', LG(0, 0, 3.4, 1.25), 1.7], [['¡MUCHA PRISA!'], tm - .1, 'r', LG(0, 0, 3.4, 1.25), 1.3, 1]] }; });
 // 2. "Tú", dice, señalándote. "Y tú." Y señala a tu crush.
 E(2, (d, a) => { const ty = R0(a, 'y'), tc = R0(a, 'crush'); return { ...GEF, A: [PROFEF({ x: 0, z: -.4, eyes: [[0, 'smug']], pose: (k, u) => k.pose({ armL: u > ty ? [95, 10] : [12, 8], armR: u < ty ? [95, 10] : [12, 8] }) }), PY({ x: -1.4, z: 0, eyes: [[0, 'wide']] }), PE({ x: 1.4, z: 0, eyes: [[0, 'look'], [ty + .2, 'wide']] })], cam: CG(0, -.2, 4.6, 1.2),
-  L: [[['¡TÚ!'], .05, 'r', [-1.4, 2.0, .1], .6, ty - .1], [['¡Y TÚ!'], ty, 'r', [1.4, 2.0, .1], .7, 1], [['TU CRUSH 💘'], tc - .2, 'p', LG(0, -.2, 4.6), 1.3, 1]] }; });
+  L: [[['¡TÚ!'], .05, 'r', [-1.4, 1.95, .1], .9, ty - .3], [['¡Y TÚ!'], ty, 'r', [1.4, 1.95, .1], 1.0, tc - .45], [['TU CRUSH 💘'], tc - .2, 'p', LG(0, -.2, 4.6), 1.3, 1]] }; });
 // 3. "Llevad los balones al cuarto del material. Y cerrad al salir."
 E(3, (d, a) => { const tc = R0(a, 'cerrad'); return { ...GEF, A: [PROFEF({ x: .3, z: -.4, eyes: [[0, 'look']], pose: talkP }), PY({ x: -1.0, z: 0, eyes: [[0, 'look']] })], cam: CG(-.2, -.2, 4.0, 1.2),
   H: [[['LLEVAD LOS BALONES AL', 'CUARTO DEL MATERIAL'], .02, [.95, 1.85, -.3], 1.5, tc - .1, 50], [['Y CERRAD AL SALIR'], tc, [.95, 1.85, -.3], 1.2, 1e9, 56]], x: (c) => { CARRO(c, -1.9, -.4); return () => {}; } }; });
@@ -1442,7 +1450,7 @@ E(16, (d, a) => { const tz = R0(a, 'suscribete'), tp = R0(a, 'porque'); return {
 // 17. Vamos allá.
 E(17, (d, a) => ({ ...SOT, A: [PY({ eyes: [[0, 'happy']] }), PE({ eyes: [[0, 'happy']] })], cam: CSO(0, -.8, 3.6), L: [[['¡VAMOS ALLÁ!'], .02, 'y', LSO(0, -.8, 3.6), 1.2, 1]] }));
 // 18. Capítulo uno. Atrapados.
-CAP(18, 1, 'ATRAPADOS', 'almacen', {}, [[-1.0, 1.7, 4.6], [0, 1.5, 0], [1.0, 1.6, 4.2], [0, 1.5, 0]]);
+CAP(18, 1, 'ATRAPADOS', 'almacen', {}, null);
 // 19. Lo primero que haces es sacar el móvil.
 E(19, (d, a) => ({ ...SOT, A: [PY({ x: -.2, eyes: [[0, 'look']], pose: mano })], cam: CSO(-.2, -.8, 3.0, 1.25), L: [[['SACAS EL MÓVIL 📱'], .1, 'w', LSO(-.2, -.8, 3.0, 1.25), 1.4, 1]], x: (c, A) => { const m = MOVIL(c, () => '🔋 4%'); return (u, cam) => { m.userData.upd(u); enMano(m, A[0], -.02, .12, .1); pointer(m, cam); }; } }));
 // 20. Cuatro por ciento de batería. Y cero rayas. En el sótano no hay cobertura.
@@ -1493,7 +1501,7 @@ E(35, (d, a) => { const tc = R0(a, 'cae'), ts = R0(a, 'solo'); return { ...SOT, 
 E(36, (d, a) => { const tg = R0(a, 'gritais'); return { ...SOT, ambo: { esq: false }, A: [YC2({ x: -.5, z: -1.2, eyes: [[0, 'wide']], pose: (k, u) => (u > tg - .2 ? k.pose({ armL: [150, 20], armR: [150, 20], bob: Math.abs(Math.sin(u * 16)) * .03 }) : k.pose()) }), EC2({ x: .4, z: -1.2, eyes: [[0, 'wide']], pose: (k, u) => (u > tg - .2 ? k.pose({ armL: [150, 20], armR: [150, 20], bob: Math.abs(Math.sin(u * 17)) * .03 }) : k.pose()) })], cam: CSO(0, -1.2, 3.6), shake: (u) => (u > tg - .2 ? .02 : 0),
   L: [[['¡AAAAH! 😱'], tg - .2, 'r', LSO(0, -1.2, 3.6), 1.2, 1]] }; });
 // 37. Capítulo dos. El mismo barco.
-CAP(37, 2, 'EL MISMO BARCO', 'almacen', {}, [[-1.0, 1.7, 4.6], [0, 1.5, 0], [1.0, 1.6, 4.2], [0, 1.5, 0]]);
+CAP(37, 2, 'EL MISMO BARCO', 'almacen', {}, null);
 // 38. Después del grito, os miráis. Y os entra la risa. Una risa nerviosa, de esas que no puedes parar.
 E(38, (d, a) => { const tr = R0(a, 'risa'), tn = R0(a, 'nerviosa'); return { ...SOT, A: [SUE(YC2, -1.4, -1.5, { eyes: [[0, 'wide'], [tr, 'happy']], pose: (k, u) => (u > tr ? rieP(k, u) : null) }), SUE(EC2, 1.0, -1.5, { eyes: [[0, 'wide'], [tr, 'happy']], pose: (k, u) => (u > tr ? rieP(k, u + .3) : null) })], cam: CSO(-.2, -1.5, 4.0, .9),
   L: [[['OS MIRÁIS…'], .1, 'w', LSO(-.2, -1.5, 4.0, .9), 1.1, tr - .1], [['RISA NERVIOSA 😂'], tn - .3, 'y', LSO(-.2, -1.5, 4.0, .9), 1.5, 1]], x: (c) => { COLCH(c, 1.0, -1.45); COLCH(c, -1.4, -1.45); return () => {}; } }; });
@@ -1532,7 +1540,7 @@ E(50, (d, a) => { const tg = R0(a, 'gente'); return { ...LABP(), A: [1, 4, 2, 6]
   L: [[['NO CON CUALQUIERA'], .05, 'w', LLB(0, 3.8), 1.5, tg - .2], [['CON GENTE EN SU MISMA SITUACIÓN'], tg - .2, 'y', LLB(0, 3.8), 2.3, 1]] }; });
 // 51. Cuando tenemos miedo, buscamos a alguien que esté en el mismo barco.
 E(51, (d, a) => { const tb = R0(a, 'barco'); return { ...SOT, A: [SUE(YC2, -.55, -1.5, { eyes: [[0, 'look']] }), SUE(EC2, .3, -1.5, { eyes: [[0, 'look']] })], cam: CSO(-.1, -1.5, 3.6, .9),
-  L: [[['CON MIEDO, BUSCAMOS COMPAÑÍA'], .05, 'w', LSO(-.1, -1.5, 3.6, .9), 2.1, tb - .3], [['EL MISMO BARCO ⛵'], tb - .3, 'b', LSO(-.1, -1.5, 3.6, .9), 1.5, 1]], x: (c) => { COLCH(c, -.1, -1.45); return () => {}; } }; });
+  L: [[['CON MIEDO, BUSCAMOS COMPAÑÍA'], .05, 'w', LSO(-.1, -1.5, 3.6, .9), 2.1, tb - .55], [['EL MISMO BARCO ⛵'], tb - .3, 'b', LSO(-.1, -1.5, 3.6, .9), 1.5, 1]], x: (c) => { COLCH(c, -.1, -1.45); return () => {}; } }; });
 // 52. Y ahora mismo, tú y tu crush estáis en el mismo barco. Bueno. En el mismo cuarto del material.
 E(52, (d, a) => { const tb = R0(a, 'bueno'); return { ...SOT, A: [SUE(YC2, -.55, -1.5, { eyes: [[0, 'look'], [tb, 'flat']] }), SUE(EC2, .3, -1.5, { eyes: [[0, 'happy'], [tb, 'flat']] })], cam: CSO(-.1, -1.5, 4.4, .9),
   L: [[['EN EL MISMO BARCO ⛵'], .3, 'b', LSO(-.1, -1.5, 4.4, .9), 1.6, tb - .1], [['BUENO… EN EL MISMO CUARTO 📦'], tb, 'w', LSO(-.1, -1.5, 4.4, .9), 2.1, 1]], x: (c) => { COLCH(c, -.1, -1.45); return () => {}; } }; });
@@ -1556,13 +1564,13 @@ const lagri = (c, k) => { const L = [0, 1, 2, 3].map(() => { const g = glowSprit
 const iconS = (c, txt, pos, s = .5) => { const m = cut(wordTex(txt, '#FFFFFF', 170), s, s); m.position.set(...pos); m.renderOrder = 5; c.add(m); return m; };
 
 // 55. Capítulo tres. El ridículo.
-CAP(55, 3, 'EL RIDÍCULO', 'almacen', {}, [[-1.0, 1.7, 4.6], [0, 1.5, 0], [1.0, 1.6, 4.2], [0, 1.5, 0]]);
+CAP(55, 3, 'EL RIDÍCULO', 'almacen', {}, null);
 // 56. "Tengo una idea", dices. "Hay una ventana."
 E(56, (d, a) => { const th = R0(a, 'hay'); return { ...SOT, A: [PY({ x: -.2, z: -1.2, eyes: [[0, 'smug']], pose: (k, u) => (u > th ? k.pose({ armL: [12, 8], armR: [140, 60] }) : k.pose({ armL: [12, 8], armR: [150, 10] })) }), PE({ x: .7, z: -1.2, eyes: [[0, 'look']] })], cam: CSO(.1, -1.2, 3.6),
   H: [[['TENGO UNA IDEA 💡'], .02, [-.95, 1.8, -1.1], 1.1, th - .1, 56], [['HAY UNA VENTANA'], th, [-.9, 1.8, -1.1], 1.1, 1e9, 56]] }; });
 // 57. Hay una ventana, sí. Pequeña. Arriba del todo. Casi en el techo.
 E(57, (d, a) => { const tp = R0(a, 'pequena'), ta = R0(a, 'arriba'), tc = R0(a, 'casi'); return { ...SOT, A: [], cam: [[1.0, 1.2, 1.0], [1.3, 1.6, -2.6], [1.1, 1.5, .6], [1.3, 2.6, -2.6]],
-  L: [[['PEQUEÑA'], tp - .1, 'w', [1.3, 2.25, -2.2], .8, ta - .1], [['ARRIBA DEL TODO'], ta - .1, 'y', [1.3, 2.25, -2.2], 1.1, tc - .1], [['CASI EN EL TECHO'], tc - .1, 'r', [1.3, 2.25, -2.2], 1.1, 1]] }; });
+  L: [[['PEQUEÑA'], tp - .1, 'w', [1.3, 2.25, -2.2], .8, ta - .35], [['ARRIBA DEL TODO'], ta - .1, 'y', [1.3, 2.25, -2.2], 1.1, tc - .35], [['CASI EN EL TECHO'], tc - .1, 'r', [1.3, 2.25, -2.2], 1.1, 1]] }; });
 // 58. "Si me subo a las colchonetas, llego."
 E(58, (d, a) => ({ ...SOT, A: [PY({ x: .2, z: -1.4, eyes: [[0, 'smug']], pose: (k) => k.pose({ armL: [12, 8], armR: [140, 60] }) })], cam: CSO(.4, -1.4, 3.2, 1.3), H: [[['SI ME SUBO A LAS', 'COLCHONETAS, LLEGO'], .05, [-.45, 1.85, -1.3], 1.3, 1e9, 50]] }));
 // 59. Apilas tres colchonetas. Luego cuatro. Luego cinco.
@@ -1583,17 +1591,17 @@ E(63, (d, a) => ({ ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'shut']], pose: (
 E(64, (d, a) => { const te = R0(a, 'esqueleto', 1.0); return { ...SOT, ambo: { esq: false }, A: [], cam: [[.6, 1.3, 1.6], [1.7, .8, -1.2], [.7, 1.28, 1.35], [1.7, .7, -1.2]],
   L: [[['OTRA VEZ 💀'], te + .3, 'r', [1.5, 1.75, -.9], .9, 1]], x: (c) => { const e = ESQ(c, 1.9, -1.4); const b = SObola('#E8667F', .12); c.add(b); return (u) => { const k = smooth(0, te - .1, u); b.position.set(lerp(.2, 1.75, k), .12, lerp(-.6, -1.3, k)); b.rotation.x = u * 8; e.userData.cae(u, te - .15, -1); }; } }; });
 // 65. Te quedas tumbado en el suelo, mirando el techo. Queriendo desaparecer.
-E(65, (d, a) => { const tq = R0(a, 'queriendo'); return { ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'look'], [tq, 'shut']], pose: (k) => tumbaY(.14)(k) })], cam: [[.5, 2.9, -.6], [.5, .1, -1.4], [.5, 2.6, -.7], [.5, .1, -1.4]],
+E(65, (d, a) => { const tq = R0(a, 'queriendo'); return { ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'look'], [tq, 'shut']], pose: (k) => tumbaY(.14)(k) })], cam: [[-.1, 1.45, 2.2], [.4, .35, -1.2], [0, 1.4, 1.95], [.4, .35, -1.2]],
   L: [[['QUERIENDO DESAPARECER 🫠'], tq - .1, 'p', [.5, 1.6, -1.1], 1.0, 1]] }; });
 // 66. Y entonces oyes algo.
-E(66, (d, a) => ({ ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'wide']], pose: (k) => tumbaY(.14)(k) })], cam: [[.5, 2.9, -.6], [.5, .1, -1.4], [.5, 2.75, -.65], [.5, .1, -1.4]], L: [[['¿…?'], .3, 'w', [.5, 1.6, -1.1], .5, 1]] }));
+E(66, (d, a) => ({ ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'wide']], pose: (k) => tumbaY(.14)(k) })], cam: [[-.1, 1.45, 2.2], [.4, .35, -1.2], [0, 1.4, 1.95], [.4, .35, -1.2]], L: [[['¿…?'], .3, 'w', [.4, 1.0, -1.0], .5, 1]] }));
 // 67. Ella se está riendo. Pero no de ti. Contigo. Se ríe tanto que se tiene que sentar.
 E(67, (d, a) => { const tn = R0(a, 'no'), tc = R0(a, 'contigo'), ts = R0(a, 'sentar'); return { ...SOT, A: [EC2({ x: .1, z: -1.2, eyes: [[0, 'happy']], move: (u) => [.1, u > ts - .2 ? -.43 : 0, -1.2], pose: (k, u) => { if (u > ts - .2) { sitP(k); hideLegs(k); } rieP(k, u); if (u > ts - .2) hideLegs(k); } })], cam: CSO(.1, -1.2, 3.2, 1.1),
   L: [[['SE ESTÁ RIENDO 😂'], .05, 'y', LSO(.1, -1.2, 3.2, 1.1), 1.4, tn - .1], [['NO DE TI…'], tn - .05, 'w', LSO(.1, -1.2, 3.2, 1.1), .9, tc - .1], [['…CONTIGO 💛'], tc - .05, 'p', LSO(.1, -1.2, 3.2, 1.1), 1.0, 1]] }; });
 // 68. "Ha sido lo mejor que he visto en mi vida", dice.
 E(68, (d, a) => ({ ...SOT, A: [SUE(EC2, .1, -1.2, { eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [30, 50], armR: [30, 50], bob: Math.abs(Math.sin(u * 10)) * .015 }) })], cam: CSO(.1, -1.2, 3.0, .95), H: [[['HA SIDO LO MEJOR QUE', 'HE VISTO EN MI VIDA'], .05, [.75, 1.5, -1.1], 1.35, 1e9, 50]] }));
 // 69. Tú piensas que ahora le caes peor.
-E(69, (d, a) => ({ ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'sad']], pose: (k) => tumbaY(.14)(k) })], cam: [[.5, 2.9, -.6], [.5, .1, -1.4], [.5, 2.75, -.65], [.5, .1, -1.4]], P: [[['¿AHORA LE CAIGO PEOR?'], .1, [.5, 1.5, -1.0], 1.0]] }));
+E(69, (d, a) => ({ ...SOT, A: [PY({ x: .5, z: -1.4, eyes: [[0, 'sad']], pose: (k) => tumbaY(.14)(k) })], cam: [[-.1, 1.45, 2.2], [.4, .35, -1.2], [0, 1.4, 1.95], [.4, .35, -1.2]], P: [[['¿AHORA LE CAIGO PEOR?'], .1, [.4, 1.05, -.9], 1.0]] }));
 // 70. Pero la ciencia dice justo lo contrario.
 E(70, (d, a) => ({ ...LABP(), A: [CIENT(0, { x: 0, z: -.6, eyes: [[0, 'smug']], pose: (k) => k.pose({ armL: [12, 8], armR: [130, 150] }) })], cam: CLB(0, 3.2), L: [[['LA CIENCIA DICE LO CONTRARIO 🔬'], .05, 'y', LLB(0, 3.2), 2.2, 1]] }));
 // 71. En 1966, un psicólogo llamado Elliot Aronson hizo un experimento muy curioso.
@@ -1631,7 +1639,7 @@ E(81, (d, a) => ({ ...SOT, A: [SUE(EC2, .3, -1.2, { eyes: [[0, 'happy']] }), PY(
 E(82, (d, a) => { const tn = R0(a, 'no'), tl = R0(a, 'ayuda'); return { ...SOT, A: [PY({ x: -.3, z: -1.2, eyes: [[0, 'look'], [tn, 'heart']], move: (u) => (u < tl + .8 ? [-.6, 0, -1.4] : [-.3, 0, -1.2]), pose: (k, u) => (u < tl + .8 ? tumbaY(.14)(k) : k.pose({ armL: [55, 40], armR: [12, 8] })) }), EC2({ x: .35, z: -1.2, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [12, 8], armR: [55, 40] }) })], cam: CSO(0, -1.2, 3.2, 1.1),
   L: [[['NO TE SUELTA LA MANO 🤝'], tn - .1, 'p', LSO(0, -1.2, 3.2, 1.1), 1.6, 1]], x: (c, A) => { const r = rubor(A[0]); return (u) => r(smooth(tn, tn + .5, u) * .6); } }; });
 // 83. Capítulo cuatro. Los secretos.
-CAP(83, 4, 'LOS SECRETOS', 'almacen', { tarde: true }, [[-1.0, 1.7, 4.6], [0, 1.5, 0], [1.0, 1.6, 4.2], [0, 1.5, 0]]);
+CAP(83, 4, 'LOS SECRETOS', 'almacen', { tarde: true }, null);
 // 84. Cinco y cuarto. Ya habéis recogido los balones.
 E(84, (d, a) => { const tb = R0(a, 'balones'); return { ...SOT, ambo: { tarde: true }, A: [PY({ x: -.7, z: -1.6, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [60, 40], armR: [12, 8] }) }), PE({ x: .4, z: -1.7, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [12, 8], armR: [60, 40] }) })], cam: CSO(-.2, -1.7, 3.8),
   L: [[['17:15'], .05, 'y', LSO(-.2, -1.7, 3.8), .7, tb - .5], [['BALONES RECOGIDOS ✅'], tb - .3, 'b', LSO(-.2, -1.7, 3.8), 1.6, 1]], x: (c) => { RELOJP(c, [-1.6, 2.2, -2.55], .4, 5.25); return () => {}; } }; });
@@ -1703,7 +1711,7 @@ E(109, (d, a) => ({ ...WALL, A: PWL('look', 'smug'), cam: CWL(.1, 2.8), L: [[['E
 // 110. "¿Y tú? ¿A ti te gusta alguien?"
 E(110, (d, a) => ({ ...WALL, A: PWL([[0, 'look'], [.8, 'wide']], 'smug', false, true), cam: CWL(.1, 2.7), H: [[['¿Y TÚ? ¿A TI TE', 'GUSTA ALGUIEN?'], .02, [.85, 1.4, -2.1], 1.2, 1e9, 54]], x: (c, A) => { colW(c); const r = rubor(A[0]); return (u) => r(smooth(.8, 1.3, u) * .8); } }));
 // 111. Y tú abres la boca para contestar…
-E(111, (d, a) => ({ ...WALL, A: PWL('wide', 'look'), cam: [[-.35, 1.0, -.2], [-.35, .95, -2.2], [-.35, 1.0, -.4], [-.35, .95, -2.2]], L: [[['…'], .5, 'w', [-.35, 1.32, -2.0], .4, 1]], x: (c, A) => { colW(c); const r = rubor(A[0]); return () => r(.8); } }));
+E(111, (d, a) => ({ ...WALL, A: PWL('wide', 'look'), cam: [[-.1, 1.15, .7], [-.1, .95, -2.2], [-.15, 1.12, .45], [-.1, .95, -2.2]], x: (c, A) => { colW(c); const r = rubor(A[0]); return () => r(.8); } }));
 // 112. Y la luz se apaga.
 E(112, (d, a) => { const ta = R0(a, 'apaga'); return { ...WALL, A: PWL('wide', 'wide'), cam: CWL(0, 3.0), x: (c) => { colW(c); return (u) => c.userData.luz(1 - smooth(ta - .05, ta + .05, u)); } }; });
 
@@ -1718,7 +1726,7 @@ const CDK = (x = 0, dd = 3.0) => CSO(x, -2.2, dd, .85);
 const LDK = (x = 0, dd = 3.0) => LSO(x, -2.2, dd, .85);
 
 // 113. Capítulo cinco. A oscuras.
-CAP(113, 5, 'A OSCURAS', 'almacen', { dark: true }, [[-1.0, 1.7, 4.6], [0, 1.5, 0], [1.0, 1.6, 4.2], [0, 1.5, 0]]);
+CAP(113, 5, 'A OSCURAS', 'almacen', { dark: true }, null);
 // 114. Oscuridad total. No ves ni tus manos.
 E(114, (d, a) => { const tn = R0(a, 'no'); return { ...DWL, A: PD('wide', 'wide'), cam: CDK(0, 3.2), L: [[['OSCURIDAD TOTAL'], .05, 'w', LDK(0, 3.2), 1.4, tn - .1], [['NO VES NI TUS MANOS 🫥'], tn - .05, 'b', LDK(0, 3.2), 1.6, 1]], x: (c) => { colW(c); const p = tenue(c); p.intensity = .7; return () => {}; } }; });
 // 115. Y tú te acuerdas de lo que te acaba de contar. Le da miedo la oscuridad.
@@ -1760,7 +1768,7 @@ E(129, (d, a) => { const tu = R0(a, 'uno'); return { ...DWL, A: [], cam: [[0, 1.
 E(130, (d, a) => { const ta = R0(a, 'apaga'); return { ...DWL, A: PD('wide', 'wide', { movil: true, ex: .12 }), cam: CDK(0, 3.0), look: { exposure: 1.1, bloom: .7, vig: .75 }, x: (c, A) => { colW(c); const p = tenue(c); p.intensity = .7; return LMANO(c, A, (u) => 1 - smooth(ta - .05, ta + .1, u)); } }; });
 // 131. Pero antes de que nadie pueda decir nada… se oyen unas llaves.
 E(131, (d, a) => { const tl = R0(a, 'llaves'); return { ...DWL, A: [], cam: [[-1.5, 1.4, 0], [-2.05, 1.1, -2.6], [-1.6, 1.38, -.3], [-2.05, 1.1, -2.6]], look: { exposure: 1.1, bloom: .6, vig: .8 },
-  L: [[['🔑 CLINC, CLINC…'], tl - .1, 'y', [-2.0, 1.75, -2.1], 1.4, 1]], x: (c) => { const p = new THREE.PointLight('#FFE0B0', 0, 3, 1.5); p.position.set(-2.05, .05, -2.3); c.add(p); const g = glowSprite('#FFE2A8', 1.1, 0); g.scale.set(1.1, .06, 1); g.position.set(-2.05, .03, -2.5); c.add(g); return (u) => { const v = smooth(tl - .4, tl + .3, u); p.intensity = 3 * v; g.material.opacity = .9 * v; }; } }; });
+  L: [[['🔑 CLINC, CLINC…'], tl - .1, 'y', [-2.0, 1.75, -2.1], 1.4, 1]], x: (c) => { tenue(c); const p = new THREE.PointLight('#FFE0B0', 0, 4, 1.2); p.position.set(-2.05, .15, -2.3); c.add(p); const g = glowSprite('#FFE2A8', 1.1, 0); g.scale.set(1.1, .06, 1); g.position.set(-2.05, .03, -2.5); c.add(g); return (u) => { const v = .25 + .75 * smooth(tl - .4, tl + .3, u); p.intensity = 7 * v; g.material.opacity = .9 * v; }; } }; });
 // 132. La puerta se abre.
 E(132, (d, a) => ({ ...DWL, A: PD('wide', 'wide'), cam: [[.8, 1.5, 2.4], [-1.2, 1.0, -2.2], [.7, 1.48, 2.1], [-1.2, 1.0, -2.2]], look: { exposure: 1.1, bloom: .7, vig: .75 }, x: (c) => { colW(c); tenue(c); const p = c.userData.puerta; const L = new THREE.PointLight('#FFE6C0', 0, 7, 1.3); L.position.set(-2.05, 1.6, -2.9); c.add(L); return (u) => { const v = smooth(.1, .9, u); p.rotation.y = -1.3 * v; L.intensity = 12 * v; }; } }));
 // 133. Es el conserje. Con una linterna enorme.
