@@ -1,0 +1,30 @@
+{
+  "duracao": 30.4,
+  "palavrasPorLegenda": 3,
+  "destaques": [
+    "hablarle?",
+    "clase.",
+    "fila.",
+    "nada.",
+    "ahí.",
+    "sirve.",
+    "ciencia.",
+    "1992,",
+    "nunca.",
+    "veces.",
+    "nadie.",
+    "mejor",
+    "estar.",
+    "suscríbete."
+  ],
+  "trocas": {},
+  "elementos": [
+    {
+      "tipo": "placa",
+      "inicio": 12.5,
+      "fim": 15.2,
+      "numero": "1992",
+      "rotulo": "MORELAND Y BEACH · VERSE MÁS, CAERSE MEJOR"
+    }
+  ]
+}

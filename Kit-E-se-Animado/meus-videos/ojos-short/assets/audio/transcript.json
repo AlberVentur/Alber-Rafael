@@ -1,0 +1,429 @@
+{
+ "words": [
+  {
+   "text": "¿Y",
+   "start": 0.0,
+   "end": 0.22
+  },
+  {
+   "text": "si",
+   "start": 0.22,
+   "end": 0.34
+  },
+  {
+   "text": "tu",
+   "start": 0.34,
+   "end": 0.46
+  },
+  {
+   "text": "crush",
+   "start": 0.6,
+   "end": 0.85
+  },
+  {
+   "text": "te",
+   "start": 0.74,
+   "end": 0.92
+  },
+  {
+   "text": "mirara",
+   "start": 1.07,
+   "end": 1.32
+  },
+  {
+   "text": "a",
+   "start": 1.22,
+   "end": 1.28
+  },
+  {
+   "text": "los",
+   "start": 1.28,
+   "end": 1.46
+  },
+  {
+   "text": "ojos",
+   "start": 1.46,
+   "end": 1.68
+  },
+  {
+   "text": "dos",
+   "start": 1.68,
+   "end": 1.84
+  },
+  {
+   "text": "minutos?",
+   "start": 1.84,
+   "end": 2.22
+  },
+  {
+   "text": "Sin",
+   "start": 2.78,
+   "end": 3.04
+  },
+  {
+   "text": "hablar.",
+   "start": 3.04,
+   "end": 3.3
+  },
+  {
+   "text": "Sin",
+   "start": 3.7,
+   "end": 3.84
+  },
+  {
+   "text": "parpadear",
+   "start": 4.1,
+   "end": 4.35
+  },
+  {
+   "text": "casi.",
+   "start": 4.36,
+   "end": 4.56
+  },
+  {
+   "text": "Los",
+   "start": 4.94,
+   "end": 5.04
+  },
+  {
+   "text": "primeros",
+   "start": 5.04,
+   "end": 5.48
+  },
+  {
+   "text": "diez",
+   "start": 5.48,
+   "end": 5.64
+  },
+  {
+   "text": "segundos,",
+   "start": 5.64,
+   "end": 6.18
+  },
+  {
+   "text": "quieres",
+   "start": 6.18,
+   "end": 6.62
+  },
+  {
+   "text": "desaparecer.",
+   "start": 6.62,
+   "end": 7.22
+  },
+  {
+   "text": "Al",
+   "start": 7.62,
+   "end": 7.74
+  },
+  {
+   "text": "minuto,",
+   "start": 7.74,
+   "end": 8.2
+  },
+  {
+   "text": "te",
+   "start": 8.2,
+   "end": 8.44
+  },
+  {
+   "text": "entra",
+   "start": 8.44,
+   "end": 8.6
+  },
+  {
+   "text": "la",
+   "start": 8.6,
+   "end": 8.78
+  },
+  {
+   "text": "risa.",
+   "start": 8.78,
+   "end": 9.1
+  },
+  {
+   "text": "Y",
+   "start": 9.42,
+   "end": 9.56
+  },
+  {
+   "text": "al",
+   "start": 9.56,
+   "end": 9.66
+  },
+  {
+   "text": "segundo",
+   "start": 9.66,
+   "end": 9.92
+  },
+  {
+   "text": "minuto…",
+   "start": 9.92,
+   "end": 10.48
+  },
+  {
+   "text": "algo",
+   "start": 10.48,
+   "end": 10.98
+  },
+  {
+   "text": "cambia.",
+   "start": 10.98,
+   "end": 11.46
+  },
+  {
+   "text": "Y",
+   "start": 11.84,
+   "end": 11.92
+  },
+  {
+   "text": "eso",
+   "start": 11.92,
+   "end": 12.08
+  },
+  {
+   "text": "tiene",
+   "start": 12.08,
+   "end": 12.3
+  },
+  {
+   "text": "ciencia.",
+   "start": 12.3,
+   "end": 12.76
+  },
+  {
+   "text": "En",
+   "start": 13.2,
+   "end": 13.3
+  },
+  {
+   "text": "1989,",
+   "start": 13.3,
+   "end": 14.3
+  },
+  {
+   "text": "en",
+   "start": 15.08,
+   "end": 15.22
+  },
+  {
+   "text": "Estados",
+   "start": 15.22,
+   "end": 15.46
+  },
+  {
+   "text": "Unidos,",
+   "start": 15.46,
+   "end": 15.8
+  },
+  {
+   "text": "unos",
+   "start": 16.26,
+   "end": 16.44
+  },
+  {
+   "text": "psicólogos",
+   "start": 16.44,
+   "end": 16.96
+  },
+  {
+   "text": "pusieron",
+   "start": 16.96,
+   "end": 17.32
+  },
+  {
+   "text": "a",
+   "start": 17.32,
+   "end": 17.46
+  },
+  {
+   "text": "desconocidos",
+   "start": 17.46,
+   "end": 18.0
+  },
+  {
+   "text": "a",
+   "start": 18.0,
+   "end": 18.16
+  },
+  {
+   "text": "mirarse",
+   "start": 18.16,
+   "end": 18.44
+  },
+  {
+   "text": "a",
+   "start": 18.44,
+   "end": 18.54
+  },
+  {
+   "text": "los",
+   "start": 18.54,
+   "end": 18.64
+  },
+  {
+   "text": "ojos",
+   "start": 18.64,
+   "end": 18.84
+  },
+  {
+   "text": "dos",
+   "start": 18.84,
+   "end": 18.98
+  },
+  {
+   "text": "minutos.",
+   "start": 18.98,
+   "end": 19.38
+  },
+  {
+   "text": "Después,",
+   "start": 19.82,
+   "end": 20.22
+  },
+  {
+   "text": "decían",
+   "start": 20.5,
+   "end": 20.9
+  },
+  {
+   "text": "sentir",
+   "start": 20.9,
+   "end": 21.14
+  },
+  {
+   "text": "más",
+   "start": 21.14,
+   "end": 21.44
+  },
+  {
+   "text": "cariño",
+   "start": 21.44,
+   "end": 21.86
+  },
+  {
+   "text": "por",
+   "start": 21.86,
+   "end": 22.12
+  },
+  {
+   "text": "la",
+   "start": 22.12,
+   "end": 22.22
+  },
+  {
+   "text": "otra",
+   "start": 22.22,
+   "end": 22.4
+  },
+  {
+   "text": "persona.",
+   "start": 22.4,
+   "end": 22.88
+  },
+  {
+   "text": "Más",
+   "start": 23.28,
+   "end": 23.44
+  },
+  {
+   "text": "que",
+   "start": 23.44,
+   "end": 23.6
+  },
+  {
+   "text": "los",
+   "start": 23.6,
+   "end": 23.7
+  },
+  {
+   "text": "que",
+   "start": 23.7,
+   "end": 23.82
+  },
+  {
+   "text": "miraban",
+   "start": 23.82,
+   "end": 24.14
+  },
+  {
+   "text": "a",
+   "start": 24.14,
+   "end": 24.26
+  },
+  {
+   "text": "otro",
+   "start": 24.26,
+   "end": 24.44
+  },
+  {
+   "text": "sitio.",
+   "start": 24.44,
+   "end": 24.74
+  },
+  {
+   "text": "Dos",
+   "start": 25.2,
+   "end": 25.36
+  },
+  {
+   "text": "minutos.",
+   "start": 25.36,
+   "end": 25.76
+  },
+  {
+   "text": "Sin",
+   "start": 26.18,
+   "end": 26.38
+  },
+  {
+   "text": "decir",
+   "start": 26.38,
+   "end": 26.58
+  },
+  {
+   "text": "nada.",
+   "start": 26.58,
+   "end": 26.92
+  },
+  {
+   "text": "¿Aguantarías",
+   "start": 26.92,
+   "end": 28.0
+  },
+  {
+   "text": "la",
+   "start": 28.0,
+   "end": 28.14
+  },
+  {
+   "text": "mirada?",
+   "start": 28.14,
+   "end": 28.5
+  },
+  {
+   "text": "Si",
+   "start": 28.84,
+   "end": 29.12
+  },
+  {
+   "text": "te",
+   "start": 29.12,
+   "end": 29.24
+  },
+  {
+   "text": "ha",
+   "start": 29.24,
+   "end": 29.32
+  },
+  {
+   "text": "gustado,",
+   "start": 29.32,
+   "end": 29.6
+  },
+  {
+   "text": "suscríbete.",
+   "start": 29.8,
+   "end": 30.38
+  }
+ ]
+}

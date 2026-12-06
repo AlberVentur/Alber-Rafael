@@ -1,0 +1,444 @@
+{
+ "words": [
+  {
+   "text": "¿Y",
+   "start": 0.0,
+   "end": 0.26
+  },
+  {
+   "text": "si",
+   "start": 0.26,
+   "end": 0.36
+  },
+  {
+   "text": "tu",
+   "start": 0.36,
+   "end": 0.5
+  },
+  {
+   "text": "crush",
+   "start": 0.61,
+   "end": 0.86
+  },
+  {
+   "text": "te",
+   "start": 0.72,
+   "end": 0.96
+  },
+  {
+   "text": "viera",
+   "start": 0.96,
+   "end": 1.1
+  },
+  {
+   "text": "con",
+   "start": 1.1,
+   "end": 1.34
+  },
+  {
+   "text": "una",
+   "start": 1.34,
+   "end": 1.5
+  },
+  {
+   "text": "camiseta",
+   "start": 1.5,
+   "end": 1.94
+  },
+  {
+   "text": "ridícula?",
+   "start": 1.94,
+   "end": 2.58
+  },
+  {
+   "text": "Tu",
+   "start": 2.98,
+   "end": 3.12
+  },
+  {
+   "text": "madre",
+   "start": 3.12,
+   "end": 3.34
+  },
+  {
+   "text": "la",
+   "start": 3.34,
+   "end": 3.58
+  },
+  {
+   "text": "lavó",
+   "start": 3.58,
+   "end": 3.78
+  },
+  {
+   "text": "todas.",
+   "start": 3.78,
+   "end": 4.06
+  },
+  {
+   "text": "Solo",
+   "start": 4.46,
+   "end": 4.88
+  },
+  {
+   "text": "queda",
+   "start": 4.88,
+   "end": 5.2
+  },
+  {
+   "text": "una.",
+   "start": 5.2,
+   "end": 5.44
+  },
+  {
+   "text": "Con",
+   "start": 5.72,
+   "end": 5.88
+  },
+  {
+   "text": "un",
+   "start": 5.88,
+   "end": 6.0
+  },
+  {
+   "text": "unicornio.",
+   "start": 6.0,
+   "end": 6.52
+  },
+  {
+   "text": "Que",
+   "start": 6.84,
+   "end": 6.98
+  },
+  {
+   "text": "brilla.",
+   "start": 6.98,
+   "end": 7.28
+  },
+  {
+   "text": "Entras",
+   "start": 7.78,
+   "end": 7.96
+  },
+  {
+   "text": "en",
+   "start": 7.96,
+   "end": 8.16
+  },
+  {
+   "text": "clase.",
+   "start": 8.16,
+   "end": 8.38
+  },
+  {
+   "text": "Estás",
+   "start": 8.78,
+   "end": 9.0
+  },
+  {
+   "text": "seguro",
+   "start": 9.0,
+   "end": 9.36
+  },
+  {
+   "text": "de",
+   "start": 9.36,
+   "end": 9.54
+  },
+  {
+   "text": "que",
+   "start": 9.54,
+   "end": 9.62
+  },
+  {
+   "text": "todos",
+   "start": 9.62,
+   "end": 9.88
+  },
+  {
+   "text": "te",
+   "start": 9.88,
+   "end": 10.06
+  },
+  {
+   "text": "miran.",
+   "start": 10.06,
+   "end": 10.36
+  },
+  {
+   "text": "Y",
+   "start": 10.68,
+   "end": 10.78
+  },
+  {
+   "text": "tu",
+   "start": 10.78,
+   "end": 10.88
+  },
+  {
+   "text": "crush,",
+   "start": 11.21,
+   "end": 11.46
+  },
+  {
+   "text": "el",
+   "start": 11.54,
+   "end": 11.68
+  },
+  {
+   "text": "primero.",
+   "start": 11.68,
+   "end": 12.0
+  },
+  {
+   "text": "Pero",
+   "start": 12.44,
+   "end": 12.62
+  },
+  {
+   "text": "tranquilo.",
+   "start": 12.62,
+   "end": 13.16
+  },
+  {
+   "text": "Eso",
+   "start": 13.5,
+   "end": 13.64
+  },
+  {
+   "text": "tiene",
+   "start": 13.64,
+   "end": 13.88
+  },
+  {
+   "text": "ciencia.",
+   "start": 13.88,
+   "end": 14.32
+  },
+  {
+   "text": "En",
+   "start": 14.66,
+   "end": 14.8
+  },
+  {
+   "text": "el",
+   "start": 14.8,
+   "end": 14.9
+  },
+  {
+   "text": "año",
+   "start": 14.9,
+   "end": 15.06
+  },
+  {
+   "text": "2000,",
+   "start": 15.06,
+   "end": 15.42
+  },
+  {
+   "text": "unos",
+   "start": 15.84,
+   "end": 16.02
+  },
+  {
+   "text": "estudiantes",
+   "start": 16.02,
+   "end": 16.6
+  },
+  {
+   "text": "tuvieron",
+   "start": 16.81,
+   "end": 17.06
+  },
+  {
+   "text": "que",
+   "start": 17.02,
+   "end": 17.24
+  },
+  {
+   "text": "entrar",
+   "start": 17.24,
+   "end": 17.44
+  },
+  {
+   "text": "en",
+   "start": 17.44,
+   "end": 17.62
+  },
+  {
+   "text": "una",
+   "start": 17.62,
+   "end": 17.76
+  },
+  {
+   "text": "clase",
+   "start": 17.76,
+   "end": 18.04
+  },
+  {
+   "text": "con",
+   "start": 18.04,
+   "end": 18.24
+  },
+  {
+   "text": "una",
+   "start": 18.24,
+   "end": 18.36
+  },
+  {
+   "text": "camiseta",
+   "start": 18.36,
+   "end": 18.8
+  },
+  {
+   "text": "vergonzosa.",
+   "start": 18.8,
+   "end": 19.48
+  },
+  {
+   "text": "Creían",
+   "start": 19.8,
+   "end": 20.16
+  },
+  {
+   "text": "que",
+   "start": 20.16,
+   "end": 20.32
+  },
+  {
+   "text": "la",
+   "start": 20.32,
+   "end": 20.44
+  },
+  {
+   "text": "mitad",
+   "start": 20.44,
+   "end": 20.66
+  },
+  {
+   "text": "se",
+   "start": 20.66,
+   "end": 21.08
+  },
+  {
+   "text": "había",
+   "start": 21.08,
+   "end": 21.26
+  },
+  {
+   "text": "fijado.",
+   "start": 21.26,
+   "end": 21.74
+  },
+  {
+   "text": "En",
+   "start": 22.1,
+   "end": 22.26
+  },
+  {
+   "text": "realidad,",
+   "start": 22.26,
+   "end": 22.6
+  },
+  {
+   "text": "solo",
+   "start": 22.6,
+   "end": 23.02
+  },
+  {
+   "text": "uno",
+   "start": 23.02,
+   "end": 23.26
+  },
+  {
+   "text": "de",
+   "start": 23.26,
+   "end": 23.38
+  },
+  {
+   "text": "cada",
+   "start": 23.38,
+   "end": 23.54
+  },
+  {
+   "text": "cuatro.",
+   "start": 23.54,
+   "end": 23.88
+  },
+  {
+   "text": "Nadie",
+   "start": 24.26,
+   "end": 24.52
+  },
+  {
+   "text": "te",
+   "start": 24.52,
+   "end": 24.74
+  },
+  {
+   "text": "mira",
+   "start": 24.74,
+   "end": 24.88
+  },
+  {
+   "text": "tanto",
+   "start": 24.88,
+   "end": 25.24
+  },
+  {
+   "text": "como",
+   "start": 25.24,
+   "end": 25.56
+  },
+  {
+   "text": "crees.",
+   "start": 25.56,
+   "end": 26.0
+  },
+  {
+   "text": "Bueno…",
+   "start": 26.36,
+   "end": 26.62
+  },
+  {
+   "text": "menos",
+   "start": 26.62,
+   "end": 27.02
+  },
+  {
+   "text": "el",
+   "start": 27.02,
+   "end": 27.22
+  },
+  {
+   "text": "unicornio.",
+   "start": 27.22,
+   "end": 27.8
+  },
+  {
+   "text": "Si",
+   "start": 28.08,
+   "end": 28.28
+  },
+  {
+   "text": "te",
+   "start": 28.28,
+   "end": 28.4
+  },
+  {
+   "text": "ha",
+   "start": 28.4,
+   "end": 28.46
+  },
+  {
+   "text": "gustado,",
+   "start": 28.46,
+   "end": 28.68
+  },
+  {
+   "text": "suscríbete.",
+   "start": 28.68,
+   "end": 29.38
+  }
+ ]
+}

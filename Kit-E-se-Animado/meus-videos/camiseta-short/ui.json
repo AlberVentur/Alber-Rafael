@@ -1,0 +1,30 @@
+{
+  "duracao": 31.6,
+  "palavrasPorLegenda": 3,
+  "destaques": [
+    "ridícula?",
+    "todas.",
+    "unicornio.",
+    "brilla.",
+    "clase.",
+    "miran.",
+    "primero.",
+    "ciencia.",
+    "2000,",
+    "vergonzosa.",
+    "mitad",
+    "cuatro.",
+    "crees.",
+    "suscríbete."
+  ],
+  "trocas": {},
+  "elementos": [
+    {
+      "tipo": "placa",
+      "inicio": 14.9,
+      "fim": 17.8,
+      "numero": "2000",
+      "rotulo": "GILOVICH, MEDVEC Y SAVITSKY · EL EFECTO FOCO"
+    }
+  ]
+}

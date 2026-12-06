@@ -1,0 +1,29 @@
+{
+  "duracao": 32.6,
+  "palavrasPorLegenda": 3,
+  "destaques": [
+    "minutos?",
+    "hablar.",
+    "desaparecer.",
+    "risa.",
+    "cambia.",
+    "ciencia.",
+    "1989,",
+    "ojos",
+    "cariño",
+    "sitio.",
+    "nada.",
+    "mirada?",
+    "suscríbete."
+  ],
+  "trocas": {},
+  "elementos": [
+    {
+      "tipo": "placa",
+      "inicio": 13.4,
+      "fim": 16.1,
+      "numero": "1989",
+      "rotulo": "KELLERMAN, LEWIS Y LAIRD · MIRARSE A LOS OJOS"
+    }
+  ]
+}

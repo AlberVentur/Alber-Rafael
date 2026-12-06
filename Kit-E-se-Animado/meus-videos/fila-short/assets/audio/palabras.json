@@ -1,0 +1,447 @@
+[
+ {
+  "word": "Y",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "word": "si",
+  "start": 0.24,
+  "end": 0.34
+ },
+ {
+  "word": "vieras",
+  "start": 0.34,
+  "end": 0.58
+ },
+ {
+  "word": "a",
+  "start": 0.58,
+  "end": 0.68
+ },
+ {
+  "word": "tu",
+  "start": 0.68,
+  "end": 0.76
+ },
+ {
+  "word": "crush",
+  "start": 0.87,
+  "end": 1.12
+ },
+ {
+  "word": "todos",
+  "start": 0.98,
+  "end": 1.18
+ },
+ {
+  "word": "los",
+  "start": 1.18,
+  "end": 1.44
+ },
+ {
+  "word": "días",
+  "start": 1.44,
+  "end": 1.64
+ },
+ {
+  "word": "sin",
+  "start": 1.64,
+  "end": 1.98
+ },
+ {
+  "word": "hablarle",
+  "start": 1.98,
+  "end": 2.5
+ },
+ {
+  "word": "Misma",
+  "start": 2.92,
+  "end": 3.18
+ },
+ {
+  "word": "clase",
+  "start": 3.18,
+  "end": 3.58
+ },
+ {
+  "word": "Misma",
+  "start": 3.88,
+  "end": 4.18
+ },
+ {
+  "word": "fila",
+  "start": 4.18,
+  "end": 4.54
+ },
+ {
+  "word": "Nunca",
+  "start": 4.88,
+  "end": 5.08
+ },
+ {
+  "word": "le",
+  "start": 5.08,
+  "end": 5.32
+ },
+ {
+  "word": "dices",
+  "start": 5.32,
+  "end": 5.54
+ },
+ {
+  "word": "nada",
+  "start": 5.54,
+  "end": 5.82
+ },
+ {
+  "word": "Solo",
+  "start": 6.22,
+  "end": 6.46
+ },
+ {
+  "word": "estás",
+  "start": 6.46,
+  "end": 6.7
+ },
+ {
+  "word": "ahí",
+  "start": 6.7,
+  "end": 6.98
+ },
+ {
+  "word": "Todos",
+  "start": 7.3,
+  "end": 7.42
+ },
+ {
+  "word": "los",
+  "start": 7.42,
+  "end": 7.68
+ },
+ {
+  "word": "días",
+  "start": 7.68,
+  "end": 7.96
+ },
+ {
+  "word": "Y",
+  "start": 8.4,
+  "end": 8.5
+ },
+ {
+  "word": "parece",
+  "start": 8.5,
+  "end": 8.76
+ },
+ {
+  "word": "que",
+  "start": 8.76,
+  "end": 8.94
+ },
+ {
+  "word": "no",
+  "start": 8.94,
+  "end": 9.08
+ },
+ {
+  "word": "sirve",
+  "start": 9.08,
+  "end": 9.36
+ },
+ {
+  "word": "de",
+  "start": 9.36,
+  "end": 9.48
+ },
+ {
+  "word": "nada",
+  "start": 9.48,
+  "end": 9.66
+ },
+ {
+  "word": "Pero",
+  "start": 10.04,
+  "end": 10.26
+ },
+ {
+  "word": "sí",
+  "start": 10.26,
+  "end": 10.38
+ },
+ {
+  "word": "sirve",
+  "start": 10.38,
+  "end": 10.78
+ },
+ {
+  "word": "Y",
+  "start": 11.04,
+  "end": 11.16
+ },
+ {
+  "word": "eso",
+  "start": 11.16,
+  "end": 11.32
+ },
+ {
+  "word": "tiene",
+  "start": 11.32,
+  "end": 11.54
+ },
+ {
+  "word": "ciencia",
+  "start": 11.54,
+  "end": 12.0
+ },
+ {
+  "word": "En",
+  "start": 12.42,
+  "end": 12.52
+ },
+ {
+  "word": "1992",
+  "start": 13.207,
+  "end": 13.457
+ },
+ {
+  "word": "cuatro",
+  "start": 13.893,
+  "end": 14.143
+ },
+ {
+  "word": "chicas",
+  "start": 14.58,
+  "end": 14.9
+ },
+ {
+  "word": "fueron",
+  "start": 14.9,
+  "end": 15.16
+ },
+ {
+  "word": "a",
+  "start": 15.16,
+  "end": 15.32
+ },
+ {
+  "word": "una",
+  "start": 15.32,
+  "end": 15.42
+ },
+ {
+  "word": "clase",
+  "start": 15.42,
+  "end": 15.72
+ },
+ {
+  "word": "de",
+  "start": 15.72,
+  "end": 15.86
+ },
+ {
+  "word": "la",
+  "start": 15.86,
+  "end": 15.94
+ },
+ {
+  "word": "universidad",
+  "start": 15.94,
+  "end": 16.58
+ },
+ {
+  "word": "Una",
+  "start": 16.9,
+  "end": 17.08
+ },
+ {
+  "word": "no",
+  "start": 17.08,
+  "end": 17.22
+ },
+ {
+  "word": "fue",
+  "start": 17.22,
+  "end": 17.36
+ },
+ {
+  "word": "nunca",
+  "start": 17.36,
+  "end": 17.62
+ },
+ {
+  "word": "Otra",
+  "start": 17.88,
+  "end": 18.13
+ },
+ {
+  "word": "fue",
+  "start": 18.14,
+  "end": 18.38
+ },
+ {
+  "word": "quince",
+  "start": 18.49,
+  "end": 18.74
+ },
+ {
+  "word": "veces",
+  "start": 18.6,
+  "end": 18.96
+ },
+ {
+  "word": "No",
+  "start": 19.4,
+  "end": 19.6
+ },
+ {
+  "word": "hablaron",
+  "start": 19.6,
+  "end": 19.98
+ },
+ {
+  "word": "con",
+  "start": 19.98,
+  "end": 20.14
+ },
+ {
+  "word": "nadie",
+  "start": 20.14,
+  "end": 20.44
+ },
+ {
+  "word": "Al",
+  "start": 20.86,
+  "end": 21.02
+ },
+ {
+  "word": "final",
+  "start": 21.02,
+  "end": 21.28
+ },
+ {
+  "word": "la",
+  "start": 21.28,
+  "end": 21.64
+ },
+ {
+  "word": "que",
+  "start": 21.64,
+  "end": 21.74
+ },
+ {
+  "word": "más",
+  "start": 21.74,
+  "end": 21.86
+ },
+ {
+  "word": "había",
+  "start": 21.86,
+  "end": 22.1
+ },
+ {
+  "word": "ido",
+  "start": 22.1,
+  "end": 22.36
+ },
+ {
+  "word": "les",
+  "start": 22.36,
+  "end": 22.52
+ },
+ {
+  "word": "caía",
+  "start": 22.52,
+  "end": 22.8
+ },
+ {
+  "word": "mejor",
+  "start": 22.8,
+  "end": 23.06
+ },
+ {
+  "word": "a",
+  "start": 23.06,
+  "end": 23.18
+ },
+ {
+  "word": "todos",
+  "start": 23.18,
+  "end": 23.48
+ },
+ {
+  "word": "Solo",
+  "start": 23.9,
+  "end": 24.16
+ },
+ {
+  "word": "por",
+  "start": 24.16,
+  "end": 24.36
+ },
+ {
+  "word": "estar",
+  "start": 24.36,
+  "end": 24.56
+ },
+ {
+  "word": "Así",
+  "start": 24.92,
+  "end": 25.08
+ },
+ {
+  "word": "que",
+  "start": 25.08,
+  "end": 25.24
+ },
+ {
+  "word": "tú",
+  "start": 25.24,
+  "end": 25.36
+ },
+ {
+  "word": "sigue",
+  "start": 25.36,
+  "end": 25.66
+ },
+ {
+  "word": "en",
+  "start": 25.66,
+  "end": 25.98
+ },
+ {
+  "word": "tu",
+  "start": 25.98,
+  "end": 26.1
+ },
+ {
+  "word": "fila",
+  "start": 26.1,
+  "end": 26.42
+ },
+ {
+  "word": "Si",
+  "start": 26.7,
+  "end": 26.88
+ },
+ {
+  "word": "te",
+  "start": 26.88,
+  "end": 27.0
+ },
+ {
+  "word": "ha",
+  "start": 27.0,
+  "end": 27.04
+ },
+ {
+  "word": "gustado",
+  "start": 27.04,
+  "end": 27.34
+ },
+ {
+  "word": "suscríbete",
+  "start": 27.34,
+  "end": 28.14
+ }
+]

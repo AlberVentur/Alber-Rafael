@@ -1,0 +1,442 @@
+[
+ {
+  "word": "Y",
+  "start": 0.0,
+  "end": 0.26
+ },
+ {
+  "word": "si",
+  "start": 0.26,
+  "end": 0.36
+ },
+ {
+  "word": "tu",
+  "start": 0.36,
+  "end": 0.5
+ },
+ {
+  "word": "crush",
+  "start": 0.61,
+  "end": 0.86
+ },
+ {
+  "word": "te",
+  "start": 0.72,
+  "end": 0.96
+ },
+ {
+  "word": "viera",
+  "start": 0.96,
+  "end": 1.1
+ },
+ {
+  "word": "con",
+  "start": 1.1,
+  "end": 1.34
+ },
+ {
+  "word": "una",
+  "start": 1.34,
+  "end": 1.5
+ },
+ {
+  "word": "camiseta",
+  "start": 1.5,
+  "end": 1.94
+ },
+ {
+  "word": "ridícula",
+  "start": 1.94,
+  "end": 2.58
+ },
+ {
+  "word": "Tu",
+  "start": 2.98,
+  "end": 3.12
+ },
+ {
+  "word": "madre",
+  "start": 3.12,
+  "end": 3.34
+ },
+ {
+  "word": "la",
+  "start": 3.34,
+  "end": 3.58
+ },
+ {
+  "word": "lavó",
+  "start": 3.58,
+  "end": 3.78
+ },
+ {
+  "word": "todas",
+  "start": 3.78,
+  "end": 4.06
+ },
+ {
+  "word": "Solo",
+  "start": 4.46,
+  "end": 4.88
+ },
+ {
+  "word": "queda",
+  "start": 4.88,
+  "end": 5.2
+ },
+ {
+  "word": "una",
+  "start": 5.2,
+  "end": 5.44
+ },
+ {
+  "word": "Con",
+  "start": 5.72,
+  "end": 5.88
+ },
+ {
+  "word": "un",
+  "start": 5.88,
+  "end": 6.0
+ },
+ {
+  "word": "unicornio",
+  "start": 6.0,
+  "end": 6.52
+ },
+ {
+  "word": "Que",
+  "start": 6.84,
+  "end": 6.98
+ },
+ {
+  "word": "brilla",
+  "start": 6.98,
+  "end": 7.28
+ },
+ {
+  "word": "Entras",
+  "start": 7.78,
+  "end": 7.96
+ },
+ {
+  "word": "en",
+  "start": 7.96,
+  "end": 8.16
+ },
+ {
+  "word": "clase",
+  "start": 8.16,
+  "end": 8.38
+ },
+ {
+  "word": "Estás",
+  "start": 8.78,
+  "end": 9.0
+ },
+ {
+  "word": "seguro",
+  "start": 9.0,
+  "end": 9.36
+ },
+ {
+  "word": "de",
+  "start": 9.36,
+  "end": 9.54
+ },
+ {
+  "word": "que",
+  "start": 9.54,
+  "end": 9.62
+ },
+ {
+  "word": "todos",
+  "start": 9.62,
+  "end": 9.88
+ },
+ {
+  "word": "te",
+  "start": 9.88,
+  "end": 10.06
+ },
+ {
+  "word": "miran",
+  "start": 10.06,
+  "end": 10.36
+ },
+ {
+  "word": "Y",
+  "start": 10.68,
+  "end": 10.78
+ },
+ {
+  "word": "tu",
+  "start": 10.78,
+  "end": 10.88
+ },
+ {
+  "word": "crush",
+  "start": 11.21,
+  "end": 11.46
+ },
+ {
+  "word": "el",
+  "start": 11.54,
+  "end": 11.68
+ },
+ {
+  "word": "primero",
+  "start": 11.68,
+  "end": 12.0
+ },
+ {
+  "word": "Pero",
+  "start": 12.44,
+  "end": 12.62
+ },
+ {
+  "word": "tranquilo",
+  "start": 12.62,
+  "end": 13.16
+ },
+ {
+  "word": "Eso",
+  "start": 13.5,
+  "end": 13.64
+ },
+ {
+  "word": "tiene",
+  "start": 13.64,
+  "end": 13.88
+ },
+ {
+  "word": "ciencia",
+  "start": 13.88,
+  "end": 14.32
+ },
+ {
+  "word": "En",
+  "start": 14.66,
+  "end": 14.8
+ },
+ {
+  "word": "el",
+  "start": 14.8,
+  "end": 14.9
+ },
+ {
+  "word": "año",
+  "start": 14.9,
+  "end": 15.06
+ },
+ {
+  "word": "2000",
+  "start": 15.06,
+  "end": 15.42
+ },
+ {
+  "word": "unos",
+  "start": 15.84,
+  "end": 16.02
+ },
+ {
+  "word": "estudiantes",
+  "start": 16.02,
+  "end": 16.6
+ },
+ {
+  "word": "tuvieron",
+  "start": 16.81,
+  "end": 17.06
+ },
+ {
+  "word": "que",
+  "start": 17.02,
+  "end": 17.24
+ },
+ {
+  "word": "entrar",
+  "start": 17.24,
+  "end": 17.44
+ },
+ {
+  "word": "en",
+  "start": 17.44,
+  "end": 17.62
+ },
+ {
+  "word": "una",
+  "start": 17.62,
+  "end": 17.76
+ },
+ {
+  "word": "clase",
+  "start": 17.76,
+  "end": 18.04
+ },
+ {
+  "word": "con",
+  "start": 18.04,
+  "end": 18.24
+ },
+ {
+  "word": "una",
+  "start": 18.24,
+  "end": 18.36
+ },
+ {
+  "word": "camiseta",
+  "start": 18.36,
+  "end": 18.8
+ },
+ {
+  "word": "vergonzosa",
+  "start": 18.8,
+  "end": 19.48
+ },
+ {
+  "word": "Creían",
+  "start": 19.8,
+  "end": 20.16
+ },
+ {
+  "word": "que",
+  "start": 20.16,
+  "end": 20.32
+ },
+ {
+  "word": "la",
+  "start": 20.32,
+  "end": 20.44
+ },
+ {
+  "word": "mitad",
+  "start": 20.44,
+  "end": 20.66
+ },
+ {
+  "word": "se",
+  "start": 20.66,
+  "end": 21.08
+ },
+ {
+  "word": "había",
+  "start": 21.08,
+  "end": 21.26
+ },
+ {
+  "word": "fijado",
+  "start": 21.26,
+  "end": 21.74
+ },
+ {
+  "word": "En",
+  "start": 22.1,
+  "end": 22.26
+ },
+ {
+  "word": "realidad",
+  "start": 22.26,
+  "end": 22.6
+ },
+ {
+  "word": "solo",
+  "start": 22.6,
+  "end": 23.02
+ },
+ {
+  "word": "uno",
+  "start": 23.02,
+  "end": 23.26
+ },
+ {
+  "word": "de",
+  "start": 23.26,
+  "end": 23.38
+ },
+ {
+  "word": "cada",
+  "start": 23.38,
+  "end": 23.54
+ },
+ {
+  "word": "cuatro",
+  "start": 23.54,
+  "end": 23.88
+ },
+ {
+  "word": "Nadie",
+  "start": 24.26,
+  "end": 24.52
+ },
+ {
+  "word": "te",
+  "start": 24.52,
+  "end": 24.74
+ },
+ {
+  "word": "mira",
+  "start": 24.74,
+  "end": 24.88
+ },
+ {
+  "word": "tanto",
+  "start": 24.88,
+  "end": 25.24
+ },
+ {
+  "word": "como",
+  "start": 25.24,
+  "end": 25.56
+ },
+ {
+  "word": "crees",
+  "start": 25.56,
+  "end": 26.0
+ },
+ {
+  "word": "Bueno",
+  "start": 26.36,
+  "end": 26.62
+ },
+ {
+  "word": "menos",
+  "start": 26.62,
+  "end": 27.02
+ },
+ {
+  "word": "el",
+  "start": 27.02,
+  "end": 27.22
+ },
+ {
+  "word": "unicornio",
+  "start": 27.22,
+  "end": 27.8
+ },
+ {
+  "word": "Si",
+  "start": 28.08,
+  "end": 28.28
+ },
+ {
+  "word": "te",
+  "start": 28.28,
+  "end": 28.4
+ },
+ {
+  "word": "ha",
+  "start": 28.4,
+  "end": 28.46
+ },
+ {
+  "word": "gustado",
+  "start": 28.46,
+  "end": 28.68
+ },
+ {
+  "word": "suscríbete",
+  "start": 28.68,
+  "end": 29.38
+ }
+]
