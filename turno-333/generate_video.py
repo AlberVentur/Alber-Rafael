@@ -34,12 +34,13 @@ def fotograma(escs, fichas, t):
     esc = escena_en(escs, t)
     lienzo, (z, cx, cy) = E.dibujar(esc, t)
     img = E.viñeta(E.camara(lienzo, z, cx, cy))
+    img = img.point(lambda v: min(255, int(v * 1.08 + 12)))  # levanta un poco las sombras
     lt = t - esc["inicio"]
     if esc.get("tinte"):  # p. ej. rojo en los momentos de tensión
         capa = Image.new("RGB", img.size, tuple(esc["tinte"]))
-        img = Image.blend(img, ImageChops.multiply(img, capa), .8)
+        img = Image.blend(img, ImageChops.multiply(img, capa), .5)
     if esc.get("parpadeo") and (int(t * 13) % 7 in (0, 3)):  # luz fluorescente que falla
-        img = img.point(lambda v: int(v * .35))
+        img = img.point(lambda v: int(v * .6))
     if lt < .12 and esc is not escs[0]:  # corte suave entre escenas
         img = img.point(lambda v: int(v * lt / .12))
     subtitulos.dibujar(img, fichas, t)

@@ -118,9 +118,9 @@
       "escena": "cliente",
       "cerca": true,
       "tinte": [
-        200,
-        70,
-        65
+        235,
+        140,
+        130
       ],
       "personaje": "senor",
       "texto": "Me estás mirando a los ojos, muchacho.",
@@ -130,9 +130,9 @@
       "escena": "cliente",
       "cerca": true,
       "tinte": [
-        200,
-        70,
-        65
+        235,
+        140,
+        130
       ],
       "personaje": "cajero",
       "texto": "Perdón, yo no...",
@@ -142,9 +142,9 @@
       "escena": "cliente",
       "cerca": true,
       "tinte": [
-        180,
-        55,
-        50
+        225,
+        120,
+        110
       ],
       "parpadeo": true,
       "personaje": "senor",
@@ -155,9 +155,9 @@
       "escena": "cliente",
       "cerca": true,
       "tinte": [
-        180,
-        55,
-        50
+        225,
+        120,
+        110
       ],
       "parpadeo": true,
       "personaje": "senor",
@@ -205,9 +205,9 @@
       "fantasma": true,
       "cerca": true,
       "tinte": [
-        200,
-        70,
-        65
+        235,
+        140,
+        130
       ],
       "personaje": "jefa",
       "texto": "No lo mires a los ojos.",

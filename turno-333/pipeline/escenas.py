@@ -160,7 +160,7 @@ def _farola(img, d, x, y_top, y_suelo, encendida=True):
 
 
 def fachada(apagon=False):
-    img = gradiente((4, 5, 12), (14, 14, 22))
+    img = gradiente((16, 20, 36), (30, 32, 44))
     d = ImageDraw.Draw(img)
     for k, (x, w, h) in enumerate([(0, 300, 420), (280, 260, 360), (720, 360, 460)]):  # edificios lejanos
         d.rectangle(P(x, 600 - h + 200, x + w, 720), fill=(10, 10, 16))
@@ -212,22 +212,22 @@ def interior_reloj():
 
 
 def puerta_noche():
-    img = gradiente((6, 6, 12), (18, 18, 26))
+    img = gradiente((26, 28, 40), (40, 42, 52))
     d = ImageDraw.Draw(img)
-    _suelo(d, 1250, rayas=True)
+    _suelo(d, 1250, col=(46, 46, 54), rayas=True)
     d.rounded_rectangle(P(-60, 980, 330, 1260), radius=60 * S, fill=(40, 62, 110))  # coche
     d.rectangle(P(-40, 1010, 300, 1110), fill=(20, 28, 48))
     img = luz(img, ("elipse", 300, 1180, 60, 30), (200, 220, 255), .8, blur=14)
     d = ImageDraw.Draw(img)
     for x in (60, 1020):
-        d.rectangle(P(x - 26, 0, x + 26, H), fill=(14, 14, 18))
-    d.rectangle(P(0, 0, W, 120), fill=(14, 14, 18))
-    img = luz(img, ("elipse", 540, 40, 380, 90), (255, 245, 230), .18, blur=50)
+        d.rectangle(P(x - 26, 0, x + 26, H), fill=(70, 70, 78))
+    d.rectangle(P(0, 0, W, 120), fill=(80, 80, 88))
+    img = luz(img, ("elipse", 540, 40, 460, 140), (255, 245, 230), .35, blur=50)
     return img
 
 
 def calle():
-    img = gradiente((3, 4, 10), (12, 12, 20))
+    img = gradiente((16, 20, 36), (30, 32, 44))
     d = ImageDraw.Draw(img)
     for x, w, h in [(-40, 380, 520), (330, 300, 380), (640, 480, 600)]:
         d.rectangle(P(x, 1100 - h, x + w, 1100), fill=(12, 12, 18))
@@ -240,11 +240,14 @@ def calle():
 
 
 def mostrador():
-    img = gradiente((8, 8, 12), (22, 22, 28))
+    img = gradiente((78, 80, 88), (52, 54, 62))
     d = ImageDraw.Draw(img)
+    d.rectangle(P(0, 380, W, 1180), fill=(26, 28, 38))  # cristal con la noche detrás
+    for x in (0, 360, 720, 1080):
+        d.rectangle(P(x - 14, 380, x + 14, 1180), fill=(95, 95, 102))
     d.rounded_rectangle(P(-60, 860, 300, 1130), radius=50 * S, fill=(36, 56, 100))
     img = luz(img, ("elipse", 260, 1080, 70, 30), (200, 220, 255), .7, blur=14)
-    img = luz(img, ("elipse", 540, 120, 480, 140), (255, 245, 230), .16, blur=60)
+    img = luz(img, ("elipse", 540, 120, 520, 160), (255, 245, 230), .35, blur=60)
     return img
 
 
@@ -343,7 +346,7 @@ def dibujar(esc, t):
         else:
             senor(d, 600 + sway, 820, 1.25, parpadeo=parp and not cerca, mirada=0 if cerca else math.sin(lt * .7) * .8,
                   piernas=True, pupila=5 if cerca else 11)
-        img = luz(img, ("elipse", 600, 700, 420, 300), (255, 240, 220), .10, blur=80)
+        img = luz(img, ("elipse", 600, 700, 460, 340), (255, 240, 220), .22, blur=80)
         if cerca:
             return img, (2.3 + .35 * k, 600, 830)
         return img, (1.0 + .22 * k, 600, 1000)
@@ -389,12 +392,12 @@ def dibujar(esc, t):
         return img, (1.05 + .12 * k, 540, 1200)
 
     if tipo == "llama":
-        img = _fijo(("oscuro",), lambda: gradiente((2, 2, 5), (6, 6, 10)))
+        img = _fijo(("oscuro",), lambda: gradiente((14, 14, 22), (22, 22, 30)))
         d = ImageDraw.Draw(img)
         d.rectangle(P(300, 500, 780, 1600), outline=(18, 18, 24), width=10 * S)  # marco de la puerta
         cerca = esc.get("cerca", False)
         senor(d, 540, 900, 1.2, parpadeo=parp and cerca, mirada=0, paraguas=True,
-              color_abrigo=(22, 20, 22), sombra=(14, 12, 14), piel=(40, 30, 26), pelo=(46, 44, 44))
+              color_abrigo=(60, 58, 62), sombra=(44, 42, 46), piel=(110, 88, 72), pelo=(120, 118, 118))
         aparece = ease((t - _tiempo_palabra(esc, "llama", esc["inicio"])) / .3) if not cerca else 1.0
         if aparece > 0:
             img = llama(img, 690, 1285, t, aparece)
@@ -411,7 +414,7 @@ def viñeta(img):
         m = Image.new("L", (W // 8, H // 8), 0)
         ImageDraw.Draw(m).ellipse([-W * .02, -H * .01, W * .145, H * .135], fill=255)
         _vig["m"] = m.filter(ImageFilter.GaussianBlur(14)).resize((W, H), Image.BILINEAR)
-    return Image.composite(img, Image.new("RGB", (W, H)), _vig["m"])
+    return Image.blend(img, Image.composite(img, Image.new("RGB", (W, H)), _vig["m"]), .45)
 
 
 def camara(lienzo, z, cx, cy):
