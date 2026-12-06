@@ -1508,7 +1508,7 @@ E(63, (d, a) => { const tp = R0(a, 'puente'); return { ...PNT, A: [], cam: [[-3.
 // 64. Capítulo cuatro. El puente.
 CAP(64, 4, 'EL PUENTE', 'puente', {}, [[-1.4, 2.4, 9.0], [0, 1.4, 3.2], [1.4, 2.3, 8.2], [0, 1.4, 3.2]]);
 // 65. Lo último de la ruta es un puente colgante. De cuerdas y tablas. Encima de un río.
-E(65, (d, a) => { const tc = R0(a, 'colgante'), tt = R0(a, 'cuerdas'), tr = R0(a, 'rio'); return { ...PNT, A: PAR(0, 2.4, { eyes: [[0, 'look']] }, { eyes: [[0, 'wide']] }), cam: [[1.4, 2.0, 7.2], [0, 1.0, .6], [.7, 1.9, 6.6], [0, 1.0, .6]],
+E(65, (d, a) => { const tc = R0(a, 'colgante'), tt = R0(a, 'cuerdas'), tr = R0(a, 'rio'); return { ...PNT, A: PAR(0, 2.4, { eyes: [[0, 'look']] }, { eyes: [[0, 'wide']] }), cam: [[1.2, 1.9, 6.6], [0, 1.1, 2.4], [.6, 1.8, 6.1], [0, 1.1, 2.4]],
   L: [[['UN PUENTE COLGANTE'], tc - .2, 'y', [0, 2.3, 2.5], 1.6], [['CUERDAS Y TABLAS'], tt - .1, 'w', [0, 2.3, 2.5], 1.4], [['ENCIMA DE UN RÍO'], tr - .3, 'b', [0, 2.3, 2.5], 1.4, 1]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
 // 66. Y se mueve. Mucho.
 E(66, (d, a) => { const tm = R0(a, 'mucho'); return { ...PNT, A: PARP(-1.2, { eyes: [[0, 'wide']], pose: (k, u) => { tiembla(k, u, .6); k.arms.R.u.rotation.z = ATD[0] * D2R; } }, { eyes: [[0, 'wide']], pose: (k, u) => { tiembla(k, u, .6); k.arms.L.u.rotation.z = -ATD[0] * D2R; } }), cam: CPN(-1.2, 3.6), shake: (u) => (u > tm - .1 ? .02 : .008),
@@ -1518,7 +1518,7 @@ E(67, (d, a) => { const ty = R0(a, 'yo'); return { ...PNT, A: PAR(0, 1.6, { eyes
   L: [[['PARA EN SECO'], .05, 'r', [0, 2.1, 1.7], 1.2, ty - .1]], H: [[['YO NO PASO'], ty, [.8, 1.9, 1.7], .9, 1e9, 64]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
 // 68. "Tenemos que pasar", le dices. "Todos los demás ya están al otro lado."
 E(68, (d, a) => { const tt = R0(a, 'todos'); return { ...PNT, A: [...PAR(0, 1.6, { eyes: [[0, 'look']], pose: (k, u) => k.pose({ armL: [50 + Math.sin(u * 8) * 15, 30], armR: ATD }) }, { eyes: [[0, 'flat']], pose: (k) => k.pose({ armL: ATD, armR: [70, 120] }) })], cam: [[0, 1.65, 4.8], [0, 1.25, 1.6], [0, 1.62, 4.4], [0, 1.25, 1.6]],
-  H: [[['TENEMOS QUE PASAR'], .05, [-.8, 1.9, 1.7], 1.1, tt - .1, 56], [['TODOS LOS DEMÁS YA', 'ESTÁN AL OTRO LADO'], tt, [-.8, 1.85, 1.7], 1.35, 1e9, 52]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
+  H: [[['TENEMOS QUE PASAR'], .05, [-.8, 1.9, 1.7], 1.1, tt - .1, 56], [['TODOS LOS DEMÁS YA', 'ESTÁN AL OTRO LADO'], tt, [-.5, 1.85, 1.7], 1.35, 1e9, 52]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
 // 69. "Pues que vuelvan."
 E(69, (d, a) => ({ ...PNT, A: PAR(0, 1.6, { eyes: [[0, 'wide']] }, { eyes: [[0, 'smug']], pose: (k) => k.pose({ armL: ATD, armR: [70, 120], head: -10 }) }), cam: [[.3, 1.6, 5.4], [.3, 1.25, 1.6], [.3, 1.58, 5.0], [.3, 1.25, 1.6]],
   H: [[['PUES QUE VUELVAN'], .02, [.85, 1.9, 1.7], 1.05, 1e9, 60]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }));
@@ -1532,7 +1532,7 @@ E(71, (d, a) => ({ ...PNT, A: [YC2({ x: -.1, z: -1.6, y: YP(-1.6), eyes: [[0, 'h
 E(72, (d, a) => { const te = R0(a, 'ella'); return { ...PNT, A: PARP(-1.6, { eyes: [[0, 'look'], [te, 'heart']], pose: pAt(1, { head: 10 }) }, { eyes: [[0, 'shut']] }), cam: CPN(-1.6, 4.0, 1.3),
   P: [[['¿ES EL PUENTE…'], .1, [-.75, YP(-1.6) + 1.95, -1.5], 1.1], [['…O ES ELLA?'], te - .3, [.75, YP(-1.6) + 1.95, -1.5], 1.0]], x: (c, A) => { const at = ATA(c, A); const r = rubor(A[0]); return (u) => { at(u); r(smooth(te, te + .4, u) * .8); }; } }; });
 // 73. Y eso, justamente, es lo que estudiaron en un puente de verdad.
-E(73, (d, a) => { const tv = R0(a, 'verdad'); return { ...PNT, A: [], cam: [[2.4, 1.4, 4.2], [0, -.6, -8], [1.4, 1.8, 3.2], [0, -.8, -10]], L: [[['UN PUENTE DE VERDAD'], tv - .3, 'y', [.9, 1.65, 1.2], 1.6, 1]] }; });
+E(73, (d, a) => { const tv = R0(a, 'verdad'); return { ...PNT, A: [], cam: [[2.4, 1.6, 4.6], [0, .4, -3], [1.4, 1.8, 3.6], [0, .4, -3]], L: [[['UN PUENTE DE VERDAD'], tv - .3, 'y', [0, 1.5, -2.2], 2.4, 1]] }; });
 // 74. En mil novecientos setenta y cuatro, en Canadá, dos psicólogos, Donald Dutton y Arthur Aron, el mismo de antes, hicieron un experimento en un puente colgante altísimo.
 E(74, (d, a) => { const tc = R0(a, 'canada'), tm = R0(a, 'mismo'), ta = R0(a, 'altisimo'); return { ...PNT, A: [H({ outfit: 'jaleco', glow: 0, glasses: true, x: -.5, z: 2.6, eyes: [[0, 'look']], pose: talkP }), H({ outfit: 'jaleco', glow: 0, glasses: true, hair: 'afro', hairc: '#3A2A1A', x: .5, z: 2.6, eyes: [[0, 'happy'], [tm, 'smug']] })], cam: [[0, 1.6, 7.2], [0, 1.3, 2.6], [0, 1.55, 6.8], [0, 1.3, 2.6]],
   L: [[['CANADÁ · 1974 🇨🇦'], tc - .1, 'r', [0, 2.2, 2.7], 1.5], [['DUTTON Y ARON'], 'dutton', 'w', [0, 2.2, 2.7], 1.5], [['¡EL MISMO DE ANTES!'], tm - .3, 'y', [0, 2.2, 2.7], 1.7], [['UN PUENTE ALTÍSIMO'], ta - .3, 'r', [0, 2.2, 2.7], 1.7, 1]] }; });
@@ -1541,7 +1541,7 @@ E(75, (d, a) => { const te = R0(a, 'encuesta'), tn = R0(a, 'numero'), tp = R0(a,
   L: [[['UNA CHICA'], .1, 'p', [0, 2.25, 1.6], 1.0], [['UNA ENCUESTA'], te - .2, 'w', [0, 2.25, 1.6], 1.2], [['SU TELÉFONO 📞'], tn - .1, 'y', [0, 2.25, 1.6], 1.4, tp - .2]], H: [[['POR SI QUIERES', 'SABER MÁS'], tp, [.9, 2.0, 1.7], 1.0, 1e9, 56]], x: (c, A) => { const h = hojaE(c); const t = tarjeta(c, '📞 ··· ··· ···', .5, [0, 0, 0]); const r = rubor(A[1]); return (u, cam) => { enMano(h, A[0], -.05, .1, .1); pointer(h, cam); h.visible = u < tn; enMano(t, A[0], -.2, .05, .12); pointer(t, cam); t.visible = u > tn; r(smooth(tn, tn + .5, u) * .5); }; } }; });
 // 76. Y luego hacía lo mismo en un puente normal. Bajito. Que no se movía nada.
 E(76, (d, a) => { const tn = R0(a, 'normal'), tb = R0(a, 'bajito'), tm = R0(a, 'movia'); return { amb: 'puente', ambo: { tipo: 'bajo' }, fov: 34, A: [ENCU({ x: .9, z: -.4, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [60, 70], armR: [12, 8] }) }), CHICO(1, { x: -.4, s: 1, eyes: [[0, 'flat']], move: (u) => [-.4, u < 2.5 ? .5 : 0, lerp(-4.5, -.5, smooth(0, d * .8, u))], pose: (k, u) => (u < d * .8 ? k.walk(u) : k.pose()) })], cam: [[1.2, 1.8, 4.2], [0, .9, -2.0], [.9, 1.7, 3.6], [0, .9, -1.4]],
-  L: [[['UN PUENTE NORMAL'], tn - .2, 'b', [0, 2.2, -1.2], 1.6], [['BAJITO'], tb - .1, 'w', [0, 2.2, -1.2], .9], [['NO SE MUEVE NADA 😐'], tm - .2, 'y', [0, 2.2, -1.2], 1.7, 1]], x: (c) => { const h = hojaE(c); h.position.set(.75, 1.05, -.25); return (u, cam) => pointer(h, cam); } }; });
+  L: [[['UN PUENTE NORMAL'], tn - .2, 'b', [.2, 1.85, .6], 1.5], [['BAJITO'], tb - .1, 'w', [.2, 1.85, .6], .9], [['NO SE MUEVE NADA 😐'], tm - .2, 'y', [.2, 1.85, .6], 1.6, 1]], x: (c) => { const h = hojaE(c); h.position.set(.75, 1.05, -.25); return (u, cam) => pointer(h, cam); } }; });
 // 77. ¿Quién llamó más? Los del puente que daba miedo. Muchos más.
 E(77, (d, a) => { const tl = R0(a, 'los'), tm = R0(a, 'muchos'); return { ...PNT, A: [], look: { bloom: .12, exposure: .95 }, cam: [[0, 1.4, 4.4], [0, 1.4, 0], [0, 1.4, 4.0], [0, 1.4, 0]],
   L: [[['¿QUIÉN LLAMÓ MÁS? 📞'], .05, 'y', [0, 2.15, .1], 1.7, tl - .1], [['¡MUCHOS MÁS!'], tm - .1, 'r', [0, 2.15, .1], 1.3, 1]], x: (c) => { const b = barrasP(c, [0, 1.35, 0], 2.4, [['PUENTE QUE DA MIEDO', .5, '#E8447A', tl], ['PUENTE BAJITO', .12, '#4A86C7', tl + .4]], { title: 'LLAMARON A LA CHICA', fmt: (v) => (v > .3 ? 'LA MITAD' : 'MUY POCOS') }); return (u, cam) => { b.userData.upd(u); pop(b, u, tl - .2, 1e9, cam); }; } }; });
@@ -1567,8 +1567,8 @@ const GUS = (c, x = 1.25, z = -.3) => { const g = CONEJO(c, .8); g.position.set(
 // sentados hablando: who = 'y' o 'e'
 const habla = (k, u, side) => ({ [side > 0 ? 'armL' : 'armR']: [50 + Math.sin(u * 8) * 15, 30] });
 const PB = (ey = 'look', ee = 'look', hy = false, he = false) => PARB({ eyes: Array.isArray(ey) ? ey : [[0, ey]], ex: hy ? (k, u) => habla(k, u, 1) : undefined }, { eyes: Array.isArray(ee) ? ee : [[0, ee]], ex: he ? (k, u) => habla(k, u, -1) : undefined });
-const HY = [-.9, 1.55, -.25];
-const HE = [.9, 1.55, -.25];
+const HY = [-.8, 1.45, -.25];
+const HE = [.8, 1.45, -.25];
 // 83. Capítulo cinco. Las preguntas.
 CAP(83, 5, 'LAS PREGUNTAS', 'parque', { dusk: true }, [[-1.4, 2.0, 8.5], [0, 1.3, 2.8], [1.4, 1.9, 7.8], [0, 1.3, 2.8]], (c) => { BANCOE(c); BUSE(c); return () => {}; });
 // 84. Cinco de la tarde. Todos están en el autobús. Vosotros no podéis subir, porque estáis esperando la llave.
@@ -1608,7 +1608,7 @@ E(96, (d, a) => { const tt = R0(a, 'treinta'), tp = R0(a, 'primeras'), tc = R0(a
   x: (c) => { const K = [['¿Con quién te gustaría cenar?', 1, [-.85, 1.2, -.3], tc - .3], ['¿Qué es lo que más te gusta de tu vida?', 18, [0, 1.15, -.25], tu - .1], ['¿Qué es lo que más te da miedo contar?', 36, [.85, 1.2, -.3], tu + .5]].map(([t, n, p, t0]) => [carta(c, t, n, 1.0, p), t0]); return (u, cam) => K.forEach(([m, t0], i) => { pop(m, u, t0, 1e9, cam); m.rotation.z = (i - 1) * .08; }); } }; });
 // 97. Otras parejas, en cambio, solo hablaban de cosas normales. El tiempo. Las clases.
 E(97, (d, a) => { const tt = R0(a, 'tiempo'), tc = R0(a, 'clases'); return { ...LAB2({ look: { exposure: .85, bloom: .15, vig: .6 } }), A: [EXTRA(2, { x: -.5, z: -.8, eyes: [[0, 'flat']], pose: talkP }), EXTRA(5, { x: .5, z: -.8, eyes: [[0, 'flat']] })], cam: CLAB(0, 3.4, 1.2),
-  L: [[['COSAS NORMALES'], .1, 'w', [0, 1.95, -.5], 1.3]], H: [[['¿HACE FRÍO, NO? ☁️'], tt - .2, [-.45, 1.8, -.6], 1.0, tc - .2, 50], [['¿Y LAS CLASES? 📚'], tc - .2, [.5, 1.8, -.6], 1.0, 1e9, 50]] }; });
+  L: [[['COSAS NORMALES'], .1, 'w', [0, 1.95, -.5], 1.3]], H: [[['¿HACE FRÍO, NO? ☁️'], tt - .2, [-.45, 1.62, -.6], 1.0, tc - .2, 50], [['¿Y LAS CLASES? 📚'], tc - .2, [.5, 1.62, -.6], 1.0, 1e9, 50]] }; });
 // 98. Después de cuarenta y cinco minutos, las parejas de las preguntas se sentían mucho más cercanas. Como si se conocieran desde hacía mucho más.
 E(98, (d, a) => { const tp = R0(a, 'parejas'), tc = R0(a, 'como'); return { ...LAB2(), A: [], cam: [[0, 1.4, 2.6], [0, 1.35, -.4], [0, 1.4, 2.35], [0, 1.35, -.4]],
   L: [[['COMO SI SE CONOCIERAN DE SIEMPRE'], tc - .1, 'p', [0, 1.98, -.3], 2.4, 1]], x: (c) => { const n = contador(c, [0, 1.95, -.3], 1.0, (u) => `⏱ ${Math.min(45, Math.round(u * 20))} MIN`, { w: 600, h: 200, size: 110, bg: '#10131F', fg: '#7FD0FF' }); const b = barrasP(c, [0, 1.2, -.4], 2.2, [['CON LAS 36 PREGUNTAS', .82, '#E8447A', tp + .3], ['HABLANDO DEL TIEMPO', .45, '#8A8AA0', tp + .7]], { title: '¿CUÁNTO OS SENTÍS CERCA?', fmt: (v) => (v > .7 ? 'MÁS' : 'MENOS') }); return (u, cam) => { n.userData.upd(u); pop(n, u, .05, tc - .2, cam); b.userData.upd(u); pop(b, u, tp - .1, 1e9, cam); }; } }; });
@@ -1619,15 +1619,15 @@ E(99, (d, a) => { const tp = R0(a, 'poco'), tt = R0(a, 'turnos'), tc = R0(a, 'tu
 E(100, (d, a) => { const tt = R0(a, 'te', 1.2); return { ...ATARD, A: PB([[0, 'look'], [tt + .6, 'wide']], 'look', false, true), cam: CBA(.2, 2.7), look: { bloom: .45 },
   L: [[['LA ÚLTIMA PREGUNTA'], .05, 'w', LBA(.2, 2.7), 1.5, tt - .1]], H: [[['¿TE ALEGRAS DE QUE', 'EL MAGO NOS ELIGIERA?'], tt, HE, 1.4, 1e9, 52]], x: (c, A) => { const b = BAN(c, A); const r = rubor(A[0]); return (u) => { b(u); r(smooth(tt + .5, tt + 1, u) * .6); }; } }; });
 // 101. Y justo cuando vas a contestar… Aparece un coche.
-E(101, (d, a) => { const tc = R0(a, 'coche'); return { ...ATARD, A: PB([[0, 'look'], [tc, 'wide']], [[0, 'look'], [tc, 'wide']], false, false), cam: [[-.6, 1.5, 3.6], [.8, 1.0, -1.0], [-.5, 1.48, 3.3], [.8, 1.0, -1.0]],
-  L: [[['JUSTO CUANDO VAS A CONTESTAR…'], .05, 'y', [.3, 1.6, -.9], 2.0, tc - .2], [['🚗 ¡UN COCHE!'], tc, 'r', [.3, 1.6, -.9], 1.2, 1]], x: (c, A) => { const b = BAN(c, A); const k = COCHE(c); return (u) => { b(u); k.position.set(lerp(8, 2.6, smooth(tc - .6, tc + 1.2, u)), 0, -1.8); }; } }; });
+E(101, (d, a) => { const tc = R0(a, 'coche'); return { ...ATARD, A: PB([[0, 'look'], [tc, 'wide']], [[0, 'look'], [tc, 'wide']], false, false), cam: [[-.5, 1.5, 3.8], [.5, 1.0, -.4], [-.4, 1.48, 3.5], [.5, 1.0, -.4]],
+  L: [[['JUSTO CUANDO VAS A CONTESTAR…'], .05, 'y', [.1, 1.8, -.3], 2.0, tc - .2], [['🚗 ¡UN COCHE!'], tc, 'r', [.1, 1.8, -.3], 1.2, 1]], x: (c, A) => { const b = BAN(c, A); const k = COCHE(c); return (u) => { b(u); k.position.set(lerp(8, 2.6, smooth(tc - .6, tc + 1.2, u)), 0, -1.8); }; } }; });
 // 102. Es el hermano del mago. Con la llave.
 E(102, (d, a) => { const tl = R0(a, 'llave'); return { ...ATARD, A: [HERMANO({ x: 1.6, z: -1.2, eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [12, 8], armR: u > tl - .3 ? [150, 20] : [40, 20] }) })], cam: [[1.4, 1.55, 2.0], [1.6, 1.35, -1.2], [1.4, 1.53, 1.75], [1.6, 1.35, -1.2]],
   L: [[['EL HERMANO DEL MAGO'], .05, 'w', [1.6, 1.98, -1.0], 1.6], [['¡CON LA LLAVE! 🔑'], tl - .2, 'y', [1.6, 1.98, -1.0], 1.4, 1]], x: (c, A) => { COCHE(c).position.set(2.6, 0, -2.4); const l = LLAVE(c, 1.4); const B = brillos(c, 8, '#FFE9A8'); return (u) => { const p = hand(A[0]); l.position.set(p.x + .05, p.y + .12, p.z + .1); l.rotation.z = 1.2; B(u, [p.x, p.y + .1, p.z, .2], smooth(tl - .3, tl, u)); }; } }; });
 // 103. Capítulo seis. Libres.
 CAP(103, 6, 'LIBRES', 'parque', { dusk: true }, [[-1.4, 2.0, 8.5], [0, 1.3, 2.8], [1.4, 1.9, 7.8], [0, 1.3, 2.8]], (c) => { BANCOE(c); BUSE(c); return () => {}; });
 // 104. El hermano del mago corre hacia vosotros. Mete la llave. Click.
-E(104, (d, a) => { const tm = R0(a, 'mete'), tc = R0(a, 'click'); return { ...ATARD, A: [...PAR(0, 0, { eyes: [[0, 'look']] }, { eyes: [[0, 'look']] }), HERMANO({ eyes: [[0, 'happy']], move: (u) => [lerp(2.6, .75, smooth(0, tm - .2, u)), 0, lerp(-1.6, .3, smooth(0, tm - .2, u))], pose: (k, u) => (u < tm - .2 ? corre(k, u) : k.pose({ armL: [12, 8], armR: [40, 30] })) })], cam: CGY(.3, 4.0, 1.25, 0),
+E(104, (d, a) => { const tm = R0(a, 'mete'), tc = R0(a, 'click'); return { ...ATARD, A: [...PAR(0, 0, { eyes: [[0, 'look']] }, { eyes: [[0, 'look']] }), HERMANO({ eyes: [[0, 'happy']], move: (u) => [lerp(2.6, 1.15, smooth(0, tm - .2, u)), 0, lerp(-1.6, .25, smooth(0, tm - .2, u))], pose: (k, u) => (u < tm - .2 ? corre(k, u) : k.pose({ armL: [12, 8], armR: [40, 30] })) })], cam: CGY(.3, 4.0, 1.25, 0),
   L: [[['¡CLICK!'], tc - .1, 'w', [0, 1.35, .3], .7, 1]], x: (c, A) => { BUSE(c); const at = ATA(c, A); const l = LLAVE(c, 1.0); return (u) => { at(u); const p = hand(A[2]); l.position.set(p.x, p.y, p.z + .1); }; } }; });
 // 105. Tu muñeca está libre. Click. La suya también.
 E(105, (d, a) => { const tc = R0(a, 'click'); return { ...ATARD, A: PAR(0, 0, { eyes: [[0, 'wide']], pose: (k, u) => k.pose({ armL: [12, 8], armR: u > .3 ? [60, 60] : ATD }) }, { eyes: [[0, 'look']], pose: (k, u) => k.pose({ armL: u > tc ? [60, 60] : ATD, armR: [12, 8] }) }), cam: [[0, 1.5, 3.4], [0, 1.25, 0], [0, 1.48, 3.1], [0, 1.25, 0]],
