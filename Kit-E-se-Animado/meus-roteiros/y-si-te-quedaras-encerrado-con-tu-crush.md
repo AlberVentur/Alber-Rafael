@@ -1,4 +1,4 @@
-# Guion: ¿Y si te quedaras encerrado con tu crush? 🔒💘 (YouTube, ~10 min, horizontal)
+# Guion: ¿Y si te quedaras encerrado en el colegio con tu crush? 🔒💘 (YouTube, ~10 min, horizontal)
 
 Ganchos: la puerta se cierra en los primeros segundos, la promesa de un giro final (alguien sabía cómo salir desde el principio), suscripción hacia el segundo 45, un cierre con gancho en cada capítulo y un final abierto que pide comentar.
 
