@@ -39,10 +39,10 @@ def fichas(escenas, reemplazos=()):
             n = len(frase.split())
             trozo = palabras[i:i + n]
             if len(trozo) == n and [_norm(p["texto"]) for p in trozo] == [_norm(w) for w in frase.split()]:
-                out.append([trozo[0]["inicio"], trozo[-1]["fin"], txt]); i += n; hecho = True; break
+                out.append([trozo[0]["inicio"], trozo[-1]["fin"], txt, trozo[0].get("color")]); i += n; hecho = True; break
         if not hecho:
             p = palabras[i]
-            out.append([p["inicio"], p["fin"], p["texto"].strip("«»\"“”")]); i += 1
+            out.append([p["inicio"], p["fin"], p["texto"].strip("«»\"“”¿?¡!"), p.get("color")]); i += 1
     for k in range(len(out) - 1):  # cada palabra se queda hasta que empieza la siguiente (máx. 0,6 s extra)
         out[k][1] = min(out[k + 1][0], out[k][1] + 0.6)
     if out:
@@ -52,7 +52,7 @@ def fichas(escenas, reemplazos=()):
 
 def dibujar(img, fichas_, t, y_rel=0.70, size=112):
     """Dibuja sobre img (PIL RGB) la palabra activa en el instante t."""
-    for ini, fin, txt in fichas_:
+    for ini, fin, txt, col in fichas_:
         if ini <= t < fin:
             k = min(1.0, (t - ini) / 0.12)
             escala = 0.8 + 0.25 * k - 0.05 * max(0.0, k - 0.8) / 0.2  # pequeño "pop"
@@ -60,6 +60,6 @@ def dibujar(img, fichas_, t, y_rel=0.70, size=112):
             d = ImageDraw.Draw(img)
             x, y = img.width / 2, img.height * y_rel
             d.text((x + 6, y + 8), txt, font=f, fill=(0, 0, 0), anchor="mm")  # sombra
-            d.text((x, y), txt, font=f, fill=(255, 255, 255), anchor="mm",
+            d.text((x, y), txt, font=f, fill=tuple(col or (255, 255, 255)), anchor="mm",
                    stroke_width=max(3, int(size * .07)), stroke_fill=(10, 10, 10))
             return

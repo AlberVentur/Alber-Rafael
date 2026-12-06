@@ -15,6 +15,8 @@ import os
 import subprocess
 import time
 
+from PIL import Image, ImageChops
+
 from pipeline import escenas as E
 from pipeline import subtitulos, voz
 
@@ -33,6 +35,11 @@ def fotograma(escs, fichas, t):
     lienzo, (z, cx, cy) = E.dibujar(esc, t)
     img = E.viñeta(E.camara(lienzo, z, cx, cy))
     lt = t - esc["inicio"]
+    if esc.get("tinte"):  # p. ej. rojo en los momentos de tensión
+        capa = Image.new("RGB", img.size, tuple(esc["tinte"]))
+        img = Image.blend(img, ImageChops.multiply(img, capa), .8)
+    if esc.get("parpadeo") and (int(t * 13) % 7 in (0, 3)):  # luz fluorescente que falla
+        img = img.point(lambda v: int(v * .35))
     if lt < .12 and esc is not escs[0]:  # corte suave entre escenas
         img = img.point(lambda v: int(v * lt / .12))
     subtitulos.dibujar(img, fichas, t)

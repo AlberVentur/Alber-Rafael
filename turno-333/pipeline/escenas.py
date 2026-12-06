@@ -72,7 +72,7 @@ def digito(d, x, y, h, ch, col, apagado):
 
 # ----------------------------------------------------------------- personajes
 def senor(d, x, yc, sc=1.0, frente=True, parpadeo=False, mirada=0.0, paraguas=True,
-          piernas=False, color_abrigo=COAT, sombra=COAT_D, piel=SKIN, pelo=HAIR):
+          piernas=False, color_abrigo=COAT, sombra=COAT_D, piel=SKIN, pelo=HAIR, bigote=True, pupila=11):
     """El señor del abrigo gris. (x, yc) = centro de la cabeza, en unidades finales."""
     r = 95 * sc
     top = yc + r * .75
@@ -120,10 +120,11 @@ def senor(d, x, yc, sc=1.0, frente=True, parpadeo=False, mirada=0.0, paraguas=Tr
             else:
                 d.ellipse(P(ex - 26 * sc, ey - 31 * sc, ex + 26 * sc, ey + 31 * sc), fill=(250, 250, 250), outline=(40, 40, 40), width=int(3 * sc * S))
                 px = ex + mirada * 9 * sc
-                d.ellipse(P(px - 11 * sc, ey - 11 * sc, px + 11 * sc, ey + 11 * sc), fill=(15, 15, 15))
+                d.ellipse(P(px - pupila * sc, ey - pupila * sc, px + pupila * sc, ey + pupila * sc), fill=(15, 15, 15))
             d.line(P(ex - 24 * sc, ey - 44 * sc, ex + 22 * sc, ey - 40 * sc - o * 4 * sc), fill=(150, 150, 150), width=int(7 * sc * S))
         d.ellipse(P(x - 13 * sc, yc + 18 * sc, x + 13 * sc, yc + 40 * sc), fill=SKIN_D)  # nariz
-        d.ellipse(P(x - 38 * sc, yc + 36 * sc, x + 38 * sc, yc + 58 * sc), fill=(205, 205, 205))  # bigote
+        if bigote:
+            d.ellipse(P(x - 38 * sc, yc + 36 * sc, x + 38 * sc, yc + 58 * sc), fill=(205, 205, 205))  # bigote
         d.line(P(x - 18 * sc, yc + 70 * sc, x + 18 * sc, yc + 70 * sc), fill=(90, 60, 50), width=int(4 * sc * S))
     else:  # de espaldas
         d.chord(P(x - r, yc - r * .7, x + r, yc + r), 10, 170, fill=pelo)
@@ -334,10 +335,36 @@ def dibujar(esc, t):
     if tipo == "cliente":
         img = _fijo(("puerta",), puerta_noche)
         d = ImageDraw.Draw(img)
-        sway = math.sin(lt * 1.3) * 10
-        senor(d, 600 + sway, 820, 1.25, parpadeo=parp, mirada=math.sin(lt * .7) * .8, piernas=True)
+        cerca, fantasma = esc.get("cerca", False), esc.get("fantasma", False)
+        sway = math.sin(lt * 1.3) * (3 if cerca else 10)
+        if fantasma:  # el cajero anterior, pálido, con su uniforme rojo
+            senor(d, 600, 820, 1.25, parpadeo=False, mirada=0, piernas=True, paraguas=False, bigote=False, pupila=4,
+                  color_abrigo=(150, 30, 34), sombra=(110, 20, 24), piel=(200, 208, 204), pelo=(28, 24, 22))
+        else:
+            senor(d, 600 + sway, 820, 1.25, parpadeo=parp and not cerca, mirada=0 if cerca else math.sin(lt * .7) * .8,
+                  piernas=True, pupila=5 if cerca else 11)
         img = luz(img, ("elipse", 600, 700, 420, 300), (255, 240, 220), .10, blur=80)
+        if cerca:
+            return img, (2.3 + .35 * k, 600, 830)
         return img, (1.0 + .22 * k, 600, 1000)
+
+    if tipo == "telefono":  # primera persona: el cajero con el móvil en la mano
+        img = _fijo(("most",), mostrador)
+        d = ImageDraw.Draw(img)
+        frente_mostrador(d)
+        mov = math.sin(lt * 1.7) * 8 + 230  # el móvil queda por debajo de los subtítulos
+        d.rounded_rectangle(P(690, 1250 + mov, 900, 1700 + mov), radius=28 * S, fill=(15, 15, 18))
+        pantalla = esc.get("pantalla", "JEFA")
+        brillo = 1.0 if esc.get("llamada", True) else .35
+        d.rounded_rectangle(P(705, 1275 + mov, 885, 1675 + mov), radius=20 * S, fill=tuple(int(c * brillo) for c in (40, 120, 70)))
+        d.text(P(795, 1380 + mov), pantalla, font=fuente(44 * S), fill=(255, 255, 255), anchor="mm")
+        d.text(P(795, 1440 + mov), f"00:{int(lt) + esc.get('seg', 0):02d}", font=fuente(30 * S), fill=(220, 240, 225), anchor="mm")
+        d.rounded_rectangle(P(640, 1450 + mov, 760, 2300), radius=50 * S, fill=(190, 28, 32))  # manga
+        d.ellipse(P(650, 1390 + mov, 760, 1560 + mov), fill=SKIN)  # mano
+        for k2 in range(3):
+            d.rounded_rectangle(P(860, 1400 + k2 * 60 + mov, 925, 1440 + k2 * 60 + mov), radius=18 * S, fill=SKIN)
+        img = luz(img, ("elipse", 795, 1475 + mov, 220, 260), (90, 220, 140), .18 * brillo, blur=60)
+        return img, (1.05 + .08 * k, 600, 1300)
 
     if tipo == "calle":
         img = _fijo(("calle",), calle)
@@ -351,7 +378,8 @@ def dibujar(esc, t):
     if tipo == "mostrador":
         img = _fijo(("most",), mostrador)
         d = ImageDraw.Draw(img)
-        senor(d, 520, 760, 1.15, parpadeo=parp, mirada=-.6)
+        if not esc.get("vacio"):
+            senor(d, 520, 760, 1.15, parpadeo=parp, mirada=-.6)
         frente_mostrador(d)
         ta = _tiempo_palabra(esc, "agua", esc["inicio"] + 1)
         te = _tiempo_palabra(esc, "encendedor", esc["inicio"] + 2)
