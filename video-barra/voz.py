@@ -9,6 +9,7 @@ Uso:
 Necesita ffmpeg instalado para unir las frases con pausas.
 """
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -49,11 +50,25 @@ def ffmpeg(*args: str) -> None:
 
 
 def main() -> None:
+    # python voz.py                      -> muestra de 10 s (out/voz_prueba.mp3, out/tiempos.json)
+    # python voz.py guion_largo.txt largo -> out/voz_largo.mp3 y out/tiempos_largo.json
+    global GUION
+    nombre = "prueba"
+    if len(sys.argv) > 2:
+        GUION = []
+        for linea in open(sys.argv[1], encoding="utf-8"):
+            if linea.strip():
+                texto, pausa = linea.rstrip("\n").split("|")
+                GUION.append((texto, float(pausa)))
+        nombre = sys.argv[2]
     os.makedirs(OUT, exist_ok=True)
     partes = []
+    tiempos = []
+    t = 0.0
     for i, (texto, pausa) in enumerate(GUION):
         mp3 = f"{OUT}/frase_{i}.mp3"
         wav = f"{OUT}/frase_{i}.wav"
+        print(f"  {i + 1}/{len(GUION)} {texto}")
         asyncio.run(frase(texto, mp3))
         # recorta el silencio del principio y del final de cada frase
         ffmpeg("-i", mp3, "-af",
@@ -61,6 +76,10 @@ def main() -> None:
                "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
                "-ar", "44100", "-ac", "1", wav)
         partes.append(wav)
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                    "-of", "csv=p=0", wav], capture_output=True, text=True).stdout)
+        tiempos.append({"texto": texto, "inicio": round(t, 3), "fin": round(t + dur, 3)})
+        t += dur + pausa
         if pausa:
             sil = f"{OUT}/pausa_{i}.wav"
             ffmpeg("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", str(pausa), sil)
@@ -72,11 +91,14 @@ def main() -> None:
             f.write(f"file '{os.path.abspath(p)}'\n")
     ffmpeg("-f", "concat", "-safe", "0", "-i", lista,
            "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-b:a", "192k",
-           f"{OUT}/voz_prueba.mp3")
+           f"{OUT}/voz_{nombre}.mp3")
+
+    with open(f"{OUT}/tiempos.json" if nombre == "prueba" else f"{OUT}/tiempos_{nombre}.json", "w", encoding="utf-8") as f:
+        json.dump(tiempos, f, ensure_ascii=False, indent=1)
 
     for p in partes + [lista] + [f"{OUT}/frase_{i}.mp3" for i in range(len(GUION))]:
         os.remove(p)
-    print(f"Listo: {OUT}/voz_prueba.mp3")
+    print(f"Listo: {OUT}/voz_{nombre}.mp3")
 
 
 if __name__ == "__main__":
