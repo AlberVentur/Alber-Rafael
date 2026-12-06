@@ -1567,8 +1567,8 @@ const GUS = (c, x = 1.25, z = -.3) => { const g = CONEJO(c, .8); g.position.set(
 // sentados hablando: who = 'y' o 'e'
 const habla = (k, u, side) => ({ [side > 0 ? 'armL' : 'armR']: [50 + Math.sin(u * 8) * 15, 30] });
 const PB = (ey = 'look', ee = 'look', hy = false, he = false) => PARB({ eyes: Array.isArray(ey) ? ey : [[0, ey]], ex: hy ? (k, u) => habla(k, u, 1) : undefined }, { eyes: Array.isArray(ee) ? ee : [[0, ee]], ex: he ? (k, u) => habla(k, u, -1) : undefined });
-const HY = [-1.0, 1.5, -.25];
-const HE = [1.0, 1.5, -.25];
+const HY = [-.85, 1.5, -.25];
+const HE = [.85, 1.5, -.25];
 // 83. Capítulo cinco. Las preguntas.
 CAP(83, 5, 'LAS PREGUNTAS', 'parque', { dusk: true }, [[-1.4, 2.0, 8.5], [0, 1.3, 2.8], [1.4, 1.9, 7.8], [0, 1.3, 2.8]], (c) => { BANCOE(c); BUSE(c); return () => {}; });
 // 84. Cinco de la tarde. Todos están en el autobús. Vosotros no podéis subir, porque estáis esperando la llave.
@@ -1579,7 +1579,7 @@ E(85, (d, a) => { const ts = R0(a, 'solos'), tg = R0(a, 'gustavo'); return { ...
   L: [[['EN UN BANCO'], .1, 'w', LBA(.3, 3.4), 1.1], [['LOS DOS SOLOS'], ts - .3, 'p', LBA(.3, 3.4), 1.3], [['…Y GUSTAVO 🐰'], tg - .2, 'y', LBA(.3, 3.4), 1.3, 1]], x: (c, A) => { const b = BAN(c, A); const g = CONEJO(c, .8); return (u) => { b(u); g.position.set(1.25, 0, -.3); g.visible = u > tg - .3; g.userData.orejas(u); }; } }; });
 // 86. Y ella dice: "¿Jugamos a algo? Yo te hago una pregunta. Y tú me haces otra."
 E(86, (d, a) => { const ty = R0(a, 'yo'); return { ...ATARD, A: PB('look', 'happy', false, true), cam: CBA(0, 3.0),
-  H: [[['¿JUGAMOS A ALGO?'], .1, HE, 1.0, ty - .1, 58], [['YO TE HAGO UNA PREGUNTA.', 'Y TÚ ME HACES OTRA.'], ty, HE, 1.4, 1e9, 50]], x: (c, A) => { const b = BAN(c, A); const g = GUS(c); return (u) => { b(u); g(u); }; } }; });
+  H: [[['¿JUGAMOS A ALGO?'], .1, HE, 1.0, ty - .1, 58], [['YO TE HAGO UNA PREGUNTA.', 'Y TÚ ME HACES OTRA.'], ty, [.55, 1.55, -.25], 1.4, 1e9, 50]], x: (c, A) => { const b = BAN(c, A); const g = GUS(c); return (u) => { b(u); g(u); }; } }; });
 // 87. Empieza fácil.
 E(87, (d, a) => ({ ...ATARD, A: PB('look', 'happy'), cam: CBA(0, 3.0), L: [[['EMPIEZA FÁCIL 🟢'], .02, 'b', LBA(0, 3.0), 1.3, 1]], x: (c, A) => { const b = BAN(c, A); const g = GUS(c); return (u) => { b(u); g(u); }; } }));
 // 88. "¿Cuál es tu comida favorita?"
@@ -1617,7 +1617,7 @@ E(99, (d, a) => { const tp = R0(a, 'poco'), tt = R0(a, 'turnos'), tc = R0(a, 'tu
   L: [[['POCO A POCO'], tp - .1, 'y', LBA(0, 3.2), 1.2], [['Y POR TURNOS'], tt - .2, 'p', LBA(0, 3.2), 1.3, 1]], H: [[['BLA BLA'], tc, HY, .7, to - .1, 56], [['BLA BLA'], to, HE, .7, 1e9, 56]], x: (c, A) => { const b = BAN(c, A); return (u) => b(u); } }; });
 // 100. Ella te hace la última pregunta. "¿Te alegras de que el mago nos eligiera?"
 E(100, (d, a) => { const tt = R0(a, 'te', 1.2); return { ...ATARD, A: PB([[0, 'look'], [tt + .6, 'wide']], 'look', false, true), cam: CBA(.2, 2.7), look: { bloom: .45 },
-  L: [[['LA ÚLTIMA PREGUNTA'], .05, 'w', LBA(.2, 2.7), 1.5, tt - .1]], H: [[['¿TE ALEGRAS DE QUE', 'EL MAGO NOS ELIGIERA?'], tt, HE, 1.4, 1e9, 52]], x: (c, A) => { const b = BAN(c, A); const r = rubor(A[0]); return (u) => { b(u); r(smooth(tt + .5, tt + 1, u) * .6); }; } }; });
+  L: [[['LA ÚLTIMA PREGUNTA'], .05, 'w', LBA(.2, 2.7), 1.5, tt - .1]], H: [[['¿TE ALEGRAS DE QUE', 'EL MAGO NOS ELIGIERA?'], tt, [.45, 1.55, -.25], 1.4, 1e9, 52]], x: (c, A) => { const b = BAN(c, A); const r = rubor(A[0]); return (u) => { b(u); r(smooth(tt + .5, tt + 1, u) * .6); }; } }; });
 // 101. Y justo cuando vas a contestar… Aparece un coche.
 E(101, (d, a) => { const tc = R0(a, 'coche'); return { ...ATARD, A: PB([[0, 'look'], [tc, 'wide']], [[0, 'look'], [tc, 'wide']], false, false), cam: [[-.5, 1.5, 3.8], [.5, 1.0, -.4], [-.4, 1.48, 3.5], [.5, 1.0, -.4]],
   L: [[['JUSTO CUANDO VAS A CONTESTAR…'], .05, 'y', [.1, 1.8, -.3], 2.0, tc - .2], [['🚗 ¡UN COCHE!'], tc, 'r', [.1, 1.8, -.3], 1.2, 1]], x: (c, A) => { const b = BAN(c, A); const k = COCHE(c); return (u) => { b(u); k.position.set(lerp(8, 2.6, smooth(tc - .6, tc + 1.2, u)), 0, -1.8); }; } }; });
