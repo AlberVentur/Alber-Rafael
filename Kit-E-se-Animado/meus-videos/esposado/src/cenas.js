@@ -1509,7 +1509,7 @@ E(63, (d, a) => { const tp = R0(a, 'puente'); return { ...PNT, A: [], cam: [[-3.
 CAP(64, 4, 'EL PUENTE', 'puente', {}, [[-1.4, 2.4, 9.0], [0, 1.4, 3.2], [1.4, 2.3, 8.2], [0, 1.4, 3.2]]);
 // 65. Lo último de la ruta es un puente colgante. De cuerdas y tablas. Encima de un río.
 E(65, (d, a) => { const tc = R0(a, 'colgante'), tt = R0(a, 'cuerdas'), tr = R0(a, 'rio'); return { ...PNT, A: PAR(0, 2.4, { eyes: [[0, 'look']] }, { eyes: [[0, 'wide']] }), cam: [[1.2, 1.9, 6.6], [0, 1.1, 2.4], [.6, 1.8, 6.1], [0, 1.1, 2.4]],
-  L: [[['UN PUENTE COLGANTE'], tc - .2, 'y', [0, 2.3, 2.5], 1.6], [['CUERDAS Y TABLAS'], tt - .1, 'w', [0, 2.3, 2.5], 1.4], [['ENCIMA DE UN RÍO'], tr - .3, 'b', [0, 2.3, 2.5], 1.4, 1]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
+  L: [[['UN PUENTE COLGANTE'], tc - .2, 'y', [0, 2.02, 2.5], 1.6], [['CUERDAS Y TABLAS'], tt - .1, 'w', [0, 2.02, 2.5], 1.4], [['ENCIMA DE UN RÍO'], tr - .3, 'b', [0, 2.02, 2.5], 1.4, 1]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
 // 66. Y se mueve. Mucho.
 E(66, (d, a) => { const tm = R0(a, 'mucho'); return { ...PNT, A: PARP(-1.2, { eyes: [[0, 'wide']], pose: (k, u) => { tiembla(k, u, .6); k.arms.R.u.rotation.z = ATD[0] * D2R; } }, { eyes: [[0, 'wide']], pose: (k, u) => { tiembla(k, u, .6); k.arms.L.u.rotation.z = -ATD[0] * D2R; } }), cam: CPN(-1.2, 3.6), shake: (u) => (u > tm - .1 ? .02 : .008),
   L: [[['SE MUEVE…'], .05, 'w', LPN(-1.2, 3.6), 1.0], [['¡MUCHO!'], tm - .1, 'r', LPN(-1.2, 3.6), .9, 1]], x: (c, A) => { const at = ATA(c, A); return (u) => at(u); } }; });
@@ -1532,7 +1532,7 @@ E(71, (d, a) => ({ ...PNT, A: [YC2({ x: -.1, z: -1.6, y: YP(-1.6), eyes: [[0, 'h
 E(72, (d, a) => { const te = R0(a, 'ella'); return { ...PNT, A: PARP(-1.6, { eyes: [[0, 'look'], [te, 'heart']], pose: pAt(1, { head: 10 }) }, { eyes: [[0, 'shut']] }), cam: CPN(-1.6, 4.0, 1.3),
   P: [[['¿ES EL PUENTE…'], .1, [-.75, YP(-1.6) + 1.95, -1.5], 1.1], [['…O ES ELLA?'], te - .3, [.75, YP(-1.6) + 1.95, -1.5], 1.0]], x: (c, A) => { const at = ATA(c, A); const r = rubor(A[0]); return (u) => { at(u); r(smooth(te, te + .4, u) * .8); }; } }; });
 // 73. Y eso, justamente, es lo que estudiaron en un puente de verdad.
-E(73, (d, a) => { const tv = R0(a, 'verdad'); return { ...PNT, A: [], cam: [[2.4, 1.6, 4.6], [0, .4, -3], [1.4, 1.8, 3.6], [0, .4, -3]], L: [[['UN PUENTE DE VERDAD'], tv - .3, 'y', [0, 1.5, -2.2], 2.4, 1]] }; });
+E(73, (d, a) => { const tv = R0(a, 'verdad'); return { ...PNT, A: [], cam: [[2.2, 1.7, 3.8], [0, .8, -.5], [1.4, 1.8, 3.0], [0, .8, -.5]], L: [[['UN PUENTE DE VERDAD'], tv - .3, 'y', [0, 1.55, -.5], 2.0, 1]] }; });
 // 74. En mil novecientos setenta y cuatro, en Canadá, dos psicólogos, Donald Dutton y Arthur Aron, el mismo de antes, hicieron un experimento en un puente colgante altísimo.
 E(74, (d, a) => { const tc = R0(a, 'canada'), tm = R0(a, 'mismo'), ta = R0(a, 'altisimo'); return { ...PNT, A: [H({ outfit: 'jaleco', glow: 0, glasses: true, x: -.5, z: 2.6, eyes: [[0, 'look']], pose: talkP }), H({ outfit: 'jaleco', glow: 0, glasses: true, hair: 'afro', hairc: '#3A2A1A', x: .5, z: 2.6, eyes: [[0, 'happy'], [tm, 'smug']] })], cam: [[0, 1.6, 7.2], [0, 1.3, 2.6], [0, 1.55, 6.8], [0, 1.3, 2.6]],
   L: [[['CANADÁ · 1974 🇨🇦'], tc - .1, 'r', [0, 2.2, 2.7], 1.5], [['DUTTON Y ARON'], 'dutton', 'w', [0, 2.2, 2.7], 1.5], [['¡EL MISMO DE ANTES!'], tm - .3, 'y', [0, 2.2, 2.7], 1.7], [['UN PUENTE ALTÍSIMO'], ta - .3, 'r', [0, 2.2, 2.7], 1.7, 1]] }; });
@@ -1540,8 +1540,8 @@ E(74, (d, a) => { const tc = R0(a, 'canada'), tm = R0(a, 'mismo'), ta = R0(a, 'a
 E(75, (d, a) => { const te = R0(a, 'encuesta'), tn = R0(a, 'numero'), tp = R0(a, 'por', tn); return { ...PNT, A: [ENCU({ x: .5, z: 1.6, eyes: [[0, 'happy']], pose: (k, u) => k.pose({ armL: [60, 70], armR: u > tn ? [80, 40] : [12, 8] }) }), CHICO(0, { x: -.5, z: 1.4, s: 1, eyes: [[0, 'wide'], [tn, 'heart']] })], cam: [[0, 1.5, 5.0], [0, 1.2, 1.5], [0, 1.45, 4.5], [0, 1.2, 1.5]],
   L: [[['UNA CHICA'], .1, 'p', [0, 2.25, 1.6], 1.0], [['UNA ENCUESTA'], te - .2, 'w', [0, 2.25, 1.6], 1.2], [['SU TELÉFONO 📞'], tn - .1, 'y', [0, 2.25, 1.6], 1.4, tp - .2]], H: [[['POR SI QUIERES', 'SABER MÁS'], tp, [.9, 2.0, 1.7], 1.0, 1e9, 56]], x: (c, A) => { const h = hojaE(c); const t = tarjeta(c, '📞 ··· ··· ···', .5, [0, 0, 0]); const r = rubor(A[1]); return (u, cam) => { enMano(h, A[0], -.05, .1, .1); pointer(h, cam); h.visible = u < tn; enMano(t, A[0], -.2, .05, .12); pointer(t, cam); t.visible = u > tn; r(smooth(tn, tn + .5, u) * .5); }; } }; });
 // 76. Y luego hacía lo mismo en un puente normal. Bajito. Que no se movía nada.
-E(76, (d, a) => { const tn = R0(a, 'normal'), tb = R0(a, 'bajito'), tm = R0(a, 'movia'); return { amb: 'puente', ambo: { tipo: 'bajo' }, fov: 34, A: [ENCU({ x: .9, z: -.4, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [60, 70], armR: [12, 8] }) }), CHICO(1, { x: -.4, s: 1, eyes: [[0, 'flat']], move: (u) => [-.4, u < 2.5 ? .5 : 0, lerp(-4.5, -.5, smooth(0, d * .8, u))], pose: (k, u) => (u < d * .8 ? k.walk(u) : k.pose()) })], cam: [[1.2, 1.8, 4.2], [0, .9, -2.0], [.9, 1.7, 3.6], [0, .9, -1.4]],
-  L: [[['UN PUENTE NORMAL'], tn - .2, 'b', [.2, 1.85, .6], 1.5], [['BAJITO'], tb - .1, 'w', [.2, 1.85, .6], .9], [['NO SE MUEVE NADA 😐'], tm - .2, 'y', [.2, 1.85, .6], 1.6, 1]], x: (c) => { const h = hojaE(c); h.position.set(.75, 1.05, -.25); return (u, cam) => pointer(h, cam); } }; });
+E(76, (d, a) => { const tn = R0(a, 'normal'), tb = R0(a, 'bajito'), tm = R0(a, 'movia'); return { amb: 'puente', ambo: { tipo: 'bajo' }, fov: 34, A: [ENCU({ x: .9, z: -.4, eyes: [[0, 'happy']], pose: (k) => k.pose({ armL: [60, 70], armR: [12, 8] }) }), CHICO(1, { x: -.4, s: 1, eyes: [[0, 'flat']], move: (u) => [-.4, u < 2.5 ? .5 : 0, lerp(-4.5, -.5, smooth(0, d * .8, u))], pose: (k, u) => (u < d * .8 ? k.walk(u) : k.pose()) })], cam: [[1.2, 1.8, 4.0], [0, 1.1, -.4], [.9, 1.7, 3.4], [0, 1.1, -.4]],
+  L: [[['UN PUENTE NORMAL'], tn - .2, 'b', [0, 2.02, -.3], 1.5], [['BAJITO'], tb - .1, 'w', [0, 2.02, -.3], .9], [['NO SE MUEVE NADA 😐'], tm - .2, 'y', [0, 2.02, -.3], 1.6, 1]], x: (c) => { const h = hojaE(c); h.position.set(.75, 1.05, -.25); return (u, cam) => pointer(h, cam); } }; });
 // 77. ¿Quién llamó más? Los del puente que daba miedo. Muchos más.
 E(77, (d, a) => { const tl = R0(a, 'los'), tm = R0(a, 'muchos'); return { ...PNT, A: [], look: { bloom: .12, exposure: .95 }, cam: [[0, 1.4, 4.4], [0, 1.4, 0], [0, 1.4, 4.0], [0, 1.4, 0]],
   L: [[['¿QUIÉN LLAMÓ MÁS? 📞'], .05, 'y', [0, 2.15, .1], 1.7, tl - .1], [['¡MUCHOS MÁS!'], tm - .1, 'r', [0, 2.15, .1], 1.3, 1]], x: (c) => { const b = barrasP(c, [0, 1.35, 0], 2.4, [['PUENTE QUE DA MIEDO', .5, '#E8447A', tl], ['PUENTE BAJITO', .12, '#4A86C7', tl + .4]], { title: 'LLAMARON A LA CHICA', fmt: (v) => (v > .3 ? 'LA MITAD' : 'MUY POCOS') }); return (u, cam) => { b.userData.upd(u); pop(b, u, tl - .2, 1e9, cam); }; } }; });
@@ -1567,8 +1567,8 @@ const GUS = (c, x = 1.25, z = -.3) => { const g = CONEJO(c, .8); g.position.set(
 // sentados hablando: who = 'y' o 'e'
 const habla = (k, u, side) => ({ [side > 0 ? 'armL' : 'armR']: [50 + Math.sin(u * 8) * 15, 30] });
 const PB = (ey = 'look', ee = 'look', hy = false, he = false) => PARB({ eyes: Array.isArray(ey) ? ey : [[0, ey]], ex: hy ? (k, u) => habla(k, u, 1) : undefined }, { eyes: Array.isArray(ee) ? ee : [[0, ee]], ex: he ? (k, u) => habla(k, u, -1) : undefined });
-const HY = [-.8, 1.45, -.25];
-const HE = [.8, 1.45, -.25];
+const HY = [-1.0, 1.5, -.25];
+const HE = [1.0, 1.5, -.25];
 // 83. Capítulo cinco. Las preguntas.
 CAP(83, 5, 'LAS PREGUNTAS', 'parque', { dusk: true }, [[-1.4, 2.0, 8.5], [0, 1.3, 2.8], [1.4, 1.9, 7.8], [0, 1.3, 2.8]], (c) => { BANCOE(c); BUSE(c); return () => {}; });
 // 84. Cinco de la tarde. Todos están en el autobús. Vosotros no podéis subir, porque estáis esperando la llave.
