@@ -1,0 +1,56 @@
+{
+ "duracao": 810.1,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "enemigo.",
+  "adrenalina.",
+  "mariposas",
+  "puente",
+  "colgante",
+  "bronce",
+  "plata.",
+  "tropieza.",
+  "Paras.",
+  "Juntos.",
+  "Compartido.",
+  "nombre."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 147.7,
+   "fim": 154.4,
+   "numero": "1898",
+   "rotulo": "NORMAN TRIPLETT · CICLISTAS Y CARRETES"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 195.4,
+   "fim": 200.9,
+   "numero": "~5 S/KM",
+   "rotulo": "KILDUFF (2014) · CORRER CONTRA TU RIVAL"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 340.0,
+   "fim": 345.4,
+   "numero": "1974",
+   "rotulo": "DUTTON Y ARON · PUENTE DE CAPILANO, CANADÁ"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 567.8,
+   "fim": 573.3,
+   "numero": "1995",
+   "rotulo": "MEDVEC, MADEY Y GILOVICH · BARCELONA 92"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 730.5,
+   "fim": 736.0,
+   "numero": "2,37 M",
+   "rotulo": "BARSHIM Y TAMBERI · TOKIO 2021"
+  }
+ ]
+}

@@ -56,7 +56,7 @@ No te lo estás imaginando.
 
 En mil ochocientos noventa y ocho, un psicólogo americano, Norman Triplett, se fijó en algo curioso. Los ciclistas iban más rápido cuando corrían contra otros que cuando corrían solos, contra el reloj.
 
-Así que hizo un experimento. Puso a unos niños a dar vueltas a un carrete de pesca lo más rápido posible. Primero solos. Luego, al lado de otro niño. Y casi todos fueron más rápidos acompañados.
+Así que hizo un experimento. Puso a unos niños a dar vueltas a un carrete de pesca lo más rápido posible. Primero solos. Luego, al lado de otro niño. Y muchos fueron más rápidos acompañados.
 
 Hoy muchos científicos dicen que sus datos no eran tan claros como él creía. Pero la idea se quedó. Y más de cien años después, alguien la comprobó de otra forma.
 
@@ -250,7 +250,7 @@ Vuelves. Le das la mano. Le ayudas a levantarse. Le duele el tobillo. Le pasas e
 
 Y cruzáis la meta. Juntos. A la vez. Cojeando.
 
-El gimnasio entero se queda en silencio. Y luego explota.
+Todo el instituto se queda en silencio. Y luego explota.
 
 El profe de gimnasia no sabe qué hacer. Mira el cronómetro. Os mira a los dos.
 
@@ -262,7 +262,7 @@ Y eso no es tan raro como parece.
 
 En los Juegos Olímpicos de Tokio, en dos mil veintiuno, dos saltadores de altura, Mutaz Barshim, de Catar, y Gianmarco Tamberi, de Italia, empataron después de saltar dos metros treinta y siete. Los dos fallaron el listón siguiente. Les ofrecieron un desempate. Y Barshim preguntó si podían compartir el oro.
 
-Les dijeron que sí. Y se abrazaron gritando como locos. Dos rivales. Un solo oro. Para los dos.
+Les dijeron que sí. Y se abrazaron gritando como locos. Dos rivales. Un oro. Compartido.
 
 Así que el profe de gimnasia lo piensa. Y dice: "Vale. Trofeo compartido."
 
