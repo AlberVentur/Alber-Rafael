@@ -1,0 +1,48 @@
+{
+  "duracao": 576.4,
+  "palavrasPorLegenda": 3,
+  "destaques": [
+    "cactus.\"",
+    "galletas?",
+    "yogures.",
+    "dragón.",
+    "Rojísimo.",
+    "blanco.",
+    "campana",
+    "Nadie.",
+    "perro",
+    "gusta.\"",
+    "ti.\""
+  ],
+  "trocas": {},
+  "elementos": [
+    {
+      "tipo": "placa",
+      "inicio": 160.0,
+      "fim": 165.0,
+      "numero": "89 %",
+      "rotulo": "LIIKKANEN (2012) · CANCIONES PEGADAS CADA SEMANA"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 295.0,
+      "fim": 300.0,
+      "numero": "1987",
+      "rotulo": "DANIEL WEGNER · EL OSO BLANCO"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 355.9,
+      "fim": 360.9,
+      "numero": "2023",
+      "rotulo": "HUTH · UNIVERSIDAD DE TEXAS · DECODIFICADOR"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 474.3,
+      "fim": 479.3,
+      "numero": "2018",
+      "rotulo": "BOOTHBY Y OTROS · LA BRECHA DE LA SIMPATÍA"
+    }
+  ]
+}
