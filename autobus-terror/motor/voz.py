@@ -3,10 +3,11 @@
 Cada bloque del guion puede tener:
   "personaje": "joven"                 -> una voz
   "personaje": ["senora", "chofer"]    -> varias voces a la vez (coro inquietante)
-  "sfx": "timbre" | "notificacion" | "ding" | "frenazo" | "golpe"  -> efecto antes de la frase
+  "sfx": "timbre" | "notificacion" | "ding" | "radio" | "llamada" | "escalera" | "frenazo" | "golpe"  -> efecto antes de la frase
   "texto": ""  + "duracion": 1.0       -> silencio
 """
 import asyncio
+import hashlib
 import json
 import os
 import subprocess
@@ -21,6 +22,9 @@ FILTROS = {
     "telefono": "highpass=f=300,lowpass=f=3400,acompressor=threshold=-18dB:ratio=4,volume=1.5",
     "nota_de_voz": "highpass=f=200,lowpass=f=5000,volume=1.3",
     "eco": "aecho=0.8:0.6:60|150:0.35|0.22",
+    "radio": "highpass=f=450,lowpass=f=2800,acompressor=threshold=-22dB:ratio=6,volume=1.9",
+    "afuera": "lowpass=f=1300,volume=1.6,aecho=0.6:0.4:25:0.25",
+    "altavoz": "highpass=f=350,lowpass=f=4000,aecho=0.8:0.7:90|180:0.4|0.25,volume=1.4",
     "ninguno": None,
 }
 
@@ -51,6 +55,17 @@ def sfx(nombre):
         a = np.sin(2 * np.pi * 988 * _t(.5)) * np.exp(-_t(.5) * 5)
         b = np.sin(2 * np.pi * 784 * _t(.9)) * np.exp(-_t(.9) * 4)
         x = np.concatenate([a[:int(SR * .28)], b]) * .4
+    elif nombre == "radio":      # chasquido + estática del walkie-talkie
+        t = _t(.32)
+        x = rng.standard_normal(len(t)) * .16 * (np.exp(-t * 9) + .25)
+        x[:int(SR * .02)] += np.sin(2 * np.pi * 1500 * _t(.02)) * .4
+    elif nombre == "llamada":    # tono de llamada entrante (2 timbrazos)
+        tono = np.sin(2 * np.pi * 440 * _t(.4)) + np.sin(2 * np.pi * 480 * _t(.4))
+        x = np.concatenate([tono, np.zeros(int(SR * .25)), tono, np.zeros(int(SR * .2))]) * .16
+    elif nombre == "escalera":   # motor de la escalera eléctrica arrancando
+        t = _t(1.4)
+        x = np.sin(2 * np.pi * (40 + 30 * t) * t) * .3 * np.minimum(1, t * 2) + rng.standard_normal(len(t)) * .03
+        x += np.sign(np.sin(2 * np.pi * 7 * t)) * .03
     elif nombre == "frenazo":
         t = _t(1.0)
         x = np.sin(2 * np.pi * (1800 + 400 * np.sin(t * 30)) * t) * .12 * np.exp(-t * 2.5)
@@ -71,6 +86,16 @@ def ambiente_motor(n):
     t = np.arange(n) / SR
     vib = np.sin(2 * np.pi * 38 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * .23 * t))
     return (ruido * .6 + vib * .4) * .06
+
+
+def ambiente_zumbido(n):
+    """Zumbido de lámparas fluorescentes de un lugar vacío (50/100 Hz + aire), muy bajito."""
+    rng = np.random.default_rng(12)
+    t = np.arange(n) / SR
+    hum = np.sin(2 * np.pi * 100 * t) * .5 + np.sin(2 * np.pi * 200 * t) * .2 + np.sin(2 * np.pi * 50 * t) * .3
+    aire = np.cumsum(rng.standard_normal(n)); aire -= np.convolve(aire, np.ones(4800) / 4800, "same")
+    aire /= np.abs(aire).max() + 1e-9
+    return (hum * .025 + aire * .035) * (0.8 + 0.2 * np.sin(2 * np.pi * .07 * t))
 
 
 # ----------------------------------------------------------------- voces
@@ -106,10 +131,18 @@ def _recortar(audio, palabras):
 
 
 def _voz(texto, pj, tmp):
+    # caché: la misma frase con la misma voz no se vuelve a pedir a edge-tts
+    clave = hashlib.sha1(json.dumps([texto, pj], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    cache = os.path.join(os.path.dirname(tmp), "_cache_voces")
+    os.makedirs(cache, exist_ok=True)
+    npy, js = os.path.join(cache, clave + ".npy"), os.path.join(cache, clave + ".json")
+    if os.path.exists(npy) and os.path.exists(js):
+        return np.load(npy), json.load(open(js, encoding="utf-8"))
     mp3, wav = tmp + ".mp3", tmp + ".wav"
     palabras = asyncio.run(_frase(texto, pj, mp3))
     audio, palabras = _recortar(_leer(mp3, wav, FILTROS.get(pj.get("filtro", "ninguno"), pj.get("filtro"))), palabras)
     os.remove(mp3); os.remove(wav)
+    np.save(npy, audio); json.dump(palabras, open(js, "w", encoding="utf-8"))
     return audio, palabras
 
 
@@ -150,6 +183,8 @@ def generar(guion, carpeta):
     voces = np.concatenate(pistas)
     if guion.get("ambiente") == "motor":
         voces = voces + ambiente_motor(len(voces))
+    elif guion.get("ambiente") == "zumbido":
+        voces = voces + ambiente_zumbido(len(voces))
     voces = voces / max(1.0, np.abs(voces).max() / .95)
     wav = f"{carpeta}/voces.wav"
     with wave.open(wav, "wb") as w:

@@ -89,15 +89,35 @@ def plan_3d(bloques, subs, formato, guion):
             "nota": {"t0": tel["palabras"][0]["inicio"], "t1": tel["palabras"][-1]["fin"]} if tel else None}
 
 
-def render_3d(bloques, subs, wav, salida, formato, guion, prueba=None):
+def render_3d(bloques, subs, wav, salida, formato, guion, prueba=None, procesos=1):
     carpeta = os.path.dirname(salida) or "."
     ruta = os.path.join(carpeta, "plan3d.json")
     json.dump(plan_3d(bloques, subs, formato, guion), open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
     aqui = os.path.dirname(os.path.abspath(__file__))
-    cmd = ["node", os.path.join(aqui, "motor", "render3d.js"), os.path.abspath(ruta)]
-    cmd += [os.path.abspath(carpeta), "--prueba", *map(str, prueba)] if prueba is not None else [os.path.abspath(salida), os.path.abspath(wav)]
-    if subprocess.run(cmd, cwd=aqui).returncode != 0:
-        sys.exit("Falló el render 3D (¿ejecutaste ./setup.sh para instalar three.js y Playwright?)")
+    base = ["node", os.path.join(aqui, "motor", "render3d.js"), os.path.abspath(ruta)]
+    error = "Falló el render 3D (¿ejecutaste ./setup.sh para instalar three.js y Playwright?)"
+    if prueba is not None:
+        if subprocess.run(base + [os.path.abspath(carpeta), "-", "--prueba", *map(str, prueba)], cwd=aqui).returncode:
+            sys.exit(error)
+        return
+    if procesos <= 1:
+        if subprocess.run(base + [os.path.abspath(salida), os.path.abspath(wav)], cwd=aqui).returncode:
+            sys.exit(error)
+        return
+    # vídeos largos: se reparte en partes que se renderizan a la vez y luego se unen con el audio
+    n = round(bloques[-1]["fin"] * FPS)
+    cortes = [round(n * k / procesos) for k in range(procesos + 1)]
+    partes = [os.path.abspath(os.path.join(carpeta, f"_parte{k}.mp4")) for k in range(procesos)]
+    hijos = [subprocess.Popen(base + [partes[k], "-", "--rango", str(cortes[k]), str(cortes[k + 1])], cwd=aqui) for k in range(procesos)]
+    if any(h.wait() for h in hijos):
+        sys.exit(error)
+    lista = os.path.join(carpeta, "_partes.txt")
+    open(lista, "w").write("".join(f"file '{p}'\n" for p in partes))
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-i", wav,
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    "-movflags", "+faststart", salida], check=True)
+    for p in partes + [lista]:
+        os.remove(p)
 
 
 def verificar(guion, carpeta):
@@ -125,6 +145,7 @@ def main():
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--prueba", nargs="*", type=float)
     ap.add_argument("--motor", choices=("3d", "2d"), default="3d")
+    ap.add_argument("--procesos", type=int, default=1, help="partes que se renderizan a la vez (vídeos largos)")
     ap.add_argument("--formato", choices=tuple(FORMATOS), default="horizontal")
     a = ap.parse_args()
 
@@ -142,7 +163,7 @@ def main():
     print(f"    {dur:.1f} s, {len(subs)} subtítulos")
     if a.motor == "3d":
         print("2/3 Escena 3D + 3/3 montaje con FFmpeg…" if a.prueba is None else "Fotogramas de prueba 3D…")
-        render_3d(bloques, subs, wav, a.salida, a.formato, guion, a.prueba)
+        render_3d(bloques, subs, wav, a.salida, a.formato, guion, a.prueba, a.procesos)
         return print(f"Listo: {a.salida if a.prueba is None else carpeta + '/prueba3d_*.png'}")
     if a.prueba is not None:
         for s in a.prueba:

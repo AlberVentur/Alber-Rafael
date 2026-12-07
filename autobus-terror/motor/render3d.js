@@ -5,9 +5,13 @@ const http = require('http'), fs = require('fs'), path = require('path'), { spaw
 const { once } = require('events');
 const { chromium } = require('playwright');
 
-const [planRuta, salida, wav, ...resto] = process.argv.slice(2);
+//      node motor/render3d.js plan.json parte.mp4 - --rango 0 900   (solo imagen, fotogramas 0..899)
+const args = process.argv.slice(2);
+const [planRuta, salida, wav] = args;
 const plan = JSON.parse(fs.readFileSync(planRuta, 'utf8'));
-const prueba = resto.length ? resto.map(Number) : (wav === '--prueba' ? [] : null);
+const iP = args.indexOf('--prueba'), iR = args.indexOf('--rango');
+const prueba = iP >= 0 ? args.slice(iP + 1).map(Number) : null;
+const rango = iR >= 0 ? [Number(args[iR + 1]), Number(args[iR + 2])] : null;
 const WEB = path.join(__dirname, 'web');
 const THREE = path.dirname(require.resolve('three'));
 const ADDONS = path.join(THREE, '..', 'examples', 'jsm');
@@ -42,13 +46,17 @@ const servidor = http.createServer((req, res) => {
   if (prueba) {
     for (const t of prueba) fs.writeFileSync(path.join(salida, `prueba3d_${t}.png`), await foto(t, 'png'));
   } else {
-    const ff = spawn('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(plan.fps), '-c:v', 'mjpeg', '-i', '-',
-      '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
-      '-r', String(plan.fps), '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', salida], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const entrada = ['-nostdin', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(plan.fps), '-c:v', 'mjpeg', '-i', '-'];
+    const video = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(plan.fps)];
+    const ff = spawn('ffmpeg', rango
+      ? [...entrada, ...video, salida]
+      : [...entrada, '-i', wav, '-map', '0:v', '-map', '1:a', ...video, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', salida],
+      { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round(plan.duracion * plan.fps), t0 = Date.now();
-    for (let i = 0; i < n; i++) {
+    const [a, b] = rango || [0, n];
+    for (let i = a; i < Math.min(b, n); i++) {
       if (!ff.stdin.write(await foto(i / plan.fps))) await once(ff.stdin, 'drain');
-      if (i % (plan.fps * 2) === 0) console.log(`    ${(i / plan.fps).toFixed(1)}/${plan.duracion.toFixed(1)} s  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+      if ((i - a) % (plan.fps * 5) === 0) console.log(`    ${rango ? `[parte ${a}-${b}] ` : ''}${(i / plan.fps).toFixed(1)}/${plan.duracion.toFixed(1)} s  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
     }
     ff.stdin.end();
     const [codigo] = await once(ff, 'close');
