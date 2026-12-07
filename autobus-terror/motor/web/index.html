@@ -6,11 +6,15 @@
   html, body { margin: 0; background: #000; overflow: hidden; }
   canvas { position: absolute; left: 0; top: 0; }
 </style>
-<script type="importmap">{ "imports": { "three": "/three/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "/three/three.module.js", "three/addons/": "/addons/" } }</script>
 </head>
 <body>
 <canvas id="c"></canvas>
 <canvas id="capa"></canvas>
-<script type="module" src="escena.js"></script>
+<script type="module">
+  // cada lugar es un módulo: autobus -> escena.js, elevador -> elevador.js, ...
+  const lugar = new URLSearchParams(location.search).get('lugar') || 'autobus';
+  await import(lugar === 'autobus' ? './escena.js' : `./${lugar}.js`);
+</script>
 </body>
 </html>

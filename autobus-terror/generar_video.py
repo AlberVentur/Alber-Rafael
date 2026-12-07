@@ -69,7 +69,7 @@ def render(bloques, subs, wav, salida, duracion):
 FORMATOS = {"horizontal": (1920, 1080), "vertical": (1080, 1920)}
 
 
-def plan_3d(bloques, subs, formato):
+def plan_3d(bloques, subs, formato, guion):
     """Lo que necesita la escena 3D: tiempos, cámara por bloque, quién habla y subtítulos."""
     W, H = FORMATOS[formato]
     habla = {}
@@ -77,18 +77,19 @@ def plan_3d(bloques, subs, formato):
         for q in b["personajes"][:1]:
             habla.setdefault(q, []).extend([p["inicio"], p["fin"]] for p in b["palabras"])
     tel = next((b for b in bloques if b.get("camara") == "telefono" and b["palabras"]), None)
-    claves = ("camara", "senora_mira", "giro_dur", "giro_retraso", "transicion", "temblor", "parpadeo", "oscuro", "pasajeros_miran")
+    fuera = ("texto", "palabras", "personaje", "personajes", "color", "cursiva", "sfx", "pausa", "duracion", "escena")
     return {"W": W, "H": H, "fps": FPS, "duracion": bloques[-1]["fin"],
-            "bloques": [{"inicio": b["inicio"], "fin": b["fin"], **{k: b[k] for k in claves if k in b}} for b in bloques],
+            "lugar": guion.get("lugar", "autobus"), "chat": guion.get("chat"),
+            "bloques": [{k: v for k, v in b.items() if k not in fuera} for b in bloques],
             "habla": habla, "subs": subs,
             "notif": [b["inicio"] for b in bloques if b.get("sfx") == "notificacion"],
             "nota": {"t0": tel["palabras"][0]["inicio"], "t1": tel["palabras"][-1]["fin"]} if tel else None}
 
 
-def render_3d(bloques, subs, wav, salida, formato, prueba=None):
+def render_3d(bloques, subs, wav, salida, formato, guion, prueba=None):
     carpeta = os.path.dirname(salida) or "."
     ruta = os.path.join(carpeta, "plan3d.json")
-    json.dump(plan_3d(bloques, subs, formato), open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(plan_3d(bloques, subs, formato, guion), open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
     aqui = os.path.dirname(os.path.abspath(__file__))
     cmd = ["node", os.path.join(aqui, "motor", "render3d.js"), os.path.abspath(ruta)]
     cmd += [os.path.abspath(carpeta), "--prueba", *map(str, prueba)] if prueba is not None else [os.path.abspath(salida), os.path.abspath(wav)]
@@ -138,7 +139,7 @@ def main():
     print(f"    {dur:.1f} s, {len(subs)} subtítulos")
     if a.motor == "3d":
         print("2/3 Escena 3D + 3/3 montaje con FFmpeg…" if a.prueba is None else "Fotogramas de prueba 3D…")
-        render_3d(bloques, subs, wav, a.salida, a.formato, a.prueba)
+        render_3d(bloques, subs, wav, a.salida, a.formato, guion, a.prueba)
         return print(f"Listo: {a.salida if a.prueba is None else carpeta + '/prueba3d_*.png'}")
     if a.prueba is not None:
         for s in a.prueba:

@@ -3,7 +3,7 @@
 Cada bloque del guion puede tener:
   "personaje": "joven"                 -> una voz
   "personaje": ["senora", "chofer"]    -> varias voces a la vez (coro inquietante)
-  "sfx": "timbre" | "notificacion" | "frenazo" | "golpe"  -> efecto antes de la frase
+  "sfx": "timbre" | "notificacion" | "ding" | "frenazo" | "golpe"  -> efecto antes de la frase
   "texto": ""  + "duracion": 1.0       -> silencio
 """
 import asyncio
@@ -47,6 +47,10 @@ def sfx(nombre):
         a = np.sin(2 * np.pi * 1320 * _t(.12)) * np.exp(-_t(.12) * 15)
         b = np.sin(2 * np.pi * 1760 * _t(.35)) * np.exp(-_t(.35) * 9)
         x = np.concatenate([a, np.zeros(int(SR * .05)), b]) * .45
+    elif nombre == "ding":       # campanita del elevador
+        a = np.sin(2 * np.pi * 988 * _t(.5)) * np.exp(-_t(.5) * 5)
+        b = np.sin(2 * np.pi * 784 * _t(.9)) * np.exp(-_t(.9) * 4)
+        x = np.concatenate([a[:int(SR * .28)], b]) * .4
     elif nombre == "frenazo":
         t = _t(1.0)
         x = np.sin(2 * np.pi * (1800 + 400 * np.sin(t * 30)) * t) * .12 * np.exp(-t * 2.5)

@@ -10,11 +10,13 @@ const plan = JSON.parse(fs.readFileSync(planRuta, 'utf8'));
 const prueba = resto.length ? resto.map(Number) : (wav === '--prueba' ? [] : null);
 const WEB = path.join(__dirname, 'web');
 const THREE = path.dirname(require.resolve('three'));
+const ADDONS = path.join(THREE, '..', 'examples', 'jsm');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript' };
 
 const servidor = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
-  const f = url.startsWith('/three/') ? path.join(THREE, url.slice(7)) : path.join(WEB, url === '/' ? 'index.html' : url);
+  const f = url.startsWith('/three/') ? path.join(THREE, url.slice(7)) : url.startsWith('/addons/') ? path.join(ADDONS, url.slice(8))
+    : path.join(WEB, url === '/' ? 'index.html' : url);
   fs.readFile(f, (e, d) => {
     if (e) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); res.end(d);
@@ -27,7 +29,7 @@ const servidor = http.createServer((req, res) => {
   const page = await navegador.newPage({ viewport: { width: plan.W, height: plan.H } });
   page.on('pageerror', e => console.error('Error en la escena:', e.message));
   page.on('console', m => m.type() === 'error' && console.error('consola:', m.text()));
-  await page.goto(`http://127.0.0.1:${servidor.address().port}/`);
+  await page.goto(`http://127.0.0.1:${servidor.address().port}/?lugar=${encodeURIComponent(plan.lugar || 'autobus')}`);
   await page.waitForFunction(() => window.listo === true);
   await page.evaluate(p => window.iniciar(p), plan);
   await page.evaluate(() => document.fonts.ready);
