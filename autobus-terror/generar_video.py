@@ -80,7 +80,10 @@ def plan_3d(bloques, subs, formato, guion):
     fuera = ("texto", "palabras", "personaje", "personajes", "color", "cursiva", "sfx", "pausa", "duracion", "escena")
     return {"W": W, "H": H, "fps": FPS, "duracion": bloques[-1]["fin"],
             "lugar": guion.get("lugar", "autobus"), "chat": guion.get("chat"),
-            "bloques": [{k: v for k, v in b.items() if k not in fuera} for b in bloques],
+            "cartel": guion.get("cartel"), "bucle": guion.get("bucle", False),
+            "bloques": [{**{k: v for k, v in b.items() if k not in fuera},
+                         **({"nota_t": [b["palabras"][0]["inicio"], b["palabras"][-1]["fin"]]} if b.get("camara") == "telefono" and b["palabras"] else {})}
+                        for b in bloques],
             "habla": habla, "subs": subs,
             "notif": [b["inicio"] for b in bloques if b.get("sfx") == "notificacion"],
             "nota": {"t0": tel["palabras"][0]["inicio"], "t1": tel["palabras"][-1]["fin"]} if tel else None}

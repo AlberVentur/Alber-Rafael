@@ -220,7 +220,8 @@ function pintarPantalla(t) {
   g.fillStyle = '#2f7d62'; rrect(g, 70, 112, 210, 76, 12); g.fill();
   g.fillStyle = '#fff'; g.font = `bold 17px ${FUENTE}`; g.textAlign = 'center';
   (chat.enviado || []).forEach((l, i) => g.fillText(l, 175, 144 + i * 24)); g.textAlign = 'left';
-  const n = P.nota || { t0: 0, t1: 1 }, p = clamp((t - n.t0) / Math.max(.1, n.t1 - n.t0));
+  const bq = P.bloques[bloqueEn(t)], n = bq.nota_t ? { t0: bq.nota_t[0], t1: bq.nota_t[1] } : (P.nota || { t0: 0, t1: 1 });
+  const p = clamp((t - n.t0) / Math.max(.1, n.t1 - n.t0));
   g.fillStyle = '#244a40'; rrect(g, 16, 220, 250, 96, 16); g.fill();
   g.fillStyle = '#4fb4f0'; g.beginPath(); g.arc(56, 266, 24, 0, 2 * PI); g.fill();
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(48, 254); g.lineTo(48, 278); g.lineTo(68, 266); g.fill();
@@ -269,7 +270,7 @@ function subtitulo(t) {
     const lineas = []; let act = '';
     for (const w of txt.split(' ')) { const pr = (act + ' ' + w).trim(); if (g2.measureText(pr).width > W * .86 && act) { lineas.push(act); act = w; } else act = pr; }
     lineas.push(act);
-    const y0 = H * (vert ? .78 : .885) - (lineas.length - 1) * size * .6;
+    const y0 = H * (vert ? .7 : .885) - (lineas.length - 1) * size * .6;
     g2.globalAlpha = clamp((t - a) / .08);
     lineas.forEach((ln, i) => {
       const y = y0 + i * size * 1.2;
@@ -294,6 +295,18 @@ function notificacion(t) {
     g2.textAlign = 'right'; g2.fillText('ahora', x + w - 24 * s, y + 44 * s);
   }
 }
+function cartel() {
+  // título fijo arriba (estilo Shorts): engancha a quien pasa el dedo
+  if (!P.cartel) return;
+  const s = Math.min(W, H) / 1080, size = Math.round(62 * s);
+  g2.font = `bold ${size}px ${FUENTE}`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+  const lineas = P.cartel.split('\n'), y0 = H * (H > W ? .11 : .08);
+  lineas.forEach((ln, i) => {
+    const w = g2.measureText(ln).width + 40 * s, y = y0 + i * size * 1.25;
+    g2.fillStyle = i ? '#ffffff' : '#ff3b30'; rrect(g2, W / 2 - w / 2, y - size * .62, w, size * 1.24, 14 * s); g2.fill();
+    g2.fillStyle = i ? '#111' : '#fff'; g2.fillText(ln, W / 2, y + 2 * s);
+  });
+}
 function vineta() {
   const r = g2.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .58);
   r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.5)'); g2.fillStyle = r; g2.fillRect(0, 0, W, H);
@@ -308,6 +321,7 @@ window.renderAt = t => {
   camera.fov = H > W ? c.fov * 1.45 : c.fov; camera.updateProjectionMatrix();
   camera.lookAt(c.m[0] + Math.sin(t * .9) * .02, c.m[1] + Math.sin(t * 1.3) * .015, c.m[2]);
   if (b.temblor) camera.rotation.z += Math.sin(t * 31) * .006;
+  M.yo.visible = !P.bloques.some(q => q.sin_reflejo && t >= q.inicio);
   M.yo.position.set(c.p[0], 0, c.p[2]); M.yo.rotation.y = Math.atan2(-(c.m[0] - c.p[0]), -(c.m[2] - c.p[2]));
 
   // piso en la pantalla y botones
@@ -335,9 +349,9 @@ window.renderAt = t => {
   vineta();
   let oscuro = b.oscuro || 0;
   if (b.parpadeo && [0, 2].includes(Math.floor(t * 12) % 5)) oscuro = Math.max(oscuro, .55);
-  oscuro = Math.max(oscuro, 1 - clamp(t / .35), ease((t - (P.duracion - .9)) / .7));
+  oscuro = Math.max(oscuro, P.bucle ? 0 : 1 - clamp(t / .35), P.bucle ? 0 : ease((t - (P.duracion - .9)) / .7));
   if (oscuro > 0) { g2.fillStyle = `rgba(0,0,0,${oscuro})`; g2.fillRect(0, 0, W, H); }
-  notificacion(t); subtitulo(t);
+  notificacion(t); subtitulo(t); cartel();
   return true;
 };
 
