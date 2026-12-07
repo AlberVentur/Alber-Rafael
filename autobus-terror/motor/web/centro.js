@@ -575,7 +575,7 @@ window.renderAt = t => {
   if (c.corte && lt < .12 && i > 0) oscuro = Math.max(oscuro, 1 - lt / .12);
   oscuro = Math.max(oscuro, 1 - clamp(t / .5), ease((t - (P.duracion - 1.2)) / 1.0));
   if (oscuro > 0) { g2.fillStyle = `rgba(0,0,0,${oscuro})`; g2.fillRect(0, 0, W, H); }
-  reloj(e, t); subtitulo(t);
+  if (!P.sin_hud) { reloj(e, t); subtitulo(t); }
   return true;
 };
 
