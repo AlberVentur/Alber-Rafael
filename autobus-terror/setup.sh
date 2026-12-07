@@ -19,6 +19,16 @@ else
   exit 1
 fi
 
+if command -v node >/dev/null && command -v npm >/dev/null; then ok "node $(node -v) / npm $(npm -v)"
+else
+  fail "Node.js no está instalado (lo necesita el motor 3D). Instálalo y vuelve a ejecutar ./setup.sh:"
+  echo "      macOS:          brew install node"
+  echo "      Ubuntu/Debian:  sudo apt install -y nodejs npm"
+  echo "      Windows:        winget install OpenJS.NodeJS.LTS"
+  echo "      (sin Node puedes usar el estilo 2D: python generar_video.py --motor 2d)"
+  NO_NODE=1
+fi
+
 echo "== 2. Entorno virtual (.venv) y librerías =="
 python3 -m venv .venv
 # shellcheck disable=SC1091
@@ -26,6 +36,14 @@ source .venv/bin/activate 2>/dev/null || source .venv/Scripts/activate
 python -m pip install --upgrade pip >/dev/null
 python -m pip install -r requirements.txt
 python -c "import edge_tts, PIL, numpy; print('  ✔ edge-tts', edge_tts.__version__ if hasattr(edge_tts,'__version__') else '', '| Pillow', PIL.__version__, '| numpy', numpy.__version__)"
+
+if [ -z "$NO_NODE" ]; then
+  echo "== 3. Motor 3D: three.js + Playwright (Chromium sin ventana) =="
+  npm install --no-audit --no-fund
+  if node -e "require('playwright')" 2>/dev/null; then ok "Playwright ya disponible"
+  else npm install --no-audit --no-fund --no-save playwright && npx playwright install chromium; fi
+  node -e "require('three'); require('playwright'); console.log('  ✔ three.js y Playwright listos')"
+fi
 
 echo
 echo "Listo. Siguiente paso:"

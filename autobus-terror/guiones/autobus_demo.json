@@ -2,9 +2,20 @@
  "titulo": "El micro de las 11 (demo 10 s)",
  "ambiente": "motor",
  "personajes": {
+  "senora": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-6%",
+   "tono": "-6Hz",
+   "filtro": "ninguno",
+   "color": [
+    240,
+    190,
+    255
+   ]
+  },
   "joven": {
    "voz": "es-MX-JorgeNeural",
-   "velocidad": "+15%",
+   "velocidad": "+6%",
    "tono": "+0Hz",
    "filtro": "ninguno",
    "color": [
@@ -13,65 +24,55 @@
     255
    ]
   },
-  "senora": {
-   "voz": "es-MX-DaliaNeural",
-   "velocidad": "-2%",
-   "tono": "-8Hz",
-   "filtro": "ninguno",
-   "color": [
-    255,
-    225,
-    150
-   ]
-  },
   "chofer": {
    "voz": "es-AR-TomasNeural",
-   "velocidad": "-4%",
-   "tono": "-14Hz",
+   "velocidad": "-10%",
+   "tono": "-12Hz",
    "filtro": "eco",
    "color": [
     255,
-    140,
+    226,
     120
    ]
   },
   "mama": {
    "voz": "es-US-PalomaNeural",
-   "velocidad": "+12%",
+   "velocidad": "+4%",
    "tono": "+0Hz",
    "filtro": "nota_de_voz",
    "color": [
     150,
-    230,
-    170
-   ]
+    240,
+    180
+   ],
+   "cursiva": true
   }
  },
  "bloques": [
   {
-   "escena": "pasillo",
-   "personaje": "joven",
-   "texto": "Señora, ¿me avisa en el metro? Ahí me bajo.",
-   "pausa": 0.15
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "camara",
+   "personaje": "senora",
+   "texto": "Joven, ¿me avisa cuando pasemos el metro?",
+   "pausa": 0.25
   },
   {
    "escena": "senora",
-   "personaje": "senora",
-   "texto": "Ya casi llegamos, mijo.",
-   "pausa": 0.15
+   "camara": "senora",
+   "senora_mira": "frente",
+   "giro_retraso": 0.9,
+   "giro_dur": 1.1,
+   "personaje": "joven",
+   "texto": "Sí, seño. Ya casi llegamos.",
+   "pausa": 0.45
   },
   {
    "escena": "pasillo",
+   "camara": "pasillo",
    "personaje": "chofer",
    "texto": "Nadie se baja... hasta la última parada.",
-   "pausa": 0.2
-  },
-  {
-   "escena": "telefono",
-   "personaje": "mama",
-   "sfx": "notificacion",
-   "texto": "Mijo, el micro de las once ya no pasa.",
-   "pausa": 0.5
+   "pausa": 0.45
   }
  ]
 }

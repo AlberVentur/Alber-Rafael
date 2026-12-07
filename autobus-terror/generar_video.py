@@ -1,8 +1,14 @@
 """
 Vídeo corto de terror en un autobús nocturno: guion -> voces (edge-tts) -> escenas 2.5D -> subtítulos -> MP4.
 
+Dos motores de imagen:
+  3d (por defecto): escena 3D low-poly con contornos (three.js en Chromium sin ventana), como el vídeo de referencia.
+  2d: ilustración 2.5D con Pillow (no necesita Node); admite clips propios como fondo ("clip" en el guion).
+
 Uso (tras ./setup.sh y source .venv/bin/activate):
     python generar_video.py                              # guion completo -> salida/video_autobus_terror.mp4
+    python generar_video.py --formato vertical           # 1080x1920 en lugar de 1920x1080
+    python generar_video.py --motor 2d                   # estilo ilustrado 2.5D
     python generar_video.py guiones/autobus_demo.json    # demo de ~10 s
     python generar_video.py --verificar                  # prueba cada parte y genera una hoja de escenas
     python generar_video.py --prueba 3 9.5               # solo PNG de esos segundos (salida/prueba_*.png)
@@ -60,9 +66,39 @@ def render(bloques, subs, wav, salida, duracion):
         sys.exit("FFmpeg falló al crear el vídeo")
 
 
+FORMATOS = {"horizontal": (1920, 1080), "vertical": (1080, 1920)}
+
+
+def plan_3d(bloques, subs, formato):
+    """Lo que necesita la escena 3D: tiempos, cámara por bloque, quién habla y subtítulos."""
+    W, H = FORMATOS[formato]
+    habla = {}
+    for b in bloques:
+        for q in b["personajes"][:1]:
+            habla.setdefault(q, []).extend([p["inicio"], p["fin"]] for p in b["palabras"])
+    tel = next((b for b in bloques if b.get("camara") == "telefono" and b["palabras"]), None)
+    claves = ("camara", "senora_mira", "giro_dur", "giro_retraso", "transicion", "temblor", "parpadeo", "oscuro", "pasajeros_miran")
+    return {"W": W, "H": H, "fps": FPS, "duracion": bloques[-1]["fin"],
+            "bloques": [{"inicio": b["inicio"], "fin": b["fin"], **{k: b[k] for k in claves if k in b}} for b in bloques],
+            "habla": habla, "subs": subs,
+            "notif": [b["inicio"] for b in bloques if b.get("sfx") == "notificacion"],
+            "nota": {"t0": tel["palabras"][0]["inicio"], "t1": tel["palabras"][-1]["fin"]} if tel else None}
+
+
+def render_3d(bloques, subs, wav, salida, formato, prueba=None):
+    carpeta = os.path.dirname(salida) or "."
+    ruta = os.path.join(carpeta, "plan3d.json")
+    json.dump(plan_3d(bloques, subs, formato), open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    cmd = ["node", os.path.join(aqui, "motor", "render3d.js"), os.path.abspath(ruta)]
+    cmd += [os.path.abspath(carpeta), "--prueba", *map(str, prueba)] if prueba is not None else [os.path.abspath(salida), os.path.abspath(wav)]
+    if subprocess.run(cmd, cwd=aqui).returncode != 0:
+        sys.exit("Falló el render 3D (¿ejecutaste ./setup.sh para instalar three.js y Playwright?)")
+
+
 def verificar(guion, carpeta):
     print("== Verificación por partes ==")
-    for herr in ("ffmpeg", "ffprobe"):
+    for herr in ("ffmpeg", "ffprobe", "node"):
         print(f"  {'✔' if shutil.which(herr) else '✘'} {herr}")
     wav, bloques = voz.generar(guion, carpeta)
     dur = bloques[-1]["fin"]
@@ -84,6 +120,8 @@ def main():
     ap.add_argument("--salida", default="salida/video_autobus_terror.mp4")
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--prueba", nargs="*", type=float)
+    ap.add_argument("--motor", choices=("3d", "2d"), default="3d")
+    ap.add_argument("--formato", choices=tuple(FORMATOS), default="horizontal")
     a = ap.parse_args()
 
     guion = json.load(open(a.guion, encoding="utf-8"))
@@ -98,6 +136,10 @@ def main():
     subs = subtitulos.trozos(bloques)
     dur = bloques[-1]["fin"]
     print(f"    {dur:.1f} s, {len(subs)} subtítulos")
+    if a.motor == "3d":
+        print("2/3 Escena 3D + 3/3 montaje con FFmpeg…" if a.prueba is None else "Fotogramas de prueba 3D…")
+        render_3d(bloques, subs, wav, a.salida, a.formato, a.prueba)
+        return print(f"Listo: {a.salida if a.prueba is None else carpeta + '/prueba3d_*.png'}")
     if a.prueba is not None:
         for s in a.prueba:
             fotograma(bloques, subs, s).save(f"{carpeta}/prueba_{s}.png")

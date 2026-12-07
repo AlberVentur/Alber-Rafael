@@ -2,9 +2,20 @@
  "titulo": "El micro de las 11",
  "ambiente": "motor",
  "personajes": {
+  "senora": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-6%",
+   "tono": "-6Hz",
+   "filtro": "ninguno",
+   "color": [
+    240,
+    190,
+    255
+   ]
+  },
   "joven": {
    "voz": "es-MX-JorgeNeural",
-   "velocidad": "+8%",
+   "velocidad": "+6%",
    "tono": "+0Hz",
    "filtro": "ninguno",
    "color": [
@@ -13,93 +24,91 @@
     255
    ]
   },
-  "senora": {
-   "voz": "es-MX-DaliaNeural",
-   "velocidad": "-10%",
-   "tono": "-8Hz",
-   "filtro": "ninguno",
-   "color": [
-    255,
-    225,
-    150
-   ]
-  },
   "chofer": {
    "voz": "es-AR-TomasNeural",
-   "velocidad": "-12%",
-   "tono": "-14Hz",
+   "velocidad": "-10%",
+   "tono": "-12Hz",
    "filtro": "eco",
    "color": [
     255,
-    140,
+    226,
     120
    ]
   },
   "mama": {
    "voz": "es-US-PalomaNeural",
-   "velocidad": "+6%",
+   "velocidad": "+4%",
    "tono": "+0Hz",
    "filtro": "nota_de_voz",
    "color": [
     150,
-    230,
-    170
-   ]
+    240,
+    180
+   ],
+   "cursiva": true
   }
  },
  "bloques": [
   {
-   "escena": "pasillo",
-   "personaje": "joven",
-   "texto": "Señora, ¿me avisa cuando pasemos el metro? Ahí me bajo."
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "camara",
+   "personaje": "senora",
+   "texto": "Joven, ¿me avisa cuando pasemos el metro?",
+   "pausa": 0.25
   },
   {
    "escena": "senora",
-   "personaje": "senora",
-   "texto": "Ya casi llegamos, mijo."
+   "camara": "senora",
+   "senora_mira": "frente",
+   "giro_retraso": 0.9,
+   "giro_dur": 1.1,
+   "personaje": "joven",
+   "texto": "Sí, seño. Ya casi llegamos.",
+   "pausa": 0.45
   },
   {
    "escena": "pasillo",
+   "camara": "pasillo",
    "personaje": "chofer",
    "texto": "Nadie se baja... hasta la última parada.",
-   "pausa": 0.4
+   "pausa": 0.45
   },
   {
    "escena": "timbre",
+   "camara": "timbre",
+   "temblor": true,
+   "transicion": 0.35,
    "personaje": "joven",
    "sfx": "timbre",
-   "texto": "¿Cómo que nadie? ¡Yo me bajo en el metro!"
+   "texto": "¿Cómo que nadie? Si yo me bajo en el metro...",
+   "pausa": 0.3
   },
   {
    "escena": "telefono",
-   "personaje": "mama",
+   "camara": "telefono",
    "sfx": "notificacion",
-   "texto": "Mijo, ¿ya vienes? Oye... el micro de las once ya no pasa. Lo quitaron hace años. Bájate como puedas.",
-   "pausa": 0.4
+   "personaje": "mama",
+   "texto": "Mijo... el micro de las once ya no pasa. Desde hace veinte años. Bájate como puedas.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "ventana",
+   "giro_dur": 0.1,
+   "personaje": "joven",
+   "texto": "Seño... ¿usted escuchó?",
+   "pausa": 0.45
   },
   {
    "escena": "senora",
    "rara": true,
-   "personaje": "joven",
-   "texto": "Señora... ¿usted escuchó?",
-   "pausa": 0.35
-  },
-  {
-   "escena": "pasajeros",
-   "parpadeo": true,
-   "personaje": [
-    "senora",
-    "chofer"
-   ],
-   "texto": "No se baje, joven. Ya casi llegamos.",
-   "pausa": 0.2
-  },
-  {
-   "escena": "negro",
-   "sfx": "golpe",
-   "texto": "",
-   "duracion": 0.6,
-   "pausa": 0.6
+   "camara": "senora_cerca",
+   "transicion": 2.5,
+   "personaje": "senora",
+   "texto": "No se baje, joven. Aquí nadie se ha bajado nunca.",
+   "pausa": 1.3
   }
  ]
 }

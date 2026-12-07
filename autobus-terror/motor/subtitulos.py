@@ -47,9 +47,9 @@ def trozos(bloques):
             grupo.append((p, tok))
             corta = re.search(r"[.?!…]$", tok) or (re.search(r"[,:;]$", tok) and len(grupo) >= 3)
             if corta or len(grupo) >= MAX_PALABRAS or k == len(pares) - 1:
-                trozo = [grupo[0][0]["inicio"], grupo[-1][0]["fin"], " ".join(t for _, t in grupo), b.get("color")]
+                trozo = [grupo[0][0]["inicio"], grupo[-1][0]["fin"], " ".join(t for _, t in grupo), b.get("color"), b.get("cursiva", False)]
                 # un trozo de 1-2 palabras se une al anterior del mismo bloque (evita "mijo." solo en pantalla)
-                if len(grupo) <= 2 and out and out[-1][4] == id(b) and len(out[-1][2].split()) + len(grupo) <= MAX_PALABRAS + 1:
+                if len(grupo) <= 2 and out and out[-1][5] == id(b) and len(out[-1][2].split()) + len(grupo) <= MAX_PALABRAS + 1:
                     out[-1][1], out[-1][2] = trozo[1], out[-1][2] + " " + trozo[2]
                 else:
                     out.append(trozo + [id(b)])
@@ -58,11 +58,11 @@ def trozos(bloques):
         out[k][1] = min(out[k + 1][0], out[k][1] + .5)
     if out:
         out[-1][1] += .8
-    return [o[:4] for o in out]
+    return [o[:5] for o in out]
 
 
 def dibujar(img, lista, t, y_rel=.80, size=66):
-    for ini, fin, txt, col in lista:
+    for ini, fin, txt, col, *_ in lista:
         if ini <= t < fin:
             d = ImageDraw.Draw(img)
             f = fuente(size)

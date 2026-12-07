@@ -141,6 +141,7 @@ def generar(guion, carpeta):
         pistas.append(np.zeros(int(SR * pausa), np.float32)); t += pausa
         bloques.append({**b, "inicio": inicio, "fin": t, "palabras": palabras,
                         "color": personajes[quienes[0]].get("color", [255, 255, 255]) if quienes else None,
+                        "cursiva": bool(personajes[quienes[0]].get("cursiva")) if quienes else False,
                         "personajes": quienes})
     voces = np.concatenate(pistas)
     if guion.get("ambiente") == "motor":
