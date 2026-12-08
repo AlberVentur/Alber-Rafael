@@ -1,3 +1,5 @@
 .venv/
 control_*.png
 __pycache__/
+video_5min_16x9.mp4
+video_5min_16x9.srt

@@ -458,14 +458,94 @@ def dibujar_cheque(p: Pintor, x0, y0, x1, y1, k=1.0):
     p.texto((cx, cy), "BROMA", 0.11 * h, (220, 40, 50), "mm")
 
 
-def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0):
-    """Devuelve (sprite RGBA, ancla_x, ancla_y) con el ancla en los pies."""
-    WW, HH = 560, 700
+def _cara(p, E, PL, LN, k, expr, ojos_cerrados, piel, ceja):
+    """Ojos, cejas, nariz y boca según la expresión.
+    expr: feliz | sorpresa | triste | preocupado | serio | enojado | picaro | celebra"""
+    b = 5 * k
+    # ojos
+    if ojos_cerrados:
+        for sx in (-1, 1):
+            p.forma([LN([(sx * 62, -440), (sx * 40, -430), (sx * 18, -440)], 7)], TINTA, 0,
+                    sombra=0, brillo=0)
+    elif expr == "sorpresa":
+        for sx in (-1, 1):
+            p.forma([E(sx * 42, -452, 31, 40)], (255, 255, 255), b, sombra=0.12, desp=6 * k)
+            p.plano([E(sx * 42, -448, 8, 9)], TINTA)
+            p.plano([E(sx * 42 + 4, -453, 3, 3)], (255, 255, 255))
+    else:
+        dy = 6 if expr in ("triste", "preocupado") else 0
+        rp = 10 if expr == "preocupado" else 13
+        for sx in (-1, 1):
+            p.forma([E(sx * 40, -442, 25, 31)], (255, 255, 255), b, sombra=0.12, desp=6 * k)
+            p.plano([E(sx * 40 + 3, -438 + dy, rp, rp + 3)], (40, 28, 45))
+            p.plano([E(sx * 40 + 8, -446 + dy, 5, 5)], (255, 255, 255))
+            # párpados
+            if expr in ("triste", "preocupado"):
+                p.forma([PL([(sx * 14, -478), (sx * 68, -478), (sx * 68, -452), (sx * 14, -462)])],
+                        piel, 0, sombra=0, brillo=0)
+                p.forma([LN([(sx * 16, -461), (sx * 66, -451)], 5)], TINTA, 0, sombra=0, brillo=0)
+            elif expr in ("serio", "enojado", "picaro"):
+                yb = -448 if expr != "picaro" else (-452 if sx < 0 else -460)
+                p.forma([PL([(sx * 12, -480), (sx * 70, -480), (sx * 70, yb), (sx * 12, yb)])],
+                        piel, 0, sombra=0, brillo=0)
+                p.forma([LN([(sx * 14, yb), (sx * 67, yb)], 5)], TINTA, 0, sombra=0, brillo=0)
+    # cejas
+    for sx in (-1, 1):
+        if expr == "sorpresa":
+            pts = [(sx * 68, -501), (sx * 44, -513), (sx * 18, -505)]
+        elif expr in ("triste", "preocupado"):
+            pts = [(sx * 70, -482), (sx * 44, -490), (sx * 18, -503)]
+        elif expr == "enojado":
+            pts = [(sx * 70, -500), (sx * 44, -494), (sx * 18, -478)]
+        elif expr == "picaro" and sx > 0:
+            pts = [(sx * 68, -500), (sx * 44, -512), (sx * 18, -500)]
+        else:
+            pts = [(sx * 68, -484), (sx * 44, -496), (sx * 18, -488)]
+        p.forma([LN(pts, 11)], ceja, 0, sombra=0, brillo=0)
+    # nariz
+    p.forma([E(0, -410, 11, 8)], oscurecer(piel, 0.9), 3 * k, sombra=0.2, desp=3 * k)
+    # boca
+    if expr == "sorpresa":
+        p.forma([E(0, -368, 22, 30)], (110, 25, 40), b, sombra=0, brillo=0)
+        p.plano([E(0, -350, 14, 9)], (240, 110, 120))
+    elif expr in ("feliz", "celebra"):
+        h = 30 if expr == "feliz" else 40
+        sonrisa = [(-42, -388)] + [(-math.cos(a) * 42, -388 + math.sin(a) * h)
+                                   for a in np.linspace(0, math.pi, 14)] + [(42, -388)]
+        p.forma([PL(sonrisa)], (120, 30, 45), b, sombra=0, brillo=0)
+        p.plano([PL([(-37, -387), (37, -387), (32, -375), (-32, -375)])], (255, 255, 255))
+        p.plano([E(4, -388 + h * 0.75, 15, 8)], (240, 110, 120))
+    elif expr == "triste":
+        arco = [(-math.cos(a) * 28, -366 - math.sin(a) * 14) for a in np.linspace(0, math.pi, 10)]
+        p.forma([LN(arco, 8)], (110, 25, 40), 0, sombra=0, brillo=0)
+    elif expr == "preocupado":
+        onda = [(x, -372 + math.sin(x / 9) * 5) for x in range(-30, 31, 6)]
+        p.forma([LN(onda, 7)], (110, 25, 40), 0, sombra=0, brillo=0)
+    elif expr == "picaro":
+        arco = [(-30 + i * 7, -378 + (i - 6) ** 2 * -0.4 + i * 1.5) for i in range(10)]
+        p.forma([LN(arco, 8)], (110, 25, 40), 0, sombra=0, brillo=0)
+    else:  # serio / enojado
+        p.forma([LN([(-28, -372), (28, -372)], 8)], (110, 25, 40), 0, sombra=0, brillo=0)
+
+
+def _gotas(p, PL, k, lado=1):
+    for (gx, gy, gs) in ((150, -540, 1.0), (178, -490, 0.7), (-160, -520, 0.8)):
+        gota = [(gx, gy - 30 * gs), (gx + 14 * gs, gy), (gx + 10 * gs, gy + 12 * gs),
+                (gx, gy + 16 * gs), (gx - 10 * gs, gy + 12 * gs), (gx - 14 * gs, gy)]
+        p.forma([PL(gota)], (150, 215, 255), 4 * k, sombra=0.2, desp=5 * k)
+
+
+def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0, sudor=None):
+    """Tito.  Devuelve (sprite RGBA, ancla_x, ancla_y) con el ancla en los pies.
+    pose: cheque | sorpresa (manos en la cara) | normal | celebra | telefono | bolsas"""
+    WW, HH = 600, 760
     p = Pintor(WW * k, HH * k)
-    ox, oy = 280 * k, 670 * k
+    ox, oy = 300 * k, 720 * k
     P, E, PL, LN, RR = _mapeador(ox, oy, k)
     b = 6 * k
     oscuro_sud = oscurecer(SUDADERA, 0.7)
+    if sudor is None:
+        sudor = pose == "sorpresa" or expr == "preocupado"
 
     # piernas y zapatillas
     p.forma([PL([(-58, -185), (-6, -185), (-12, -30), (-54, -30)])], JEANS, b)
@@ -474,10 +554,14 @@ def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0):
         p.forma([RR(min(sx * 84, sx * 4), -46, max(sx * 84, sx * 4), 0, 18)], ZAPA, b)
         p.forma([RR(min(sx * 84, sx * 4), -14, max(sx * 84, sx * 4), 0, 7)], (245, 245, 250),
                 b * 0.6, sombra=0.15)
-    # brazos detrás (pose cheque)
+    # brazos detrás del cheque
     if pose == "cheque":
         for sx in (-1, 1):
             p.forma([LN([(sx * 78, -330), (sx * 150, -270), (sx * 214, -212)], 46)], SUDADERA, b)
+    if pose == "celebra":
+        for sx in (-1, 1):
+            p.forma([LN([(sx * 80, -335), (sx * 150, -420), (sx * 168, -520)], 44)], SUDADERA, b)
+            p.forma([E(sx * 170, -535, 28, 30)], PIEL, b, desp=8 * k)
     # capucha y torso
     p.forma([E(0, -348, 84, 30)], oscuro_sud, b)
     p.forma([PL([(-84, -352), (84, -352), (98, -170), (-98, -170)])], SUDADERA, b, desp=22 * k)
@@ -487,12 +571,30 @@ def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0):
             b * 0.6, sombra=0.15)
     p.forma([LN([(-18, -340), (-22, -300)], 6), LN([(18, -340), (22, -300)], 6)],
             (240, 240, 240), 2 * k, sombra=0)
+    # brazos delante del torso
+    if pose in ("normal", "bolsas", "telefono"):
+        for sx in (-1, 1):
+            if pose == "telefono" and sx < 0:
+                continue
+            p.forma([LN([(sx * 84, -335), (sx * 122, -262), (sx * 118, -192)], 42)], SUDADERA, b)
+            if pose == "bolsas":
+                col = (230, 70, 120) if sx < 0 else (255, 200, 50)
+                p.forma([LN([(sx * 100, -175), (sx * 118, -205), (sx * 136, -175)], 6)], TINTA, 0,
+                        sombra=0, brillo=0)
+                p.forma([RR(sx * 118 - 50, -178, sx * 118 + 50, -50, 10)], col, b, desp=12 * k)
+                p.texto(P(sx * 118, -115), "$", 46 * k, (255, 255, 255), stroke=3 * k)
+            p.forma([E(sx * 118, -182, 25, 27)], PIEL, b, desp=8 * k)
+    if pose == "telefono":
+        p.forma([LN([(-84, -335), (-126, -262), (-46, -246)], 42)], SUDADERA, b)
+        p.forma([RR(-78, -330, -14, -226, 12)], (35, 35, 50), b, desp=8 * k)
+        p.forma([RR(-72, -322, -20, -236, 8)], (120, 230, 255), 0, sombra=0.1, desp=4 * k)
+        p.resplandor(*P(-46, -280), 70 * k, (120, 230, 255), 70)
+        p.forma([E(-40, -244, 26, 24)], PIEL, b, desp=8 * k)
     # cuello, orejas, cabeza
     p.forma([RR(-24, -372, 24, -338, 8)], oscurecer(PIEL, 0.85), b)
     p.forma([E(-106, -440, 22, 28)], PIEL, b)
     p.forma([E(106, -440, 22, 28)], PIEL, b)
     p.forma([E(0, -448, 110, 114)], PIEL, b, desp=24 * k)
-    # rubor
     p.plano([E(-64, -402, 20, 11)], (255, 120, 120), 110)
     p.plano([E(64, -402, 20, 11)], (255, 120, 120), 110)
     # pelo en picos
@@ -502,42 +604,10 @@ def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0):
     p.forma([PL(pelo)], PELO, b, desp=18 * k)
     p.forma([LN([(-60, -560), (-40, -520)], 5), LN([(20, -575), (30, -530)], 5),
              LN([(70, -570), (70, -530)], 5)], oscurecer(PELO, 0.7), 0, sombra=0, brillo=0)
-    # mechones de brillo (reflejo blanco tipo pelo 3D)
     for (a0, a1) in (((-78, -552), (-58, -575)), ((-12, -585), (4, -604)), ((44, -580), (62, -590)),
                      ((-50, -530), (-30, -560))):
         p.forma([LN([a0, a1], 4.5)], (255, 250, 235), 0, sombra=0, brillo=0, alpha=230)
-    # ojos
-    if ojos_cerrados:
-        for sx in (-1, 1):
-            p.forma([LN([(sx * 62, -440), (sx * 40, -430), (sx * 18, -440)], 7)], TINTA, 0,
-                    sombra=0, brillo=0)
-    elif expr == "sorpresa":
-        for sx in (-1, 1):
-            p.forma([E(sx * 42, -452, 31, 40)], (255, 255, 255), 5 * k, sombra=0.12, desp=6 * k)
-            p.plano([E(sx * 42, -448, 8, 9)], TINTA)
-            p.plano([E(sx * 42 + 4, -453, 3, 3)], (255, 255, 255))
-    else:
-        for sx in (-1, 1):
-            p.forma([E(sx * 40, -442, 25, 31)], (255, 255, 255), 5 * k, sombra=0.12, desp=6 * k)
-            p.plano([E(sx * 40 + 4, -438, 13, 16)], (40, 28, 45))
-            p.plano([E(sx * 40 + 9, -446, 5, 5)], (255, 255, 255))
-    # cejas
-    yb = -505 if expr == "sorpresa" else -488
-    for sx in (-1, 1):
-        p.forma([LN([(sx * 68, yb + 4), (sx * 44, yb - 8), (sx * 18, yb)], 11)],
-                oscurecer(PELO, 0.5), 0, sombra=0, brillo=0)
-    # nariz
-    p.forma([E(0, -410, 11, 8)], oscurecer(PIEL, 0.9), 3 * k, sombra=0.2, desp=3 * k)
-    # boca
-    if expr == "sorpresa":
-        p.forma([E(0, -368, 22, 30)], (110, 25, 40), 5 * k, sombra=0, brillo=0)
-        p.plano([E(0, -350, 14, 9)], (240, 110, 120))
-    else:
-        sonrisa = [(-42, -388)] + [(-math.cos(a) * 40, -388 + math.sin(a) * 30)
-                                   for a in np.linspace(0, math.pi, 14)] + [(42, -388)]
-        p.forma([PL(sonrisa)], (120, 30, 45), 5 * k, sombra=0, brillo=0)
-        p.plano([PL([(-36, -387), (36, -387), (31, -375), (-31, -375)])], (255, 255, 255))
-        p.plano([E(4, -366, 14, 7)], (240, 110, 120))
+    _cara(p, E, PL, LN, k, expr, ojos_cerrados, PIEL, oscurecer(PELO, 0.5))
     # cheque y manos
     if pose == "cheque":
         x0, y0 = P(-225, -335)
@@ -551,11 +621,67 @@ def dibujar_personaje(expr="feliz", ojos_cerrados=False, pose="cheque", k=1.0):
             p.forma([E(sx * 112, -402, 30, 38)], PIEL, b, desp=8 * k)
             p.forma([LN([(sx * 98, -428), (sx * 100, -390)], 3)], oscurecer(PIEL, 0.75), 0,
                     sombra=0, brillo=0)
-        # gotas de sudor
-        for (gx, gy, gs) in ((150, -540, 1.0), (178, -490, 0.7), (-160, -520, 0.8)):
-            gota = [(gx, gy - 30 * gs), (gx + 14 * gs, gy), (gx + 10 * gs, gy + 12 * gs),
-                    (gx, gy + 16 * gs), (gx - 10 * gs, gy + 12 * gs), (gx - 14 * gs, gy)]
-            p.forma([PL(gota)], (150, 215, 255), 4 * k, sombra=0.2, desp=5 * k)
+    if sudor:
+        _gotas(p, PL, k)
+    return p.final(), E_(ox), E_(oy)
+
+
+GER_PIEL = (205, 142, 105)
+GER_PELO = (222, 222, 232)
+GER_TRAJE = (44, 52, 108)
+
+
+def dibujar_gerente(expr="serio", ojos_cerrados=False, pose="normal", k=1.0):
+    """La gerente del banco (traje azul, moño gris, gafas)."""
+    WW, HH = 600, 760
+    p = Pintor(WW * k, HH * k)
+    ox, oy = 300 * k, 720 * k
+    P, E, PL, LN, RR = _mapeador(ox, oy, k)
+    b = 6 * k
+    p.forma([PL([(-56, -185), (-6, -185), (-10, -30), (-50, -30)])], (60, 60, 75), b)
+    p.forma([PL([(6, -185), (56, -185), (50, -30), (10, -30)])], (60, 60, 75), b)
+    for sx in (-1, 1):
+        p.forma([RR(min(sx * 76, sx * 4), -40, max(sx * 76, sx * 4), 0, 14)], (30, 28, 40), b)
+    # pelo trasero
+    p.forma([E(0, -452, 124, 122)], GER_PELO, b, desp=20 * k)
+    p.forma([E(0, -590, 52, 42)], GER_PELO, b, desp=12 * k)
+    # torso
+    p.forma([PL([(-86, -352), (86, -352), (100, -170), (-100, -170)])], GER_TRAJE, b, desp=22 * k)
+    p.forma([PL([(-34, -352), (34, -352), (0, -270)])], (245, 245, 250), b * 0.6, sombra=0.15)
+    for i in range(7):
+        a = math.pi * (0.15 + 0.7 * i / 6)
+        p.forma([E(math.cos(a) * 34, -352 + math.sin(a) * 40, 7, 7)], (250, 248, 240), 2 * k,
+                sombra=0.1, desp=2 * k)
+    p.forma([LN([(-34, -350), (-10, -230)], 5), LN([(34, -350), (10, -230)], 5)],
+            oscurecer(GER_TRAJE, 0.6), 0, sombra=0, brillo=0)
+    if pose == "cruzados":
+        p.forma([LN([(-88, -330), (-110, -250), (60, -245)], 44)], GER_TRAJE, b)
+        p.forma([LN([(88, -330), (110, -258), (-60, -262)], 44)], aclarar(GER_TRAJE, 0.08), b)
+        p.forma([E(-62, -262, 24, 22)], GER_PIEL, b)
+        p.forma([E(62, -246, 24, 22)], GER_PIEL, b)
+    else:
+        for sx in (-1, 1):
+            p.forma([LN([(sx * 86, -335), (sx * 124, -262), (sx * 120, -192)], 42)], GER_TRAJE, b)
+            p.forma([E(sx * 120, -182, 24, 26)], GER_PIEL, b, desp=8 * k)
+    p.forma([RR(-24, -372, 24, -338, 8)], oscurecer(GER_PIEL, 0.85), b)
+    p.forma([E(0, -448, 106, 112)], GER_PIEL, b, desp=24 * k)
+    p.plano([E(-62, -402, 18, 10)], (255, 110, 120), 90)
+    p.plano([E(62, -402, 18, 10)], (255, 110, 120), 90)
+    flequillo = [(-112, -430), (-110, -510), (-70, -562), (0, -575), (70, -562), (110, -510),
+                 (112, -430), (90, -470), (40, -500), (0, -492), (-50, -500), (-90, -470)]
+    p.forma([PL(flequillo)], GER_PELO, b, desp=16 * k)
+    for (a0, a1) in (((-70, -540), (-40, -556)), ((20, -560), (50, -548))):
+        p.forma([LN([a0, a1], 4.5)], (255, 255, 255), 0, sombra=0, brillo=0, alpha=230)
+    _cara(p, E, PL, LN, k, expr, ojos_cerrados, GER_PIEL, (120, 120, 135))
+    # gafas
+    for sx in (-1, 1):
+        p.forma([E(sx * 42, -442, 36, 32), ("-ell", (*P(sx * 42 - 29, -442 - 25), *P(sx * 42 + 29, -442 + 25)))],
+                (150, 35, 60), 2 * k, sombra=0.2, desp=3 * k)
+        p.plano([E(sx * 42, -442, 29, 25)], (200, 230, 255), 50)
+        p.forma([LN([(sx * 30, -458), (sx * 50, -440)], 3)], (255, 255, 255), 0, sombra=0,
+                brillo=0, alpha=170)
+    p.forma([LN([(-8, -446), (8, -446)], 6)], (150, 35, 60), 0, sombra=0, brillo=0)
+    # labios
     return p.final(), E_(ox), E_(oy)
 
 
@@ -604,11 +730,37 @@ class Toma:
 
 
 class Escena:
-    """Base.  Subclases: dibujan capas estáticas en __init__ y devuelven en
-    capas(t, dur) una lista [(imagen LWxLH RGBA, profundidad)] + efectos."""
+    """Base.  Subclases:
+      preparar()   -> dibuja las capas estáticas (UNA vez por variante, se cachea)
+      variante()   -> tupla con los parámetros que cambian el dibujo (expr, pose…)
+      configurar() -> ajustes por toma (tiempos de eventos)
+      capas(t,dur) -> [(imagen RGBA, profundidad)] del frame
+      FOCOS        -> puntos de interés {nombre: (zoom, cx, cy)} para la cámara auto"""
+    _cache: dict = {}
+    FOCOS = {"general": (1.08, 0.5, 0.5)}
 
     def __init__(self, toma: Toma):
         self.toma = toma
+        clave = (type(self).__name__, self.variante())
+        if clave not in Escena._cache:
+            self.preparar()
+            Escena._cache[clave] = {k: v for k, v in self.__dict__.items() if k != "toma"}
+        else:
+            self.__dict__.update(Escena._cache[clave])
+        self.configurar()
+
+    def p(self, nombre, defecto=None):
+        """parámetro de la toma (del guion)"""
+        return self.toma.extra.get(nombre, defecto)
+
+    def variante(self):
+        return ()
+
+    def preparar(self):
+        pass
+
+    def configurar(self):
+        pass
 
     def capas(self, t: float, dur: float):
         raise NotImplementedError
@@ -634,8 +786,14 @@ def parpadeo(t: float) -> bool:
 
 @registrar_escena("banco_exterior")
 class BancoExterior(Escena):
-    def __init__(self, toma):
-        super().__init__(toma)
+    FOCOS = {"general": (1.05, 0.50, 0.45), "cara": (1.75, 0.603, 0.43),
+             "cheque": (1.45, 0.60, 0.58), "cajero": (1.6, 0.737, 0.48),
+             "letrero": (1.6, 0.59, 0.24), "tito": (1.3, 0.60, 0.5)}
+
+    def variante(self):
+        return (self.p("expr", "feliz"), self.p("pose", "cheque"))
+
+    def preparar(self):
         log("  dibujando escena: banco exterior (atardecer)")
         # --- fondo (cielo + ciudad lejana), profundidad 0.6
         fondo = gradiente_v(LW, LH, [(0, (72, 52, 150)), (0.35, (200, 95, 140)),
@@ -729,8 +887,9 @@ class BancoExterior(Escena):
         self.principal = p.final()
 
         # --- personaje (sprites: ojos abiertos / cerrados)
-        self.tito = dibujar_personaje("feliz", False, "cheque", 1.0)
-        self.tito_blink = dibujar_personaje("feliz", True, "cheque", 1.0)
+        ex, po = self.variante()
+        self.tito = dibujar_personaje(ex, False, po, 1.0)
+        self.tito_blink = dibujar_personaje(ex, True, po, 1.0)
         self.pies = (1390, 1010)
         # sombra proyectada del personaje (alargada hacia la derecha)
         ps = Pintor(LW, LH)
@@ -763,8 +922,17 @@ class CajeroPrimerPlano(Escena):
     CHK = (460, 220)
     PANTALLA = (660, 270, 1460, 720)
 
-    def __init__(self, toma):
-        super().__init__(toma)
+    FOCOS = {"general": (1.1, 0.5, 0.5), "ranura": (1.6, 0.668, 0.70),
+             "pantalla": (1.35, 0.46, 0.38), "teclado": (1.5, 0.33, 0.75)}
+
+    def configurar(self):
+        dur = self.toma.dur or 3.5
+        self.t_ok = self.t_palabra(self.p("evento", "depósito"), 0.7 * dur)
+        if self.p("evento") is None and self.toma.extra.get("sin_evento"):
+            self.t_ok = 1e9
+
+    def preparar(self):
+        toma = self.toma
         log("  dibujando escena: cajero en primer plano")
         # pared de azulejos
         p = Pintor(LW, LH)
@@ -907,8 +1075,12 @@ class CajeroPrimerPlano(Escena):
 
 @registrar_escena("reaccion")
 class Reaccion(Escena):
-    def __init__(self, toma):
-        super().__init__(toma)
+    FOCOS = {"general": (1.12, 0.5, 0.47), "cara": (1.5, 0.5, 0.40), "ojos": (2.0, 0.5, 0.39)}
+
+    def variante(self):
+        return (self.p("expr", "sorpresa"), self.p("pose", "sorpresa"))
+
+    def preparar(self):
         log("  dibujando escena: reacción (primer plano)")
         # interior del banco, desenfocado (profundidad de campo)
         p = Pintor(LW, LH)
@@ -947,8 +1119,10 @@ class Reaccion(Escena):
             self.lineas.append(q.final())
 
         self.k = 2.0
-        self.tito = dibujar_personaje("sorpresa", False, "sorpresa", self.k)
-        self.tito_blink = dibujar_personaje("sorpresa", True, "sorpresa", self.k)
+        ex, po = self.variante()
+        self.tito = dibujar_personaje(ex, False, po, self.k)
+        self.tito_blink = dibujar_personaje(ex, True, po, self.k)
+        self.manga = ex in ("sorpresa", "celebra", "enojado")
         self.cabeza = (LW // 2, int(LH * 0.43))
         # "!!" de cómic
         q = Pintor(300, 300)
@@ -967,15 +1141,19 @@ class Reaccion(Escena):
         capa = Image.new("RGBA", (E_(LW), E_(LH)))
         componer_seguro(capa, img, E_(fx) - ax, E_(fy) - ay)
         # "!!" con pop
-        if t > 0.25:
+        if t > 0.25 and self.manga:
             s = ease_out_back((t - 0.25) / 0.25)
             ex = self.excl.resize((max(1, E_(300 * s)), max(1, E_(300 * s))), Image.BICUBIC)
             componer_seguro(capa, ex, E_(hx + 300) - ex.width // 2, E_(hy - 420) - ex.height // 2)
+        if not self.manga:
+            return [(self.fondo, 0.5), (capa, 1.0)]
         lin = self.lineas[int(t * 10) % 2]
         return [(self.fondo, 0.5), (lin, 0.8), (capa, 1.0)]
 
     def efectos(self, t, dur):
         # luz de alarma roja pulsante
+        if not self.p("alarma", self.variante()[0] == "sorpresa"):
+            return {}
         return {"tinte": ((255, 40, 50), 0.10 + 0.08 * math.sin(t * 2 * math.pi * 1.6))}
 
 
@@ -1034,9 +1212,10 @@ def alinear_palabras(texto, palabras, dur):
 def sintetizar_guion(tomas, args, ffmpeg, tmp):
     """Genera voz por toma, ajusta velocidad para caber en args.duracion y fija
     los tiempos de cada toma y palabra.  Devuelve el audio final (float32)."""
-    margen_ini, hueco = 0.12, 0.16
-    objetivo = args.duracion - margen_ini - 0.25 - hueco * (len(tomas) - 1)
+    margen_ini, hueco = 0.12, args.hueco
     rate_pct = args.rate
+    auto = args.duracion <= 0
+    objetivo = (args.duracion - margen_ini - 0.6 - hueco * (len(tomas) - 1)) if not auto else 1e9
     segmentos = []
     for intento in range(2):
         segmentos = []
@@ -1048,17 +1227,32 @@ def sintetizar_guion(tomas, args, ffmpeg, tmp):
                                   alinear_palabras(tm.texto, [], d)))
                 continue
             mp3 = Path(tmp) / f"toma_{i}.mp3"
-            pal = asyncio.run(_tts_edge(tm.texto, args.voz, f"{rate_pct:+d}%", args.pitch, mp3))
+            if len(tomas) > 12 and i % 10 == 0:
+                log(f"voz: toma {i + 1}/{len(tomas)}")
+            for intento_red in range(4):
+                try:
+                    pal = asyncio.run(_tts_edge(tm.texto, args.voz, f"{rate_pct:+d}%",
+                                                args.pitch, mp3))
+                    break
+                except Exception as e:  # red inestable: reintenta
+                    if intento_red == 3:
+                        raise
+                    log(f"voz: reintento por error de red ({e.__class__.__name__})")
+                    time.sleep(2 * (intento_red + 1))
             x = decodificar(ffmpeg, mp3)
             x, corte = recortar_silencio(x)
             pal = [[max(0, a - corte), max(0, b - corte), w] for a, b, w in pal]
             segmentos.append((x, alinear_palabras(tm.texto, pal, len(x) / SR)))
         total = sum(len(s[0]) for s in segmentos) / SR
         log(f"voz: {total:.2f}s de locución (rate {rate_pct:+d}%), objetivo ≤ {objetivo:.2f}s")
-        if total <= objetivo or args.sin_voz:
+        if auto or args.sin_voz or 0.97 * objetivo <= total <= objetivo:
             break
-        # re-sintetizar más rápido (más natural que estirar el audio)
-        rate_pct = int(math.ceil(((1 + rate_pct / 100) * total / objetivo - 1) * 100)) + 2
+        # re-sintetizar más rápido o más lento (más natural que estirar el audio)
+        nuevo = int(math.ceil(((1 + rate_pct / 100) * total / (objetivo * 0.99) - 1) * 100))
+        nuevo = max(-15, min(45, nuevo))
+        if nuevo == rate_pct:
+            break
+        rate_pct = nuevo
     total = sum(len(s[0]) for s in segmentos) / SR
     tempo = 1.0
     if total > objetivo:  # último recurso: atempo
@@ -1073,6 +1267,10 @@ def sintetizar_guion(tomas, args, ffmpeg, tmp):
         segmentos = nuevos
 
     # colocar segmentos en la línea de tiempo
+    if auto:
+        args.duracion = round(margen_ini + sum(len(x) for x, _ in segmentos) / SR
+                              + hueco * (len(tomas) - 1) + 0.9, 2)
+        log(f"duración automática: {args.duracion:.2f}s")
     n_total = int(args.duracion * SR)
     audio = np.zeros(n_total, np.float32)
     t = margen_ini
@@ -1218,6 +1416,8 @@ def camara_base(escena: Escena, tm: Toma, tl: float, dur: float):
     """Interpola las claves [t, zoom, cx, cy, rot] con easing.  Acepta también
     el formato simple {"de": [...], "a": [...]}."""
     cam = tm.camara
+    if "claves" not in cam and "de" not in cam:
+        cam = tm.camara = {**cam, "claves": camara_auto(escena, cam)}
     if "claves" in cam:
         claves = sorted([(_tiempo_clave(escena, c[0], dur), c[1:]) for c in cam["claves"]],
                         key=lambda c: c[0])
@@ -1230,6 +1430,33 @@ def camara_base(escena: Escena, tm: Toma, tl: float, dur: float):
             k = ease((tl - t0) / max(1e-3, t1 - t0))
             return [v0[i] + (v1[i] - v0[i]) * k for i in range(4)]
     return list(claves[-1][1])
+
+
+def camara_auto(escena: Escena, cam: dict):
+    """Genera claves de cámara a partir de {"mov": ..., "foco": ..., "desde": ...}.
+    mov: empuje | retiro | paneo | golpe | deriva | latigo"""
+    F = escena.FOCOS
+    foco = F.get(cam.get("foco", "general"), next(iter(F.values())))
+    desde = F.get(cam.get("desde", "general"), next(iter(F.values())))
+    mov = cam.get("mov", "empuje")
+    r = float(cam.get("rot", 2.5)) * (1 if cam.get("lado", 1) >= 0 else -1)
+    z, x, y = foco
+    zg, xg, yg = desde
+    if mov == "empuje":
+        return [[0, max(1.05, z * 0.72), (x + xg) / 2, (y + yg) / 2, -r],
+                [0.75, z, x, y, r * 0.4], [1, z * 1.07, x, y, r]]
+    if mov == "retiro":
+        return [[0, z * 1.2, x, y, r], [0.3, z, x, y, 0],
+                [1, max(1.05, z * 0.75), (x + xg) / 2, (y + yg) / 2, -r]]
+    if mov == "paneo":
+        return [[0, max(zg, z) * 1.02, xg, yg, -r], [1, max(zg, z) * 1.06, x, y, r]]
+    if mov == "golpe":
+        return [[0, z * 1.4, x, y, -r * 1.6], [0.14, z * 0.92, x, y, r],
+                [1, z * 1.08, x, y, -r * 0.5]]
+    if mov == "latigo":
+        return [[0, z, xg, yg, -r], [0.22, z * 1.1, x, y, r * 1.4], [1, z * 1.18, x, y, -r * 0.3]]
+    # deriva
+    return [[0, z, x - 0.035, y + 0.01, -r], [1, z * 1.1, x + 0.035, y - 0.01, r]]
 
 
 def camara_en_mano(t: float, amp: float):
@@ -1248,7 +1475,7 @@ def golpes_zoom(tm: Toma, t_abs: float, subs_inicios):
         dt = t_abs - t0
         if tm.inicio <= t0 < tm.fin and 0 <= dt < 0.35:
             z += 0.045 * (1 - ease_out_back(dt / 0.35, 1.2))
-    enf = [w.lower() for w in tm.extra.get("enfasis", [])]
+    enf = [w.lower().strip(".,;:!¡¿?…") for w in tm.extra.get("enfasis", [])]
     for t0, _, w in tm.palabras:
         if w.lower().strip(".,;:!¡¿?…") in enf:
             dt = t_abs - t0
@@ -1305,6 +1532,65 @@ def desenfoque_zoom(img: Image.Image, fuerza: float, pasos: int = 5) -> Image.Im
 # ---------------------------------------------------------------------------
 # PRINCIPAL
 # ---------------------------------------------------------------------------
+WH_OUT, WH_IN = 0.14, 0.20   # whip-zoom: salida / entrada de cada corte
+
+
+def componer_frame(i, tomas, escena_de, subs, subs_inicios, vineta):
+    t = i / FPS
+    s = max(j for j, tm in enumerate(tomas) if tm.inicio <= t + 1e-9)
+    whip, blur = 0.0, 0.0
+    if s + 1 < len(tomas) and tomas[s].fin - t < WH_OUT:      # sale disparada
+        k = 1 - (tomas[s].fin - t) / WH_OUT
+        whip, blur = 0.45 * k * k, 0.18 * k
+    elif s > 0 and t - tomas[s].inicio < WH_IN:               # entra y se asienta
+        k = 1 - (t - tomas[s].inicio) / WH_IN
+        whip, blur = 0.35 * k * k, 0.15 * k
+    frame = render_toma(escena_de(s), tomas[s], t, subs_inicios, whip)
+    if blur > 0:
+        frame = desenfoque_zoom(frame, blur)
+    frame.alpha_composite(vineta)
+    frame = postproceso(frame.convert("RGB")).convert("RGBA")
+    subs.dibujar(frame, t)
+    return frame.convert("RGB"), s
+
+
+def render_tramo(params):
+    """Renderiza los frames [i0, i1) a un MP4 sin audio (un proceso por tramo)."""
+    i0, i1, ruta, tomas, a, control, idx = params
+    ffmpeg = buscar_ffmpeg()
+    subs = Subtitulos(tomas)
+    subs_inicios = [ini for ini, _ in subs.tiempos]
+    vineta = crear_vineta()
+    escenas = {}
+
+    def escena_de(j):
+        if j not in escenas:
+            for viejo in [x for x in escenas if x < j - 1]:
+                del escenas[viejo]
+            escenas[j] = ESCENAS[tomas[j].escena](tomas[j])
+        return escenas[j]
+
+    cmd = [ffmpeg, "-y", "-v", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-an", "-c:v", "libx264", "-preset", a["preset"], "-crf", str(a["crf"]),
+           "-pix_fmt", "yuv420p", "-profile:v", "high", ruta]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    t0 = time.time()
+    for i in range(i0, i1):
+        rgb, s = componer_frame(i, tomas, escena_de, subs, subs_inicios, vineta)
+        proc.stdin.write(rgb.tobytes())
+        if i in control:
+            rgb.save(Path(a["salida"]).with_name(f"control_{i / FPS:06.2f}s.png"))
+        if (i - i0) % (FPS * 10) == 0:
+            hecho = i - i0
+            eta = (time.time() - t0) / max(1, hecho) * (i1 - i)
+            log(f"[proc {idx}] {hecho}/{i1 - i0} frames  (toma {s + 1}, faltan ~{eta / 60:.1f} min)")
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg falló al codificar un tramo")
+    return ruta
+
+
 def cargar_guion(ruta):
     datos = GUION if ruta is None else json.loads(Path(ruta).read_text(encoding="utf-8"))
     tomas = []
@@ -1316,10 +1602,14 @@ def cargar_guion(ruta):
     return tomas
 
 
-def main():
+def main(defectos: dict | None = None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--salida", default=str(BASE / "muestra_10s_16x9.mp4"))
-    ap.add_argument("--duracion", type=float, default=10.0)
+    ap.add_argument("--duracion", type=float, default=10.0,
+                    help="segundos totales; 0 = lo que dure la locución")
+    ap.add_argument("--hueco", type=float, default=0.16, help="pausa entre planos (s)")
+    ap.add_argument("--trabajos", type=int, default=max(1, (os.cpu_count() or 2) - 0),
+                    help="procesos de render en paralelo")
     ap.add_argument("--voz", default="es-MX-JorgeNeural",
                     help="voz edge-tts (ej: es-ES-AlvaroNeural, es-MX-DaliaNeural)")
     ap.add_argument("--rate", type=int, default=8, help="velocidad inicial en %% (+8 = +8%%)")
@@ -1330,6 +1620,8 @@ def main():
     ap.add_argument("--preset", default="medium")
     ap.add_argument("--fotogramas", default=None,
                     help="exporta PNG de control en estos segundos, ej: 1,4.5,8")
+    if defectos:
+        ap.set_defaults(**defectos)
     args = ap.parse_args()
 
     ffmpeg = buscar_ffmpeg()
@@ -1348,50 +1640,30 @@ def main():
         srt = Path(args.salida).with_suffix(".srt")
         guardar_srt(tomas, srt)
 
-        # 2) ESCENAS (pre-render de capas estáticas) -------------------------
-        escenas = [ESCENAS[tm.escena](tm) for tm in tomas]
-        subs = Subtitulos(tomas)
-        vineta = crear_vineta()
-
-        # 3) RENDER + MONTAJE (frames por tubería a FFmpeg) ------------------
+        # 2+3) ESCENAS + RENDER (en paralelo por tramos) + MONTAJE ------------
         n = int(round(args.duracion * FPS))
-        cmd = [ffmpeg, "-y", "-v", "error",
-               "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-               "-i", str(ruta_wav),
-               "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
-               "-pix_fmt", "yuv420p", "-profile:v", "high",
+        control = sorted({int(round(float(x) * FPS)) for x in args.fotogramas.split(",")}) \
+            if args.fotogramas else []
+        trabajos = max(1, min(args.trabajos, n // (FPS * 2) or 1))
+        cortes = [round(n * j / trabajos) for j in range(trabajos + 1)]
+        tramos = [(cortes[j], cortes[j + 1], str(Path(tmp) / f"tramo_{j:02d}.mp4"), tomas,
+                   vars(args), control, j) for j in range(trabajos)]
+        log(f"render: {n} frames en {trabajos} proceso(s)")
+        if trabajos == 1:
+            render_tramo(tramos[0])
+        else:
+            import multiprocessing as mp
+            metodo = "fork" if "fork" in mp.get_all_start_methods() else "spawn"
+            with mp.get_context(metodo).Pool(trabajos) as pool:
+                pool.map(render_tramo, tramos)
+        lista = Path(tmp) / "lista.txt"
+        lista.write_text("".join(f"file '{t[2]}'\n" for t in tramos))
+        cmd = [ffmpeg, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lista),
+               "-i", str(ruta_wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
                "-t", f"{args.duracion:.3f}", "-movflags", "+faststart", args.salida]
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-        control = {int(round(float(s) * FPS)) for s in args.fotogramas.split(",")} \
-            if args.fotogramas else set()
-        subs_inicios = [ini for ini, _ in subs.tiempos]
-        WH_OUT, WH_IN = 0.14, 0.20   # whip-zoom: salida / entrada de cada corte
-        for i in range(n):
-            t = i / FPS
-            s = max(j for j, tm in enumerate(tomas) if tm.inicio <= t + 1e-9)
-            whip, blur = 0.0, 0.0
-            if s + 1 < len(tomas) and tomas[s].fin - t < WH_OUT:      # sale disparada
-                k = 1 - (tomas[s].fin - t) / WH_OUT
-                whip, blur = 0.45 * k * k, 0.18 * k
-            elif s > 0 and t - tomas[s].inicio < WH_IN:               # entra y se asienta
-                k = 1 - (t - tomas[s].inicio) / WH_IN
-                whip, blur = 0.35 * k * k, 0.15 * k
-            frame = render_toma(escenas[s], tomas[s], t, subs_inicios, whip)
-            if blur > 0:
-                frame = desenfoque_zoom(frame, blur)
-            frame.alpha_composite(vineta)
-            frame = postproceso(frame.convert("RGB")).convert("RGBA")
-            subs.dibujar(frame, t)
-            rgb = frame.convert("RGB")
-            proc.stdin.write(rgb.tobytes())
-            if i in control:
-                rgb.save(Path(args.salida).with_name(f"control_{t:05.2f}s.png"))
-            if i % FPS == 0:
-                log(f"render {i:4d}/{n} frames")
-        proc.stdin.close()
-        if proc.wait() != 0:
-            sys.exit("ERROR: ffmpeg falló al codificar")
+        if subprocess.run(cmd).returncode != 0:
+            sys.exit("ERROR: ffmpeg falló al unir los tramos")
     log(f"LISTO → {args.salida}  ({time.time() - t_inicio:.1f}s)")
 
 

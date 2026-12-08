@@ -1,0 +1,946 @@
+[
+ {
+  "escena": "banco_exterior",
+  "texto": "Esta es la historia de Tito, un chico que un día tuvo la idea más cara de su vida.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "cara",
+   "lado": 1
+  },
+  "enfasis": [
+   "cara"
+  ]
+ },
+ {
+  "escena": "banco_exterior",
+  "texto": "Su tío le regaló un cheque gigante de broma, por un millón de dólares, como chiste de cumpleaños.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "cheque",
+   "lado": -1,
+   "desde": "cara"
+  },
+  "enfasis": [
+   "millón"
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "El cheque decía Banco de la Risa, y abajo, en letras pequeñitas: es broma.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "titulo",
+   "lado": 1
+  },
+  "titulo": "BANCO DE LA RISA",
+  "lineas": [
+   "Páguese a: TITO",
+   "La suma de: UN MILLÓN DE DÓLARES",
+   "Concepto: feliz cumpleaños",
+   "Firma: tu tío favorito",
+   "",
+   "(Este cheque no tiene ningún valor)"
+  ],
+  "sello": "BROMA",
+  "enfasis": [
+   "broma."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Pero Tito pensó: ¿y si lo meto al cajero, solo para ver qué pasa?",
+  "camara": {
+   "mov": "golpe",
+   "foco": "cara",
+   "lado": -1
+  },
+  "expr": "picaro",
+  "enfasis": [
+   "cajero,"
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Nadie se iba a enterar. Era solo un experimento, una travesura inocente.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "tito",
+   "lado": 1
+  },
+  "expr": "picaro"
+ },
+ {
+  "escena": "banco_exterior",
+  "texto": "Esa misma noche caminó hasta el cajero automático del Banco Luna.",
+  "camara": {
+   "mov": "latigo",
+   "foco": "cajero",
+   "lado": -1,
+   "desde": "cara"
+  },
+  "expr": "picaro",
+  "enfasis": [
+   "cajero"
+  ]
+ },
+ {
+  "escena": "cajero_primer_plano",
+  "texto": "Abrió la ranura de depósitos y empujó el cheque gigante, doblado en cuatro.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "ranura",
+   "lado": 1
+  },
+  "sin_evento": true
+ },
+ {
+  "escena": "cajero_primer_plano",
+  "texto": "La máquina lo tragó, pensó unos segundos… y en la pantalla apareció: depósito aceptado.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "pantalla",
+   "lado": -1,
+   "desde": "ranura"
+  },
+  "evento": "depósito",
+  "enfasis": [
+   "aceptado."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Tito se quedó congelado. ¿Aceptado? ¿En serio?",
+  "camara": {
+   "mov": "golpe",
+   "foco": "ojos",
+   "lado": 1
+  },
+  "enfasis": [
+   "¿Aceptado?"
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Su corazón latía tan fuerte que casi se le salía por la boca.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "cara",
+   "lado": -1
+  },
+  "alarma": false
+ },
+ {
+  "escena": "telefono",
+  "texto": "Al llegar a casa abrió la aplicación del banco. Y ahí estaba: un millón de dólares en su saldo.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "saldo",
+   "lado": 1
+  },
+  "saldo_de": 0,
+  "saldo_a": 1000000,
+  "estado": "alerta",
+  "etiqueta": "Saldo total",
+  "estado_txt": "En verificación",
+  "enfasis": [
+   "millón"
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Tito gritó, saltó en el sofá y bailó hasta que el vecino golpeó la pared.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "celebra",
+  "pose": "celebra",
+  "enfasis": [
+   "gritó,"
+  ]
+ },
+ {
+  "escena": "telefono",
+  "texto": "Pero había un detalle: la aplicación decía que solo cinco mil dólares estaban disponibles de inmediato.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "saldo",
+   "lado": 1
+  },
+  "saldo_de": 0,
+  "saldo_a": 5000,
+  "estado": "ok",
+  "etiqueta": "Disponible hoy",
+  "estado_txt": "Fondos adelantados",
+  "enfasis": [
+   "detalle:"
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "Esto pasa en muchos bancos: te adelantan una parte del dinero mientras verifican que el cheque sea real.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "texto",
+   "lado": -1
+  },
+  "titulo": "¿QUÉ SIGNIFICA ESTO?",
+  "lineas": [
+   "Cuando depositas un cheque, el banco",
+   "a veces te adelanta una parte del dinero",
+   "antes de confirmar que el cheque es real.",
+   "",
+   "DISPONIBLE  NO ES IGUAL A  CONFIRMADO",
+   "",
+   "La verificación puede tardar días",
+   "o incluso semanas."
+  ],
+  "sello": "OJO",
+  "color_sello": [
+   230,
+   140,
+   20
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "Disponible no significa confirmado. Y Tito no tenía ni idea de esa diferencia.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "texto",
+   "lado": 1
+  },
+  "titulo": "¿QUÉ SIGNIFICA ESTO?",
+  "lineas": [
+   "Cuando depositas un cheque, el banco",
+   "a veces te adelanta una parte del dinero",
+   "antes de confirmar que el cheque es real.",
+   "",
+   "DISPONIBLE  NO ES IGUAL A  CONFIRMADO",
+   "",
+   "La verificación puede tardar días",
+   "o incluso semanas."
+  ],
+  "sello": "OJO",
+  "color_sello": [
+   230,
+   140,
+   20
+  ],
+  "enfasis": [
+   "confirmado."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Él solo vio una cosa: cinco mil dólares, listos para gastar.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "cara",
+   "lado": -1
+  },
+  "expr": "picaro",
+  "pose": "telefono",
+  "enfasis": [
+   "gastar."
+  ]
+ },
+ {
+  "escena": "tienda",
+  "texto": "Al día siguiente se fue directo a la Mega Tienda.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "tito",
+   "lado": 1,
+   "desde": "general"
+  },
+  "enfasis": [
+   "Mega"
+  ]
+ },
+ {
+  "escena": "tienda",
+  "texto": "Compró unas zapatillas de edición limitada, una consola nueva y unos audífonos carísimos.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "escaparate",
+   "lado": -1,
+   "desde": "tito"
+  },
+  "enfasis": [
+   "carísimos."
+  ]
+ },
+ {
+  "escena": "tienda",
+  "texto": "Invitó a todos sus amigos a comer pizza y pagó la cuenta sin mirar el precio.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "celebra",
+  "pose": "celebra"
+ },
+ {
+  "escena": "telefono",
+  "texto": "En solo dos días, los cinco mil dólares se habían esfumado.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "lista",
+   "lado": -1
+  },
+  "saldo_de": 5000,
+  "saldo_a": 120,
+  "estado": "alerta",
+  "etiqueta": "Disponible hoy",
+  "estado_txt": "Fondos adelantados",
+  "movimientos": [
+   [
+    "Zapatillas",
+    "-$1.200,00"
+   ],
+   [
+    "Consola",
+    "-$2.100,00"
+   ],
+   [
+    "Audífonos",
+    "-$980,00"
+   ],
+   [
+    "Pizza x 12",
+    "-$600,00"
+   ]
+  ],
+  "enfasis": [
+   "esfumado."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Pero Tito estaba tranquilo. Total, todavía le quedaba casi un millón en la cuenta… ¿verdad?",
+  "camara": {
+   "mov": "deriva",
+   "foco": "tito",
+   "lado": 1
+  },
+  "expr": "feliz",
+  "enfasis": [
+   "¿verdad?"
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Empezó a hacer planes: un carro deportivo, un viaje a la playa, una casa con piscina.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "cara",
+   "lado": -1
+  },
+  "expr": "picaro"
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Se acostó esa noche sonriendo, soñando con su nueva vida de millonario.",
+  "camara": {
+   "mov": "retiro",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "feliz",
+  "pose": "celebra"
+ },
+ {
+  "escena": "telefono",
+  "texto": "Tres días después, a las siete de la mañana, sonó su teléfono. Era el Banco Luna.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "aviso",
+   "lado": -1
+  },
+  "saldo_de": 1000000,
+  "saldo_a": 1000000,
+  "estado": "alerta",
+  "etiqueta": "Saldo total",
+  "estado_txt": "En revisión",
+  "aviso": "Banco Luna: llamada entrante",
+  "enfasis": [
+   "Luna."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Una voz muy seria le dijo: señor Tito, necesitamos que venga a la sucursal hoy mismo.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "preocupado",
+  "pose": "normal",
+  "alarma": false,
+  "enfasis": [
+   "hoy"
+  ]
+ },
+ {
+  "escena": "banco_exterior",
+  "texto": "Tito llegó al banco sudando, con las piernas temblando como gelatina.",
+  "camara": {
+   "mov": "retiro",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "preocupado",
+  "pose": "normal"
+ },
+ {
+  "escena": "oficina",
+  "texto": "Lo hicieron pasar a la oficina de la gerente, la señora Ramírez.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "ambos",
+   "lado": 1,
+   "desde": "general"
+  }
+ },
+ {
+  "escena": "oficina",
+  "texto": "Ella tenía el cheque gigante sobre su escritorio, y no parecía nada contenta.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "gerente",
+   "lado": -1,
+   "desde": "escritorio"
+  },
+  "pose_gerente": "cruzados",
+  "enfasis": [
+   "contenta."
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Joven, dijo, ¿usted sabe lo que es esto? Tito tragó saliva.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "tito",
+   "lado": 1
+  },
+  "pose_gerente": "cruzados",
+  "enfasis": [
+   "saliva."
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Esto es un cheque falso. Dice Banco de la Risa. Y abajo dice, literalmente: es broma.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "gerente",
+   "lado": -1
+  },
+  "expr_gerente": "enojado",
+  "pose_gerente": "cruzados",
+  "enfasis": [
+   "falso.",
+   "broma."
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "El cajero lo había aceptado de forma automática, pero cuando el banco lo revisó, lo rechazó de inmediato.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "sello",
+   "lado": 1
+  },
+  "titulo": "CHEQUE DEVUELTO",
+  "lineas": [
+   "Motivo: documento sin validez",
+   "Banco emisor: inexistente",
+   "Monto: $1.000.000,00",
+   "",
+   "Fondos adelantados: $5.000,00",
+   "Saldo a devolver: $5.000,00",
+   "Cargo por cheque devuelto: $35,00"
+  ],
+  "sello": "RECHAZADO",
+  "enfasis": [
+   "rechazó"
+  ]
+ },
+ {
+  "escena": "telefono",
+  "texto": "El millón desapareció de su cuenta en un segundo. Y en su lugar apareció un número en rojo.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "saldo",
+   "lado": -1
+  },
+  "saldo_de": 1000000,
+  "saldo_a": -5035,
+  "estado": "negativo",
+  "etiqueta": "Saldo actual",
+  "estado_txt": "Cuenta bloqueada",
+  "enfasis": [
+   "rojo."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Menos cinco mil treinta y cinco dólares. Tito le debía dinero al banco.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "ojos",
+   "lado": 1
+  },
+  "enfasis": [
+   "debía"
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Los cinco mil que gastó nunca fueron suyos. Eran un adelanto, y ahora tenía que devolverlos.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "triste",
+  "enfasis": [
+   "nunca"
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Además, le cobraron una comisión por cheque devuelto y le congelaron la cuenta.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "gerente",
+   "lado": 1
+  },
+  "expr": "triste"
+ },
+ {
+  "escena": "oficina",
+  "texto": "Y lo peor: la gerente le explicó que depositar a sabiendas un cheque falso puede ser un delito.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "ambos",
+   "lado": -1,
+   "desde": "gerente"
+  },
+  "expr": "triste",
+  "enfasis": [
+   "delito."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "En muchos países eso se considera fraude, y puede terminar en una denuncia, en multas o en algo peor.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "preocupado",
+  "pose": "sorpresa",
+  "alarma": true,
+  "enfasis": [
+   "fraude,"
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Tito casi se desmaya. Él solo quería ver qué pasaba, y ahora estaba metido en un problema enorme.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "sorpresa",
+  "pose": "sorpresa",
+  "enfasis": [
+   "enorme."
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Le contó todo: el regalo del tío, la broma, la travesura en el cajero.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "ambos",
+   "lado": 1
+  },
+  "expr": "triste"
+ },
+ {
+  "escena": "oficina",
+  "texto": "La gerente lo escuchó en silencio. Por suerte, el cheque decía es broma por todos lados.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "gerente",
+   "lado": -1
+  },
+  "expr": "triste",
+  "expr_gerente": "serio",
+  "enfasis": [
+   "suerte,"
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Era tan obviamente falso que nadie podía pensar que Tito quiso engañar de verdad.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "gerente",
+   "lado": 1
+  },
+  "expr": "preocupado",
+  "expr_gerente": "feliz"
+ },
+ {
+  "escena": "documento",
+  "texto": "Así que le ofrecieron un trato: devolver todo el dinero en pagos mensuales y firmar un compromiso.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "texto",
+   "lado": -1
+  },
+  "titulo": "ACUERDO DE PAGO",
+  "lineas": [
+   "Cliente: TITO",
+   "Deuda total: $5.035,00",
+   "Plazo: 12 meses",
+   "Cuota mensual: $419,58",
+   "",
+   "El cliente se compromete a no volver",
+   "a depositar documentos falsos."
+  ],
+  "sello": "FIRMADO",
+  "color_sello": [
+   30,
+   80,
+   200
+  ]
+ },
+ {
+  "escena": "oficina",
+  "texto": "Tito firmó sin pensarlo dos veces. Nunca había estado tan feliz de deber dinero.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "tito",
+   "lado": 1
+  },
+  "expr": "feliz",
+  "expr_gerente": "feliz",
+  "enfasis": [
+   "feliz"
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Esa tarde volvió a casa y miró todas las cosas que había comprado.",
+  "camara": {
+   "mov": "retiro",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "triste"
+ },
+ {
+  "escena": "tienda",
+  "texto": "Tuvo que devolver la consola, vender las zapatillas y regresar los audífonos.",
+  "camara": {
+   "mov": "retiro",
+   "foco": "tito",
+   "lado": 1
+  },
+  "expr": "triste",
+  "pose": "bolsas"
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "A sus amigos les explicó que la pizza no la había pagado un millonario, sino un endeudado.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "cara",
+   "lado": -1
+  },
+  "expr": "preocupado",
+  "pose": "telefono",
+  "enfasis": [
+   "endeudado."
+  ]
+ },
+ {
+  "escena": "telefono",
+  "texto": "Poco a poco, vendiendo cosas y trabajando los fines de semana, fue pagando la deuda.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "lista",
+   "lado": 1
+  },
+  "saldo_de": -5035,
+  "saldo_a": -1500,
+  "estado": "alerta",
+  "etiqueta": "Saldo actual",
+  "estado_txt": "Plan de pagos",
+  "movimientos": [
+   [
+    "Venta consola",
+    "+$1.700,00"
+   ],
+   [
+    "Venta zapatillas",
+    "+$1.100,00"
+   ],
+   [
+    "Devolución audífonos",
+    "+$735,00"
+   ]
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Y durante esos meses, Tito aprendió cómo funcionan de verdad los cheques.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "tito",
+   "lado": -1
+  },
+  "expr": "serio"
+ },
+ {
+  "escena": "documento",
+  "texto": "Lección número uno: que el dinero aparezca en tu cuenta no significa que ya sea tuyo.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "titulo",
+   "lado": 1
+  },
+  "titulo": "LECCIÓN 1",
+  "lineas": [
+   "Que el dinero aparezca en tu cuenta",
+   "NO significa que ya sea tuyo.",
+   "",
+   "El banco puede retirarlo si el cheque",
+   "rebota, aunque hayan pasado días",
+   "o semanas."
+  ],
+  "sello": "APRENDIDO",
+  "color_sello": [
+   30,
+   150,
+   80
+  ],
+  "enfasis": [
+   "uno:"
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "Si el cheque rebota, el banco te quita el dinero, aunque ya lo hayas gastado.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "texto",
+   "lado": -1
+  },
+  "titulo": "LECCIÓN 1",
+  "lineas": [
+   "Que el dinero aparezca en tu cuenta",
+   "NO significa que ya sea tuyo.",
+   "",
+   "El banco puede retirarlo si el cheque",
+   "rebota, aunque hayan pasado días",
+   "o semanas."
+  ],
+  "sello": "APRENDIDO",
+  "color_sello": [
+   30,
+   150,
+   80
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "Lección número dos: depositar un cheque que sabes que es falso puede ser fraude, aunque sea solo una prueba.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "sello",
+   "lado": 1
+  },
+  "titulo": "LECCIÓN 2",
+  "lineas": [
+   "Depositar un cheque que sabes que es falso",
+   "puede considerarse FRAUDE.",
+   "",
+   "Aunque sea \"solo para ver qué pasa\"."
+  ],
+  "sello": "PELIGRO",
+  "enfasis": [
+   "dos:",
+   "fraude,"
+  ]
+ },
+ {
+  "escena": "documento",
+  "texto": "Y lección número tres, la más importante: si un desconocido te manda un cheque y te pide devolverle una parte, es una estafa.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "texto",
+   "lado": -1
+  },
+  "titulo": "LECCIÓN 3",
+  "lineas": [
+   "Si un desconocido te envía un cheque",
+   "y te pide devolverle una parte del dinero...",
+   "",
+   "¡ES UNA ESTAFA!",
+   "",
+   "Espera a que el banco confirme el pago."
+  ],
+  "sello": "CUIDADO",
+  "color_sello": [
+   230,
+   140,
+   20
+  ],
+  "enfasis": [
+   "tres,",
+   "estafa."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Así funcionan muchas estafas: te depositan un cheque falso, te piden que les transfieras dinero, y cuando rebota, la deuda queda a tu nombre.",
+  "camara": {
+   "mov": "deriva",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "preocupado",
+  "pose": "normal",
+  "alarma": false,
+  "enfasis": [
+   "nombre."
+  ]
+ },
+ {
+  "escena": "telefono",
+  "texto": "Un año después, Tito por fin pagó el último centavo. Su saldo volvió a cero.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "saldo",
+   "lado": -1
+  },
+  "saldo_de": -1500,
+  "saldo_a": 0,
+  "estado": "ok",
+  "etiqueta": "Saldo actual",
+  "estado_txt": "Deuda pagada",
+  "enfasis": [
+   "cero."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Nunca un cero se había sentido tan bien.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "tito",
+   "lado": 1
+  },
+  "expr": "celebra",
+  "pose": "celebra",
+  "enfasis": [
+   "bien."
+  ]
+ },
+ {
+  "escena": "banco_exterior",
+  "texto": "Hoy Tito trabaja medio tiempo, ahorra cada mes y revisa dos veces todo lo que firma.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "cara",
+   "lado": -1
+  },
+  "expr": "feliz",
+  "pose": "normal"
+ },
+ {
+  "escena": "banco_exterior",
+  "texto": "¿Y el cheque gigante del Banco de la Risa? Lo enmarcó y lo colgó en su cuarto.",
+  "camara": {
+   "mov": "paneo",
+   "foco": "cheque",
+   "lado": 1,
+   "desde": "cara"
+  },
+  "expr": "picaro",
+  "pose": "cheque"
+ },
+ {
+  "escena": "documento",
+  "texto": "Como recordatorio de que hay bromas que pueden salir carísimas.",
+  "camara": {
+   "mov": "empuje",
+   "foco": "sello",
+   "lado": -1
+  },
+  "titulo": "BANCO DE LA RISA",
+  "lineas": [
+   "Páguese a: TITO",
+   "La suma de: UN MILLÓN DE DÓLARES",
+   "Concepto: feliz cumpleaños",
+   "Firma: tu tío favorito",
+   "",
+   "(Este cheque no tiene ningún valor)"
+  ],
+  "sello": "NUNCA MÁS",
+  "enfasis": [
+   "carísimas."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Y su tío, cuando se enteró, se rió tanto que le regaló otro cheque de broma… esta vez por dos millones.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "picaro",
+  "enfasis": [
+   "millones."
+  ]
+ },
+ {
+  "escena": "reaccion",
+  "texto": "Tito lo miró, sonrió y lo guardó en un cajón. Esta vez, ni se acercó al cajero.",
+  "camara": {
+   "mov": "golpe",
+   "foco": "ojos",
+   "lado": -1
+  },
+  "expr": "sorpresa",
+  "pose": "sorpresa",
+  "alarma": false,
+  "enfasis": [
+   "cajero."
+  ]
+ },
+ {
+  "escena": "sala_casa",
+  "texto": "Si te gustó esta historia, compártela y cuéntanos: ¿tú qué habrías hecho en el lugar de Tito?",
+  "camara": {
+   "mov": "retiro",
+   "foco": "cara",
+   "lado": 1
+  },
+  "expr": "feliz",
+  "pose": "normal"
+ }
+]
