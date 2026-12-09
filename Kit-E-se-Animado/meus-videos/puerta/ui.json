@@ -1,0 +1,56 @@
+{
+  "duracao": 604.7,
+  "palavrasPorLegenda": 3,
+  "destaques": [
+    "baño.",
+    "abuelo.",
+    "cinco",
+    "blanco.",
+    "cepillo",
+    "fatal.",
+    "\"Baño.\"",
+    "planeta.",
+    "café.",
+    "fatal.",
+    "foto.",
+    "corazoncito"
+  ],
+  "trocas": {},
+  "elementos": [
+    {
+      "tipo": "placa",
+      "inicio": 119.5,
+      "fim": 124.5,
+      "numero": "1909",
+      "rotulo": "ÉTIENNE LOMBARD · EL EFECTO LOMBARD"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 212.6,
+      "fim": 217.6,
+      "numero": "2011",
+      "rotulo": "RADVANSKY · UNIVERSIDAD DE NOTRE DAME"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 324.5,
+      "fim": 329.5,
+      "numero": "1872",
+      "rotulo": "CHARLES DARWIN · LA EXPRESIÓN DE LAS EMOCIONES"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 376.2,
+      "fim": 381.2,
+      "numero": "2000",
+      "rotulo": "GILOVICH · UNIVERSIDAD DE CORNELL"
+    },
+    {
+      "tipo": "placa",
+      "inicio": 475.8,
+      "fim": 480.8,
+      "numero": "1966",
+      "rotulo": "ELLIOT ARONSON · EL EFECTO METEDURA DE PATA"
+    }
+  ]
+}
