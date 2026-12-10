@@ -1,0 +1,23 @@
+{
+ "title": "Que pasaria si pudieras ver todo lo que hace tu crush - Narrador Sabado",
+ "aspect": "16:9",
+ "resolution": "1080p",
+ "fps": 24,
+ "style": "sakura",
+ "voiceover": "input/voiceover.wav",
+ "script": "input/script.txt",
+ "duration": 297.5,
+ "captions": true,
+ "bars": null,
+ "fadeIn": 0.5,
+ "fadeOut": 1.2,
+ "music": {
+  "enabled": true,
+  "gainDb": -17
+ },
+ "sfx": {
+  "enabled": true,
+  "gainDb": -6
+ },
+ "loudness": -14
+}

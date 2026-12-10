@@ -1,0 +1,1710 @@
+{
+ "title": "Que pasaria si pudieras ver todo lo que hace tu crush - Narrador Sabado",
+ "duration": 297.5,
+ "music": [
+  {
+   "start": 0,
+   "end": 49.05,
+   "mood": "wonder",
+   "intensity": 0.4
+  },
+  {
+   "start": 49.05,
+   "end": 111.11,
+   "mood": "playful",
+   "intensity": 0.45
+  },
+  {
+   "start": 111.11,
+   "end": 144.03,
+   "mood": "mystery",
+   "intensity": 0.35
+  },
+  {
+   "start": 144.03,
+   "end": 201.89,
+   "mood": "calm",
+   "intensity": 0.4
+  },
+  {
+   "start": 201.89,
+   "end": 267.11,
+   "mood": "hopeful",
+   "intensity": 0.55
+  },
+  {
+   "start": 267.11,
+   "end": 297.5,
+   "mood": "playful",
+   "intensity": 0.4
+  }
+ ],
+ "sfx": [],
+ "shots": [
+  {
+   "id": "s001",
+   "start": 0,
+   "end": 5.75,
+   "line": "Imagina que un día te despiertas y tienes un poder muy raro.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [],
+   "params": {
+    "tod": "day",
+    "pose": "sit",
+    "e": [
+     [
+      0,
+      "sleepy"
+     ],
+     [
+      0.4,
+      "surprised"
+     ]
+    ],
+    "l": [
+     0.5,
+     -0.5
+    ],
+    "spark": true,
+    "scene": "room",
+    "speech": [
+     0.0,
+     3.68
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s002",
+   "start": 5.75,
+   "end": 12.49,
+   "line": "Cada vez que cierras los ojos, puedes ver todo lo que hace tu crush, en vivo.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.45,
+     "name": "shimmer",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "sleepy",
+    "bg": "void",
+    "vision": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     4.95
+    ]
+   }
+  },
+  {
+   "id": "s003",
+   "start": 12.49,
+   "end": 19.47,
+   "line": "Lo primero que ves es a ella, dormida, abrazando una almohada con forma de pan.",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "act": "sleep",
+    "tod": "night",
+    "lab": "DORMIDA",
+    "scene": "vision",
+    "speech": [
+     0.25,
+     5.39
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s004",
+   "start": 19.47,
+   "end": 27.19,
+   "line": "Suena su alarma, la apaga, suena otra vez, la apaga otra vez, cinco veces.",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    },
+    {
+     "at": 0.4,
+     "name": "blip",
+     "gain": -10,
+     "pitch": 1.4
+    },
+    {
+     "at": 1.74,
+     "name": "blip",
+     "gain": -10,
+     "pitch": 1.4
+    },
+    {
+     "at": 3.09,
+     "name": "blip",
+     "gain": -10,
+     "pitch": 1.4
+    },
+    {
+     "at": 4.43,
+     "name": "blip",
+     "gain": -10,
+     "pitch": 1.4
+    },
+    {
+     "at": 5.78,
+     "name": "blip",
+     "gain": -10,
+     "pitch": 1.4
+    }
+   ],
+   "params": {
+    "act": "alarm",
+    "tod": "day",
+    "lab": "ALARMA",
+    "scene": "vision",
+    "speech": [
+     0.25,
+     6.25
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s005",
+   "start": 27.19,
+   "end": 33.21,
+   "line": "Tú te ríes, resulta que tu crush también odia las mañanas.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "happy",
+    "bg": "room",
+    "laugh": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     4.41
+    ]
+   }
+  },
+  {
+   "id": "s006",
+   "start": 33.21,
+   "end": 40.65,
+   "line": "Baja a desayunar y su gato le roba el cereal sin ningún respeto.",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "act": "cereal",
+    "tod": "day",
+    "lab": "DESAYUNO",
+    "scene": "vision",
+    "speech": [
+     0.25,
+     4.51
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s007",
+   "start": 40.65,
+   "end": 49.05,
+   "line": "Luego se para frente al espejo y practica una sonrisa. Una, dos, diez veces.",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "act": "mirror",
+    "tod": "day",
+    "lab": "PRACTICANDO SONRISA",
+    "count": true,
+    "scene": "vision",
+    "speech": [
+     0.25,
+     6.87
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s008",
+   "start": 49.05,
+   "end": 53.91,
+   "line": "Y tú piensas que no necesita practicar nada.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "happy",
+    "bg": "room",
+    "hearts": true,
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.17
+    ]
+   }
+  },
+  {
+   "id": "s009",
+   "start": 53.91,
+   "end": 61.43,
+   "line": "Toño entra a la cocina y te encuentra sonriendo con los ojos cerrados frente al cereal.",
+   "scene": "kitchen",
+   "set": "kitchen",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "e": "happy",
+     "p": "sit"
+    },
+    "t": {
+     "walk": [
+      -0.1,
+      0.62
+     ],
+     "e": [
+      [
+       0,
+       "neutral"
+      ],
+      [
+       0.6,
+       "confused"
+      ]
+     ]
+    },
+    "scene": "kitchen",
+    "speech": [
+     0.25,
+     5.93
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s010",
+   "start": 61.43,
+   "end": 65.83,
+   "line": "Le dices que nunca has estado mejor.",
+   "scene": "kitchen",
+   "set": "kitchen",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "e": "smile",
+     "p": "sit",
+     "talk": true,
+     "open": true
+    },
+    "t": {
+     "x": 0.62,
+     "p": "crossArms",
+     "e": "confused"
+    },
+    "z": 1.35,
+    "x": 60,
+    "scene": "kitchen",
+    "speech": [
+     0.25,
+     2.65
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s011",
+   "start": 65.83,
+   "end": 72.99,
+   "line": "Caminas a la escuela con Toño y chocas con cada poste porque vas con los ojos cerrados.",
+   "scene": "walk",
+   "set": "walk",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [
+    {
+     "at": 2.15,
+     "name": "hit",
+     "gain": -12
+    },
+    {
+     "at": 4.44,
+     "name": "hit",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "tod": "day",
+    "bump": true,
+    "tono": true,
+    "scene": "walk",
+    "speech": [
+     0.25,
+     5.37
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s012",
+   "start": 72.99,
+   "end": 85.63,
+   "line": "Mientras tanto, ella camina con audífonos y baila cuando cree que nadie la ve. Y baila horrible, pero de una forma adorable.",
+   "scene": "visionStreet",
+   "set": "visionStreet",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "lab": "CAMINO A LA ESCUELA",
+    "scene": "visionStreet",
+    "speech": [
+     0.25,
+     10.87
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s013",
+   "start": 85.63,
+   "end": 90.71,
+   "line": "Llegas al salón, ella ya está ahí como si nada.",
+   "scene": "class",
+   "set": "class",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "arrive",
+    "scene": "class",
+    "speech": [
+     0.25,
+     3.41
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s014",
+   "start": 90.71,
+   "end": 96.13,
+   "line": "Te saluda con la misma sonrisa que practicó diez veces.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "smile",
+    "bg": "class",
+    "l": [
+     0,
+     0
+    ],
+    "wave": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.59
+    ]
+   }
+  },
+  {
+   "id": "s015",
+   "start": 96.13,
+   "end": 104.37,
+   "line": "Y tú, que sabes todo lo que hizo esta mañana, solo alcanzas a decir hola. Hola.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "nervous"
+     ],
+     [
+      0.85,
+      "smile"
+     ]
+    ],
+    "bg": "class",
+    "l": [
+     -0.3,
+     0
+    ],
+    "say": [
+     "HOLA.",
+     0.85
+    ],
+    "scene": "face",
+    "speech": [
+     0.25,
+     6.05
+    ]
+   }
+  },
+  {
+   "id": "s016",
+   "start": 104.37,
+   "end": 107.15,
+   "line": "En plena clase cierras los ojos para verla.",
+   "scene": "class",
+   "set": "class",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "eyes",
+    "scene": "class",
+    "speech": [
+     0.25,
+     2.27
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s017",
+   "start": 107.15,
+   "end": 111.11,
+   "line": "Está dibujando algo en su cuaderno.",
+   "scene": "notebook",
+   "set": "notebook",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "tick",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "k": [
+     0.0,
+     0.45
+    ],
+    "scene": "notebook",
+    "speech": [
+     0.25,
+     2.11
+    ]
+   }
+  },
+  {
+   "id": "s018",
+   "start": 111.11,
+   "end": 115.93,
+   "line": "Es un chico, un chico de pelo rizado.",
+   "scene": "notebook",
+   "set": "notebook",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "tick",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "k": [
+     0.45,
+     1.0
+    ],
+    "scene": "notebook",
+    "speech": [
+     0.25,
+     2.79
+    ]
+   }
+  },
+  {
+   "id": "s019",
+   "start": 115.93,
+   "end": 121.85,
+   "line": "Un momento, ese pelo te parece muy familiar.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "surprised",
+    "bg": "class",
+    "l": [
+     0,
+     -0.8
+    ],
+    "hair": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.91
+    ]
+   }
+  },
+  {
+   "id": "s020",
+   "start": 121.85,
+   "end": 129.01,
+   "line": "¿Eres tú? No puede ser, seguro es otro chico de pelo rizado.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "shocked"
+     ],
+     [
+      0.5,
+      "nervous"
+     ]
+    ],
+    "bg": "class",
+    "rings": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     5.59
+    ]
+   }
+  },
+  {
+   "id": "s021",
+   "start": 129.01,
+   "end": 137.15,
+   "line": "El profesor te pregunta por qué duermes en su clase. Le dices que estabas meditando.",
+   "scene": "class",
+   "set": "class",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.4,
+     "name": "hit",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "mode": "teacher",
+    "scene": "class",
+    "speech": [
+     0.25,
+     5.33
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s022",
+   "start": 137.15,
+   "end": 140.69,
+   "line": "Cuarenta minutos después.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "40 MINUTOS",
+     "DESPUÉS"
+    ],
+    "clock": true,
+    "scene": "title",
+    "speech": [
+     0.25,
+     1.73
+    ]
+   }
+  },
+  {
+   "id": "s023",
+   "start": 140.69,
+   "end": 144.03,
+   "line": "En el recreo le cuentas todo a Toño.",
+   "scene": "patio",
+   "set": "patio",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "tell",
+    "scene": "patio",
+    "speech": [
+     0.25,
+     2.73
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s024",
+   "start": 144.03,
+   "end": 148.87,
+   "line": "Lo del poder, lo del gato y lo del dibujo.",
+   "scene": "list",
+   "set": "list",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.8,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 1.95,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 3.09,
+     "name": "pop",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "title": "LE CUENTAS TODO",
+    "items": [
+     "El poder",
+     "El gato ladrón",
+     "El dibujo"
+    ],
+    "scene": "list",
+    "speech": [
+     0.25,
+     3.47
+    ]
+   }
+  },
+  {
+   "id": "s025",
+   "start": 148.87,
+   "end": 154.19,
+   "line": "Toño te mira muy serio y dice, eso es muy raro, hermano.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "t",
+    "e": "determined",
+    "bg": "patio",
+    "l": [
+     -0.4,
+     0
+    ],
+    "talk": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.97
+    ]
+   }
+  },
+  {
+   "id": "s026",
+   "start": 154.19,
+   "end": 159.57,
+   "line": "Pero luego sonríe y te dice, ya ve a hablarle.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "t",
+    "e": [
+     [
+      0,
+      "neutral"
+     ],
+     [
+      0.25,
+      "happy"
+     ]
+    ],
+    "bg": "patio",
+    "l": [
+     -0.4,
+     0
+    ],
+    "talk": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.63
+    ]
+   }
+  },
+  {
+   "id": "s027",
+   "start": 159.57,
+   "end": 162.95,
+   "line": "Cierras los ojos una última vez.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.45,
+     "name": "shimmer",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "sleepy",
+    "bg": "patio",
+    "vision": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     2.77
+    ]
+   }
+  },
+  {
+   "id": "s028",
+   "start": 162.95,
+   "end": 167.67,
+   "line": "Ella está sentada en el patio, mirando su teléfono.",
+   "scene": "visionPatio",
+   "set": "visionPatio",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "lab": "EN EL PATIO",
+    "scene": "visionPatio",
+    "speech": [
+     0.25,
+     3.23
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s029",
+   "start": 167.67,
+   "end": 171.85,
+   "line": "Y en la pantalla hay una foto tuya.",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "photo",
+    "scene": "phone",
+    "speech": [
+     0.25,
+     2.43
+    ]
+   }
+  },
+  {
+   "id": "s030",
+   "start": 171.85,
+   "end": 176.93,
+   "line": "Tu corazón hace un ruido que seguro se escuchó en todo el patio.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.55,
+     "name": "hit",
+     "gain": -10
+    },
+    {
+     "at": 0.3,
+     "name": "heartbeat",
+     "gain": -6
+    },
+    {
+     "at": 1.3,
+     "name": "heartbeat",
+     "gain": -6
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "shocked",
+    "bg": "patio",
+    "heartbeat": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.57
+    ]
+   }
+  },
+  {
+   "id": "s031",
+   "start": 176.93,
+   "end": 183.11,
+   "line": "Y luego la ves practicar frente a la ventana. ¿Vamos por un helado?",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "act": "window",
+    "tod": "day",
+    "lab": "ENSAYANDO",
+    "say": "¿VAMOS POR UN HELADO?",
+    "scene": "vision",
+    "speech": [
+     0.25,
+     4.09
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s032",
+   "start": 183.11,
+   "end": 185.57,
+   "line": "Entonces entiendes.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "surprised",
+    "bg": "patio",
+    "l": [
+     0,
+     -0.3
+    ],
+    "scene": "face",
+    "speech": [
+     0.25,
+     1.53
+    ]
+   }
+  },
+  {
+   "id": "s033",
+   "start": 185.57,
+   "end": 189.29,
+   "line": "Ella también tiene miedo de hablarte.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "nervous",
+    "bg": "patio",
+    "l": [
+     0.6,
+     0.4
+    ],
+    "scene": "face",
+    "speech": [
+     0.25,
+     2.01
+    ]
+   }
+  },
+  {
+   "id": "s034",
+   "start": 189.29,
+   "end": 195.63,
+   "line": "Y decides algo importante, dejar de mirar y empezar a hablar.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "DEJAR DE MIRAR.",
+     "EMPEZAR A HABLAR."
+    ],
+    "scene": "title",
+    "speech": [
+     0.25,
+     4.47
+    ]
+   }
+  },
+  {
+   "id": "s035",
+   "start": 195.63,
+   "end": 201.89,
+   "line": "Te levantas, caminas hacia ella y ella camina hacia ti al mismo tiempo.",
+   "scene": "patio",
+   "set": "patio",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "approach",
+    "scene": "patio",
+    "speech": [
+     0.25,
+     4.69
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s036",
+   "start": 201.89,
+   "end": 207.51,
+   "line": "Los dos dicen al mismo tiempo. ¿Vamos por un helado?",
+   "scene": "split",
+   "set": "split",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "swish",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "e": [
+     "happy",
+     "happy"
+    ],
+    "bg": "patio",
+    "say": "¿VAMOS POR UN HELADO?",
+    "scene": "split",
+    "speech": [
+     0.25,
+     3.97
+    ]
+   }
+  },
+  {
+   "id": "s037",
+   "start": 207.51,
+   "end": 213.47,
+   "line": "Se ríen tanto que se les olvida contestar.",
+   "scene": "patio",
+   "set": "patio",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "laugh",
+    "scene": "patio",
+    "speech": [
+     0.25,
+     2.33
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s038",
+   "start": 213.47,
+   "end": 218.33,
+   "line": "A la salida caminan juntos hasta la heladería.",
+   "scene": "walk",
+   "set": "walk",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "tod": "sunset",
+    "together": true,
+    "shop": true,
+    "scene": "walk",
+    "speech": [
+     0.25,
+     3.19
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s039",
+   "start": 218.33,
+   "end": 225.55,
+   "line": "Piensas en tomarle la mano y esta vez no cierras los ojos para saber qué piensa ella.",
+   "scene": "hands",
+   "set": "hands",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "think",
+    "scene": "hands",
+    "speech": [
+     0.25,
+     5.25
+    ]
+   }
+  },
+  {
+   "id": "s040",
+   "start": 225.55,
+   "end": 230.57,
+   "line": "Simplemente lo haces y ella aprieta tu mano de vuelta.",
+   "scene": "hands",
+   "set": "hands",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "hold",
+    "scene": "hands",
+    "speech": [
+     0.25,
+     3.53
+    ]
+   }
+  },
+  {
+   "id": "s041",
+   "start": 230.57,
+   "end": 237.27,
+   "line": "Y te das cuenta de que verla de verdad es mucho mejor que verla con los ojos cerrados.",
+   "scene": "split",
+   "set": "split",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "swish",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "e": [
+     "joy",
+     "joy"
+    ],
+    "bg": "patio",
+    "hearts": true,
+    "blush": true,
+    "scene": "split",
+    "speech": [
+     0.25,
+     5.11
+    ]
+   }
+  },
+  {
+   "id": "s042",
+   "start": 237.27,
+   "end": 244.79,
+   "line": "Aunque tu cerebro, por dentro, sigue haciendo fuegos artificiales.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.5,
+     "name": "pop",
+     "gain": -10
+    },
+    {
+     "at": 1.2,
+     "name": "pop",
+     "gain": -10,
+     "pitch": 1.3
+    },
+    {
+     "at": 1.8,
+     "name": "shimmer",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "joy",
+    "bg": "void",
+    "fireworks": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     4.87
+    ]
+   }
+  },
+  {
+   "id": "s043",
+   "start": 244.79,
+   "end": 250.03,
+   "line": "Llegas a casa y Toño te pregunta cómo te fue.",
+   "scene": "kitchen",
+   "set": "kitchen",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "walk": [
+      1.1,
+      0.42
+     ],
+     "e": "happy"
+    },
+    "t": {
+     "x": 0.68,
+     "p": "talk",
+     "e": "smile",
+     "talk": true,
+     "f": -1
+    },
+    "night": true,
+    "scene": "kitchen",
+    "speech": [
+     0.25,
+     3.97
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s044",
+   "start": 250.03,
+   "end": 255.43,
+   "line": "No dices nada, la sonrisa lo dice todo.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "joy",
+    "bg": "room",
+    "blush": true,
+    "hearts": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     3.55
+    ]
+   }
+  },
+  {
+   "id": "s045",
+   "start": 255.43,
+   "end": 260.53,
+   "line": "En la noche cierras los ojos por pura costumbre.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "tod": "night",
+    "pose": "lie",
+    "e": "sleepy",
+    "l": [
+     0,
+     -1
+    ],
+    "phone": false,
+    "scene": "room",
+    "speech": [
+     0.25,
+     3.73
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s046",
+   "start": 260.53,
+   "end": 267.11,
+   "line": "Y la ves a ella en su cama con los ojos cerrados sonriendo.",
+   "scene": "vision",
+   "set": "vision",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "shimmer",
+     "gain": -18
+    }
+   ],
+   "params": {
+    "act": "bedSmile",
+    "tod": "night",
+    "lab": "OJOS CERRADOS",
+    "scene": "vision",
+    "speech": [
+     0.25,
+     5.07
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -30
+   }
+  },
+  {
+   "id": "s047",
+   "start": 267.11,
+   "end": 272.99,
+   "line": "Un momento, ¿por qué ella también tiene los ojos cerrados?",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [
+    {
+     "at": 0.55,
+     "name": "hit",
+     "gain": -10
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "shocked",
+    "bg": "room",
+    "rings": true,
+    "scene": "face",
+    "speech": [
+     0.25,
+     4.33
+    ]
+   }
+  },
+  {
+   "id": "s048",
+   "start": 272.99,
+   "end": 278.23,
+   "line": "Tu teléfono vibra, es un mensaje de ella.",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    },
+    {
+     "at": 0.5,
+     "name": "ding",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "notif",
+    "scene": "phone",
+    "speech": [
+     0.25,
+     3.55
+    ]
+   }
+  },
+  {
+   "id": "s049",
+   "start": 278.23,
+   "end": 283.07,
+   "line": "Dice, tú también puedes verme, ¿verdad?",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    },
+    {
+     "at": 0.5,
+     "name": "ding",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "msg",
+    "scene": "phone",
+    "speech": [
+     0.25,
+     3.09
+    ]
+   }
+  },
+  {
+   "id": "s050",
+   "start": 283.07,
+   "end": 287.75,
+   "line": "Te tapas la cara con la cobija y sonríes como tonto.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "tod": "night",
+    "pose": "lie",
+    "e": "joy",
+    "blanket": true,
+    "hearts": true,
+    "scene": "room",
+    "speech": [
+     0.25,
+     3.03
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s051",
+   "start": 287.75,
+   "end": 292.49,
+   "line": "Y desde el otro cuarto, Toño grita, y yo los veo a los dos.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.45,
+     "name": "shimmer",
+     "gain": -14
+    },
+    {
+     "at": 0.3,
+     "name": "stinger",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "t",
+    "e": "smirk",
+    "bg": "tonoRoom",
+    "vision": true,
+    "shout": "Y YO LOS VEO A LOS DOS",
+    "scene": "face",
+    "speech": [
+     0.25,
+     4.29
+    ]
+   }
+  },
+  {
+   "id": "s052",
+   "start": 292.49,
+   "end": 297.5,
+   "line": "",
+   "scene": "end",
+   "set": "end",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "ding",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "scene": "end",
+    "speech": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
