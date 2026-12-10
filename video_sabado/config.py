@@ -204,7 +204,7 @@ BEATS_CRUSH = [
     _b("yard", "Ella te confiesa que también ensaya frente al espejo antes de saludar a alguien.", mode="talk"),
     _b("yard", "Y por primera vez, lo que piensas y lo que dices es exactamente lo mismo.", mode="same"),
     _b("walk_together", "A la salida, caminan juntos hasta la esquina.", tint="afternoon"),
-    _b("walk_together", "Pasan frente a la heladería y los dos piensan exactamente lo mismo: helado.", tint="afternoon"),
+    _b("walk_together", "Pasan frente a la heladería y los dos piensan exactamente lo mismo: un helado.", tint="afternoon"),
     _b("walk_together", "Compran dos conos y caminan sin decir nada, porque no hace falta.", tint="afternoon"),
     _b("walk_together", "Tú piensas en tomarle la mano. Y te das cuenta, demasiado tarde, de que ella también lo escuchó.", mode="hand", tint="afternoon"),
     _b("hands", "Ella no dice nada. Solo te toma la mano primero."),
