@@ -1,7 +1,7 @@
 """Voz gratis con código: Kokoro (español) + OpenVoice (timbre de una muestra propia).
 OpenVoice añade su marca de agua de audio (wavmark) al resultado.
 Uso: python3 clonar.py texto.txt salida.wav [muestra_timbre.mp3]
-Variables: VOZ (em_alex), VEL (velocidad, 0.9), TAU (0.3)
+Variables: VOZ (em_alex), VEL (velocidad, 1.05), TAU (0.3)
 """
 import os, sys, types
 from pathlib import Path
@@ -20,9 +20,9 @@ torch.set_num_threads(os.cpu_count())
 
 k = Kokoro(str(D / "kokoro/kokoro-v1.0.onnx"), str(D / "kokoro/voices-v1.0.bin"))
 import re, numpy as np
-voz, vel = os.environ.get("VOZ", "em_alex"), float(os.environ.get("VEL", "0.85"))
-PAUSA = {"…": 0.75, ".": 0.45, "?": 0.5, "!": 0.5, ",": 0.18, "\n": 0.6}
-trozos = [p for p in re.findall(r"[^.,!?…\n]+[.,!?…\n]*", txt) if p.strip()]
+voz, vel = os.environ.get("VOZ", "em_alex"), float(os.environ.get("VEL", "1.05"))
+PAUSA = {"…": 0.4, ".": 0.22, "?": 0.25, "!": 0.25, "\n": 0.35}
+trozos = [p for p in re.findall(r"[^.!?…\n]+[.!?…\n]*", txt) if p.strip()]
 piezas, sr = [], 24000
 for p in trozos:
     a, sr = k.create(p.strip(), voice=voz, speed=vel, lang="es")
