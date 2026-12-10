@@ -1,0 +1,1807 @@
+{
+ "title": "Que pasaria si pudieras ver todo lo que hace tu crush",
+ "duration": 299.6,
+ "music": [
+  {
+   "start": 0,
+   "end": 59.705,
+   "mood": "wonder",
+   "intensity": 0.4
+  },
+  {
+   "start": 59.705,
+   "end": 98.3,
+   "mood": "playful",
+   "intensity": 0.45
+  },
+  {
+   "start": 98.3,
+   "end": 135.516,
+   "mood": "tension",
+   "intensity": 0.35
+  },
+  {
+   "start": 135.516,
+   "end": 185.208,
+   "mood": "sad",
+   "intensity": 0.45
+  },
+  {
+   "start": 185.208,
+   "end": 234.184,
+   "mood": "calm",
+   "intensity": 0.4
+  },
+  {
+   "start": 234.184,
+   "end": 299.6,
+   "mood": "hopeful",
+   "intensity": 0.55
+  }
+ ],
+ "sfx": [],
+ "shots": [
+  {
+   "id": "s001",
+   "start": 0,
+   "end": 4.748,
+   "line": "¿Qué pasaría si pudieras ver todo lo que hace tu crush?",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "¿QUÉ PASARÍA SI PUDIERAS",
+     "VER TODO LO QUE HACE",
+     "TU CRUSH?"
+    ],
+    "scene": "title",
+    "speech": [
+     0.5,
+     4.278
+    ]
+   }
+  },
+  {
+   "id": "s002",
+   "start": 4.748,
+   "end": 11.555,
+   "line": "Imagina esto: está ahí, a tres mesas de distancia, y tú no sabes casi nada de su vida.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "e": "happy",
+     "l": [
+      1,
+      -0.1
+     ]
+    },
+    "c": {
+     "p": "phone",
+     "pr": "phone",
+     "l": [
+      0.6,
+      0.5
+     ]
+    },
+    "hearts": "h",
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     6.337
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s003",
+   "start": 11.555,
+   "end": 17.453,
+   "line": "No sabes qué música escucha, de qué se ríe, ni en qué piensa antes de dormir.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "thinking",
+    "l": [
+     0.6,
+     -0.6
+    ],
+    "bg": "cafe",
+    "thought": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.428
+    ]
+   }
+  },
+  {
+   "id": "s004",
+   "start": 17.453,
+   "end": 25.091,
+   "line": "Y una noche, mientras miras el techo, tu celular vibra con una notificación extraña.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "pose": "lie",
+    "e": "neutral",
+    "l": [
+     0,
+     -1
+    ],
+    "phone": true,
+    "scene": "room",
+    "speech": [
+     0.18,
+     7.168
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s005",
+   "start": 25.091,
+   "end": 31.313,
+   "line": "Una aplicación que tú nunca descargaste. Se llama: Ver Todo.",
+   "scene": "app",
+   "set": "app",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "notif",
+    "scene": "app",
+    "speech": [
+     0.18,
+     5.752
+    ]
+   }
+  },
+  {
+   "id": "s006",
+   "start": 31.313,
+   "end": 38.028,
+   "line": "Solo tiene un botón, y un nombre ya escrito. El suyo.",
+   "scene": "app",
+   "set": "app",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    },
+    {
+     "at": 5.37,
+     "name": "pop",
+     "gain": -8
+    }
+   ],
+   "params": {
+    "mode": "open",
+    "press": 0.8,
+    "scene": "app",
+    "speech": [
+     0.18,
+     6.245
+    ]
+   }
+  },
+  {
+   "id": "s007",
+   "start": 38.028,
+   "end": 43.744,
+   "line": "Lo tocas. Y de repente, la pantalla se enciende.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [
+    {
+     "at": 2.46,
+     "name": "hit",
+     "gain": -10
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "worried"
+     ],
+     [
+      0.45,
+      "shocked"
+     ]
+    ],
+    "bg": "room",
+    "rings": true,
+    "glowFace": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.246
+    ]
+   }
+  },
+  {
+   "id": "s008",
+   "start": 43.744,
+   "end": 52.69,
+   "line": "Ahí está. En su cuarto, con los audífonos puestos, cantando una canción que tú también conoces.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "music",
+    "tod": "night",
+    "lab": "CANTANDO",
+    "scene": "her",
+    "speech": [
+     0.18,
+     8.476
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s009",
+   "start": 52.69,
+   "end": 59.705,
+   "line": "Tu corazón se acelera. Es como tener un superpoder.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "joy",
+    "bg": "room",
+    "hearts": true,
+    "glowFace": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.145
+    ]
+   }
+  },
+  {
+   "id": "s010",
+   "start": 59.705,
+   "end": 62.613,
+   "line": "Día uno.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "DÍA 1"
+    ],
+    "small": true,
+    "scene": "title",
+    "speech": [
+     0.18,
+     2.438
+    ]
+   }
+  },
+  {
+   "id": "s011",
+   "start": 62.613,
+   "end": 67.546,
+   "line": "La ves desayunar cereal a las seis de la mañana, medio dormida.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "eat",
+    "tod": "day",
+    "lab": "6:02 AM · DESAYUNO",
+    "scene": "her",
+    "speech": [
+     0.18,
+     4.463
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s012",
+   "start": 67.546,
+   "end": 70.927,
+   "line": "La ves reírse sola con un video de gatos.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "laugh",
+    "tod": "day",
+    "lab": "VIDEO DE GATOS",
+    "scene": "her",
+    "speech": [
+     0.18,
+     2.911
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s013",
+   "start": 70.927,
+   "end": 76.514,
+   "line": "La ves estudiar, borrar, y volver a escribir la misma frase diez veces.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "study",
+    "tod": "night",
+    "lab": "ESTUDIANDO",
+    "scene": "her",
+    "speech": [
+     0.18,
+     5.117
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s014",
+   "start": 76.514,
+   "end": 81.365,
+   "line": "La ves bailar en pijama cuando cree que nadie la está mirando.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "dance",
+    "tod": "night",
+    "lab": "BAILANDO",
+    "scene": "her",
+    "speech": [
+     0.18,
+     4.381
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s015",
+   "start": 81.365,
+   "end": 93.532,
+   "line": "En una semana sabes cosas que nadie más sabe. Su canción favorita. Que le dan miedo las arañas. Que duerme con calcetines.",
+   "scene": "list",
+   "set": "list",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [
+    {
+     "at": 1.0,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 3.59,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 6.18,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 8.78,
+     "name": "pop",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "title": "LO QUE SABES",
+    "items": [
+     "Su canción favorita",
+     "Le dan miedo las arañas",
+     "Duerme con calcetines",
+     "Ama los tacos al pastor"
+    ],
+    "scene": "list",
+    "speech": [
+     0.18,
+     11.697
+    ]
+   }
+  },
+  {
+   "id": "s016",
+   "start": 93.532,
+   "end": 98.3,
+   "line": "Y piensas: con esto, ya la tengo.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "smirk",
+    "bg": "room",
+    "l": [
+     0.4,
+     0
+    ],
+    "scene": "face",
+    "speech": [
+     0.18,
+     2.898
+    ]
+   }
+  },
+  {
+   "id": "s017",
+   "start": 98.3,
+   "end": 104.539,
+   "line": "Al día siguiente, en el café, te acercas con toda la confianza del mundo.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "walk": [
+      0.32,
+      0.55
+     ],
+     "e": "smirk"
+    },
+    "c": {
+     "p": "sit",
+     "l": [
+      -1,
+      0
+     ]
+    },
+    "z": 1.12,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     5.769
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s018",
+   "start": 104.539,
+   "end": 110.176,
+   "line": "Y le dices: ¿Sabes? Me encanta esa canción que siempre cantas.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "x": 0.55,
+     "p": "talk",
+     "e": "smile",
+     "talk": true
+    },
+    "c": {
+     "p": "sit",
+     "e": "neutral",
+     "l": [
+      -1,
+      0
+     ]
+    },
+    "z": 1.35,
+    "x": 140,
+    "y": -40,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     5.167
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s019",
+   "start": 110.176,
+   "end": 113.919,
+   "line": "Ella sonríe... pero algo en sus ojos cambia.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": [
+     [
+      0,
+      "smile"
+     ],
+     [
+      0.55,
+      "confused"
+     ]
+    ],
+    "bg": "cafe",
+    "l": [
+     -0.4,
+     0
+    ],
+    "scene": "face",
+    "speech": [
+     0.18,
+     3.273
+    ]
+   }
+  },
+  {
+   "id": "s020",
+   "start": 113.919,
+   "end": 121.827,
+   "line": "Porque esa canción la canta sola. En su cuarto. Donde nadie la escucha.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "worried",
+    "bg": "cafe",
+    "l": [
+     -0.6,
+     0.2
+    ],
+    "dim": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     7.438
+    ]
+   }
+  },
+  {
+   "id": "s021",
+   "start": 121.827,
+   "end": 127.228,
+   "line": "Te ríes nervioso y cambias de tema. Pero ya es tarde.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "x": 0.55,
+     "p": "shrug",
+     "e": "nervous"
+    },
+    "c": {
+     "p": "crossArms",
+     "e": "confused",
+     "l": [
+      -1,
+      0
+     ]
+    },
+    "z": 1.3,
+    "x": 140,
+    "y": -40,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     4.931
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s022",
+   "start": 127.228,
+   "end": 135.516,
+   "line": "Por primera vez, sientes algo raro en el estómago. Y no son mariposas.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "nervous",
+    "bg": "cafe",
+    "l": [
+     0.6,
+     0.6
+    ],
+    "dim": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     6.418
+    ]
+   }
+  },
+  {
+   "id": "s023",
+   "start": 135.516,
+   "end": 142.122,
+   "line": "Esa noche vuelves a abrir la aplicación. No puedes evitarlo.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [],
+   "params": {
+    "pose": "sit",
+    "e": "worried",
+    "l": [
+     0.6,
+     0.6
+    ],
+    "phone": true,
+    "scene": "room",
+    "speech": [
+     0.18,
+     6.136
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s024",
+   "start": 142.122,
+   "end": 148.661,
+   "line": "Pero esta vez no está cantando. Está sentada en el piso, llorando.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "sad",
+    "tod": "night",
+    "lab": "1:47 AM",
+    "scene": "her",
+    "speech": [
+     0.18,
+     6.069
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s025",
+   "start": 148.661,
+   "end": 153.908,
+   "line": "Y tú no sabes por qué. Y no puedes preguntarle.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "cry",
+    "bg": "room",
+    "glowFace": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     4.777
+    ]
+   }
+  },
+  {
+   "id": "s026",
+   "start": 153.908,
+   "end": 158.64,
+   "line": "Porque si le preguntas, tendrías que explicar cómo lo sabes.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "worried",
+    "bg": "room",
+    "l": [
+     -0.6,
+     0.3
+    ],
+    "glowFace": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     4.262
+    ]
+   }
+  },
+  {
+   "id": "s027",
+   "start": 158.64,
+   "end": 163.599,
+   "line": "Ves todo lo que hace, pero no puedes hacer absolutamente nada.",
+   "scene": "app",
+   "set": "app",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "live",
+    "act": "sad",
+    "scene": "app",
+    "speech": [
+     0.18,
+     4.489
+    ]
+   }
+  },
+  {
+   "id": "s028",
+   "start": 163.599,
+   "end": 168.604,
+   "line": "Y cada vez que miras, la culpa crece un poquito más.",
+   "scene": "meter",
+   "set": "meter",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "counter",
+     "gain": -16
+    }
+   ],
+   "params": {
+    "label": "CULPA",
+    "from": 0.15,
+    "to": 0.8,
+    "color": "#ff5f6d",
+    "scene": "meter",
+    "speech": [
+     0.18,
+     4.535
+    ]
+   }
+  },
+  {
+   "id": "s029",
+   "start": 168.604,
+   "end": 172.851,
+   "line": "Ves cómo escribe un mensaje larguísimo... y lo borra.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "phone",
+    "tod": "night",
+    "lab": "ESCRIBIENDO...",
+    "scene": "her",
+    "speech": [
+     0.18,
+     3.777
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s030",
+   "start": 172.851,
+   "end": 177.322,
+   "line": "Ves cómo ensaya frente al espejo lo que le va a decir a alguien.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "mirror",
+    "tod": "night",
+    "lab": "ENSAYANDO",
+    "scene": "her",
+    "speech": [
+     0.18,
+     4.001
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s031",
+   "start": 177.322,
+   "end": 179.684,
+   "line": "Y entonces lo entiendes.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [
+    {
+     "at": 0.95,
+     "name": "hit",
+     "gain": -10
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "shocked",
+    "bg": "void",
+    "rings": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     1.892
+    ]
+   }
+  },
+  {
+   "id": "s032",
+   "start": 179.684,
+   "end": 185.208,
+   "line": "Estás viendo cosas que ella nunca eligió mostrarte.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "ESTÁS VIENDO COSAS",
+     "QUE ELLA NUNCA ELIGIÓ",
+     "MOSTRARTE"
+    ],
+    "scene": "title",
+    "speech": [
+     0.18,
+     3.654
+    ]
+   }
+  },
+  {
+   "id": "s033",
+   "start": 185.208,
+   "end": 190.603,
+   "line": "Todos tenemos una versión de nosotros que solo existe cuando nadie nos mira.",
+   "scene": "split",
+   "set": "split",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "swish",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "e": [
+     "neutral",
+     "neutral"
+    ],
+    "bg": "void",
+    "scene": "split",
+    "speech": [
+     0.18,
+     4.925
+    ]
+   }
+  },
+  {
+   "id": "s034",
+   "start": 190.603,
+   "end": 197.24,
+   "line": "La que baila mal. La que canta desafinado. La que llora sin razón.",
+   "scene": "her",
+   "set": "her",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "blip",
+     "gain": -16
+    },
+    {
+     "at": 0.15,
+     "name": "shimmer",
+     "gain": -22
+    }
+   ],
+   "params": {
+    "act": "dance",
+    "tod": "night",
+    "lab": "",
+    "soft": true,
+    "scene": "her",
+    "speech": [
+     0.18,
+     6.167
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s035",
+   "start": 197.24,
+   "end": 202.828,
+   "line": "Y esa versión no es un secreto que se roba. Es algo que se regala.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "smile",
+    "bg": "void",
+    "hearts": true,
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.118
+    ]
+   }
+  },
+  {
+   "id": "s036",
+   "start": 202.828,
+   "end": 207.451,
+   "line": "Si alguien te la muestra, es porque confía en ti.",
+   "scene": "street",
+   "set": "street",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "e": "thinking",
+    "scene": "street",
+    "speech": [
+     0.18,
+     4.153
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s037",
+   "start": 207.451,
+   "end": 213.379,
+   "line": "Si tú la tomas sin permiso, eso no es amor. Es invadir.",
+   "scene": "street",
+   "set": "street",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "e": "sad",
+    "rain": true,
+    "scene": "street",
+    "speech": [
+     0.18,
+     5.458
+    ]
+   },
+   "amb": {
+    "name": "rain",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s038",
+   "start": 213.379,
+   "end": 218.903,
+   "line": "Y hay algo más. Cuanto más sabes, menos te sorprende.",
+   "scene": "meter",
+   "set": "meter",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "counter",
+     "gain": -16
+    }
+   ],
+   "params": {
+    "label": "MAGIA",
+    "from": 0.9,
+    "to": 0.12,
+    "color": "#ffb0d4",
+    "scene": "meter",
+    "speech": [
+     0.18,
+     5.054
+    ]
+   }
+  },
+  {
+   "id": "s039",
+   "start": 218.903,
+   "end": 223.673,
+   "line": "Ya no te pone nervioso lo que va a decir, porque ya lo escuchaste.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "neutral",
+    "bg": "cafe",
+    "l": [
+     0.7,
+     0
+    ],
+    "grey": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     4.3
+    ]
+   }
+  },
+  {
+   "id": "s040",
+   "start": 223.673,
+   "end": 228.197,
+   "line": "Ya no hay misterio. Ya no hay chispa.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "e": "neutral",
+     "l": [
+      1,
+      0
+     ]
+    },
+    "c": {
+     "p": "phone",
+     "pr": "phone"
+    },
+    "grey": 0.75,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     4.054
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s041",
+   "start": 228.197,
+   "end": 234.184,
+   "line": "Saberlo todo de alguien... es la forma más rápida de perderlo.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "SABERLO TODO DE ALGUIEN",
+     "ES LA FORMA MÁS RÁPIDA",
+     "DE PERDERLO"
+    ],
+    "scene": "title",
+    "speech": [
+     0.18,
+     4.117
+    ]
+   }
+  },
+  {
+   "id": "s042",
+   "start": 234.184,
+   "end": 239.852,
+   "line": "Así que una noche, abres la aplicación por última vez.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.5
+   },
+   "sfx": [],
+   "params": {
+    "pose": "sit",
+    "e": "determined",
+    "l": [
+     0.6,
+     0.6
+    ],
+    "phone": true,
+    "scene": "room",
+    "speech": [
+     0.18,
+     5.198
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s043",
+   "start": 239.852,
+   "end": 246.311,
+   "line": "Tu dedo se queda quieto sobre el botón de eliminar. Y lo presionas.",
+   "scene": "app",
+   "set": "app",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    },
+    {
+     "at": 4.84,
+     "name": "pop",
+     "gain": -8
+    }
+   ],
+   "params": {
+    "mode": "delete",
+    "press": 0.75,
+    "scene": "app",
+    "speech": [
+     0.18,
+     5.989
+    ]
+   }
+  },
+  {
+   "id": "s044",
+   "start": 246.311,
+   "end": 252.736,
+   "line": "La pantalla se apaga. Y por primera vez en semanas, no sabes qué está haciendo.",
+   "scene": "app",
+   "set": "app",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "blip",
+     "gain": -12
+    },
+    {
+     "at": 0.3,
+     "name": "slowmo",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "mode": "off",
+    "scene": "app",
+    "speech": [
+     0.18,
+     5.955
+    ]
+   }
+  },
+  {
+   "id": "s045",
+   "start": 252.736,
+   "end": 254.808,
+   "line": "Y se siente... bien.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "neutral"
+     ],
+     [
+      0.4,
+      "smile"
+     ]
+    ],
+    "bg": "room",
+    "l": [
+     0,
+     -0.4
+    ],
+    "scene": "face",
+    "speech": [
+     0.18,
+     1.602
+    ]
+   }
+  },
+  {
+   "id": "s046",
+   "start": 254.808,
+   "end": 260.157,
+   "line": "Al día siguiente, en el café, la ves en la misma mesa de siempre.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "walk": [
+      0.12,
+      0.3
+     ],
+     "e": "smile"
+    },
+    "c": {
+     "p": "sit",
+     "e": "neutral",
+     "l": [
+      0.6,
+      0.5
+     ]
+    },
+    "z": 1.08,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     4.879
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s047",
+   "start": 260.157,
+   "end": 265.874,
+   "line": "Esta vez no sabes nada. Así que haces lo único que vale la pena.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "whip"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "determined",
+    "bg": "cafe",
+    "l": [
+     0.8,
+     0
+    ],
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.247
+    ]
+   }
+  },
+  {
+   "id": "s048",
+   "start": 265.874,
+   "end": 270.398,
+   "line": "Le preguntas: oye, ¿qué música te gusta?",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "x": 0.55,
+     "p": "talk",
+     "e": "smile",
+     "talk": true
+    },
+    "c": {
+     "p": "sit",
+     "e": "surprised",
+     "l": [
+      -1,
+      0
+     ]
+    },
+    "z": 1.35,
+    "x": 140,
+    "y": -40,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     4.054
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s049",
+   "start": 270.398,
+   "end": 276.284,
+   "line": "Y ella te cuenta. Con sus palabras. A su manera.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "happy",
+    "bg": "cafe",
+    "l": [
+     -0.5,
+     0
+    ],
+    "talk": true,
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.18,
+     5.416
+    ]
+   }
+  },
+  {
+   "id": "s050",
+   "start": 276.284,
+   "end": 281.057,
+   "line": "Y es mil veces mejor que verlo a través de una pantalla.",
+   "scene": "split",
+   "set": "split",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "swish",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "e": [
+     "happy",
+     "happy"
+    ],
+    "bg": "cafe",
+    "hearts": true,
+    "blush": true,
+    "scene": "split",
+    "speech": [
+     0.18,
+     4.303
+    ]
+   }
+  },
+  {
+   "id": "s051",
+   "start": 281.057,
+   "end": 287.436,
+   "line": "Porque ahora no estás espiando su vida. Estás empezando a ser parte de ella.",
+   "scene": "cafe2",
+   "set": "cafe2",
+   "bars": null,
+   "in": {
+    "type": "fade"
+   },
+   "sfx": [],
+   "params": {
+    "h": {
+     "x": 0.55,
+     "p": "sit",
+     "e": "happy",
+     "l": [
+      1,
+      0
+     ]
+    },
+    "c": {
+     "p": "sit",
+     "e": "joy",
+     "l": [
+      -1,
+      0
+     ]
+    },
+    "hearts": "both",
+    "z": 1.2,
+    "x": 120,
+    "scene": "cafe2",
+    "speech": [
+     0.18,
+     5.909
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s052",
+   "start": 287.436,
+   "end": 291.956,
+   "line": "Lo mejor de alguien no se espía. Se descubre.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "LO MEJOR DE ALGUIEN",
+     "NO SE ESPÍA.",
+     "SE DESCUBRE."
+    ],
+    "hearts": true,
+    "scene": "title",
+    "speech": [
+     0.18,
+     4.05
+    ]
+   }
+  },
+  {
+   "id": "s053",
+   "start": 291.956,
+   "end": 299.6,
+   "line": "Y tú, ¿usarías la aplicación? Déjamelo en los comentarios.",
+   "scene": "end",
+   "set": "end",
+   "bars": null,
+   "in": {
+    "type": "zoom"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "ding",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "scene": "end",
+    "speech": [
+     0.18,
+     5.527
+    ]
+   }
+  }
+ ]
+}
