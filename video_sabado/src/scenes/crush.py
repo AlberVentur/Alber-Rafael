@@ -811,7 +811,8 @@ class ChatCrush(Scene):
             if k:
                 p.rect(x0 + 30, y0 + 130, x0 + 30 + 280 * k, y0 + 250, "#e8e8e4", radius=20)
                 if k > 0.9:
-                    for i, ln in enumerate(("Ya deja de pensar en mí,", "que no me dejas", "dormir ❤")):
+                    lines = self.opts.get("lines", ("Ya deja de pensar en mí,", "que no me dejas", "dormir ❤"))
+                    for i, ln in enumerate(lines):
                         p.text(x0 + 48, y0 + 162 + i * 34, ln, 19, fill="#2a2a2a", anchor="lm")
         p.circle(x1 - 10, 600, 26, "#0d0d0d")
 
@@ -836,7 +837,8 @@ class TonoBed(Scene):
                   mouth="o" if u > 0.1 else None, look=(0.4, -0.4))
         p.rect(HEAD_X - 160, 448, HEAD_X + 330, 560, "#c9784a", radius=14)   # cobija naranja
         if u > 0.15:
-            bubble(p, HEAD_X + 210, HEAD_Y - 120, "¡YO TAMPOCO!", 30, tail=(-60, 40))
+            bubble(p, HEAD_X + 210, HEAD_Y - 120, self.opts.get("say", "¡YO TAMPOCO!"),
+                   self.opts.get("size", 30), tail=(-60, 40))
 
     def camera(self, t, u):
         sh = (math.sin(t * 50) * 4, 0) if 0.15 < u < 0.4 else (0, 0)

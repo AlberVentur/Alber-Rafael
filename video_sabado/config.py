@@ -222,13 +222,72 @@ BEATS_CRUSH = [
     _b("tono_bed", "Y desde el otro cuarto, Toño grita: ¡yo tampoco!", tint="night", pad_after_extra=2.5),
 ]
 
-# Historia activa: "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "crush"
-BEATS = {"crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY in ("long", "crush") else TARGET_SHORT
-if STORY == "crush":
-    VOICE_DIR = BUILD / "voice_crush"
-    FINAL_VIDEO = OUTPUT / "crush_5min.mp4"
+
+# --------------------------------------------------------------------------
+# «¿Qué pasaría si pudieras ver todo lo que hace tu crush?» (~5 min)
+# --------------------------------------------------------------------------
+def _s(mode, text, bg="bedroom", me="closed", **kw):
+    return _b("split", text, mode=mode, bg=bg, me=me, **kw)
+
+
+BEATS_SEE = [
+    _b("wake", "Imagina que un día te despiertas y tienes un poder muy raro."),
+    _t("bedroom", "wide", "Cada vez que cierras los ojos, puedes ver todo lo que hace tu crush. En vivo.", content="heart", bubble="EN VIVO"),
+    _s("sleep", "Lo primero que ves es a ella, dormida, abrazando una almohada con forma de pan.", me="smile"),
+    _s("alarm", "Suena su alarma. La apaga. Suena otra vez. La apaga otra vez. Cinco veces."),
+    _s("alarm", "Tú te ríes. Resulta que tu crush también odia las mañanas.", me="laugh"),
+    _s("breakfast", "Baja a desayunar, y su gato le roba el cereal sin ningún respeto.", bg="kitchen", me="smile"),
+    _s("mirror", "Luego se para frente al espejo y practica una sonrisa. Una, dos, diez veces.", bg="kitchen"),
+    _t("kitchen", "dreamy", "Y tú piensas que no necesita practicar nada.", content="heart"),
+    _t("kitchen", "plain", "Toño entra a la cocina y te encuentra sonriendo con los ojos cerrados frente al cereal.", who="tono", speech="¿Estás bien?"),
+    _t("kitchen", "smile", "Le dices que nunca has estado mejor.", speech="¡Mejor que nunca!"),
+    _b("street_walk", "Caminas a la escuela con Toño, y chocas con cada poste porque vas con los ojos cerrados."),
+    _s("dance", "Mientras tanto, ella camina con audífonos y baila cuando cree que nadie la ve.", bg="street", me="smile"),
+    _s("dance", "Y baila horrible. Pero de una forma adorable.", bg="street", me="laugh"),
+    _b("class_wide", "Llegas al salón. Ella ya está ahí, como si nada."),
+    _b("crush_close", "Te saluda con la misma sonrisa que practicó diez veces.", mode="smile"),
+    _t("class", "wide", "Y tú, que sabes todo lo que hizo esta mañana, solo alcanzas a decir: hola.", speech="Hola..."),
+    _s("notebook", "En plena clase, cierras los ojos para verla. Está dibujando algo en su cuaderno.", bg="class"),
+    _s("drawing", "Es un chico. Un chico de pelo rizado.", bg="class"),
+    _t("class", "worried", "Un momento. Ese pelo te parece muy familiar.", content="bang"),
+    _t("class", "panic", "¿Eres tú? No puede ser. Seguro es otro chico de pelo rizado.", bubble="¿Soy yo?"),
+    _t("class", "plain", "El profesor te pregunta por qué duermes en su clase. Le dices que estabas meditando.", speech="Estaba meditando."),
+    _b("card", "Cuarenta minutos después.", clock=True),
+    _b("yard", "En el recreo le cuentas todo a Toño. Lo del poder, lo del gato y lo del dibujo."),
+    _t("yard", "plain", "Toño te mira muy serio y dice: eso es muy raro, hermano.", who="tono", speech="Eso es muy raro, hermano."),
+    _t("yard", "smile", "Pero luego sonríe y te dice: ya ve a hablarle.", who="tono", speech="Ya ve a hablarle."),
+    _s("phone", "Cierras los ojos una última vez. Ella está sentada en el patio, mirando su teléfono.", bg="yard"),
+    _s("photo", "Y en la pantalla hay una foto tuya.", bg="yard", me="wide"),
+    _t("yard", "wide", "Tu corazón hace un ruido que seguro se escuchó en todo el patio.", content="heart"),
+    _s("rehearse", "Y luego la ves practicar frente a la ventana: ¿vamos por un helado?", bg="yard", me="smile"),
+    _t("yard", "dreamy", "Entonces entiendes. Ella también tiene miedo de hablarte.", content="heart"),
+    _t("yard", "smile", "Y decides algo importante. Dejar de mirar, y empezar a hablar.", bubble="Abre los ojos."),
+    _b("yard", "Te levantas, caminas hacia ella, y ella camina hacia ti al mismo tiempo.", mode="approach"),
+    _t("yard", "smile", "Los dos dicen al mismo tiempo: ¿vamos por un helado?", who="crush", speech="¿Vamos por un helado?"),
+    _t("yard", "laugh", "Se ríen tanto que se les olvida contestar."),
+    _b("walk_together", "A la salida caminan juntos hasta la heladería.", tint="afternoon"),
+    _b("walk_together", "Piensas en tomarle la mano, y esta vez no cierras los ojos para saber qué piensa ella.", mode="hand", tint="afternoon"),
+    _b("hands", "Simplemente lo haces. Y ella aprieta tu mano de vuelta."),
+    _b("sunset_duo", "Y te das cuenta de que verla de verdad es mucho mejor que verla con los ojos cerrados."),
+    _b("sunset_duo", "Aunque tu cerebro, por dentro, sigue haciendo fuegos artificiales.", mode="fireworks"),
+    _b("home_tono", "Llegas a casa y Toño te pregunta cómo te fue.", tint="dusk"),
+    _b("home_tono", "No dices nada. La sonrisa lo dice todo.", mode="think", tint="dusk"),
+    _b("bed_think", "En la noche, cierras los ojos por pura costumbre.", tint="night"),
+    _s("night", "Y la ves a ella, en su cama, con los ojos cerrados, sonriendo.", me="smile", tint="night"),
+    _t("bedroom", "wide", "Un momento. ¿Por qué ella también tiene los ojos cerrados?", content="bang", tint="night"),
+    _b("chat_crush", "Tu teléfono vibra. Es un mensaje de ella."),
+    _b("chat_crush", "Dice: tú también puedes verme, ¿verdad?", mode="read", lines=("Tú también puedes", "verme, ¿verdad? ❤")),
+    _b("bed_night", "Te tapas la cara con la cobija y sonríes como tonto.", tint="night", mode="smile"),
+    _b("tono_bed", "Y desde el otro cuarto, Toño grita: ¡y yo los veo a los dos!", tint="night", say="¡Y YO LOS VEO A LOS DOS!", size=22, pad_after_extra=2.5),
+]
+
+# Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
+STORY = "see"
+BEATS = {"see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
+if STORY in ("crush", "see"):
+    VOICE_DIR = BUILD / f"voice_{STORY}"
+    FINAL_VIDEO = OUTPUT / f"{STORY}_5min.mp4"
 FIT_MAX_EXTRA = 4.0       # máx. pausa extra por frase al ajustar la duración
 
 # --------------------------------------------------------------------------

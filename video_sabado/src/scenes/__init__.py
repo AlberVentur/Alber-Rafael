@@ -6,6 +6,7 @@ from src.scenes.day import (BathExit, BedNight, BedroomNight, Card, Cook2, Dinne
 from src.scenes.crush import (Board, BedThink, ChatCrush, ClassSit, ClassWide, CrushClose,
                                CrushLaugh, CrushTurn, Hands, HeartCard, HomeTono, KitchenTono, News,
                                StreetThoughts, SunsetDuo, Think, TonoBed, WalkTogether, Yard)
+from src.scenes.see import Split
 from src.scenes.house import DoorLock, Hallway, Living, Mirror, Outro
 from src.scenes.phone import Phone
 from src.scenes.placeholder import Placeholder
@@ -34,6 +35,7 @@ REGISTRY = {
     "crush_turn": CrushTurn, "class_sit": ClassSit, "crush_laugh": CrushLaugh, "board": Board,
     "yard": Yard, "walk_together": WalkTogether, "hands": Hands, "sunset_duo": SunsetDuo,
     "home_tono": HomeTono, "bed_think": BedThink, "chat_crush": ChatCrush, "tono_bed": TonoBed,
+    "split": Split,
 }
 
 
