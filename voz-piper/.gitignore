@@ -2,3 +2,6 @@
 *.onnx.json
 *.wav
 *.mp3
+kokoro/
+openvoice/
+muestras/
