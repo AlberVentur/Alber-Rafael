@@ -4,12 +4,12 @@
  "music": [
   {
    "start": 0,
-   "end": 4.3,
+   "end": 4.7,
    "mood": "calm",
    "intensity": 0.4
   },
   {
-   "start": 4.3,
+   "start": 4.7,
    "end": 10.24,
    "mood": "hopeful",
    "intensity": 0.55
@@ -20,7 +20,7 @@
   {
    "id": "s001",
    "start": 0,
-   "end": 2.1,
+   "end": 1.95,
    "line": "¿Y si tu crush también te mira?",
    "scene": "Café terrace at dusk; you stare at your crush across tables, she is on her phone; tiny hearts",
    "set": "cafe",
@@ -43,8 +43,8 @@
   },
   {
    "id": "s002",
-   "start": 2.1,
-   "end": 2.95,
+   "start": 1.95,
+   "end": 3.4,
    "line": "Volteas...",
    "scene": "Push-in on you: you look down at your phone, then turn your head toward her",
    "set": "cafe",
@@ -71,8 +71,8 @@
   },
   {
    "id": "s003",
-   "start": 2.95,
-   "end": 4.3,
+   "start": 3.4,
+   "end": 4.7,
    "line": "y te está viendo.",
    "scene": "Big close-up of the crush looking straight at you with a smile; rings and sparkles",
    "set": "cafe-blur",
@@ -96,8 +96,8 @@
   },
   {
    "id": "s004",
-   "start": 4.3,
-   "end": 6.3,
+   "start": 4.7,
+   "end": 6.25,
    "line": "Los dos fingen que no.",
    "scene": "Wide two-shot: both snap their heads away, nervous sweat, pretending",
    "set": "cafe",
@@ -130,7 +130,7 @@
   },
   {
    "id": "s005",
-   "start": 6.3,
+   "start": 6.25,
    "end": 10.24,
    "line": "Pero ninguno puede dejar de sonreír.",
    "scene": "Split screen: both faces smiling and blushing, hearts floating up",
