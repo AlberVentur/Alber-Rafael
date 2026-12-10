@@ -27,11 +27,13 @@ CROSSFADE = 0.0          # cortes secos como en la referencia (p. ej. 0.12 = fun
 SHOW_SUBTITLES = False
 ENGINE = "2d"           # "2d" (Pillow, rápido) o "3d" (Blender/Eevee, estilo referencia)
 # Filtro de color del motor 2D (tonos apagados + textura sutil)
-GRADE_SATURATION = 0.62  # 1 = colores originales, <1 = más apagados
-GRADE_CONTRAST = 0.9     # <1 = menos contraste
-GRADE_LIFT = 10          # aclara un poco las sombras (0-255)
+GRADE_SATURATION = 0.85  # 1 = colores originales, <1 = más apagados
+GRADE_CONTRAST = 1.12    # <1 = menos contraste
+GRADE_LIFT = 0           # aclara un poco las sombras (0-255)
 GRADE_WARMTH = 4         # tinte cálido suave
-VIGNETTE = 0.18          # oscurecimiento de bordes
+GRADE_EXPOSURE = 0.82    # <1 = imagen más oscura
+GRADE_GAMMA = 1.15       # >1 = medios tonos más profundos
+VIGNETTE = 0.32          # oscurecimiento de bordes
 GRAIN = 3.0              # grano/textura (desv. típica, 0 = sin grano)
 SAMPLES_3D = 16          # muestras de Eevee por fotograma (más = más limpio, más lento)   # la referencia no lleva subtítulos
 
