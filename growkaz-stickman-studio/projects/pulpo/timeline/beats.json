@@ -1,0 +1,26 @@
+[
+ {
+  "i": 0,
+  "start": 0.0,
+  "speechStart": 0.0,
+  "speechEnd": 1.74,
+  "text": "Un pulpo tiene tres corazones.",
+  "end": 1.85
+ },
+ {
+  "i": 1,
+  "start": 1.85,
+  "speechStart": 2.0,
+  "speechEnd": 5.6,
+  "text": "Dos bombean sangre a las branquias, y uno al resto del cuerpo.",
+  "end": 5.71
+ },
+ {
+  "i": 2,
+  "start": 5.71,
+  "speechStart": 5.86,
+  "speechEnd": 8.56,
+  "text": "Pero cuando nada, ese corazón deja de latir.",
+  "end": 10.06
+ }
+]

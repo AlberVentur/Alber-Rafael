@@ -1,0 +1,186 @@
+{
+ "title": "El pulpo tiene tres corazones",
+ "duration": 10.06,
+ "shots": [
+  {
+   "id": "s001",
+   "start": 0,
+   "end": 1.9,
+   "line": "Un pulpo tiene tres corazones.",
+   "scene": "Dark aquarium room; hero silhouette in front of a glowing tank, octopus inside; 3 hearts pop on 'tres'",
+   "set": "tank",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.3
+   },
+   "sfx": [
+    {
+     "at": 0.78,
+     "name": "pop",
+     "gain": -10
+    },
+    {
+     "at": 1.02,
+     "name": "pop",
+     "gain": -11,
+     "pitch": 1.2
+    },
+    {
+     "at": 1.2,
+     "name": "shimmer",
+     "gain": -12
+    }
+   ],
+   "amb": {
+    "name": "hum",
+    "gain": -24
+   }
+  },
+  {
+   "id": "s002",
+   "start": 1.9,
+   "end": 4.05,
+   "line": "Dos bombean sangre a las branquias,",
+   "scene": "Blueprint octopus; two gill hearts pump, flows to gills, label BRANQUIAS",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "zoom",
+    "dur": 0.35
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "whoosh",
+     "gain": -12
+    },
+    {
+     "at": 0.3,
+     "name": "heartbeat",
+     "gain": -8
+    },
+    {
+     "at": 1.42,
+     "name": "blip",
+     "gain": -12
+    }
+   ]
+  },
+  {
+   "id": "s003",
+   "start": 4.05,
+   "end": 5.75,
+   "line": "y uno al resto del cuerpo.",
+   "scene": "Blueprint: central gold heart lights up, pulses run down all 8 arms, label CUERPO",
+   "set": "blueprint",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.25,
+     "name": "heartbeat",
+     "gain": -8
+    },
+    {
+     "at": 1.1,
+     "name": "blip",
+     "gain": -12
+    }
+   ]
+  },
+  {
+   "id": "s004",
+   "start": 5.75,
+   "end": 7.0,
+   "line": "Pero cuando nada,",
+   "scene": "Open water, octopus jets diagonally upward, bubbles trail, speed lines, shake",
+   "set": "sea",
+   "bars": null,
+   "in": {
+    "type": "flash",
+    "dur": 0.25
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -6
+    },
+    {
+     "at": 0.4,
+     "name": "swish",
+     "gain": -10
+    }
+   ],
+   "amb": {
+    "name": "wind",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s005",
+   "start": 7.0,
+   "end": 8.6,
+   "line": "ese corazón deja de latir.",
+   "scene": "Insert: ECG line beats then goes flat on 'deja', heart icon dims",
+   "set": "void",
+   "bars": "scope",
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.15,
+     "name": "heartbeat",
+     "gain": -6
+    },
+    {
+     "at": 0.72,
+     "name": "stinger",
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "s006",
+   "start": 8.6,
+   "end": 10.06,
+   "line": "",
+   "scene": "bigFace hero shocked, blurred tank behind, octopus floats past",
+   "set": "tank",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "hit",
+     "gain": -10
+    }
+   ],
+   "amb": {
+    "name": "hum",
+    "gain": -24
+   }
+  }
+ ],
+ "music": [
+  {
+   "start": 0,
+   "end": 5.75,
+   "mood": "mystery",
+   "intensity": 0.45
+  },
+  {
+   "start": 5.75,
+   "end": 10.06,
+   "mood": "tension",
+   "intensity": 0.6
+  }
+ ],
+ "sfx": []
+}

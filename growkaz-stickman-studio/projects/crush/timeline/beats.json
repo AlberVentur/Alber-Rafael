@@ -1,0 +1,34 @@
+[
+ {
+  "i": 0,
+  "start": 0.0,
+  "speechStart": 0.0,
+  "speechEnd": 2.34,
+  "text": "¿Y si tu crush también te mira? Volteas...",
+  "end": 2.19
+ },
+ {
+  "i": 1,
+  "start": 2.19,
+  "speechStart": 2.34,
+  "speechEnd": 3.8,
+  "text": "y te está viendo.",
+  "end": 3.65
+ },
+ {
+  "i": 2,
+  "start": 3.65,
+  "speechStart": 3.8,
+  "speechEnd": 5.88,
+  "text": "Los dos fingen que no.",
+  "end": 5.73
+ },
+ {
+  "i": 3,
+  "start": 5.73,
+  "speechStart": 5.88,
+  "speechEnd": 8.74,
+  "text": "Pero ninguno puede dejar de sonreír.",
+  "end": 10.24
+ }
+]

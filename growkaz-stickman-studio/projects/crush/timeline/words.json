@@ -1,0 +1,120 @@
+{
+ "source": "whisper:small+script",
+ "words": [
+  {
+   "word": "¿Y",
+   "start": 0.02,
+   "end": 0.15
+  },
+  {
+   "word": "si",
+   "start": 0.16,
+   "end": 0.34
+  },
+  {
+   "word": "tu",
+   "start": 0.35,
+   "end": 0.53
+  },
+  {
+   "word": "crush",
+   "start": 0.55,
+   "end": 0.88
+  },
+  {
+   "word": "también",
+   "start": 0.91,
+   "end": 1.34
+  },
+  {
+   "word": "te",
+   "start": 1.38,
+   "end": 1.56
+  },
+  {
+   "word": "mira?",
+   "start": 1.57,
+   "end": 1.86
+  },
+  {
+   "word": "Volteas...",
+   "start": 2.36,
+   "end": 2.81
+  },
+  {
+   "word": "y",
+   "start": 2.85,
+   "end": 2.98
+  },
+  {
+   "word": "te",
+   "start": 2.99,
+   "end": 3.17
+  },
+  {
+   "word": "está",
+   "start": 3.19,
+   "end": 3.48
+  },
+  {
+   "word": "viendo.",
+   "start": 3.5,
+   "end": 3.9
+  },
+  {
+   "word": "Los",
+   "start": 4.58,
+   "end": 4.8
+  },
+  {
+   "word": "dos",
+   "start": 4.82,
+   "end": 5.05
+  },
+  {
+   "word": "fingen",
+   "start": 5.06,
+   "end": 5.44
+  },
+  {
+   "word": "que",
+   "start": 5.47,
+   "end": 5.69
+  },
+  {
+   "word": "no.",
+   "start": 5.71,
+   "end": 5.88
+  },
+  {
+   "word": "Pero",
+   "start": 6.57,
+   "end": 6.85
+  },
+  {
+   "word": "ninguno",
+   "start": 6.88,
+   "end": 7.32
+  },
+  {
+   "word": "puede",
+   "start": 7.36,
+   "end": 7.69
+  },
+  {
+   "word": "dejar",
+   "start": 7.72,
+   "end": 8.06
+  },
+  {
+   "word": "de",
+   "start": 8.09,
+   "end": 8.27
+  },
+  {
+   "word": "sonreír.",
+   "start": 8.28,
+   "end": 8.72
+  }
+ ]
+}
