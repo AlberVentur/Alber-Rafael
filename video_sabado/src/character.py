@@ -98,8 +98,39 @@ def draw_eyes(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, brows=False, mo
         p.ellipse(cx, cy + r * 0.5, r * 0.08, r * 0.1, WHITE)
 
 
+LONG = "#4a3226"
+LONG_HI = "#6e4d38"
+
+
+def draw_hair_long_back(p, cx, cy, r):
+    """Melena larga por detrás de la cabeza (hasta los hombros)."""
+    p.rect(cx - r * 1.12, cy - r * 0.4, cx + r * 1.12, cy + r * 1.35, LONG, radius=r * 0.45)
+
+
+def draw_hair_long_front(p, cx, cy, r, back=False):
+    """Casquete liso con flequillo de lado y mechones a los lados de la cara."""
+    if back:
+        p.circle(cx, cy, r * 1.06, LONG)
+        p.arc(cx - r * 0.2, cy - r * 0.2, r * 0.6, r * 0.7, 200, 300, LONG_HI, r * 0.06)
+        return
+    pts = []
+    for i in range(41):
+        a = math.radians(180 + 180 * i / 40)
+        pts.append((cx + math.cos(a) * r * 1.07, cy + math.sin(a) * r * 1.09))
+    pts += [(cx + r * 1.0, cy - r * 0.1), (cx + r * 0.2, cy - r * 0.32), (cx - r * 0.55, cy - r * 0.12),
+            (cx - r * 1.0, cy - r * 0.02)]
+    p.poly(pts, LONG)
+    for side in (-1, 1):                       # mechones laterales
+        p.rect(cx + side * r * 0.98 - r * 0.16, cy - r * 0.3, cx + side * r * 0.98 + r * 0.16,
+               cy + r * 0.95, LONG, radius=r * 0.15)
+    p.arc(cx - r * 0.25, cy - r * 0.45, r * 0.55, r * 0.4, 200, 320, LONG_HI, r * 0.06)
+    p.circle(cx + r * 0.62, cy - r * 0.62, r * 0.1, "#c98a9a")   # pinza
+
+
 def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
               brows=False, mouth=None, back=False, headband=None):
+    if hair == "long":
+        draw_hair_long_back(p, cx, cy, r)
     p.circle(cx, cy, r, HEAD)
     if not back:
         _sheen(p, cx, cy, r)
@@ -107,10 +138,18 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
         draw_hair_curly(p, cx, cy, r, back=back)
     elif hair == "short":
         draw_hair_short(p, cx, cy, r)
+    elif hair == "long":
+        draw_hair_long_front(p, cx, cy, r, back=back)
     if headband:
         p.rect(cx - r * 0.98, cy - r * 0.5, cx + r * 0.98, cy - r * 0.32, headband, radius=r * 0.05)
     if not back:
         draw_eyes(p, cx, cy, r, eyes, look, blink, brows, mouth)
+        if hair == "long" and eyes not in ("closed", "happy") and blink < 0.85:
+            ex, ey, rx, ry = r * 0.36, cy + r * 0.08, r * 0.2, r * 0.27
+            for side in (-1, 1):
+                x = cx + side * ex
+                p.line([(x + side * rx * 0.75, ey - ry * 0.75), (x + side * rx * 1.3, ey - ry * 1.1)],
+                       WHITE, r * 0.045)
 
 
 def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=None,
@@ -162,7 +201,10 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
     hands = {}
     for side, sw in ((-1, -swing), (1, swing)):
         sx = x + side * 34 * s
-        if arms in ("hold", "shake"):
+        if arms == "mouth" and side == 1:
+            ex, ey = sx + 16 * s, sh_y + 36 * s
+            hx_, hy_ = x + 6 * s, sh_y - 18 * s
+        elif arms in ("hold", "shake"):
             jx = math.sin(jitter * 40 + side) * 5 * s if arms == "shake" else 0
             ex, ey = sx + side * 8 * s, sh_y + 48 * s
             hx_, hy_ = x + side * 16 * s + jx, sh_y + 52 * s + jx * 0.5
@@ -186,6 +228,13 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
     # cabeza
     r = 46 * s
     draw_head(p, x, sh_y - r * 0.85, r, **head_kw)
+    if arms == "mouth":
+        hx_, hy_ = hands["R"]
+        p.line([(x + 50 * s, sh_y + 36 * s), (hx_, hy_)], "#0d0d0d", limb * 0.9)
+        p.ellipse(hx_, hy_, 17 * s, 13 * s, "#3a3a3a")
+        p.ellipse(hx_, hy_, 15 * s, 11 * s, "#1c1c1c")
+        for k in (-1, 0, 1):
+            p.line([(hx_ - 10 * s, hy_ + k * 4 * s), (hx_ + 8 * s, hy_ + k * 4 * s)], "#3a3a3a", 1.5 * s)
     return hands
 
 

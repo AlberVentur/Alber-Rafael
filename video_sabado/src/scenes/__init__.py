@@ -3,6 +3,9 @@ from src.scenes.bedroom import BedroomWide, Surprise, Wake
 from src.scenes.day import (BathExit, BedNight, BedroomNight, Card, Cook2, Dinner, Eating, Face,
                             FridgeInside, FrontDoor, Gaming, Kitchen, LivingNight, PhoneMsg,
                             PhoneNight, Stove, Store, StreetWalk, SunsetWindow, TVGame, TwoShot)
+from src.scenes.crush import (Board, BedThink, ChatCrush, ClassSit, ClassWide, CrushClose,
+                               CrushLaugh, CrushTurn, Hands, HeartCard, HomeTono, KitchenTono, News,
+                               StreetThoughts, SunsetDuo, Think, TonoBed, WalkTogether, Yard)
 from src.scenes.house import DoorLock, Hallway, Living, Mirror, Outro
 from src.scenes.phone import Phone
 from src.scenes.placeholder import Placeholder
@@ -25,6 +28,12 @@ REGISTRY = {
     "street_walk": StreetWalk, "store": Store, "cook2": Cook2, "dinner": Dinner,
     "sunset_window": SunsetWindow, "living_night": LivingNight, "bedroom_night": BedroomNight,
     "bed_night": BedNight,
+    # «¿Y si tu crush pudiera leer tus pensamientos?»
+    "news": News, "think": Think, "kitchen_tono": KitchenTono, "street_thoughts": StreetThoughts,
+    "heart_card": HeartCard, "class_wide": ClassWide, "crush_close": CrushClose,
+    "crush_turn": CrushTurn, "class_sit": ClassSit, "crush_laugh": CrushLaugh, "board": Board,
+    "yard": Yard, "walk_together": WalkTogether, "hands": Hands, "sunset_duo": SunsetDuo,
+    "home_tono": HomeTono, "bed_think": BedThink, "chat_crush": ChatCrush, "tono_bed": TonoBed,
 }
 
 

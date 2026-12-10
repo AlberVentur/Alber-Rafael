@@ -160,10 +160,65 @@ BEATS_LONG = BEATS_SHORT[:9] + [
     _b("bed_night", "Porque mañana es domingo.", tint="night", mode="sleep", pad_after_extra=2.5),
 ]
 
-# Historia activa: "long" (~5 min) o "short" (30 s)
-STORY = "long"
-BEATS = BEATS_LONG if STORY == "long" else BEATS_SHORT
-TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY == "long" else TARGET_SHORT
+# --------------------------------------------------------------------------
+# «¿Y si tu crush pudiera leer tus pensamientos?» (~5 min)
+# --------------------------------------------------------------------------
+def _t(bg, expr, text, content=None, who="you", **kw):
+    return _b("think", text, bg=bg, expr=expr, content=content, who=who, **kw)
+
+
+BEATS_CRUSH = [
+    _b("wake", "Imagina que un día te despiertas y todo parece normal."),
+    _b("news", "Hasta que lees las noticias en tu teléfono. Desde hoy, todo el mundo puede escuchar lo que piensan los demás."),
+    _t("bedroom", "laugh", "Te ríes. Seguro es otra broma de internet.", bubble="Sí, claro."),
+    _b("kitchen_tono", "En la cocina, piensas que ojalá Toño no se haya comido tu cereal."),
+    _b("kitchen_tono", "Y Toño, sin levantar la vista, te responde: sí, me lo comí.", mode="reply"),
+    _t("kitchen", "wide", "No era una broma.", content="bang"),
+    _b("street_thoughts", "En la calle, todo el mundo piensa en voz alta. El señor del perro piensa en su almuerzo. La vecina piensa que va tarde."),
+    _b("street_thoughts", "Y el perro solo piensa en una cosa: ardilla, ardilla, ardilla.", mode="dog"),
+    _t("street", "worried", "Entonces recuerdas algo terrible."),
+    _b("heart_card", "Hoy vas a ver a tu crush."),
+    _b("class_wide", "Llegas al salón. Ella ya está ahí, sentada junto a la ventana, como siempre."),
+    _b("crush_close", "La luz le da en el pelo y por un segundo se te olvida respirar."),
+    _t("class", "dreamy", "Y tu cerebro, sin pedirte permiso, piensa: qué bonita.", content="heart", bubble="qué bonita"),
+    _b("crush_turn", "Ella voltea despacio. Lo escuchó. Y todo el salón también."),
+    _b("class_sit", "Te sientas rápido. Tienes que pensar en otra cosa. En lo que sea.", mode="nothing"),
+    _b("class_sit", "Y tu cerebro elige un elefante.", mode="elephant"),
+    _b("class_sit", "Un elefante con sombrero. Bailando.", mode="hat"),
+    _b("crush_laugh", "Ella se tapa la boca para no reírse, pero los hombros le tiemblan."),
+    _b("board", "Por suerte empieza la clase de matemáticas. Piensas en números. Dos más dos, cuatro. Cuatro más cuatro, ocho."),
+    _b("class_sit", "Ocho, como las veces que ensayaste frente al espejo cómo saludarla.", mode="rehearse"),
+    _b("crush_close", "Ella sonríe sin mirarte. Eso también lo escuchó.", mode="smile"),
+    _b("card", "Cuarenta minutos después.", clock=True),
+    _b("yard", "En el recreo te sientas con Toño. Él no piensa en nada. Literalmente en nada."),
+    _t("yard", "envy", "Por primera vez en tu vida, envidias a Toño."),
+    _b("yard", "Entonces ella camina hacia ti.", mode="approach"),
+    _t("yard", "panic", "Pánico. Empiezas a cantar en tu mente la canción más ruidosa que conoces.", content="notes"),
+    _b("yard", "Ella se detiene, inclina la cabeza y te pregunta: ¿esa canción también te gusta?", mode="ask"),
+    _t("yard", "smile", "Resulta que sí. Es su canción favorita.", content="notes", who="crush"),
+    _b("yard", "Hablan de música, de series, de cosas que no importan y que importan muchísimo.", mode="talk"),
+    _b("yard", "Y por primera vez, lo que piensas y lo que dices es exactamente lo mismo.", mode="same"),
+    _b("walk_together", "A la salida, caminan juntos hasta la esquina.", tint="afternoon"),
+    _b("walk_together", "Tú piensas en tomarle la mano. Y te das cuenta, demasiado tarde, de que ella también lo escuchó.", mode="hand", tint="afternoon"),
+    _b("hands", "Ella no dice nada. Solo te toma la mano primero."),
+    _b("sunset_duo", "El cielo se pone naranja y tu cabeza, por fin, se queda en silencio."),
+    _b("sunset_duo", "Bueno. Casi en silencio.", mode="fireworks"),
+    _b("home_tono", "Llegas a casa flotando. Toño te mira desde el sofá.", tint="dusk"),
+    _b("home_tono", "Y no necesita leer tu mente para saber lo que pasó.", mode="think", tint="dusk"),
+    _b("bed_think", "En la noche, miras el techo y no puedes dejar de pensar en ella.", tint="night"),
+    _b("chat_crush", "Tu teléfono vibra. Es un mensaje de ella."),
+    _b("chat_crush", "Dice: ya deja de pensar en mí, que no me dejas dormir.", mode="read"),
+    _b("bed_night", "Sonríes como tonto en la oscuridad.", tint="night", mode="smile"),
+    _b("tono_bed", "Y desde el otro cuarto, Toño grita: ¡yo tampoco!", tint="night", pad_after_extra=2.5),
+]
+
+# Historia activa: "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
+STORY = "crush"
+BEATS = {"crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY in ("long", "crush") else TARGET_SHORT
+if STORY == "crush":
+    VOICE_DIR = BUILD / "voice_crush"
+    FINAL_VIDEO = OUTPUT / "crush_5min.mp4"
 FIT_MAX_EXTRA = 4.0       # máx. pausa extra por frase al ajustar la duración
 
 # --------------------------------------------------------------------------
