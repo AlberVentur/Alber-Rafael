@@ -51,6 +51,9 @@ class Painter:
 
     # ---- primitivas -------------------------------------------------------
     def rect(self, x0, y0, x1, y1, fill=None, outline=None, width=0, radius=0):
+        x0, x1 = min(x0, x1), max(x0, x1)
+        y0, y1 = min(y0, y1), max(y0, y1)
+        radius = min(radius, (x1 - x0) / 2, (y1 - y0) / 2)
         box = self._s(x0, y0, x1, y1)
         f = hexc(fill) if fill else None
         o = hexc(outline) if outline else None
@@ -60,6 +63,7 @@ class Painter:
             self.d.rectangle(box, fill=f, outline=o, width=int(width * self.k))
 
     def ellipse(self, cx, cy, rx, ry, fill=None, outline=None, width=0):
+        rx, ry = abs(rx), abs(ry)
         self.d.ellipse(self._s(cx - rx, cy - ry, cx + rx, cy + ry),
                        fill=hexc(fill) if fill else None,
                        outline=hexc(outline) if outline else None, width=int(width * self.k))

@@ -113,6 +113,20 @@ def synth(text, out_path, pause=0.35):
     return out_path
 
 
+def blocks(text, limit=220):
+    """Agrupa frases en bloques de <= `limit` caracteres (límite cómodo de XTTS)."""
+    out, cur = [], ""
+    for snt in sentences(text):
+        if cur and len(cur) + len(snt) + 1 > limit:
+            out.append(cur)
+            cur = snt
+        else:
+            cur = f"{cur} {snt}".strip()
+    if cur:
+        out.append(cur)
+    return out
+
+
 def synth_style(text, out_path, style="natural"):
     """
     Versión mejorada: genera el párrafo completo de una vez (entonación

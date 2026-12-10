@@ -114,29 +114,41 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
 
 
 def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=None,
-                   pants=None, **head_kw):
+                   pants=None, sit=False, arms=None, jitter=0.0, **head_kw):
     """
     Dibuja el personaje completo con los pies en (x, y).
     phase: fase del ciclo de caminar/correr (radianes) o None si está quieto.
+    sit:   sentado (caderas más bajas, rodillas dobladas).
+    arms:  None (balanceo), "hold" (manos al frente), "up" (brazos arriba), "shake".
+    Devuelve la posición de las manos {"L": (x, y), "R": (x, y)}.
     """
     limb = 9 * s
     hip_y, sh_y = y - 105 * s, y - 180 * s
+    if sit:
+        hip_y, sh_y = y - 62 * s, y - 137 * s
     swing = math.sin(phase) if phase is not None else 0.0
     amp = (0.75 if run else 0.45)
     bob = abs(math.sin(phase)) * (8 if run else 3) * s if phase is not None else 0
     hip_y -= bob
     sh_y -= bob
+    leg_c = pants or "#0d0d0d"
+    leg_w = limb * (1.7 if pants else 1)
     # piernas
     for side, sw in ((-1, swing), (1, -swing)):
         hx = x + side * 11 * s
-        ang = sw * amp
-        kx = hx + math.sin(ang) * 52 * s
-        ky = hip_y + math.cos(ang) * 52 * s
-        bend = (0.6 if run else 0.2) * max(0, -sw)
-        fx = kx + math.sin(ang - bend) * 52 * s
-        fy = min(y, ky + math.cos(ang - bend) * 52 * s)
-        p.line([(hx, hip_y), (kx, ky), (fx, fy)], pants or "#0d0d0d", limb * (1.7 if pants else 1))
-        p.ellipse(fx + 7 * s, fy, 13 * s, 6 * s, "#f2f2f2" if run else "#0d0d0d")
+        if sit:
+            kx, ky = hx + side * 16 * s, hip_y + 14 * s
+            fx, fy = hx + side * 18 * s, y
+        else:
+            ang = sw * amp
+            kx = hx + math.sin(ang) * 52 * s
+            ky = hip_y + math.cos(ang) * 52 * s
+            bend = (0.6 if run else 0.2) * max(0, -sw)
+            fx = kx + math.sin(ang - bend) * 52 * s
+            fy = min(y, ky + math.cos(ang - bend) * 52 * s)
+        p.line([(hx, hip_y), (kx, ky), (fx, fy)], leg_c, leg_w)
+        p.ellipse(fx + 7 * s * (1 if not sit else side), fy, 13 * s, 6 * s,
+                  "#f2f2f2" if run else "#0d0d0d")
     # torso
     p.rect(x - 28 * s, sh_y - 8 * s, x + 28 * s, hip_y + 8 * s, HEAD, radius=20 * s)
     p.rect(x - 18 * s, sh_y, x - 8 * s, hip_y - 12 * s, "#262626", radius=5 * s)
@@ -147,20 +159,45 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
     if shorts:
         p.rect(x - 29 * s, hip_y - 14 * s, x + 29 * s, hip_y + 18 * s, shorts, radius=8 * s)
     # brazos
+    hands = {}
     for side, sw in ((-1, -swing), (1, swing)):
         sx = x + side * 34 * s
-        ang = sw * amp
-        ex = sx + math.sin(ang) * 40 * s + side * 8 * s
-        ey = sh_y + math.cos(ang) * 40 * s
-        if run:
-            hx_, hy_ = ex + math.sin(ang + 1.6) * 34 * s, ey - 12 * s
+        if arms in ("hold", "shake"):
+            jx = math.sin(jitter * 40 + side) * 5 * s if arms == "shake" else 0
+            ex, ey = sx + side * 8 * s, sh_y + 48 * s
+            hx_, hy_ = x + side * 16 * s + jx, sh_y + 52 * s + jx * 0.5
+        elif arms == "up":
+            ex, ey = sx + side * 22 * s, sh_y - 30 * s
+            hx_, hy_ = sx + side * 26 * s, sh_y - 76 * s
         else:
-            hx_, hy_ = ex + math.sin(ang) * 38 * s, ey + 36 * s
+            ang = sw * amp
+            ex = sx + math.sin(ang) * 40 * s + side * 8 * s
+            ey = sh_y + math.cos(ang) * 40 * s
+            if run:
+                hx_, hy_ = ex + math.sin(ang + 1.6) * 34 * s, ey - 12 * s
+            else:
+                hx_, hy_ = ex + math.sin(ang) * 38 * s, ey + 36 * s
         p.line([(sx, sh_y + 6 * s), (ex, ey), (hx_, hy_)], "#0d0d0d", limb * 0.9)
         p.circle(hx_, hy_, 7 * s, "#0d0d0d")
         if shirt:  # manga corta
             mx, my = sx + (ex - sx) * 0.35, sh_y + 6 * s + (ey - sh_y - 6 * s) * 0.35
             p.line([(sx - side * 4 * s, sh_y + 2 * s), (mx, my)], shirt, 20 * s)
+        hands["L" if side < 0 else "R"] = (hx_, hy_)
     # cabeza
     r = 46 * s
     draw_head(p, x, sh_y - r * 0.85, r, **head_kw)
+    return hands
+
+
+def draw_lying(p, x, y, s=1.0, shirt=None, shorts=None, flip=False, **head_kw):
+    """Personaje acostado de lado (cabeza en x, cuerpo hacia +x o -x)."""
+    d = -1 if flip else 1
+    p.rect(min(x + d * 30 * s, x + d * 120 * s), y - 24 * s, max(x + d * 30 * s, x + d * 120 * s),
+           y + 22 * s, shirt or HEAD, radius=18 * s)
+    if shorts:
+        p.rect(min(x + d * 110 * s, x + d * 150 * s), y - 20 * s, max(x + d * 110 * s, x + d * 150 * s),
+               y + 20 * s, shorts, radius=8 * s)
+    for k in (-1, 1):
+        p.line([(x + d * 140 * s, y + k * 8 * s), (x + d * 230 * s, y + k * 10 * s + 6 * s)],
+               "#0d0d0d", 9 * s)
+    draw_head(p, x, y - 6 * s, 44 * s, **head_kw)

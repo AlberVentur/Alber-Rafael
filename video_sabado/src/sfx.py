@@ -129,12 +129,40 @@ def pop():
     return _norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 40), 0.6)
 
 
-SYNTHS = dict(alarm=phone_alarm, step=footstep, run_step=run_step,
+def sizzle():
+    """Chisporroteo de sartén (2 s)."""
+    d = 2.0
+    x = _filt(_noise(d), lo=2500, hi=9000) * 0.3
+    crack = np.zeros(int(d * SR), np.float32)
+    for _ in range(60):
+        j = _rng.integers(0, len(crack) - 400)
+        crack[j:j + 400] += _filt(_noise(400 / SR), lo=3000) * np.exp(-np.arange(400) / 60)
+    env = np.minimum(1, _t(d) / 0.2) * np.minimum(1, (d - _t(d)) / 0.3)
+    return _norm((x + crack) * env, 0.6)
+
+
+def buzz():
+    t = _t(0.8)
+    b = np.sign(np.sin(2 * np.pi * 150 * t)) * (np.sin(2 * np.pi * 5 * t) > 0)
+    return _norm(_filt(b.astype(np.float32), hi=600), 0.6)
+
+
+def crickets():
+    out = np.zeros(int(4.0 * SR), np.float32)
+    for k in range(10):
+        j = int(_rng.uniform(0, 3.6) * SR)
+        t = _t(0.25)
+        c = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 30 * t) > 0) * np.hanning(len(t))
+        out[j:j + len(c)] += c[: len(out) - j]
+    return _norm(out, 0.4)
+
+
+SYNTHS = dict(sizzle=sizzle, buzz=buzz, crickets=crickets, alarm=phone_alarm, step=footstep, run_step=run_step,
               lock=lock_click, whoosh=whoosh, tick=tick, ding=ding,
               sparkle=sparkle, birds=birds, pop=pop)
 
 # ganancia relativa de cada efecto en la mezcla
-GAINS = dict(alarm=0.55, step=0.35, run_step=0.22, lock=0.8, whoosh=0.35,
+GAINS = dict(sizzle=0.25, buzz=0.4, crickets=0.12, alarm=0.55, step=0.35, run_step=0.22, lock=0.8, whoosh=0.35,
              tick=0.3, ding=0.5, sparkle=0.35, birds=0.18, pop=0.35)
 
 _cache = {}

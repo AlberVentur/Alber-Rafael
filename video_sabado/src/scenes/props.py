@@ -193,3 +193,105 @@ def living_room(p, door_open=False):
     p.rect(1015, 160, 1040, 250, "#2f3a4a", radius=6)
     p.rect(1045, 160, 1072, 240, "#5c6b7d", radius=6)
     door(p, 1110, 150, 1240, 460, open_=door_open)
+
+
+def kitchen(p):
+    """Cocina: azulejo, muebles altos y bajos, fogón, ventana y refrigerador."""
+    p.rect(0, 0, 1280, 470, "#e8e3d8")
+    wood_floor(p, 470)
+    tiles(p, 0, 250, 860, 430, None)
+    p.rect(0, 60, 500, 220, "#7e8f7c", radius=6)                     # muebles altos
+    for x in range(0, 500, 125):
+        p.rect(x + 6, 66, x + 119, 214, "#8fa08c", radius=4)
+        p.rect(x + 56, 190, x + 70, 196, "#d9cfa8", radius=2)
+    p.rect(520, 90, 760, 250, "#ffffff", outline="#cfd5df", width=4)  # ventana
+    p.vgradient(530, 100, 750, 240, "#b9d6ea", "#e6f0f6", 10)
+    p.line([(640, 100), (640, 240)], "#ffffff", 5)
+    p.rect(0, 430, 860, 600, "#7e8f7c")                              # muebles bajos
+    p.rect(0, 420, 860, 440, "#d7d2c6")                              # encimera
+    for x in range(0, 860, 143):
+        p.rect(x + 6, 448, x + 137, 592, "#8fa08c", radius=4)
+        p.rect(x + 60, 462, x + 82, 468, "#d9cfa8", radius=2)
+    p.rect(300, 405, 470, 422, "#3a3a3a", radius=4)                  # fogón
+    for cx in (345, 425):
+        p.ellipse(cx, 412, 28, 6, "#1d1d1d")
+    p.rect(560, 410, 720, 424, "#c2c7cc", radius=6)                  # fregadero
+    p.rect(630, 360, 640, 412, "#b0b5ba")
+    p.rect(630, 360, 670, 368, "#b0b5ba")
+    p.rect(120, 360, 180, 420, "#2c2c2c", radius=6)                  # cafetera
+    p.rect(128, 395, 172, 418, "#8a5a3a", radius=4)
+
+
+def fridge(p, x0=900, y0=140, x1=1080, y1=600, open_=0.0):
+    p.rect(x0, y0, x1, y1, "#e6e8ea", outline="#c4c8cc", width=3, radius=10)
+    p.line([(x0, y0 + 150), (x1, y0 + 150)], "#c4c8cc", 3)
+    if open_ <= 0:
+        p.rect(x0 + 14, y0 + 40, x0 + 22, y0 + 120, "#b8bcc0", radius=3)
+        p.rect(x0 + 14, y0 + 180, x0 + 22, y0 + 300, "#b8bcc0", radius=3)
+        return
+    # interior iluminado y puerta abierta en perspectiva
+    p.rect(x0 + 8, y0 + 158, x1 - 8, y1 - 8, "#eaf4fb")
+    for yy in (y0 + 250, y0 + 340):
+        p.line([(x0 + 8, yy), (x1 - 8, yy)], "#c9dbe8", 3)
+    w = (x1 - x0) * open_
+    p.poly([(x0, y0 + 150), (x0 - w * 0.9, y0 + 130), (x0 - w * 0.9, y1 + 20), (x0, y1)], "#dcdfe2")
+    p.poly([(x0 - 6, y0 + 160), (x0 - w * 0.85, y0 + 145), (x0 - w * 0.85, y1 + 5), (x0 - 6, y1 - 8)],
+           "#d0d4d8")
+    # luz fría en el suelo
+    p.poly([(x0, y1), (x1, y1), (x1 + 60, 720), (x0 - 140, 720)], "#d6e6f0")
+
+
+def store_aisle(p):
+    """Pasillo de supermercado con estanterías llenas."""
+    p.rect(0, 0, 1280, 720, "#e6e6e1")
+    p.rect(0, 0, 1280, 40, "#f2f2ee")
+    for x in range(80, 1280, 300):
+        p.rect(x, 18, x + 160, 26, "#fbfbf6")
+    p.rect(0, 560, 1280, 720, "#cfcfc8")
+    for x in range(0, 1280, 120):
+        p.line([(x, 560), (x - 60, 720)], "#bdbdb6", 2, rounded=False)
+    cols = ["#b05a4f", "#d1a24a", "#5f8a6a", "#4f6f9a", "#c9784a", "#8a6aa0", "#e0d28a", "#6aa0a0"]
+    k = 0
+    for sy in (110, 230, 350, 470):
+        p.rect(0, sy + 80, 1280, sy + 92, "#9aa0a6")
+        x = 10
+        while x < 1270:
+            w = 34 + (k * 13) % 30
+            h = 50 + (k * 7) % 28
+            p.rect(x, sy + 80 - h, x + w, sy + 80, cols[k % len(cols)], radius=3)
+            p.rect(x + 6, sy + 80 - h + 10, x + w - 6, sy + 80 - h + 22, "#f4f1e8", radius=2)
+            x += w + 4
+            k += 1
+    p.rect(0, 0, 1280, 6, "#c9c9c2")
+    p.rect(470, 60, 810, 100, "#4f6f9a", radius=8)
+    p.text(640, 80, "CEREALES  ·  SNACKS", 22, fill="#f4f1e8")
+
+
+def cart(p, x, y, s=1.0, items=()):
+    p.poly([(x - 90 * s, y - 120 * s), (x + 90 * s, y - 120 * s), (x + 70 * s, y - 30 * s),
+            (x - 70 * s, y - 30 * s)], "#c9cdd2")
+    for i in range(1, 8):
+        xx = x - 90 * s + i * 180 * s / 8
+        p.line([(xx, y - 120 * s), (xx - (xx - x) * 0.22, y - 30 * s)], "#9aa0a6", 2.5 * s)
+    for c, dx, dy, r in items:
+        p.circle(x + dx * s, y - 120 * s + dy * s, r * s, c)
+    p.line([(x - 70 * s, y - 30 * s), (x - 80 * s, y)], "#7d8187", 5 * s)
+    p.line([(x + 70 * s, y - 30 * s), (x + 80 * s, y)], "#7d8187", 5 * s)
+    p.line([(x + 90 * s, y - 120 * s), (x + 120 * s, y - 150 * s)], "#7d8187", 6 * s)
+    for wx in (x - 80 * s, x + 80 * s):
+        p.circle(wx, y + 6 * s, 9 * s, "#2a2a2a")
+
+
+def entrance(p):
+    """Recibidor con la puerta de entrada al centro."""
+    p.rect(0, 0, 1280, 470, "#e3e6ea")
+    for x in range(0, 1280, 46):
+        p.line([(x, 0), (x, 470)], "#d9dee4", 2, rounded=False)
+    wood_floor(p, 470)
+    p.rect(470, 90, 810, 480, "#d0d0cc")
+    p.rect(160, 200, 300, 212, "#6d4527")
+    p.rect(170, 212, 200, 320, "#3c4352", radius=6)
+    p.rect(215, 212, 245, 300, "#8a6a52", radius=6)
+    p.rect(900, 380, 1100, 470, "#9b6a3f", radius=6)
+    plant(p, 1150, 470, 0.9)
+    p.rect(560, 500, 720, 540, "#5a6b7d", radius=8)                 # felpudo

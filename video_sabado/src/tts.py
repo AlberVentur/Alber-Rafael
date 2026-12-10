@@ -156,6 +156,30 @@ def synthesize_lines(lines, backend=None, out_dir=None, sr=44100, force=False):
     out_dir.mkdir(parents=True, exist_ok=True)
     order = ["piper", "edge", "espeak"] if backend == "auto" else [backend]
 
+    if backend == "clone":
+        import json, os, subprocess
+        jobs = [dict(text=t_, out=str(out_dir / f"line_{i:02d}.wav"))
+                for i, t_ in enumerate(lines) if t_]
+        if force:
+            for j in jobs:
+                Path(j["out"]).unlink(missing_ok=True)
+        spec = out_dir / "clone_jobs.json"
+        spec.write_text(json.dumps(dict(style=config.CLONE_STYLE, jobs=jobs), ensure_ascii=False))
+        if any(not Path(j["out"]).exists() for j in jobs):
+            env = dict(os.environ, HF_HUB_DISABLE_XET="1", COQUI_TOS_AGREED="1")
+            subprocess.run([config.CLONE_PYTHON, str(config.ROOT / "src" / "clone_batch.py"), str(spec)],
+                           check=True, env=env)
+        results = []
+        for i, text in enumerate(lines):
+            if not text:
+                results.append(None)
+                continue
+            audio = trim_silence(load_audio(out_dir / f"line_{i:02d}.wav", sr), sr)
+            results.append(dict(path=out_dir / f"line_{i:02d}.wav", duration=len(audio) / sr,
+                                samples=audio))
+            print(f"  [tts] {i:02d} {len(audio)/sr:5.2f}s  «{text}»")
+        return results
+
     if backend == "file":
         texts = [t_ for t_ in lines if t_]
         segs = iter(split_narration(config.NARRATION_FILE, len(texts), sr))

@@ -34,10 +34,20 @@ class Scene:
 
     bg_color = "#ffffff"
 
+    TINTS = {"night": (0.42, 0.48, 0.72), "sunset": (1.06, 0.84, 0.7),
+             "afternoon": (1.04, 0.97, 0.88), "dusk": (0.9, 0.78, 0.75)}
+
     def __init__(self, beat):
         self.beat = beat
         self.dur = beat.duration
+        self.opts = getattr(beat, "opts", {}) or {}
+        self.mode = self.opts.get("mode")
         self._bg = None
+
+    @property
+    def vt(self):
+        """Inicio de la voz en tiempo local de la escena."""
+        return (self.beat.voice_start - self.beat.start) if self.beat.voice_start is not None else 0.0
 
     def background(self, p):
         pass
@@ -58,7 +68,14 @@ class Scene:
         p = self._bg.copy()
         u = clamp(t / self.dur)
         self.draw(p, t, u)
-        return p.camera(**self.camera(t, u))
+        img = p.camera(**self.camera(t, u))
+        tint = self.opts.get("tint")
+        if tint:
+            import numpy as np
+            from PIL import Image
+            a = np.asarray(img, np.float32) * np.array(self.TINTS[tint], np.float32)
+            img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        return img
 
     @staticmethod
     def blink_at(t, period=3.1, offset=0.0):

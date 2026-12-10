@@ -39,11 +39,14 @@ SAMPLES_3D = 16          # muestras de Eevee por fotograma (más = más limpio, 
 # Voz (TTS)
 # --------------------------------------------------------------------------
 # backend:
+#   "clone"  -> voz A clonada por código (XTTS-v2, estilo CLONE_STYLE)
 #   "file"   -> narración ya grabada (p. ej. la voz «Narrador Sábado» de
 #               ElevenLabs); se corta sola en frases por las pausas.
 #   "piper"  -> Sharvard (offline), "edge", "espeak" o "auto"
 #               ("auto" = piper -> edge -> espeak, el primero que funcione)
-TTS_BACKEND = "file"
+TTS_BACKEND = "clone"
+CLONE_STYLE = "natural"
+CLONE_PYTHON = "/opt/xtts/bin/python"
 NARRATION_FILE = ROOT / "voces_elevenlabs" / "voz_A.mp3"
 # ElevenLabs voice_id de «Narrador Sábado» (para regenerar el guion allí)
 ELEVENLABS_VOICE_ID = "ISrMFVI9VdUazXk3XN1L"
@@ -80,7 +83,7 @@ SAMPLE_RATE = 44100
 # Las escenas también declaran sus propios efectos sincronizados
 # (pasos, cerrojo...) en su método cues().
 # --------------------------------------------------------------------------
-BEATS = [
+BEATS_SHORT = [
     dict(scene="bedroom_wide", text="Es sábado, no hay clases.",
          pad_before=0.6, pad_after=1.2),
     dict(scene="phone", text=None, hold=2.0),
@@ -105,7 +108,63 @@ BEATS = [
 
 # Duración total deseada (s). Si la voz queda corta se reparten pausas extra;
 # si queda larga se recortan pausas.
-TARGET_MIN, TARGET_MAX = 29.5, 30.5
+TARGET_SHORT = (29.5, 30.5)
+
+# --------------------------------------------------------------------------
+# Historia larga (~5 min): continúa el sábado. `opts` se pasa a la escena.
+# --------------------------------------------------------------------------
+def _b(scene, text=None, hold=None, **opts):
+    d = dict(scene=scene, text=text, pad_before=0.3, pad_after=0.6, opts=opts)
+    if hold:
+        d["hold"] = hold
+    if scene == "card":
+        d["subtitle"] = False
+    return d
+
+
+BEATS_LONG = BEATS_SHORT[:9] + [
+    _b("outro", "40 minutos."),
+    _b("bath_exit", "Sales del baño como nuevo, con el pelo todavía mojado y una sonrisa que no te cabe en la cara."),
+    _b("kitchen", "Vas a la cocina. El refrigerador te recibe con su luz fría y casi nada adentro.", mode="fridge"),
+    _b("fridge_inside", "Medio cartón de leche, dos huevos y un limón que lleva ahí desde el mes pasado."),
+    _b("kitchen", "Decides que dos huevos son un desayuno digno de campeones.", mode="eggs"),
+    _b("stove", "El aceite chisporrotea, el café se cuela despacio, y por un momento te sientes el chef de un restaurante elegante."),
+    _b("stove", "Hasta que el olor a quemado te recuerda que no lo eres.", mode="burnt"),
+    _b("eating", "Te comes los huevos un poco tostados de todos modos. Nadie tiene que saberlo."),
+    _b("front_door", "En eso se abre la puerta. Es Toño, empapado de sudor y orgulloso de sus diez kilómetros."),
+    _b("two_shot", "Te pregunta qué hiciste toda la mañana.", mode="ask"),
+    _b("face", "Tú lo miras, sonríes y le dices: nada, descansar.", who="you"),
+    _b("face", "Él entrecierra los ojos, como si supiera algo. Pero no dice nada.", who="tono"),
+    _b("card", "Una hora después.", clock=True),
+    _b("gaming", "Están los dos en el sofá, control en mano, jugando la revancha del fin de semana pasado."),
+    _b("gaming", "Toño juega en serio. Tú juegas para molestarlo.", mode="faces"),
+    _b("tv_game", "Y aun así, le ganas. Tres veces seguidas."),
+    _b("face", "Toño jura que el control está roto.", who="tono", mood="mad"),
+    _b("phone_msg", "Tu teléfono vibra. Es un mensaje de tu mamá: ¿Ya comiste bien, mijo?"),
+    _b("phone_msg", "Le mandas una foto del desayuno. La que tomaste antes de que se quemara.", mode="photo"),
+    _b("street_walk", "Por la tarde salen a comprar algo para la cena.", tint="afternoon"),
+    _b("store", "En el súper, Toño llena el carrito de verduras. Tú, de papas fritas y galletas."),
+    _b("store", "Discuten cinco minutos frente a los cereales, como si fuera una decisión de vida o muerte.", mode="cereal"),
+    _b("street_walk", "Regresan cargando bolsas, riéndose de cualquier tontería.", tint="sunset", bags=True, back=True),
+    _b("cook2", "Esta vez cocina Toño. Tú te encargas de lo más importante: poner música.", tint="sunset"),
+    _b("cook2", "La cocina se llena de olor a ajo, a cebolla y a sábado.", tint="sunset", mode="smell"),
+    _b("dinner", "Cenan en la mesa pequeña, esa que se tambalea cada vez que alguien se apoya.", tint="dusk"),
+    _b("sunset_window", "Afuera, el cielo se pone naranja y la calle se queda tranquila."),
+    _b("sunset_window", "Te quedas un rato en la ventana, sin pensar en tareas, ni en exámenes, ni en el lunes.", mode="you"),
+    _b("living_night", "Toño se queda dormido en el sofá con la tele encendida.", tint="night"),
+    _b("living_night", "Le pones una cobija encima. A veces, los compañeros de piso son casi familia.", tint="night", mode="blanket"),
+    _b("bedroom_night", "Vuelves a tu cuarto. La cama está igual de desordenada que en la mañana.", tint="night"),
+    _b("bed_night", "Te acuestas, miras el techo y piensas que fue un buen día.", tint="night"),
+    _b("bed_night", "Nada especial. Nada urgente. Solo un sábado.", tint="night", mode="smile"),
+    _b("phone_night", "Pones la alarma para mañana... y luego la quitas."),
+    _b("bed_night", "Porque mañana es domingo.", tint="night", mode="sleep", pad_after_extra=2.5),
+]
+
+# Historia activa: "long" (~5 min) o "short" (30 s)
+STORY = "long"
+BEATS = BEATS_LONG if STORY == "long" else BEATS_SHORT
+TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY == "long" else TARGET_SHORT
+FIT_MAX_EXTRA = 4.0       # máx. pausa extra por frase al ajustar la duración
 
 # --------------------------------------------------------------------------
 # Mezcla
