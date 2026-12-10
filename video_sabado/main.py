@@ -21,8 +21,9 @@ from src.mixer import mix  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tts", choices=["auto", "edge", "espeak"], default=config.TTS_BACKEND)
+    ap.add_argument("--tts", choices=["auto", "piper", "edge", "espeak"], default=config.TTS_BACKEND)
     ap.add_argument("--voice", help="voz de edge-tts (p. ej. es-ES-AlvaroNeural)")
+    ap.add_argument("--speaker", help="hablante de Piper: M o F")
     ap.add_argument("--force-tts", action="store_true")
     ap.add_argument("--max-seconds", type=float, help="recorta el video (vista previa)")
     ap.add_argument("--stills", action="store_true")
@@ -33,6 +34,8 @@ def main():
 
     if a.voice:
         config.EDGE_VOICE = a.voice
+    if a.speaker:
+        config.PIPER_SPEAKER = a.speaker
     if a.no_subs:
         config.SHOW_SUBTITLES = False
     for d in (config.BUILD, config.OUTPUT, config.VOICE_DIR, config.AUDIO_DIR):

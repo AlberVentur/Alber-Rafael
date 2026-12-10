@@ -2,6 +2,8 @@
 Generación de la locución (TTS) en español con voz masculina.
 
 Backends:
+  * "piper"  -> Piper con la voz Sharvard (es_ES), neuronal y 100 % local.
+                Descarga el modelo .onnx una sola vez desde Hugging Face.
   * "edge"   -> edge-tts (voces neuronales de Microsoft, muy naturales).
                 Necesita internet con WebSockets hacia speech.platform.bing.com.
   * "espeak" -> espeak-ng (+ MBROLA mx2 si está instalada). 100 % offline,
@@ -59,7 +61,53 @@ def _synth_espeak(text, out_path):
     return wav
 
 
-BACKENDS = {"edge": _synth_edge, "espeak": _synth_espeak}
+def ensure_piper_model():
+    """Descarga (una vez) el modelo de Piper y su .json a assets/voices/."""
+    import urllib.request
+
+    config.VOICE_MODELS.mkdir(parents=True, exist_ok=True)
+    onnx = config.VOICE_MODELS / f"{config.PIPER_VOICE}.onnx"
+    for path, url in ((onnx, config.PIPER_VOICE_URL),
+                      (onnx.with_suffix(".onnx.json"), config.PIPER_VOICE_URL + ".json")):
+        if not path.exists() or path.stat().st_size == 0:
+            print(f"  [tts] descargando {url}")
+            tmp = path.with_suffix(path.suffix + ".part")
+            urllib.request.urlretrieve(url, tmp)
+            tmp.rename(path)
+    return onnx
+
+
+_piper_cache = {}
+
+
+def _synth_piper(text, out_path):
+    import json
+    import wave
+
+    try:
+        from piper_tts import PiperVoice, SynthesisConfig
+    except ImportError:
+        from piper import PiperVoice, SynthesisConfig
+
+    onnx = ensure_piper_model()
+    if "voice" not in _piper_cache:
+        _piper_cache["voice"] = PiperVoice.load(onnx)
+        meta = json.loads(onnx.with_suffix(".onnx.json").read_text())
+        _piper_cache["speakers"] = meta.get("speaker_id_map", {})
+    voice, speakers = _piper_cache["voice"], _piper_cache["speakers"]
+    sid = speakers.get(config.PIPER_SPEAKER) if speakers else None
+    if speakers and sid is None:
+        raise RuntimeError(f"Hablante '{config.PIPER_SPEAKER}' no existe; hay: {list(speakers)}")
+    syn = SynthesisConfig(speaker_id=sid, length_scale=config.PIPER_LENGTH_SCALE,
+                          noise_scale=config.PIPER_NOISE_SCALE,
+                          noise_w_scale=config.PIPER_NOISE_W)
+    wav = Path(out_path).with_suffix(".piper.wav")
+    with wave.open(str(wav), "wb") as wf:
+        voice.synthesize_wav(text, wf, syn_config=syn)
+    return wav
+
+
+BACKENDS = {"piper": _synth_piper, "edge": _synth_edge, "espeak": _synth_espeak}
 
 
 # --------------------------------------------------------------------------
@@ -76,7 +124,7 @@ def synthesize_lines(lines, backend=None, out_dir=None, sr=44100, force=False):
     backend = backend or config.TTS_BACKEND
     out_dir = Path(out_dir or config.VOICE_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
-    order = ["edge", "espeak"] if backend == "auto" else [backend]
+    order = ["piper", "edge", "espeak"] if backend == "auto" else [backend]
 
     results, used = [], None
     for i, text in enumerate(lines):

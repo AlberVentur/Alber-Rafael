@@ -3,7 +3,9 @@ numpy>=1.26
 pillow>=10.1
 scipy>=1.11
 moviepy>=2.0
-# Voz neuronal (requiere internet; WebSocket a speech.platform.bing.com)
+# Voz Sharvard (Piper, local)
+piper-tts>=1.3
+# Voz neuronal alternativa (requiere internet; WebSocket a speech.platform.bing.com)
 edge-tts>=6.1
 # Requisitos de sistema (no pip):
 #   ffmpeg            -> mezcla/normalización y exportación

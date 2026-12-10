@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"            # intermedios (voz, música, sfx, mezcla)
 OUTPUT = ROOT / "output"          # video final y fotogramas de prueba
 VOICE_DIR = BUILD / "voice"
+VOICE_MODELS = ROOT / "assets" / "voices"
 AUDIO_DIR = BUILD / "audio"
 FINAL_VIDEO = OUTPUT / "sabado.mp4"
 
@@ -28,8 +29,19 @@ SHOW_SUBTITLES = True
 # --------------------------------------------------------------------------
 # Voz (TTS)
 # --------------------------------------------------------------------------
-# backend: "auto" (edge -> espeak), "edge" o "espeak"
-TTS_BACKEND = "auto"
+# backend: "piper" (Sharvard, offline), "edge", "espeak" o "auto"
+# ("auto" = piper -> edge -> espeak, el primero que funcione)
+TTS_BACKEND = "piper"
+
+# Piper + voz Sharvard (es_ES, neuronal, local, multi-hablante M/F).
+# El modelo (~75 MB) se descarga solo la primera vez en assets/voices/.
+PIPER_VOICE = "es_ES-sharvard-medium"
+PIPER_VOICE_URL = ("https://huggingface.co/rhasspy/piper-voices/resolve/main/"
+                   "es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx")
+PIPER_SPEAKER = "M"          # "M" = masculino, "F" = femenino
+PIPER_LENGTH_SCALE = 1.12    # >1 = más pausado
+PIPER_NOISE_SCALE = 0.6      # variación de entonación
+PIPER_NOISE_W = 0.8          # variación del ritmo
 # Voces masculinas de edge-tts en español (cámbiala libremente):
 #   es-MX-JorgeNeural, es-ES-AlvaroNeural, es-CO-GonzaloNeural,
 #   es-AR-TomasNeural, es-US-AlonsoNeural
