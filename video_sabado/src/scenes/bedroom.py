@@ -23,17 +23,15 @@ class BedroomWide(Scene):
                    fill="#1f3566", stroke=2, stroke_fill="#ffffff")
         # teléfono en la mesita
         p.rect(892, 422, 922, 430, "#222222", radius=2)
-        # rótulo
-        a = ease(seg(t, 0.4, 0.8))
-        if a > 0:
-            w = 190 * a
-            p.rect(60, 600, 60 + w, 670, "#f2c14e", radius=12)
-            if a > 0.9:
-                p.text(155, 635, "SÁBADO", 30, fill="#1f3566")
 
     def camera(self, t, u):
-        z = lerp(1.0, 1.12, ease(u))
-        return dict(zoom=z, cx=lerp(640, 620, u), cy=lerp(360, 400, u))
+        # como la referencia: plano general con acercamiento lento y, a mitad,
+        # corte seco a un plano más cerrado de la cama
+        if u < 0.5:
+            k = u / 0.5
+            return dict(zoom=lerp(1.0, 1.08, k), cx=lerp(640, 630, k), cy=lerp(360, 380, k))
+        k = (u - 0.5) / 0.5
+        return dict(zoom=lerp(1.55, 1.65, k), cx=lerp(600, 610, k), cy=420)
 
     def cues(self):
         return [("birds", 0.2)]
@@ -78,3 +76,39 @@ class Wake(Scene):
 
     def cues(self):
         return [("sparkle", 0.62 * self.dur)]
+
+
+class Surprise(Scene):
+    """
+    Primer plano largo en la cama: mira hacia abajo, se sorprende y termina
+    con mirada pícara. Todo se cuenta con los ojos; bajo la manta no se ve nada.
+    """
+
+    def background(self, p):
+        props.bedroom(p)
+
+    def draw(self, p, t, u):
+        y = HEAD_Y + self.breathe(t)
+        brows, mouth, look, blink = False, None, (0.0, 0.0), self.blink_at(t, 2.3, 0.5)
+        if u < 0.22:
+            eyes = "open"
+        elif u < 0.45:                       # mira hacia abajo
+            eyes, look, blink = "open", (0.1, 0.9), 0
+        elif u < 0.62:                       # sorpresa
+            eyes, brows, mouth, blink = "wide", True, "o", 0
+        else:                                # mirada pícara a cámara
+            eyes, mouth, look = "smirk", "smile", (0.3, 0.1)
+        draw_head(p, HEAD_X, y, HEAD_R, eyes=eyes, look=look, blink=blink,
+                  brows=brows, mouth=mouth)
+        props.bed_blanket(p, 448)
+        if 0.45 <= u < 0.62:                 # "!" de sorpresa
+            k = ease(seg(u, 0.45, 0.5))
+            p.text(HEAD_X + 50, y - 50 - 10 * k, "!", 34 * k + 1, fill="#ffffff",
+                   stroke=3, stroke_fill="#1f3566")
+
+    def camera(self, t, u):
+        z = lerp(2.0, 2.25, u) + (0.12 if 0.45 <= u < 0.62 else 0.0)
+        return dict(zoom=z, cx=HEAD_X + 30, cy=HEAD_Y + 15)
+
+    def cues(self):
+        return [("pop", 0.45 * self.dur)]

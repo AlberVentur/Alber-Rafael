@@ -21,7 +21,7 @@ from src.mixer import mix  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tts", choices=["auto", "piper", "edge", "espeak"], default=config.TTS_BACKEND)
+    ap.add_argument("--tts", choices=["file", "auto", "piper", "edge", "espeak"], default=config.TTS_BACKEND)
     ap.add_argument("--voice", help="voz de edge-tts (p. ej. es-ES-AlvaroNeural)")
     ap.add_argument("--speaker", help="hablante de Piper: M o F")
     ap.add_argument("--force-tts", action="store_true")

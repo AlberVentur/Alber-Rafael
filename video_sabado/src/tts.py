@@ -110,6 +110,36 @@ def _synth_piper(text, out_path):
 BACKENDS = {"piper": _synth_piper, "edge": _synth_edge, "espeak": _synth_espeak}
 
 
+def split_narration(path, n_lines, sr=44100, win=0.02, thresh_db=-38.0):
+    """
+    Corta una narración completa en `n_lines` frases usando las
+    `n_lines - 1` pausas más largas (las comas dejan pausas más cortas).
+    """
+    import numpy as np
+
+    x = load_audio(path, sr)
+    hop = int(win * sr)
+    frames = len(x) // hop
+    lvl = np.array([np.abs(x[i * hop:(i + 1) * hop]).max() for i in range(frames)])
+    silent = lvl < 10 ** (thresh_db / 20) * lvl.max()
+    gaps, i = [], 0
+    while i < frames:
+        if silent[i]:
+            j = i
+            while j < frames and silent[j]:
+                j += 1
+            if i > 0 and j < frames:            # sólo pausas internas
+                gaps.append((j - i, i, j))
+            i = j
+        else:
+            i += 1
+    cuts = sorted(sorted(gaps, reverse=True)[: n_lines - 1], key=lambda g: g[1])
+    if len(cuts) != n_lines - 1:
+        raise RuntimeError(f"Sólo encontré {len(cuts) + 1} frases, se esperaban {n_lines}")
+    bounds = [0] + [((a + b) // 2) * hop for _, a, b in cuts] + [len(x)]
+    return [trim_silence(x[bounds[k]:bounds[k + 1]], sr) for k in range(n_lines)]
+
+
 # --------------------------------------------------------------------------
 # API pública
 # --------------------------------------------------------------------------
@@ -125,6 +155,22 @@ def synthesize_lines(lines, backend=None, out_dir=None, sr=44100, force=False):
     out_dir = Path(out_dir or config.VOICE_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     order = ["piper", "edge", "espeak"] if backend == "auto" else [backend]
+
+    if backend == "file":
+        texts = [t_ for t_ in lines if t_]
+        segs = iter(split_narration(config.NARRATION_FILE, len(texts), sr))
+        results = []
+        for i, text in enumerate(lines):
+            if not text:
+                results.append(None)
+                continue
+            audio = next(segs)
+            final = out_dir / f"line_{i:02d}.wav"
+            save_wav(final, audio, sr)
+            results.append(dict(path=final, duration=len(audio) / sr, samples=audio))
+            print(f"  [tts] {i:02d} {len(audio)/sr:5.2f}s  «{text}»")
+        print(f"  [tts] narración cortada de {config.NARRATION_FILE.name}")
+        return results
 
     results, used = [], None
     for i, text in enumerate(lines):

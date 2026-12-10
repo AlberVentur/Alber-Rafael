@@ -23,15 +23,21 @@ FINAL_VIDEO = OUTPUT / "sabado.mp4"
 WIDTH, HEIGHT = 1280, 720
 FPS = 30
 SUPERSAMPLE = 2          # se dibuja a 2x y se reduce -> bordes suavizados
-CROSSFADE = 0.12         # s de fundido entre escenas
-SHOW_SUBTITLES = True
+CROSSFADE = 0.0          # cortes secos como en la referencia (p. ej. 0.12 = fundido)
+SHOW_SUBTITLES = False   # la referencia no lleva subtítulos
 
 # --------------------------------------------------------------------------
 # Voz (TTS)
 # --------------------------------------------------------------------------
-# backend: "piper" (Sharvard, offline), "edge", "espeak" o "auto"
-# ("auto" = piper -> edge -> espeak, el primero que funcione)
-TTS_BACKEND = "piper"
+# backend:
+#   "file"   -> narración ya grabada (p. ej. la voz «Narrador Sábado» de
+#               ElevenLabs); se corta sola en frases por las pausas.
+#   "piper"  -> Sharvard (offline), "edge", "espeak" o "auto"
+#               ("auto" = piper -> edge -> espeak, el primero que funcione)
+TTS_BACKEND = "file"
+NARRATION_FILE = ROOT / "voces_elevenlabs" / "voz_A.mp3"
+# ElevenLabs voice_id de «Narrador Sábado» (para regenerar el guion allí)
+ELEVENLABS_VOICE_ID = "ISrMFVI9VdUazXk3XN1L"
 
 # Piper + voz Sharvard (es_ES, neuronal, local, multi-hablante M/F).
 # El modelo (~75 MB) se descarga solo la primera vez en assets/voices/.
@@ -67,29 +73,30 @@ SAMPLE_RATE = 44100
 # --------------------------------------------------------------------------
 BEATS = [
     dict(scene="bedroom_wide", text="Es sábado, no hay clases.",
-         pad_before=0.7, pad_after=0.6),
+         pad_before=0.6, pad_after=1.2),
+    dict(scene="phone", text=None, hold=2.0),
     dict(scene="street", text="Toño, tu compañero de piso, se fue a correr.",
-         pad_before=0.2, pad_after=0.5, sfx=[("whoosh", 0.0, "s")]),
-    dict(scene="phone", text=None, hold=1.7),
+         pad_before=0.3, pad_after=0.6),
     dict(scene="wake", text="Y tú despertaste de muy buen humor.",
-         pad_before=0.3, pad_after=0.5),
+         pad_before=0.4, pad_after=0.6),
     dict(scene="surprise",
          text="Y por lo visto, no fuiste el único que despertó contento.",
-         pad_before=0.2, pad_after=0.7),
+         pad_before=0.2, pad_after=1.2),
+    dict(scene="hallway", text=None, hold=1.9),
     dict(scene="mirror", text="Te sonríes en el espejo.",
-         pad_before=0.3, pad_after=0.7),
+         pad_before=0.3, pad_after=1.0),
     dict(scene="living", text="No hay prisa y no hay nadie en casa.",
-         pad_before=0.3, pad_after=0.6),
+         pad_before=0.3, pad_after=0.7),
     dict(scene="door_lock",
          text="Así que decides tomarte un momento de privacidad.",
-         pad_before=0.2, pad_after=0.9),
+         pad_before=0.2, pad_after=0.8),
     dict(scene="outro", text="40 minutos.", subtitle=False,
-         pad_before=0.5, pad_after=2.4, sfx=[("whoosh", 0.0, "s")]),
+         pad_before=0.4, pad_after=2.2),
 ]
 
 # Duración total deseada (s). Si la voz queda corta se reparten pausas extra;
 # si queda larga se recortan pausas.
-TARGET_MIN, TARGET_MAX = 30.0, 33.5
+TARGET_MIN, TARGET_MAX = 29.5, 30.5
 
 # --------------------------------------------------------------------------
 # Mezcla

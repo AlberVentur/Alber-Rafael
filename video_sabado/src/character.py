@@ -23,21 +23,40 @@ def _sheen(p, cx, cy, r):
 
 
 def draw_hair_curly(p, cx, cy, r, color=HAIR, dark=HAIR_DARK, back=False):
-    rows = [(0.98, 0.26, 12), (0.80, 0.22, 9)]
-    span = (200, 340) if not back else (180, 360)
-    for rr, cr, n in rows:
-        for i in range(n):
-            a = math.radians(span[0] + (span[1] - span[0]) * i / (n - 1))
-            x, y = cx + math.cos(a) * r * rr, cy + math.sin(a) * r * rr
-            p.circle(x, y, r * cr * 1.08, dark)
-    for rr, cr, n in rows:
-        for i in range(n):
-            a = math.radians(span[0] + (span[1] - span[0]) * i / (n - 1))
-            x, y = cx + math.cos(a) * r * rr, cy + math.sin(a) * r * rr
-            p.circle(x, y, r * cr, color)
-            p.circle(x - r * cr * 0.3, y - r * cr * 0.3, r * cr * 0.35, "#c99a6c")
-    if back:
-        p.ellipse(cx, cy - r * 0.15, r * 0.9, r * 0.75, color)
+    """Pelo rizado tipo 'gorro': casquete castaño con rizos en el borde y textura."""
+    edge = cy - r * (0.02 if back else 0.22)          # línea del flequillo
+    # casquete
+    pts = []
+    for i in range(41):
+        a = math.radians(180 + 180 * i / 40)
+        pts.append((cx + math.cos(a) * r * 1.06, cy + math.sin(a) * r * 1.08))
+    pts += [(cx + r * 1.0, edge), (cx - r * 1.0, edge)]
+    p.poly(pts, dark)
+    inner = [(x + (cx - x) * 0.05, y + (cy - y) * 0.05 + r * 0.02) for x, y in pts[:-2]]
+    inner += [(cx + r * 0.95, edge - r * 0.04), (cx - r * 0.95, edge - r * 0.04)]
+    p.poly(inner, color)
+    # rizos del borde (flequillo) y de la silueta
+    n = 9
+    for i in range(n):
+        x = cx - r * 0.92 + i * (r * 1.84) / (n - 1)
+        p.circle(x, edge - r * 0.02, r * 0.14, dark)
+        p.circle(x, edge - r * 0.06, r * 0.12, color)
+    for i in range(13):
+        a = math.radians(185 + 170 * i / 12)
+        x, y = cx + math.cos(a) * r * 0.98, cy + math.sin(a) * r * 1.0
+        p.circle(x, y, r * 0.15, color)
+    # textura de rizos (pequeños arcos más oscuros)
+    for row in range(4):
+        yy = cy - r * (0.95 - row * 0.2)
+        if yy > edge - r * 0.12:
+            break
+        half = math.sqrt(max(0.0, 1 - ((yy - cy) / (r * 1.08)) ** 2)) * r * 0.92
+        k = int(half * 2 / (r * 0.22))
+        for j in range(k):
+            x = cx - half + (j + 0.5 + 0.5 * (row % 2)) * (half * 2 / max(k, 1))
+            if abs(x - cx) < half:
+                p.arc(x, yy, r * 0.09, r * 0.07, 200, 340, "#8d6440", max(1, r * 0.035))
+                p.circle(x - r * 0.03, yy - r * 0.05, r * 0.025, "#d1a476")
 
 
 def draw_hair_short(p, cx, cy, r, color="#1e1a17"):
@@ -95,7 +114,7 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
 
 
 def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=None,
-                   **head_kw):
+                   pants=None, **head_kw):
     """
     Dibuja el personaje completo con los pies en (x, y).
     phase: fase del ciclo de caminar/correr (radianes) o None si está quieto.
@@ -116,20 +135,22 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
         bend = (0.6 if run else 0.2) * max(0, -sw)
         fx = kx + math.sin(ang - bend) * 52 * s
         fy = min(y, ky + math.cos(ang - bend) * 52 * s)
-        p.line([(hx, hip_y), (kx, ky), (fx, fy)], "#0d0d0d", limb)
+        p.line([(hx, hip_y), (kx, ky), (fx, fy)], pants or "#0d0d0d", limb * (1.7 if pants else 1))
         p.ellipse(fx + 7 * s, fy, 13 * s, 6 * s, "#f2f2f2" if run else "#0d0d0d")
     # torso
     p.rect(x - 28 * s, sh_y - 8 * s, x + 28 * s, hip_y + 8 * s, HEAD, radius=20 * s)
     p.rect(x - 18 * s, sh_y, x - 8 * s, hip_y - 12 * s, "#262626", radius=5 * s)
     if shirt:
         p.rect(x - 30 * s, sh_y - 10 * s, x + 30 * s, hip_y - 8 * s, shirt, radius=18 * s)
+    if pants:
+        p.rect(x - 28 * s, hip_y - 14 * s, x + 28 * s, hip_y + 14 * s, pants, radius=8 * s)
     if shorts:
         p.rect(x - 29 * s, hip_y - 14 * s, x + 29 * s, hip_y + 18 * s, shorts, radius=8 * s)
     # brazos
     for side, sw in ((-1, -swing), (1, swing)):
-        sx = x + side * 26 * s
+        sx = x + side * 34 * s
         ang = sw * amp
-        ex = sx + math.sin(ang) * 40 * s + side * 6 * s
+        ex = sx + math.sin(ang) * 40 * s + side * 8 * s
         ey = sh_y + math.cos(ang) * 40 * s
         if run:
             hx_, hy_ = ex + math.sin(ang + 1.6) * 34 * s, ey - 12 * s
@@ -137,6 +158,9 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
             hx_, hy_ = ex + math.sin(ang) * 38 * s, ey + 36 * s
         p.line([(sx, sh_y + 6 * s), (ex, ey), (hx_, hy_)], "#0d0d0d", limb * 0.9)
         p.circle(hx_, hy_, 7 * s, "#0d0d0d")
+        if shirt:  # manga corta
+            mx, my = sx + (ex - sx) * 0.35, sh_y + 6 * s + (ey - sh_y - 6 * s) * 0.35
+            p.line([(sx - side * 4 * s, sh_y + 2 * s), (mx, my)], shirt, 20 * s)
     # cabeza
     r = 46 * s
     draw_head(p, x, sh_y - r * 0.85, r, **head_kw)

@@ -92,6 +92,16 @@ def bedroom(p):
     p.poly([(818, 370), (882, 370), (870, 320), (830, 320)], "#efe6d2")
     bookshelf(p, 1050, 210, 1200, 560)
     plant(p, 1000, 585, 0.9)
+    # cesto de ropa y silla de escritorio
+    p.rect(950, 470, 1030, 560, "#d9b27a", radius=8)
+    for x in range(958, 1030, 12):
+        p.line([(x, 474), (x, 556)], "#b98f57", 2, rounded=False)
+    p.ellipse(975, 468, 22, 12, "#f4f4f4")
+    p.ellipse(1005, 466, 18, 10, "#e07a3f")
+    p.rect(230, 470, 330, 520, "#2a2a2a", radius=10)
+    p.rect(240, 380, 320, 470, "#333333", radius=14)
+    p.line([(280, 520), (280, 575)], "#555555", 8)
+    p.line([(240, 580), (320, 580)], "#555555", 6)
 
 
 def bed_blanket(p, fold_y=448):
@@ -101,3 +111,85 @@ def bed_blanket(p, fold_y=448):
     p.rect(400, 540, 800, 600, BED_BLUE_D, radius=10)
     for x in range(430, 800, 60):
         p.line([(x, fold_y + 40), (x + 18, 590)], "#3a6bb5", 2)
+
+
+def tiles(p, x0, y0, x1, y1, band_y=None):
+    """Azulejos blancos tipo metro con franja azul (baño)."""
+    p.rect(x0, y0, x1, y1, "#f7f8fb")
+    h, w = 26, 64
+    for i, y in enumerate(range(int(y0), int(y1), h)):
+        p.line([(x0, y), (x1, y)], "#cfd5df", 1.5, rounded=False)
+        off = (w // 2) * (i % 2)
+        for x in range(int(x0) - off, int(x1), w):
+            p.line([(x, y), (x, y + h)], "#cfd5df", 1.5, rounded=False)
+    if band_y is not None:
+        p.rect(x0, band_y, x1, band_y + 12, "#1f3a7a")
+        for x in range(int(x0), int(x1), 140):
+            p.rect(x + 20, band_y + 30, x + 84, band_y + 56, "#2a4b94")
+            p.rect(x + 90, band_y + 86, x + 154, band_y + 112, "#2a4b94")
+
+
+def door(p, x0, y0, x1, y1, color="#f6f6f4", knob="#d9b04a", open_=False):
+    p.rect(x0 - 10, y0 - 10, x1 + 10, y1, "#e2e2de")
+    if open_:
+        p.rect(x0, y0, x1, y1, "#eef1f5")
+        tiles(p, x0 + 10, y0 + 120, x1, y1, None)
+        p.poly([(x0, y0), (x0 + 40, y0 + 20), (x0 + 40, y1 - 10), (x0, y1)], color)
+        return
+    p.rect(x0, y0, x1, y1, color)
+    m = (x1 - x0) * 0.14
+    p.rect(x0 + m, y0 + 30, x1 - m, (y0 + y1) / 2 - 20, None, outline="#dcdcd6", width=3)
+    p.rect(x0 + m, (y0 + y1) / 2 + 20, x1 - m, y1 - 30, None, outline="#dcdcd6", width=3)
+    p.circle(x1 - m * 0.6, (y0 + y1) / 2, (x1 - x0) * 0.045, knob)
+
+
+def sofa(p, x0, y0, x1, y1):
+    p.rect(x0, y0, x1, y1, "#7f868f", radius=18)
+    p.rect(x0 + 20, y0 - 50, x1 - 20, y0 + 30, "#8e959e", radius=18)
+    w = (x1 - x0 - 60) / 3
+    for i in range(3):
+        p.rect(x0 + 30 + i * w, y0 + 5, x0 + 30 + (i + 1) * w - 6, y0 + 45, "#99a0a8", radius=10)
+    p.rect(x0 - 20, y0 - 15, x0 + 30, y1, "#737a83", radius=14)
+    p.rect(x1 - 30, y0 - 15, x1 + 20, y1, "#737a83", radius=14)
+
+
+def wall_clock(p, x, y, r, t=0.0, speed=1.0):
+    p.circle(x, y, r + 4, "#333333")
+    p.circle(x, y, r, "#ffffff")
+    for k in range(12):
+        a = k * math.pi / 6
+        p.line([(x + math.cos(a) * r * 0.8, y + math.sin(a) * r * 0.8),
+                (x + math.cos(a) * r * 0.92, y + math.sin(a) * r * 0.92)], "#333333", 2)
+    am = t * speed * 2 * math.pi - math.pi / 2
+    ah = am / 12 + 1.2
+    p.line([(x, y), (x + math.cos(ah) * r * 0.5, y + math.sin(ah) * r * 0.5)], "#222222", 4)
+    p.line([(x, y), (x + math.cos(am) * r * 0.78, y + math.sin(am) * r * 0.78)], "#222222", 3)
+    p.circle(x, y, 4, "#c0392b")
+
+
+def living_room(p, door_open=False):
+    """Sala/pasillo: pared clara, sofá gris, librero, mueble de TV, puerta del baño."""
+    p.rect(0, 0, 1280, 460, "#eef2f7")
+    for x in range(0, 1280, 46):
+        p.line([(x, 0), (x, 460)], "#e3e9f1", 2, rounded=False)
+    p.rect(0, 0, 1280, 14, "#ffffff")
+    wood_floor(p, 460)
+    rug(p, 330, 560, 980, 700, inset=60)
+    p.rect(40, 360, 330, 470, "#2b2b2b", radius=4)            # mueble TV
+    for i in range(3):
+        p.rect(52 + i * 94, 400, 132 + i * 94, 460, "#1d1d1d")
+    p.rect(70, 230, 300, 355, "#121212", radius=4)             # tele
+    p.rect(176, 355, 194, 362, "#121212")
+    plant(p, 40, 470, 0.8)
+    p.rect(380, 150, 560, 160, "#6d4527")                      # estante
+    p.rect(400, 118, 420, 150, "#c94f4f")
+    p.rect(500, 126, 540, 150, "#3c6fb3")
+    sofa(p, 420, 380, 800, 470)
+    p.rect(520, 520, 720, 545, "#8c5f3a", radius=6)            # mesa de centro
+    p.line([(535, 545), (535, 585)], "#6d4527", 6)
+    p.line([(705, 545), (705, 585)], "#6d4527", 6)
+    bookshelf(p, 860, 200, 1000, 470)
+    p.rect(1010, 150, 1080, 160, "#6d4527")                    # perchero
+    p.rect(1015, 160, 1040, 250, "#2f3a4a", radius=6)
+    p.rect(1045, 160, 1072, 240, "#5c6b7d", radius=6)
+    door(p, 1110, 150, 1240, 460, open_=door_open)
