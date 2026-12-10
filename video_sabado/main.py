@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--no-subs", action="store_true")
     ap.add_argument("--fps", type=int, default=config.FPS)
     ap.add_argument("--out", type=Path, default=config.FINAL_VIDEO)
+    ap.add_argument("--engine", choices=["3d", "2d"], default=config.ENGINE)
+    ap.add_argument("--shots", help="sólo estos planos (3D), p. ej. 0,3,4")
     a = ap.parse_args()
 
     if a.voice:
@@ -51,6 +53,17 @@ def main():
     comp = render.Compositor(tl)
     duration = tl[-1].end if not a.max_seconds else min(a.max_seconds, tl[-1].end)
 
+    if a.engine == "3d":
+        from src import render3d
+        plan_path = config.BUILD / "shots.json"
+        plan = render3d.write_plan(tl, a.fps, plan_path)
+        only = {int(x) for x in a.shots.split(",")} if a.shots else None
+        if a.stills:
+            render3d.render_shots(plan_path, plan, only, still=0.7, out_root=config.OUTPUT / "stills3d")
+            print(f"Fotogramas en {config.OUTPUT / 'stills3d'}")
+            return
+        render3d.render_shots(plan_path, plan, only)
+
     if a.stills:
         out = config.OUTPUT / "stills"
         out.mkdir(parents=True, exist_ok=True)
@@ -67,7 +80,10 @@ def main():
     mixed = mix(tl, voice, track, comp.cues(), tl[-1].end, config.AUDIO_DIR / "mix.wav")
 
     print("5) Render y exportación")
-    render.export(comp, duration, mixed, a.out, fps=a.fps)
+    if a.engine == "3d":
+        render3d.export(plan, mixed, a.out, a.max_seconds)
+    else:
+        render.export(comp, duration, mixed, a.out, fps=a.fps)
     print(f"Listo -> {a.out}")
 
 

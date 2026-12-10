@@ -7,6 +7,30 @@ from src.painter import Painter
 from src.scenes import make_scene
 
 
+_VIG = None
+
+
+def grade(img, t=0.0):
+    """Filtro de 'look': baja saturación y contraste, tinte cálido, viñeta y grano."""
+    global _VIG
+    a = np.asarray(img, dtype=np.float32)
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    a = lum[..., None] + (a - lum[..., None]) * config.GRADE_SATURATION
+    a = (a - 128) * config.GRADE_CONTRAST + 128 + config.GRADE_LIFT * (1 - a / 255)
+    a[..., 0] += config.GRADE_WARMTH
+    a[..., 2] -= config.GRADE_WARMTH
+    if _VIG is None or _VIG.shape != lum.shape:
+        h, w = lum.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        d = ((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2
+        _VIG = (1 - config.VIGNETTE * np.clip(d - 0.3, 0, None) / 1.7).astype(np.float32)
+    a *= _VIG[..., None]
+    if config.GRAIN:
+        rng = np.random.default_rng(int(t * 1000))
+        a += rng.normal(0, config.GRAIN, lum.shape).astype(np.float32)[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 class Compositor:
     def __init__(self, timeline):
         self.timeline = timeline
@@ -31,6 +55,7 @@ class Compositor:
         tail = self.timeline[-1].end - t
         if tail < 0.8:
             img = Image.blend(Image.new("RGB", img.size), img, max(0.0, tail / 0.8))
+        img = grade(img, t)
         if config.SHOW_SUBTITLES:
             img = self._subtitle(img, t)
         return img
