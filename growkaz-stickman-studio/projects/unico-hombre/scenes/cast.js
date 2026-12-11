@@ -1,0 +1,12 @@
+export const HERO = { top: 'hoodie', color: '#d64a33', head: 'curly' };
+export const GIRL = { top: 'dress', color: '#b07ad8', head: 'ponytail' };
+export const TONO = { top: 'jersey', color: '#2f9ad0', head: 'cap', legs: '#2a3050' };
+export const TONO_PJ = { top: 'tshirt', color: '#9ab8e8', head: 'spiky', legs: '#7a98d0' };
+export const HEART = '#ff4d6d', BLUSH = '#ff7aa8';
+const WCOLS = ['#e05a8a', '#5aa8e0', '#f0b040', '#8a5ad8', '#40b890', '#e07a40', '#d84a5a', '#5ad0c8', '#c8a0f0', '#f080b0', '#a0d060', '#ff9a7a'];
+const WHEAD = ['ponytail', 'bun', 'curly', 'ponytail', 'headband', 'beanie', 'bun', 'ponytail', 'curly', 'bun'];
+const WTOP = ['dress', 'dress', 'tshirt', 'jersey', 'suit', 'tracksuit', 'dress', 'tshirt', 'dress'];
+export const woman = (i) => ({ top: WTOP[(i * 7 + 3) % WTOP.length], color: WCOLS[(i * 5 + 1) % WCOLS.length], head: WHEAD[(i * 3 + 2) % WHEAD.length], headColor: WCOLS[(i * 11 + 4) % WCOLS.length], legs: i % 3 === 0 ? '#3a3050' : null });
+export const SCIENTIST = (i) => ({ top: 'labcoat', head: ['bun', 'ponytail', 'curly'][i % 3], face: 'glasses' });
+export const ANCHOR = { top: 'suit', color: '#d84a7a', head: 'bun' };
+export const CAST = [HERO, GIRL, TONO];
