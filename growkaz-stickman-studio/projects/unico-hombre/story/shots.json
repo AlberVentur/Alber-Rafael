@@ -1,40 +1,40 @@
 {
  "title": "Y si fueras el unico hombre en la Tierra",
- "duration": 300.2,
+ "duration": 299.55,
  "music": [
   {
    "start": 0,
-   "end": 52.364,
+   "end": 56.236,
    "mood": "mystery",
    "intensity": 0.4
   },
   {
-   "start": 52.364,
-   "end": 101.22,
+   "start": 56.236,
+   "end": 103.262,
    "mood": "playful",
    "intensity": 0.5
   },
   {
-   "start": 101.22,
-   "end": 143.466,
+   "start": 103.262,
+   "end": 147.026,
    "mood": "tension",
    "intensity": 0.35
   },
   {
-   "start": 143.466,
-   "end": 181.817,
+   "start": 147.026,
+   "end": 184.093,
    "mood": "sad",
    "intensity": 0.45
   },
   {
-   "start": 181.817,
-   "end": 232.609,
+   "start": 184.093,
+   "end": 231.643,
    "mood": "hopeful",
    "intensity": 0.45
   },
   {
-   "start": 232.609,
-   "end": 300.2,
+   "start": 231.643,
+   "end": 299.55,
    "mood": "playful",
    "intensity": 0.5
   }
@@ -44,7 +44,7 @@
   {
    "id": "s001",
    "start": 0,
-   "end": 6.475,
+   "end": 7.149,
    "line": "¿Qué pasaría si un día despertaras... y fueras el único hombre en la Tierra?",
    "scene": "title",
    "set": "title",
@@ -68,15 +68,15 @@
     ],
     "scene": "title",
     "speech": [
-     0.5,
-     5.525
+     0.6,
+     5.399
     ]
    }
   },
   {
    "id": "s002",
-   "start": 6.475,
-   "end": 13.017,
+   "start": 7.149,
+   "end": 13.821,
    "line": "Te despiertas, te estiras, y todo parece completamente normal.",
    "scene": "room",
    "set": "room",
@@ -102,7 +102,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     5.592
+     4.922
     ]
    },
    "amb": {
@@ -112,8 +112,8 @@
   },
   {
    "id": "s003",
-   "start": 13.017,
-   "end": 20.365,
+   "start": 13.821,
+   "end": 20.01,
    "line": "Hasta que tu celular empieza a vibrar. Y vibrar. Y no para.",
    "scene": "phone",
    "set": "phone",
@@ -181,14 +181,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     6.398
+     4.439
     ]
    }
   },
   {
    "id": "s004",
-   "start": 20.365,
-   "end": 29.809,
+   "start": 20.01,
+   "end": 32.164,
    "line": "Prendes la tele, y en todos los canales dicen lo mismo: todos los hombres del planeta desaparecieron... excepto uno.",
    "scene": "news",
    "set": "news",
@@ -209,14 +209,14 @@
     "scene": "news",
     "speech": [
      0.2,
-     8.494
+     10.404
     ]
    }
   },
   {
    "id": "s005",
-   "start": 29.809,
-   "end": 33.016,
+   "start": 32.164,
+   "end": 36.284,
    "line": "Y ese uno... eres tú.",
    "scene": "face",
    "set": "face",
@@ -248,14 +248,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     2.257
+     2.37
     ]
    }
   },
   {
    "id": "s006",
-   "start": 33.016,
-   "end": 38.02,
+   "start": 36.284,
+   "end": 43.813,
    "line": "Sales a la calle y todo el mundo se queda quieto.",
    "scene": "crowd",
    "set": "crowd",
@@ -269,7 +269,7 @@
     "scene": "crowd",
     "speech": [
      0.2,
-     4.054
+     5.779
     ]
    },
    "amb": {
@@ -279,8 +279,8 @@
   },
   {
    "id": "s007",
-   "start": 38.02,
-   "end": 45.888,
+   "start": 43.813,
+   "end": 50.411,
    "line": "Cientos de mujeres te miran. Algunas te graban. Una se desmaya.",
    "scene": "crowd",
    "set": "crowd",
@@ -302,7 +302,7 @@
     "scene": "crowd",
     "speech": [
      0.2,
-     6.918
+     4.848
     ]
    },
    "amb": {
@@ -312,8 +312,8 @@
   },
   {
    "id": "s008",
-   "start": 45.888,
-   "end": 52.364,
+   "start": 50.411,
+   "end": 56.236,
    "line": "Y tú piensas: esto va a ser increíble.",
    "scene": "face",
    "set": "face",
@@ -333,14 +333,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.326
+     3.025
     ]
    }
   },
   {
    "id": "s009",
-   "start": 52.364,
-   "end": 55.828,
+   "start": 56.236,
+   "end": 59.576,
    "line": "Día uno.",
    "scene": "title",
    "set": "title",
@@ -364,14 +364,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     2.514
+     1.59
     ]
    }
   },
   {
    "id": "s010",
-   "start": 55.828,
-   "end": 61.83,
+   "start": 59.576,
+   "end": 66.585,
    "line": "En una hora tienes más seguidores que cualquier famoso del mundo.",
    "scene": "counter",
    "set": "counter",
@@ -392,14 +392,14 @@
     "scene": "counter",
     "speech": [
      0.2,
-     5.052
+     5.259
     ]
    }
   },
   {
    "id": "s011",
-   "start": 61.83,
-   "end": 69.697,
+   "start": 66.585,
+   "end": 72.348,
    "line": "Todas quieren una selfie contigo. Todas. Al mismo tiempo.",
    "scene": "crowd",
    "set": "crowd",
@@ -419,7 +419,7 @@
     "scene": "crowd",
     "speech": [
      0.2,
-     6.917
+     4.013
     ]
    },
    "amb": {
@@ -429,8 +429,8 @@
   },
   {
    "id": "s012",
-   "start": 69.697,
-   "end": 75.1,
+   "start": 72.348,
+   "end": 78.149,
    "line": "Te invitan a todos los programas de televisión del planeta.",
    "scene": "news",
    "set": "news",
@@ -452,14 +452,14 @@
     "scene": "news",
     "speech": [
      0.2,
-     4.453
+     4.051
     ]
    }
   },
   {
    "id": "s013",
-   "start": 75.1,
-   "end": 82.806,
+   "start": 78.149,
+   "end": 85.19,
    "line": "Te preguntan qué desayunaste, qué opinas del clima y cuál es tu color favorito.",
    "scene": "face",
    "set": "face",
@@ -483,14 +483,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     6.756
+     5.291
     ]
    }
   },
   {
    "id": "s014",
-   "start": 82.806,
-   "end": 87.832,
+   "start": 85.19,
+   "end": 90.978,
    "line": "Y cada cosa que dices se vuelve tendencia mundial.",
    "scene": "list",
    "set": "list",
@@ -531,14 +531,14 @@
     "scene": "list",
     "speech": [
      0.2,
-     4.076
+     4.038
     ]
    }
   },
   {
    "id": "s015",
-   "start": 87.832,
-   "end": 94.488,
+   "start": 90.978,
+   "end": 96.911,
    "line": "En el café no te cobran. En el cine te dan el mejor asiento.",
    "scene": "cafe",
    "set": "cafe",
@@ -552,7 +552,7 @@
     "scene": "cafe",
     "speech": [
      0.2,
-     5.706
+     4.183
     ]
    },
    "amb": {
@@ -562,8 +562,8 @@
   },
   {
    "id": "s016",
-   "start": 94.488,
-   "end": 101.22,
+   "start": 96.911,
+   "end": 103.262,
    "line": "Por un momento, te sientes el rey del mundo.",
    "scene": "face",
    "set": "face",
@@ -586,14 +586,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.582
+     3.551
     ]
    }
   },
   {
    "id": "s017",
-   "start": 101.22,
-   "end": 103.433,
+   "start": 103.262,
+   "end": 106.184,
    "line": "Día siete.",
    "scene": "title",
    "set": "title",
@@ -617,14 +617,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     1.263
+     1.172
     ]
    }
   },
   {
    "id": "s018",
-   "start": 103.433,
-   "end": 107.436,
+   "start": 106.184,
+   "end": 111.055,
    "line": "Pero entonces llegan las científicas.",
    "scene": "lab",
    "set": "lab",
@@ -638,7 +638,7 @@
     "scene": "lab",
     "speech": [
      0.2,
-     3.053
+     3.121
     ]
    },
    "amb": {
@@ -648,8 +648,8 @@
   },
   {
    "id": "s019",
-   "start": 107.436,
-   "end": 114.703,
+   "start": 111.055,
+   "end": 118.723,
    "line": "Quieren estudiarte. Te miden, te pesan, y te hacen mil preguntas.",
    "scene": "lab",
    "set": "lab",
@@ -689,7 +689,7 @@
     "scene": "lab",
     "speech": [
      0.2,
-     6.317
+     5.918
     ]
    },
    "amb": {
@@ -699,8 +699,8 @@
   },
   {
    "id": "s020",
-   "start": 114.703,
-   "end": 123.067,
+   "start": 118.723,
+   "end": 127.029,
    "line": "Una te pregunta por qué roncas. Otra, por qué nunca encuentras nada en el refrigerador.",
    "scene": "face",
    "set": "face",
@@ -720,14 +720,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     7.414
+     6.556
     ]
    }
   },
   {
    "id": "s021",
-   "start": 123.067,
-   "end": 130.996,
+   "start": 127.029,
+   "end": 135.105,
    "line": "Luego te ponen en un museo, detrás de un vidrio, con un letrero: el último hombre.",
    "scene": "museum",
    "set": "museum",
@@ -741,7 +741,7 @@
     "scene": "museum",
     "speech": [
      0.2,
-     6.979
+     6.326
     ]
    },
    "amb": {
@@ -751,8 +751,8 @@
   },
   {
    "id": "s022",
-   "start": 130.996,
-   "end": 136.948,
+   "start": 135.105,
+   "end": 141.515,
    "line": "Y la gente hace fila durante horas para verte comer un sándwich.",
    "scene": "museum",
    "set": "museum",
@@ -766,7 +766,7 @@
     "scene": "museum",
     "speech": [
      0.2,
-     5.002
+     4.66
     ]
    },
    "amb": {
@@ -776,8 +776,8 @@
   },
   {
    "id": "s023",
-   "start": 136.948,
-   "end": 143.466,
+   "start": 141.515,
+   "end": 147.026,
    "line": "Y empiezas a sentir algo raro en el pecho.",
    "scene": "face",
    "set": "face",
@@ -793,14 +793,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.368
+     2.711
     ]
    }
   },
   {
    "id": "s024",
-   "start": 143.466,
-   "end": 150.643,
+   "start": 147.026,
+   "end": 153.341,
    "line": "Te das cuenta de que nadie te habla a ti. Le hablan al único hombre.",
    "scene": "street",
    "set": "street",
@@ -816,7 +816,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     6.227
+     4.565
     ]
    },
    "amb": {
@@ -826,8 +826,8 @@
   },
   {
    "id": "s025",
-   "start": 150.643,
-   "end": 157.612,
+   "start": 153.341,
+   "end": 160.011,
    "line": "Nadie sabe cómo te llamas. Nadie te pregunta qué te gusta.",
    "scene": "face",
    "set": "face",
@@ -844,14 +844,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     6.019
+     4.92
     ]
    }
   },
   {
    "id": "s026",
-   "start": 157.612,
-   "end": 163.446,
+   "start": 160.011,
+   "end": 164.504,
    "line": "Una noche quieres llamar a tu mejor amigo, Toño.",
    "scene": "room",
    "set": "room",
@@ -868,7 +868,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     4.884
+     2.743
     ]
    },
    "amb": {
@@ -878,8 +878,8 @@
   },
   {
    "id": "s027",
-   "start": 163.446,
-   "end": 166.307,
+   "start": 164.504,
+   "end": 168.887,
    "line": "Pero el número ya no existe.",
    "scene": "phone",
    "set": "phone",
@@ -899,14 +899,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     1.911
+     2.633
     ]
    }
   },
   {
    "id": "s028",
-   "start": 166.307,
-   "end": 174.66,
+   "start": 168.887,
+   "end": 177.113,
    "line": "Extrañas a tu papá, a tu abuelo, y hasta al vecino que ponía música a las seis de la mañana.",
    "scene": "room",
    "set": "room",
@@ -927,7 +927,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     7.403
+     6.476
     ]
    },
    "amb": {
@@ -937,8 +937,8 @@
   },
   {
    "id": "s029",
-   "start": 174.66,
-   "end": 181.817,
+   "start": 177.113,
+   "end": 184.093,
    "line": "Y entiendes que ser el único no es lo mismo que ser especial.",
    "scene": "title",
    "set": "title",
@@ -963,14 +963,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     4.007
+     4.18
     ]
    }
   },
   {
    "id": "s030",
-   "start": 181.817,
-   "end": 188.144,
+   "start": 184.093,
+   "end": 190.537,
    "line": "Hasta que un día, en el café, una chica se sienta frente a ti.",
    "scene": "cafe",
    "set": "cafe",
@@ -985,7 +985,7 @@
     "scene": "cafe",
     "speech": [
      0.2,
-     5.377
+     4.694
     ]
    },
    "amb": {
@@ -995,8 +995,8 @@
   },
   {
    "id": "s031",
-   "start": 188.144,
-   "end": 196.162,
+   "start": 190.537,
+   "end": 197.344,
    "line": "No te pide una selfie. No te graba. Solo te pregunta cómo te llamas.",
    "scene": "face",
    "set": "face",
@@ -1017,14 +1017,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     7.068
+     5.057
     ]
    }
   },
   {
    "id": "s032",
-   "start": 196.162,
-   "end": 202.22,
+   "start": 197.344,
+   "end": 203.875,
    "line": "Y te quedas en blanco, porque hace semanas que nadie te lo preguntaba.",
    "scene": "face",
    "set": "face",
@@ -1053,14 +1053,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.108
+     4.781
     ]
    }
   },
   {
    "id": "s033",
-   "start": 202.22,
-   "end": 208.849,
+   "start": 203.875,
+   "end": 209.451,
    "line": "Hablan de música, de películas, de cosas tontas.",
    "scene": "cafe",
    "set": "cafe",
@@ -1074,7 +1074,7 @@
     "scene": "cafe",
     "speech": [
      0.2,
-     5.679
+     3.826
     ]
    },
    "amb": {
@@ -1084,8 +1084,8 @@
   },
   {
    "id": "s034",
-   "start": 208.849,
-   "end": 215.452,
+   "start": 209.451,
+   "end": 215.915,
    "line": "Y por primera vez, no eres el último hombre. Eres tú.",
    "scene": "split",
    "set": "split",
@@ -1110,14 +1110,14 @@
     "scene": "split",
     "speech": [
      0.2,
-     5.653
+     4.714
     ]
    }
   },
   {
    "id": "s035",
-   "start": 215.452,
-   "end": 225.189,
+   "start": 215.915,
+   "end": 225.376,
    "line": "También descubres que el mundo sigue funcionando perfecto. Hay doctoras, pilotas, astronautas y presidentas.",
    "scene": "montage",
    "set": "montage",
@@ -1136,14 +1136,14 @@
     "scene": "montage",
     "speech": [
      0.2,
-     8.787
+     7.711
     ]
    }
   },
   {
    "id": "s036",
-   "start": 225.189,
-   "end": 232.609,
+   "start": 225.376,
+   "end": 231.643,
    "line": "Y eso, extrañamente, te da mucha paz.",
    "scene": "face",
    "set": "face",
@@ -1163,14 +1163,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.27
+     3.467
     ]
    }
   },
   {
    "id": "s037",
-   "start": 232.609,
-   "end": 237.363,
+   "start": 231.643,
+   "end": 237.073,
    "line": "Esa noche piensas que no estaría tan mal ser uno más.",
    "scene": "room",
    "set": "room",
@@ -1187,7 +1187,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     3.804
+     3.68
     ]
    },
    "amb": {
@@ -1197,8 +1197,8 @@
   },
   {
    "id": "s038",
-   "start": 237.363,
-   "end": 242.967,
+   "start": 237.073,
+   "end": 242.665,
    "line": "Pero a la mañana siguiente, tu celular vuelve a vibrar.",
    "scene": "phone",
    "set": "phone",
@@ -1266,14 +1266,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     4.654
+     3.842
     ]
    }
   },
   {
    "id": "s039",
-   "start": 242.967,
-   "end": 248.196,
+   "start": 242.665,
+   "end": 247.966,
    "line": "Noticia de última hora: apareció otro hombre.",
    "scene": "news",
    "set": "news",
@@ -1295,14 +1295,14 @@
     "scene": "news",
     "speech": [
      0.2,
-     4.279
+     3.551
     ]
    }
   },
   {
    "id": "s040",
-   "start": 248.196,
-   "end": 250.346,
+   "start": 247.966,
+   "end": 250.861,
    "line": "¡Otro hombre!",
    "scene": "face",
    "set": "face",
@@ -1325,14 +1325,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     1.2
+     1.145
     ]
    }
   },
   {
    "id": "s041",
-   "start": 250.346,
-   "end": 253.844,
+   "start": 250.861,
+   "end": 255.006,
    "line": "Todo el mundo sale corriendo a verlo...",
    "scene": "crowd",
    "set": "crowd",
@@ -1352,7 +1352,7 @@
     "scene": "crowd",
     "speech": [
      0.2,
-     2.548
+     2.395
     ]
    },
    "amb": {
@@ -1362,8 +1362,8 @@
   },
   {
    "id": "s042",
-   "start": 253.844,
-   "end": 261.942,
+   "start": 255.006,
+   "end": 262.307,
    "line": "Y es Toño. En pijama. Diciendo que nomás se quedó dormido.",
    "scene": "tono",
    "set": "tono",
@@ -1382,14 +1382,14 @@
     "scene": "tono",
     "speech": [
      0.2,
-     7.148
+     5.551
     ]
    }
   },
   {
    "id": "s043",
-   "start": 261.942,
-   "end": 267.109,
+   "start": 262.307,
+   "end": 267.004,
    "line": "Lo abrazas como si no lo hubieras visto en años.",
    "scene": "reunion",
    "set": "reunion",
@@ -1409,7 +1409,7 @@
     "scene": "reunion",
     "speech": [
      0.2,
-     4.217
+     2.947
     ]
    },
    "amb": {
@@ -1419,8 +1419,8 @@
   },
   {
    "id": "s044",
-   "start": 267.109,
-   "end": 272.745,
+   "start": 267.004,
+   "end": 273.322,
    "line": "Y la gente, después de un minuto, pierde el interés y se va.",
    "scene": "reunion",
    "set": "reunion",
@@ -1434,7 +1434,7 @@
     "scene": "reunion",
     "speech": [
      0.2,
-     4.686
+     4.568
     ]
    },
    "amb": {
@@ -1444,8 +1444,8 @@
   },
   {
    "id": "s045",
-   "start": 272.745,
-   "end": 277.46,
+   "start": 273.322,
+   "end": 278.228,
    "line": "Toño te mira y dice: ¿y ahora qué hacemos?",
    "scene": "face",
    "set": "face",
@@ -1466,14 +1466,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.765
+     3.156
     ]
    }
   },
   {
    "id": "s046",
-   "start": 277.46,
-   "end": 284.588,
+   "start": 278.228,
+   "end": 286.097,
    "line": "Y tú sonríes y le dices: lo mismo de siempre. Ser nosotros.",
    "scene": "cafe",
    "set": "cafe",
@@ -1487,7 +1487,7 @@
     "scene": "cafe",
     "speech": [
      0.2,
-     6.178
+     6.119
     ]
    },
    "amb": {
@@ -1497,8 +1497,8 @@
   },
   {
    "id": "s047",
-   "start": 284.588,
-   "end": 290.729,
+   "start": 286.097,
+   "end": 291.294,
    "line": "No importa si eres el único. Importa quién eres.",
    "scene": "title",
    "set": "title",
@@ -1523,14 +1523,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     5.191
+     3.447
     ]
    }
   },
   {
    "id": "s048",
-   "start": 290.729,
-   "end": 300.2,
+   "start": 291.294,
+   "end": 299.55,
    "line": "Y tú, ¿qué harías si fueras el único hombre en la Tierra? Déjamelo en los comentarios.",
    "scene": "end",
    "set": "end",
@@ -1549,7 +1549,7 @@
     "scene": "end",
     "speech": [
      0.2,
-     6.825
+     6.46
     ]
    }
   }
