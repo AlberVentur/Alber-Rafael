@@ -6,7 +6,7 @@
  "style": "sakura",
  "voiceover": "input/voiceover.wav",
  "script": "input/script.txt",
- "duration": 320.0,
+ "duration": 299.5,
  "captions": true,
  "bars": null,
  "fadeIn": 0.5,

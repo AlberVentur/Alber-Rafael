@@ -1,40 +1,40 @@
 {
  "title": "Y si tu crush te invitara a su casa a las 3 AM",
- "duration": 320.0,
+ "duration": 299.5,
  "music": [
   {
    "start": 0,
-   "end": 54.56,
+   "end": 51.752,
    "mood": "mystery",
    "intensity": 0.4
   },
   {
-   "start": 54.56,
-   "end": 95.82,
+   "start": 51.752,
+   "end": 88.281,
    "mood": "tension",
    "intensity": 0.35
   },
   {
-   "start": 95.82,
-   "end": 141.86,
+   "start": 88.281,
+   "end": 134.063,
    "mood": "mystery",
    "intensity": 0.45
   },
   {
-   "start": 141.86,
-   "end": 184.0,
+   "start": 134.063,
+   "end": 175.0,
    "mood": "tension",
    "intensity": 0.4
   },
   {
-   "start": 184.0,
-   "end": 230.22,
+   "start": 175.0,
+   "end": 224.134,
    "mood": "wonder",
    "intensity": 0.5
   },
   {
-   "start": 230.22,
-   "end": 320.0,
+   "start": 224.134,
+   "end": 299.5,
    "mood": "playful",
    "intensity": 0.5
   }
@@ -44,7 +44,7 @@
   {
    "id": "s001",
    "start": 0,
-   "end": 7.86,
+   "end": 6.353,
    "line": "¿Qué pasaría si tu crush te invitara a su casa... a las tres de la madrugada?",
    "scene": "title",
    "set": "title",
@@ -69,14 +69,14 @@
     "scene": "title",
     "speech": [
      0.6,
-     6.76
+     5.471
     ]
    }
   },
   {
    "id": "s002",
-   "start": 7.86,
-   "end": 15.88,
+   "start": 6.353,
+   "end": 13.162,
    "line": "Son las dos y cincuenta y nueve. Estás en tu cama, viendo videos que ni te importan.",
    "scene": "room",
    "set": "room",
@@ -92,7 +92,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     6.92
+     5.928
     ]
    },
    "amb": {
@@ -102,8 +102,8 @@
   },
   {
    "id": "s003",
-   "start": 15.88,
-   "end": 21.98,
+   "start": 13.162,
+   "end": 19.552,
    "line": "De repente, tu celular se ilumina. Es un mensaje... de ella.",
    "scene": "phone",
    "set": "phone",
@@ -123,14 +123,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     5.0
+     5.508
     ]
    }
   },
   {
    "id": "s004",
-   "start": 21.98,
-   "end": 27.36,
+   "start": 19.552,
+   "end": 24.921,
    "line": "¿Estás despierto? Ven a mi casa. Ahora. Es urgente.",
    "scene": "phone",
    "set": "phone",
@@ -145,7 +145,7 @@
      "gain": -14
     },
     {
-     "at": 1.76,
+     "at": 1.75,
      "name": "blip",
      "gain": -14
     },
@@ -174,14 +174,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     4.28
+     4.488
     ]
    }
   },
   {
    "id": "s005",
-   "start": 27.36,
-   "end": 31.78,
+   "start": 24.921,
+   "end": 29.608,
    "line": "Lo lees una vez. Dos veces. Diez veces.",
    "scene": "face",
    "set": "face",
@@ -213,14 +213,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.32
+     3.805
     ]
    }
   },
   {
    "id": "s006",
-   "start": 31.78,
-   "end": 37.48,
+   "start": 29.608,
+   "end": 34.759,
    "line": "¿Urgente? ¿A las tres de la madrugada? ¿Y por qué a ti?",
    "scene": "face",
    "set": "face",
@@ -230,17 +230,17 @@
    },
    "sfx": [
     {
-     "at": 0.57,
+     "at": 0.52,
      "name": "pop",
      "gain": -14
     },
     {
-     "at": 2.17,
+     "at": 1.96,
      "name": "pop",
      "gain": -14
     },
     {
-     "at": 3.76,
+     "at": 3.4,
      "name": "pop",
      "gain": -14
     }
@@ -257,14 +257,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.6
+     4.269
     ]
    }
   },
   {
    "id": "s007",
-   "start": 37.48,
-   "end": 47.82,
+   "start": 34.759,
+   "end": 43.882,
    "line": "Tu cerebro imagina mil cosas. Que necesita ayuda. Que hay un fantasma. Que por fin te va a decir algo importante.",
    "scene": "room",
    "set": "room",
@@ -284,7 +284,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     9.24
+     8.241
     ]
    },
    "amb": {
@@ -294,8 +294,8 @@
   },
   {
    "id": "s008",
-   "start": 47.82,
-   "end": 54.56,
+   "start": 43.882,
+   "end": 51.752,
    "line": "Le escribes: ¿estás bien? Y ella solo responde: ven. No hagas ruido.",
    "scene": "phone",
    "set": "phone",
@@ -305,17 +305,17 @@
    },
    "sfx": [
     {
-     "at": 0.4,
+     "at": 0.47,
      "name": "blip",
      "gain": -14
     },
     {
-     "at": 2.2,
+     "at": 2.57,
      "name": "blip",
      "gain": -14
     },
     {
-     "at": 4.0,
+     "at": 4.67,
      "name": "blip",
      "gain": -14
     }
@@ -339,14 +339,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     5.64
+     5.988
     ]
    }
   },
   {
    "id": "s009",
-   "start": 54.56,
-   "end": 58.02,
+   "start": 51.752,
+   "end": 54.418,
    "line": "Tres y cuatro de la mañana.",
    "scene": "title",
    "set": "title",
@@ -370,14 +370,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     2.36
+     1.784
     ]
    }
   },
   {
    "id": "s010",
-   "start": 58.02,
-   "end": 65.4,
+   "start": 54.418,
+   "end": 60.575,
    "line": "Te pones lo primero que encuentras. Una sudadera, y un zapato de cada color.",
    "scene": "room",
    "set": "room",
@@ -392,7 +392,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     6.28
+     5.275
     ]
    },
    "amb": {
@@ -402,8 +402,8 @@
   },
   {
    "id": "s011",
-   "start": 65.4,
-   "end": 72.22,
+   "start": 60.575,
+   "end": 65.984,
    "line": "Caminas por el pasillo como un ninja. Cada paso suena como un trueno.",
    "scene": "hall",
    "set": "hall",
@@ -436,16 +436,6 @@
      "at": 3.64,
      "name": "footstep",
      "gain": -14
-    },
-    {
-     "at": 4.55,
-     "name": "footstep",
-     "gain": -14
-    },
-    {
-     "at": 5.45,
-     "name": "footstep",
-     "gain": -14
     }
    ],
    "params": {
@@ -453,7 +443,7 @@
     "scene": "hall",
     "speech": [
      0.2,
-     5.72
+     4.527
     ]
    },
    "amb": {
@@ -463,8 +453,8 @@
   },
   {
    "id": "s012",
-   "start": 72.22,
-   "end": 79.28,
+   "start": 65.984,
+   "end": 73.288,
    "line": "Pasas junto al cuarto de tus papás. Tu papá ronca. Tú dejas de respirar.",
    "scene": "hall",
    "set": "hall",
@@ -478,7 +468,7 @@
     "scene": "hall",
     "speech": [
      0.2,
-     5.96
+     6.422
     ]
    },
    "amb": {
@@ -488,8 +478,8 @@
   },
   {
    "id": "s013",
-   "start": 79.28,
-   "end": 85.62,
+   "start": 73.288,
+   "end": 78.138,
    "line": "Y justo cuando llegas a la puerta... el gato te mira. Y maúlla.",
    "scene": "hall",
    "set": "hall",
@@ -499,7 +489,7 @@
    },
    "sfx": [
     {
-     "at": 3.49,
+     "at": 2.67,
      "name": "pop",
      "gain": -8,
      "pitch": 1.6
@@ -510,7 +500,7 @@
     "scene": "hall",
     "speech": [
      0.2,
-     5.24
+     3.968
     ]
    },
    "amb": {
@@ -520,8 +510,8 @@
   },
   {
    "id": "s014",
-   "start": 85.62,
-   "end": 91.48,
+   "start": 78.138,
+   "end": 83.222,
    "line": "Te quedas congelado diez segundos, que parecen diez años.",
    "scene": "face",
    "set": "face",
@@ -549,14 +539,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.76
+     4.202
     ]
    }
   },
   {
    "id": "s015",
-   "start": 91.48,
-   "end": 95.82,
+   "start": 83.222,
+   "end": 88.281,
    "line": "Pero nadie despierta. Sales. Y corres.",
    "scene": "street",
    "set": "street",
@@ -576,7 +566,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     3.24
+     3.177
     ]
    },
    "amb": {
@@ -586,8 +576,8 @@
   },
   {
    "id": "s016",
-   "start": 95.82,
-   "end": 105.84,
+   "start": 88.281,
+   "end": 97.764,
    "line": "La calle a las tres de la mañana es otro mundo. No hay nadie. Solo tú, los postes de luz, y tus pensamientos.",
    "scene": "street",
    "set": "street",
@@ -602,7 +592,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     8.92
+     8.601
     ]
    },
    "amb": {
@@ -612,8 +602,8 @@
   },
   {
    "id": "s017",
-   "start": 105.84,
-   "end": 111.94,
+   "start": 97.764,
+   "end": 103.394,
    "line": "Un perro te ladra desde una ventana y casi te da un infarto.",
    "scene": "street",
    "set": "street",
@@ -623,7 +613,7 @@
    },
    "sfx": [
     {
-     "at": 1.52,
+     "at": 1.41,
      "name": "hit",
      "gain": -10
     }
@@ -633,7 +623,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     5.0
+     4.748
     ]
    },
    "amb": {
@@ -643,8 +633,8 @@
   },
   {
    "id": "s018",
-   "start": 111.94,
-   "end": 118.04,
+   "start": 103.394,
+   "end": 108.903,
    "line": "Mientras caminas, ensayas en voz baja lo que le vas a decir.",
    "scene": "face",
    "set": "face",
@@ -661,14 +651,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.0
+     4.627
     ]
    }
   },
   {
    "id": "s019",
-   "start": 118.04,
-   "end": 125.66,
+   "start": 108.903,
+   "end": 119.05,
    "line": "Opción uno: ser valiente. Opción dos: ser chistoso. Opción tres: no desmayarte.",
    "scene": "list",
    "set": "list",
@@ -678,17 +668,17 @@
    },
    "sfx": [
     {
-     "at": 0.61,
+     "at": 0.81,
      "name": "pop",
      "gain": -12
     },
     {
-     "at": 2.9,
+     "at": 3.86,
      "name": "pop",
      "gain": -12
     },
     {
-     "at": 5.18,
+     "at": 6.9,
      "name": "pop",
      "gain": -12
     }
@@ -703,14 +693,14 @@
     "scene": "list",
     "speech": [
      0.2,
-     6.52
+     9.265
     ]
    }
   },
   {
    "id": "s020",
-   "start": 125.66,
-   "end": 134.64,
+   "start": 119.05,
+   "end": 126.51,
    "line": "Un coche pasa despacio y te alumbra. Te escondes detrás de un arbusto, como si fueras un ladrón.",
    "scene": "street",
    "set": "street",
@@ -720,7 +710,7 @@
    },
    "sfx": [
     {
-     "at": 1.8,
+     "at": 1.49,
      "name": "carpass",
      "gain": -10,
      "dur": 4.0
@@ -731,7 +721,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     7.88
+     6.578
     ]
    },
    "amb": {
@@ -741,8 +731,8 @@
   },
   {
    "id": "s021",
-   "start": 134.64,
-   "end": 141.86,
+   "start": 126.51,
+   "end": 134.063,
    "line": "Y por fin llegas. Su casa está completamente a oscuras. Menos una ventana.",
    "scene": "house",
    "set": "house",
@@ -756,7 +746,7 @@
     "scene": "house",
     "speech": [
      0.2,
-     6.12
+     5.671
     ]
    },
    "amb": {
@@ -766,8 +756,8 @@
   },
   {
    "id": "s022",
-   "start": 141.86,
-   "end": 144.28,
+   "start": 134.063,
+   "end": 136.676,
    "line": "Tres y quince.",
    "scene": "title",
    "set": "title",
@@ -791,14 +781,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     1.32
+     1.732
     ]
    }
   },
   {
    "id": "s023",
-   "start": 144.28,
-   "end": 151.5,
+   "start": 136.676,
+   "end": 144.232,
    "line": "La puerta se abre despacito. Y ahí está ella. En pijama. Con una linterna.",
    "scene": "house",
    "set": "house",
@@ -808,7 +798,7 @@
    },
    "sfx": [
     {
-     "at": 0.36,
+     "at": 0.38,
      "name": "swish",
      "gain": -12
     }
@@ -818,7 +808,7 @@
     "scene": "house",
     "speech": [
      0.2,
-     6.12
+     6.674
     ]
    },
    "amb": {
@@ -828,8 +818,8 @@
   },
   {
    "id": "s024",
-   "start": 151.5,
-   "end": 158.32,
+   "start": 144.232,
+   "end": 150.559,
    "line": "Te dice en voz bajita: no hagas ruido, sígueme. Y te toma de la mano.",
    "scene": "face",
    "set": "face",
@@ -847,14 +837,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.72
+     5.445
     ]
    }
   },
   {
    "id": "s025",
-   "start": 158.32,
-   "end": 165.54,
+   "start": 150.559,
+   "end": 157.473,
    "line": "Tu corazón late tan fuerte que tienes miedo de despertar a toda la cuadra.",
    "scene": "face",
    "set": "face",
@@ -867,7 +857,7 @@
      "at": 0.0,
      "name": "heartbeat",
      "gain": -10,
-     "dur": 7.22,
+     "dur": 6.91,
      "bpm": 110
     }
    ],
@@ -880,14 +870,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     6.12
+     6.032
     ]
    }
   },
   {
    "id": "s026",
-   "start": 165.54,
-   "end": 172.44,
+   "start": 157.473,
+   "end": 163.703,
    "line": "Caminan por su casa a oscuras. Pasan la sala, la cocina, una escalera.",
    "scene": "dark",
    "set": "dark",
@@ -901,7 +891,7 @@
     "scene": "dark",
     "speech": [
      0.2,
-     5.8
+     5.349
     ]
    },
    "amb": {
@@ -911,8 +901,8 @@
   },
   {
    "id": "s027",
-   "start": 172.44,
-   "end": 178.54,
+   "start": 163.703,
+   "end": 169.418,
    "line": "Y tú no tienes idea de a dónde vas. Ni de lo que va a pasar.",
    "scene": "face",
    "set": "face",
@@ -922,7 +912,7 @@
    },
    "sfx": [
     {
-     "at": 0.61,
+     "at": 0.57,
      "name": "pop",
      "gain": -14
     }
@@ -937,14 +927,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.0
+     4.833
     ]
    }
   },
   {
    "id": "s028",
-   "start": 178.54,
-   "end": 184.0,
+   "start": 169.418,
+   "end": 175.0,
    "line": "Hasta que suben por una ventana... y salen al techo.",
    "scene": "roof",
    "set": "roof",
@@ -958,7 +948,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     4.36
+     3.7
     ]
    },
    "amb": {
@@ -968,8 +958,8 @@
   },
   {
    "id": "s029",
-   "start": 184.0,
-   "end": 189.14,
+   "start": 175.0,
+   "end": 179.967,
    "line": "Ella se sienta, apunta al cielo y te dice: mira.",
    "scene": "roof",
    "set": "roof",
@@ -984,7 +974,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     4.04
+     4.085
     ]
    },
    "amb": {
@@ -994,8 +984,8 @@
   },
   {
    "id": "s030",
-   "start": 189.14,
-   "end": 196.52,
+   "start": 179.967,
+   "end": 188.715,
    "line": "Y en ese momento, una estrella fugaz cruza el cielo. Luego otra. Y otra más.",
    "scene": "sky",
    "set": "sky",
@@ -1015,7 +1005,7 @@
     "scene": "sky",
     "speech": [
      0.2,
-     6.28
+     7.866
     ]
    },
    "amb": {
@@ -1025,8 +1015,8 @@
   },
   {
    "id": "s031",
-   "start": 196.52,
-   "end": 204.94,
+   "start": 188.715,
+   "end": 198.113,
    "line": "Es una lluvia de estrellas. Solo pasa una vez cada muchos años, y solo se ve a esta hora.",
    "scene": "sky",
    "set": "sky",
@@ -1047,7 +1037,7 @@
     "scene": "sky",
     "speech": [
      0.2,
-     7.32
+     8.516
     ]
    },
    "amb": {
@@ -1057,8 +1047,8 @@
   },
   {
    "id": "s032",
-   "start": 204.94,
-   "end": 213.6,
+   "start": 198.113,
+   "end": 205.685,
    "line": "Ella te cuenta que lo leyó hace semanas. Y que desde entonces, sabía con quién quería verla.",
    "scene": "roof",
    "set": "roof",
@@ -1072,7 +1062,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     7.56
+     6.69
     ]
    },
    "amb": {
@@ -1082,8 +1072,8 @@
   },
   {
    "id": "s033",
-   "start": 213.6,
-   "end": 215.54,
+   "start": 205.685,
+   "end": 208.283,
    "line": "Contigo.",
    "scene": "face",
    "set": "face",
@@ -1116,14 +1106,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     0.84
+     1.716
     ]
    }
   },
   {
    "id": "s034",
-   "start": 215.54,
-   "end": 224.2,
+   "start": 208.283,
+   "end": 217.296,
    "line": "Se quedan ahí, en silencio. Contando estrellas. Pidiendo deseos que no se dicen en voz alta.",
    "scene": "roof",
    "set": "roof",
@@ -1137,7 +1127,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     7.56
+     8.131
     ]
    },
    "amb": {
@@ -1147,8 +1137,8 @@
   },
   {
    "id": "s035",
-   "start": 224.2,
-   "end": 230.22,
+   "start": 217.296,
+   "end": 224.134,
    "line": "Y por primera vez, el silencio no es incómodo. Es perfecto.",
    "scene": "face",
    "set": "face",
@@ -1165,14 +1155,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.92
+     4.956
     ]
    }
   },
   {
    "id": "s036",
-   "start": 230.22,
-   "end": 235.84,
+   "start": 224.134,
+   "end": 229.635,
    "line": "Hasta que, de repente... se prende una luz en la casa.",
    "scene": "roof",
    "set": "roof",
@@ -1183,12 +1173,12 @@
    },
    "sfx": [
     {
-     "at": 1.41,
+     "at": 1.38,
      "name": "tick",
      "gain": -6
     },
     {
-     "at": 1.52,
+     "at": 1.49,
      "name": "stinger",
      "gain": -12
     }
@@ -1198,7 +1188,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     4.52
+     4.619
     ]
    },
    "amb": {
@@ -1208,8 +1198,8 @@
   },
   {
    "id": "s037",
-   "start": 235.84,
-   "end": 242.18,
+   "start": 229.635,
+   "end": 235.654,
    "line": "Es su papá. Con bata, con chanclas, y con cara de pocos amigos.",
    "scene": "dad",
    "set": "dad",
@@ -1219,19 +1209,19 @@
    },
    "sfx": [
     {
-     "at": 1.14,
+     "at": 1.08,
      "name": "ding",
      "gain": -16,
      "pitch": 1.0
     },
     {
-     "at": 2.54,
+     "at": 2.41,
      "name": "ding",
      "gain": -16,
      "pitch": 1.12
     },
     {
-     "at": 3.93,
+     "at": 3.73,
      "name": "ding",
      "gain": -16,
      "pitch": 1.24
@@ -1242,14 +1232,14 @@
     "scene": "dad",
     "speech": [
      0.2,
-     5.24
+     5.137
     ]
    }
   },
   {
    "id": "s038",
-   "start": 242.18,
-   "end": 246.76,
+   "start": 235.654,
+   "end": 239.671,
    "line": "Tú te quedas tieso. Ella se ríe nerviosa.",
    "scene": "face",
    "set": "face",
@@ -1272,14 +1262,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.48
+     3.135
     ]
    }
   },
   {
    "id": "s039",
-   "start": 246.76,
-   "end": 254.46,
+   "start": 239.671,
+   "end": 246.241,
    "line": "Pero su papá mira al cielo, ve las estrellas fugaces... y se sienta con ustedes.",
    "scene": "roof",
    "set": "roof",
@@ -1293,7 +1283,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     6.6
+     5.688
     ]
    },
    "amb": {
@@ -1303,8 +1293,8 @@
   },
   {
    "id": "s040",
-   "start": 254.46,
-   "end": 264.72,
+   "start": 246.241,
+   "end": 256.472,
    "line": "Así que terminas viendo la lluvia de estrellas con tu crush... y con su papá, que no deja de hablar de planetas.",
    "scene": "roof",
    "set": "roof",
@@ -1318,7 +1308,7 @@
     "scene": "roof",
     "speech": [
      0.2,
-     9.16
+     9.349
     ]
    },
    "amb": {
@@ -1328,8 +1318,8 @@
   },
   {
    "id": "s041",
-   "start": 264.72,
-   "end": 272.58,
+   "start": 256.472,
+   "end": 263.085,
    "line": "A las cinco de la mañana regresas a tu casa. El cielo ya se está poniendo naranja.",
    "scene": "street",
    "set": "street",
@@ -1343,7 +1333,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     6.76
+     5.731
     ]
    },
    "amb": {
@@ -1353,8 +1343,8 @@
   },
   {
    "id": "s042",
-   "start": 272.58,
-   "end": 277.72,
+   "start": 263.085,
+   "end": 267.457,
    "line": "Te metes a tu cama justo cuando suena tu alarma.",
    "scene": "room",
    "set": "room",
@@ -1364,7 +1354,7 @@
    },
    "sfx": [
     {
-     "at": 1.8,
+     "at": 1.53,
      "name": "phonering",
      "gain": -10
     }
@@ -1377,7 +1367,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     4.04
+     3.49
     ]
    },
    "amb": {
@@ -1387,8 +1377,8 @@
   },
   {
    "id": "s043",
-   "start": 277.72,
-   "end": 283.74,
+   "start": 267.457,
+   "end": 273.521,
    "line": "Ese día te duermes en todas las clases. Pero no te importa.",
    "scene": "klass",
    "set": "klass",
@@ -1402,7 +1392,7 @@
     "scene": "klass",
     "speech": [
      0.2,
-     4.92
+     5.182
     ]
    },
    "amb": {
@@ -1412,8 +1402,8 @@
   },
   {
    "id": "s044",
-   "start": 283.74,
-   "end": 292.32,
+   "start": 273.521,
+   "end": 280.673,
    "line": "Porque en la noche te llega otro mensaje: gracias por venir. Fue la mejor noche de mi vida.",
    "scene": "phone",
    "set": "phone",
@@ -1423,12 +1413,12 @@
    },
    "sfx": [
     {
-     "at": 0.51,
+     "at": 0.43,
      "name": "blip",
      "gain": -14
     },
     {
-     "at": 3.95,
+     "at": 3.29,
      "name": "blip",
      "gain": -14
     }
@@ -1449,14 +1439,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     7.48
+     6.27
     ]
    }
   },
   {
    "id": "s045",
-   "start": 292.32,
-   "end": 296.9,
+   "start": 280.673,
+   "end": 284.796,
    "line": "Y tú sonríes. Porque también fue la tuya.",
    "scene": "face",
    "set": "face",
@@ -1479,14 +1469,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.48
+     3.241
     ]
    }
   },
   {
    "id": "s046",
-   "start": 296.9,
-   "end": 308.52,
+   "start": 284.796,
+   "end": 293.985,
    "line": "Así que si tu crush te invita a su casa a las tres de la madrugada... tal vez solo quiere enseñarte algo que nadie más puede ver.",
    "scene": "title",
    "set": "title",
@@ -1511,14 +1501,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     10.52
+     8.307
     ]
    }
   },
   {
    "id": "s047",
-   "start": 308.52,
-   "end": 320.0,
+   "start": 293.985,
+   "end": 299.5,
    "line": "¿Y tú? ¿Irías? Te leo en los comentarios.",
    "scene": "end",
    "set": "end",
@@ -1537,7 +1527,7 @@
     "scene": "end",
     "speech": [
      0.2,
-     3.48
+     3.715
     ]
    }
   }
