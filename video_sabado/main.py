@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--out", type=Path, default=config.FINAL_VIDEO)
     ap.add_argument("--engine", choices=["3d", "2d"], default=config.ENGINE)
     ap.add_argument("--shots", help="sólo estos planos (3D), p. ej. 0,3,4")
+    ap.add_argument("--workers", type=int, default=4, help="procesos de render en paralelo (1 = moviepy)")
     a = ap.parse_args()
 
     if a.voice:
@@ -82,6 +83,9 @@ def main():
     print("5) Render y exportación")
     if a.engine == "3d":
         render3d.export(plan, mixed, a.out, a.max_seconds)
+    elif a.workers > 1:
+        from src.render_parallel import export_parallel
+        export_parallel(tl, duration, mixed, a.out, fps=a.fps, workers=a.workers)
     else:
         render.export(comp, duration, mixed, a.out, fps=a.fps)
     print(f"Listo -> {a.out}")
