@@ -85,7 +85,8 @@ def main():
         render3d.export(plan, mixed, a.out, a.max_seconds)
     elif a.workers > 1:
         from src.render_parallel import export_parallel
-        export_parallel(tl, duration, mixed, a.out, fps=a.fps, workers=a.workers)
+        export_parallel(tl, duration, mixed, a.out, fps=a.fps, workers=a.workers,
+                        crf=getattr(config, "RENDER_CRF", 24))
     else:
         render.export(comp, duration, mixed, a.out, fps=a.fps)
     print(f"Listo -> {a.out}")

@@ -343,7 +343,9 @@ class Card(Scene):
             props.wall_clock(p, 640, 270, 100, t, speed=2.0)
         k = ease(seg(t, self.vt - 0.1, self.vt + 0.3))
         if k > 0:
-            p.text(640, 480, self.beat.text or "", 30 + 22 * k, fill="#f2f0ea")
+            txt = self.beat.text or ""
+            full = min(52, 1900 / max(len(txt), 1))
+            p.text(640, 480, txt, full * (0.58 + 0.42 * k), fill="#f2f0ea")
 
     def cues(self):
         return [("tick", k * 0.25) for k in range(int(self.dur * 4 * 0.8))] if self.opts.get("clock") else []

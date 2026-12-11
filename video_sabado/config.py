@@ -380,6 +380,7 @@ TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY == "night" else \
 if STORY in ("crush", "see", "night"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
+RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
 FIT_MAX_EXTRA = 4.0       # máx. pausa extra por frase al ajustar la duración
 
 # --------------------------------------------------------------------------
