@@ -1,61 +1,58 @@
 {
- "duracao": 607.7,
+ "duracao": 657.4,
  "palavrasPorLegenda": 3,
  "destaques": [
-  "metal.",
-  "click.",
-  "Click.",
-  "desagüe.",
-  "Silencio.",
-  "Houdini.",
-  "plátano",
-  "cuchara.",
-  "burbuja.",
-  "bomba.",
-  "noventa.",
-  "caes.",
-  "trueno.",
-  "luz.",
-  "segundos.",
-  "roban.\"",
-  "yo?\""
+  "madrugada.",
+  "Ahora.\"",
+  "manta.",
+  "vibra.",
+  "zapatos.",
+  "vacía.",
+  "gato",
+  "mitad.",
+  "ocho.",
+  "murciélago.\"",
+  "tractor.",
+  "Sube.\"",
+  "estrellas.",
+  "Gemínidas.",
+  "Faetón.",
+  "galletas.\"",
+  "abuela.",
+  "churros",
+  "churro.",
+  "otra",
+  "vez?\""
  ],
  "trocas": {},
  "elementos": [
   {
    "tipo": "placa",
-   "inicio": 121.4,
-   "fim": 126.4,
-   "numero": "1904",
-   "rotulo": "HARRY HOUDINI · LAS ESPOSAS DEL MIRROR"
+   "inicio": 112.3,
+   "fim": 117.3,
+   "numero": "2022",
+   "rotulo": "TUBBS Y KLERMAN · LA MENTE DESPUÉS DE MEDIANOCHE"
   },
   {
    "tipo": "placa",
-   "inicio": 211.3,
-   "fim": 216.3,
-   "numero": "1966",
-   "rotulo": "EDWARD HALL · LA DISTANCIA ÍNTIMA"
+   "inicio": 199.6,
+   "fim": 204.6,
+   "numero": "1974",
+   "rotulo": "DUTTON Y ARON · EL PUENTE COLGANTE"
   },
   {
    "tipo": "placa",
-   "inicio": 295.6,
-   "fim": 300.6,
-   "numero": "1969",
-   "rotulo": "JECKER Y LANDY · EL EFECTO FRANKLIN"
+   "inicio": 394.2,
+   "fim": 399.2,
+   "numero": "3200",
+   "rotulo": "FAETÓN · EL ASTEROIDE DE LAS GEMÍNIDAS"
   },
   {
    "tipo": "placa",
-   "inicio": 391.6,
-   "fim": 396.6,
-   "numero": "2000",
-   "rotulo": "ROBERT PROVINE · LA CIENCIA DE LA RISA"
-  },
-  {
-   "tipo": "placa",
-   "inicio": 433.9,
-   "fim": 438.9,
-   "numero": "2006",
-   "rotulo": "JAMES COAN · DAR LA MANO"
+   "inicio": 479.0,
+   "fim": 484.0,
+   "numero": "1997",
+   "rotulo": "ARTHUR ARON · LAS 36 PREGUNTAS"
   }
  ]
 }
