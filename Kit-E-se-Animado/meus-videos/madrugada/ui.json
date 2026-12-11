@@ -1,0 +1,61 @@
+{
+ "duracao": 607.7,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "metal.",
+  "click.",
+  "Click.",
+  "desagüe.",
+  "Silencio.",
+  "Houdini.",
+  "plátano",
+  "cuchara.",
+  "burbuja.",
+  "bomba.",
+  "noventa.",
+  "caes.",
+  "trueno.",
+  "luz.",
+  "segundos.",
+  "roban.\"",
+  "yo?\""
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 121.4,
+   "fim": 126.4,
+   "numero": "1904",
+   "rotulo": "HARRY HOUDINI · LAS ESPOSAS DEL MIRROR"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 211.3,
+   "fim": 216.3,
+   "numero": "1966",
+   "rotulo": "EDWARD HALL · LA DISTANCIA ÍNTIMA"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 295.6,
+   "fim": 300.6,
+   "numero": "1969",
+   "rotulo": "JECKER Y LANDY · EL EFECTO FRANKLIN"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 391.6,
+   "fim": 396.6,
+   "numero": "2000",
+   "rotulo": "ROBERT PROVINE · LA CIENCIA DE LA RISA"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 433.9,
+   "fim": 438.9,
+   "numero": "2006",
+   "rotulo": "JAMES COAN · DAR LA MANO"
+  }
+ ]
+}
