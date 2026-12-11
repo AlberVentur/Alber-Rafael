@@ -7,6 +7,8 @@ from src.scenes.crush import (Board, BedThink, ChatCrush, ClassSit, ClassWide, C
                                CrushLaugh, CrushTurn, Hands, HeartCard, HomeTono, KitchenTono, News,
                                StreetThoughts, SunsetDuo, Think, TonoBed, WalkTogether, Yard)
 from src.scenes.see import Split
+from src.scenes.night import (AbuelaClose, Backyard, HouseFront, NightChat, NightStreet, Outfit,
+                               Sky, Sneak)
 from src.scenes.house import DoorLock, Hallway, Living, Mirror, Outro
 from src.scenes.phone import Phone
 from src.scenes.placeholder import Placeholder
@@ -36,6 +38,9 @@ REGISTRY = {
     "yard": Yard, "walk_together": WalkTogether, "hands": Hands, "sunset_duo": SunsetDuo,
     "home_tono": HomeTono, "bed_think": BedThink, "chat_crush": ChatCrush, "tono_bed": TonoBed,
     "split": Split,
+    # «¿Y si tu crush te invitara a su casa a las 3 de la madrugada?»
+    "night_chat": NightChat, "outfit": Outfit, "sneak": Sneak, "night_street": NightStreet,
+    "house_front": HouseFront, "backyard": Backyard, "sky": Sky, "abuela_close": AbuelaClose,
 }
 
 

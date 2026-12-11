@@ -281,13 +281,105 @@ BEATS_SEE = [
     _b("tono_bed", "Y desde el otro cuarto, Toño grita: ¡y yo los veo a los dos!", tint="night", say="¡Y YO LOS VEO A LOS DOS!", size=22, pad_after_extra=2.5),
 ]
 
+
+# --------------------------------------------------------------------------
+# «¿Y si tu crush te invitara a su casa a las 3 de la madrugada?» (~8 min)
+# --------------------------------------------------------------------------
+N = dict(tint="night")
+M1 = [("her", "¿Estás despierto?")]
+M2 = M1 + [("me", "Sí, ¿qué pasó?")]
+M3 = M2 + [("her", "¿Puedes venir a mi casa? Ahora.")]
+M4 = M3 + [("her", "Confía en mí. Y trae una cobija.")]
+
+BEATS_NIGHT = [
+    # Acto 1: el mensaje
+    _b("bedroom_wide", "Son las dos y cincuenta y nueve de la madrugada. Todo el mundo duerme.", **N),
+    _b("night_chat", "Bueno, casi todo el mundo. Porque tu teléfono acaba de vibrar.", mode="lock", time="2:59"),
+    _b("wake", "Abres un ojo. Luego el otro.", **N),
+    _b("night_chat", "Es un mensaje de tu crush. Dice: ¿estás despierto?", msgs=M1, time="2:59"),
+    _t("bedroom", "panic", "Tu corazón se despierta antes que tú.", content="heart", bubble="¡¿ELLA?!", **N),
+    _b("night_chat", "Escribes: sí. Lo borras. Escribes: un poco. Lo borras otra vez.", mode="typing", msgs=M1, time="3:00"),
+    _b("night_chat", "Al final, mandas: sí, ¿qué pasó?", msgs=M2, time="3:00"),
+    _b("night_chat", "Y ella responde: ¿puedes venir a mi casa? Ahora.", msgs=M3, time="3:01"),
+    _b("card", "A las tres de la madrugada.", clock=True),
+    _t("bedroom", "wide", "Tu cerebro hace un ruido extraño, como una computadora vieja.", bubble="¿A las 3?", **N),
+    _t("bedroom", "panic", "¿Pasó algo? ¿Es una broma? ¿Es una prueba de amistad?", bubble="¿¿¿???", **N),
+    _b("night_chat", "Ella escribe otra vez: confía en mí. Y trae una cobija.", msgs=M4, time="3:02"),
+    _t("bedroom", "plain", "Una cobija. Eso no ayuda a entender absolutamente nada.", bubble="¿Una cobija?", **N),
+    _t("bedroom", "smile", "Pero es ella. Así que le contestas: voy.", speech="¡Voy!", **N),
+    # Acto 2: prepararse y salir
+    _b("outfit", "Primero, la ropa. Te pruebas cinco camisas en dos minutos.", **N),
+    _b("outfit", "Y terminas con la sudadera de siempre, porque es la que mejor te queda.", mode="final", **N),
+    _b("mirror", "Te miras en el espejo y te arreglas el pelo, que no tiene arreglo.", **N),
+    _b("sneak", "Luego viene la misión más difícil: salir sin despertar a Toño.", mode="tiptoe", **N),
+    _b("sneak", "Das un paso, y el piso hace el crujido más fuerte de la historia.", mode="creak", **N),
+    _b("sneak", "Toño se mueve, y dice dormido: no, mamá, el cereal es mío.", mode="mumble", **N),
+    _b("sneak", "Respiras. Sigue dormido. Abres la puerta despacio, muy despacio, y sales.", mode="door", **N),
+    # Acto 3: la calle de noche
+    _b("night_street", "La calle está vacía. Solo hay faroles, grillos, y tú, caminando muy rápido.", mode="walk"),
+    _b("night_street", "Cada sombra parece un monstruo. Cada bolsa de basura, también.", mode="shadow"),
+    _b("night_street", "De pronto, un perro te ladra desde una reja, y corres los últimos cien metros.", mode="dog"),
+    _b("house_front", "Llegas a su casa. Bueno, a la casa de al lado. Y tocas la ventana equivocada.", mode="wrong"),
+    _b("house_front", "Un señor en pijama te mira con cara de muy pocos amigos.", mode="wrong2"),
+    _t("street_night", "panic", "Le pides perdón y te vas, rojo como un tomate.", speech="¡Perdón, señor!"),
+    _b("house_front", "La casa correcta tiene una sola luz encendida, en la ventana de arriba.", mode="arrive"),
+    _b("house_front", "Y ahí está ella, saludándote con una linterna.", mode="window"),
+    _b("house_front", "Baja y abre la puerta en pijama, con el pelo despeinado y una sonrisa enorme.", mode="door"),
+    _t("backyard", "smile", "Te dice en voz bajita: viniste.", who="crush", speech="¡Viniste!"),
+    _t("backyard", "smile", "Y tú, como si fuera lo más normal del mundo, le dices: claro.", speech="Claro."),
+    # Acto 4: el patio y las estrellas
+    _b("backyard", "Te lleva al patio de atrás. Hay cobijas en el pasto y un telescopio viejo.", mode="reveal"),
+    _t("backyard", "wide", "Un telescopio. Ahora entiendes todavía menos.", bubble="¿Un telescopio?"),
+    _t("backyard", "smile", "Ella te explica que hoy hay lluvia de estrellas, y que la mejor hora para verla es a las tres y diecisiete.", who="crush", speech="¡Lluvia de estrellas!"),
+    _t("backyard", "smile", "Y que no quería verla sola.", who="crush", speech="No quería verla sola."),
+    _t("backyard", "dreamy", "Tu corazón da una vuelta completa.", content="heart"),
+    _b("backyard", "En eso se abre la puerta de la cocina. Es su abuela, con dos tazas de chocolate caliente.", mode="abuela"),
+    _b("abuela_close", "Te mira de arriba abajo y te pregunta: ¿tú eres el del pelo rizado?", mode="ask"),
+    _t("backyard", "wide", "Ella se pone roja como un tomate y grita en susurro: abuela.", who="crush", speech="¡Abuelaaa!"),
+    _b("abuela_close", "La abuela te guiña un ojo y se sienta en su silla, con su tejido. Ella también quiere ver las estrellas.", mode="wink"),
+    _b("backyard", "Se acuestan en las cobijas. El pasto está frío, pero el chocolate está calientito.", mode="lying"),
+    _b("backyard", "Hablan bajito de cosas raras. De si hay vida en otros planetas. De si los gatos sueñan.", mode="talk"),
+    _b("backyard", "De qué harían si un día fueran invisibles.", mode="talk"),
+    _b("backyard", "Ella se ríe tapándose la boca para no despertar a los vecinos.", mode="laugh"),
+    _b("card", "Tres y diecisiete.", clock=True),
+    _b("sky", "Y entonces, pasa la primera estrella.", mode="first"),
+    _b("sky", "Luego otra. Y otra. Y de pronto, el cielo entero se llena de líneas de luz.", mode="many"),
+    _b("backyard", "Los dos se quedan callados, con la boca abierta.", mode="amazed"),
+    _b("backyard", "Ella te dice que pidas un deseo. Que no lo digas en voz alta, porque si no, no se cumple.", mode="wish"),
+    _b("backyard", "Cierras los ojos. Y pides un deseo.", mode="closed"),
+    _t("backyard", "dreamy", "No vamos a decir cuál fue. Pero ya te lo imaginas.", content="crush"),
+    _b("backyard", "Cuando abres los ojos, la descubres mirándote. Y ella voltea rápido hacia el cielo.", mode="peek"),
+    _b("backyard", "La abuela se quedó dormida, roncando bajito, con el tejido en las manos.", mode="closed"),
+    _b("backyard", "Y entre estrella y estrella, sus manos se encuentran debajo de la cobija.", mode="hand"),
+    _b("hands", "Ninguno de los dos dice nada. No hace falta.", **N),
+    # Acto 5: el amanecer y la vuelta a casa
+    _b("card", "Cinco de la mañana.", clock=True),
+    _b("backyard", "El cielo empieza a ponerse azul clarito, y los pájaros empiezan a cantar.", mode="dawn"),
+    _b("house_front", "Ella te acompaña hasta la puerta y te da las gracias por venir.", mode="goodbye"),
+    _t("backyard", "smile", "Y te dice que fue la mejor noche de su vida.", who="crush", speech="La mejor noche."),
+    _b("night_street", "Regresas caminando por la misma calle. Ya no hay monstruos. Solo faroles apagándose.", mode="dawn"),
+    _b("night_street", "Hasta el perro de la reja te mueve la cola.", mode="dogfriendly"),
+    _b("sneak", "Entras a tu casa en silencio. Misión cumplida.", mode="dawn", tint="dusk"),
+    _t("living", "plain", "Hasta que prendes la luz, y ahí está Toño, sentado en el sofá, comiendo cereal.", who="tono", speech="Ajá…", tint="dusk"),
+    _t("living", "envy", "Te pregunta dónde estabas a las tres de la mañana.", who="tono", speech="¿Dónde estabas?", tint="dusk"),
+    _t("living", "smile", "Y le dices la verdad: viendo estrellas.", speech="Viendo estrellas.", tint="dusk"),
+    _t("living", "envy", "Toño te mira, mira tu sonrisa, y dice: claro. Estrellas.", who="tono", speech="Claro. Estrellas.", tint="dusk"),
+    _b("bed_think", "Te acuestas a las cinco y media, sin poder dejar de sonreír.", tint="dusk"),
+    _b("night_chat", "Tu teléfono vibra otra vez. Es una foto de ella. Eres tú, dormido en la cobija, con la boca abierta.", mode="photo", msgs=[], time="5:41"),
+    _b("night_chat", "Y abajo dice: roncas igual que mi abuela.", msgs=[("her", "Roncas igual que mi abuela ❤")], time="5:41"),
+    _b("bed_night", "Te tapas la cara con la almohada y sonríes como tonto.", mode="smile", tint="dusk"),
+    _b("tono_bed", "Y desde el otro cuarto, Toño grita: ¿y a mí nadie me invita a ver estrellas?",
+       tint="dusk", say="¿Y A MÍ NADIE ME INVITA?", size=22, pad_after_extra=2.5),
+]
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "see"
-BEATS = {"see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see"):
+STORY = "night"
+BEATS = {"night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY == "night" else \
+    (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
+if STORY in ("crush", "see", "night"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
-    FINAL_VIDEO = OUTPUT / f"{STORY}_5min.mp4"
+    FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 FIT_MAX_EXTRA = 4.0       # máx. pausa extra por frase al ajustar la duración
 
 # --------------------------------------------------------------------------
