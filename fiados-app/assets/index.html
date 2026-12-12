@@ -2,13 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fiados">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
 <title>Fiados</title>
 <style>
   :root { --verde:#0F766E; --verde2:#14B8A6; --rojo:#DC2626; --fondo:#F1F5F4; --texto:#0F172A; --gris:#64748B; --borde:#E2E8F0; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:Roboto, system-ui, sans-serif; background:var(--fondo); color:var(--texto); font-size:16px; }
-  header { background:var(--verde); color:#fff; padding:16px 16px 20px; position:sticky; top:0; z-index:5; }
+  header { background:var(--verde); color:#fff; padding:calc(16px + env(safe-area-inset-top)) 16px 20px; position:sticky; top:0; z-index:5; }
   header .fila { display:flex; align-items:center; gap:10px; }
   header h1 { font-size:20px; margin:0; flex:1; font-weight:600; }
   .icono { background:none; border:0; color:inherit; font-size:22px; padding:6px 8px; border-radius:50%; }
@@ -33,7 +41,7 @@
   .alerta { color:#B45309; font-weight:600; }
   .vacio { text-align:center; color:var(--gris); padding:50px 30px; line-height:1.5; }
   .vacio div { font-size:54px; }
-  .fab { position:fixed; right:18px; bottom:22px; background:var(--verde); color:#fff; border:0; border-radius:28px; padding:16px 22px; font-size:16px; font-weight:600; box-shadow:0 4px 14px rgba(15,118,110,.45); z-index:7; }
+  .fab { position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); background:var(--verde); color:#fff; border:0; border-radius:28px; padding:16px 22px; font-size:16px; font-weight:600; box-shadow:0 4px 14px rgba(15,118,110,.45); z-index:7; }
   .vista { display:none; }
   .vista.on { display:block; }
   .detalle-saldo { text-align:center; padding:6px 0 4px; }
@@ -54,7 +62,7 @@
   .tipo.pago { background:#CCFBF1; color:var(--verde); }
   .fondo-modal { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:flex-end; z-index:20; }
   .fondo-modal.on { display:flex; }
-  .modal { background:#fff; width:100%; border-radius:20px 20px 0 0; padding:20px 18px 24px; max-height:92vh; overflow:auto; }
+  .modal { background:#fff; width:100%; border-radius:20px 20px 0 0; padding:20px 18px calc(24px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto; }
   .modal h2 { margin:0 0 14px; font-size:19px; }
   label { display:block; font-size:13px; color:var(--gris); margin:12px 0 5px; font-weight:600; }
   input, textarea { width:100%; padding:13px; border:1px solid var(--borde); border-radius:10px; font-size:16px; font-family:inherit; outline:none; background:#fff; }
@@ -66,6 +74,11 @@
   .fila-btn .btn { flex:1; }
   .ajuste { background:#fff; border-radius:14px; margin:10px 12px; padding:6px 16px 16px; }
   .ayuda { font-size:13px; color:var(--gris); line-height:1.45; }
+  .toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#0F172A; color:#fff; padding:12px 18px; border-radius:24px; font-size:15px; z-index:30; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90%; text-align:center; }
+  .toast.on { opacity:.95; }
+  .instalar { background:#FEF3C7; color:#78350F; margin:4px 12px 8px; padding:12px 34px 12px 14px; border-radius:12px; font-size:14px; line-height:1.4; display:none; position:relative; }
+  .instalar.on { display:block; }
+  .instalar button { position:absolute; top:4px; right:6px; background:none; border:0; font-size:18px; color:inherit; }
   .peligro { color:var(--rojo); background:none; border:0; font-size:15px; padding:14px; width:100%; font-weight:600; }
 </style>
 </head>
@@ -84,6 +97,7 @@
     <button class="chip" data-f="viejos" onclick="filtrar(this)">+30 días sin pagar</button>
     <button class="chip" data-f="aldia" onclick="filtrar(this)">Al día</button>
   </div>
+  <div class="instalar" id="instalar"><button onclick="ocultarInstalar()">✕</button><b>Instálala en tu iPhone:</b> toca <b>Compartir</b> <svg width="15" height="18" viewBox="0 0 15 18" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 1v11M3.5 5l4-4 4 4M4 8H2v9h11V8h-2"/></svg> abajo y luego <b>"Agregar a inicio"</b>. Así queda como app y tus datos no se borran.</div>
   <ul id="lista"></ul>
   <button class="fab" onclick="abrirCliente()">＋ Cliente</button>
 </section>
@@ -164,7 +178,12 @@ function guardar() { localStorage.setItem(CLAVE, JSON.stringify(D)); }
 const $ = id => document.getElementById(id);
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const aviso = t => window.Android ? Android.aviso(t) : console.log(t);
+let tToast;
+function aviso(t) {
+  if (window.Android) return Android.aviso(t);
+  const e = $('toast'); e.textContent = t; e.classList.add('on');
+  clearTimeout(tToast); tToast = setTimeout(() => e.classList.remove('on'), 2200);
+}
 
 // montos en centavos para no perder decimales
 const aCent = v => Math.round(parseFloat(String(v).replace(',', '.')) * 100) || 0;
@@ -323,7 +342,11 @@ function numero(tel) {
   if (p && !(tel || '').trim().startsWith('+') && !n.startsWith(p)) n = p + n;
   return n;
 }
-function abrirUrl(u) { window.Android ? Android.abrir(u) : window.open(u); }
+function abrirUrl(u) {
+  if (window.Android) Android.abrir(u);
+  else if (u.startsWith('tel:')) location.href = u;
+  else window.open(u, '_blank');
+}
 function recordar() {
   const s = saldo(actual);
   if (s <= 0) { aviso(`${actual.nombre} no debe nada`); return; }
@@ -349,7 +372,8 @@ function guardarAjustes() {
 function respaldar() {
   const txt = 'FIADOS-RESPALDO:' + btoa(unescape(encodeURIComponent(JSON.stringify(D))));
   if (window.Android) Android.compartir('Copia de seguridad de Fiados', txt);
-  else navigator.clipboard.writeText(txt).then(() => aviso('Copiado'));
+  else if (navigator.share) navigator.share({ title: 'Copia de seguridad de Fiados', text: txt }).catch(() => {});
+  else navigator.clipboard.writeText(txt).then(() => aviso('Copia copiada al portapapeles'));
 }
 function restaurar() {
   try {
@@ -363,7 +387,15 @@ function restaurar() {
 function irAjustesRefresco() { $('a-negocio').value = D.negocio; $('a-moneda').value = D.moneda; $('a-pais').value = D.pais || ''; $('a-plantilla').value = D.plantilla; }
 
 $('mm-monto').addEventListener('keydown', e => { if (e.key === 'Enter') guardarMov(); });
+// ---------- app instalable (iPhone y Android desde el navegador) ----------
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function ocultarInstalar() { $('instalar').classList.remove('on'); localStorage.setItem('fiados-sin-aviso', '1'); }
+if (esIphone && !instalada && !window.Android && !localStorage.getItem('fiados-sin-aviso')) $('instalar').classList.add('on');
+if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 pintarLista();
 </script>
+<div class="toast" id="toast"></div>
 </body>
 </html>
