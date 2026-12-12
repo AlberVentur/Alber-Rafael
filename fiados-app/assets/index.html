@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Fiados</title>
+<style>
+  :root { --verde:#0F766E; --verde2:#14B8A6; --rojo:#DC2626; --fondo:#F1F5F4; --texto:#0F172A; --gris:#64748B; --borde:#E2E8F0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Roboto, system-ui, sans-serif; background:var(--fondo); color:var(--texto); font-size:16px; }
+  header { background:var(--verde); color:#fff; padding:16px 16px 20px; position:sticky; top:0; z-index:5; }
+  header .fila { display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:20px; margin:0; flex:1; font-weight:600; }
+  .icono { background:none; border:0; color:inherit; font-size:22px; padding:6px 8px; border-radius:50%; }
+  .total { margin-top:14px; }
+  .total small { opacity:.85; font-size:13px; }
+  .total b { display:block; font-size:34px; font-weight:700; letter-spacing:-.5px; }
+  .total span { font-size:13px; opacity:.85; }
+  .buscar { margin:-14px 16px 8px; position:relative; z-index:6; }
+  .buscar input { width:100%; padding:13px 16px; border-radius:12px; border:0; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,.12); outline:none; }
+  .filtros { display:flex; gap:8px; padding:4px 16px 8px; overflow-x:auto; }
+  .chip { border:1px solid var(--borde); background:#fff; border-radius:20px; padding:7px 14px; font-size:14px; white-space:nowrap; color:var(--gris); }
+  .chip.on { background:var(--verde); color:#fff; border-color:var(--verde); }
+  ul { list-style:none; margin:0; padding:0 12px 100px; }
+  li.cli { background:#fff; border-radius:14px; padding:14px; margin:8px 0; display:flex; align-items:center; gap:12px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; flex:none; font-size:17px; }
+  .info { flex:1; min-width:0; }
+  .info b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .info small { color:var(--gris); font-size:13px; }
+  .saldo { text-align:right; font-weight:700; }
+  .saldo.debe { color:var(--rojo); }
+  .saldo.ok { color:var(--verde); }
+  .alerta { color:#B45309; font-weight:600; }
+  .vacio { text-align:center; color:var(--gris); padding:50px 30px; line-height:1.5; }
+  .vacio div { font-size:54px; }
+  .fab { position:fixed; right:18px; bottom:22px; background:var(--verde); color:#fff; border:0; border-radius:28px; padding:16px 22px; font-size:16px; font-weight:600; box-shadow:0 4px 14px rgba(15,118,110,.45); z-index:7; }
+  .vista { display:none; }
+  .vista.on { display:block; }
+  .detalle-saldo { text-align:center; padding:6px 0 4px; }
+  .detalle-saldo small { opacity:.85; }
+  .detalle-saldo b { display:block; font-size:40px; font-weight:700; }
+  .acciones { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px 4px; }
+  .btn { border:0; border-radius:12px; padding:15px; font-size:16px; font-weight:600; color:#fff; }
+  .btn.fio { background:var(--rojo); }
+  .btn.pago { background:var(--verde); }
+  .btn.gris { background:#fff; color:var(--texto); border:1px solid var(--borde); }
+  .btn.wa { background:#25D366; }
+  .btn.ancho { width:100%; }
+  .acciones2 { display:grid; grid-template-columns:2fr 1fr; gap:10px; padding:6px 16px 10px; }
+  h3 { font-size:14px; color:var(--gris); font-weight:600; margin:16px 20px 4px; text-transform:uppercase; letter-spacing:.5px; }
+  li.mov { background:#fff; border-radius:12px; padding:12px 14px; margin:6px 0; display:flex; align-items:center; gap:10px; }
+  li.mov .tipo { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+  .tipo.fio { background:#FEE2E2; color:var(--rojo); }
+  .tipo.pago { background:#CCFBF1; color:var(--verde); }
+  .fondo-modal { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:flex-end; z-index:20; }
+  .fondo-modal.on { display:flex; }
+  .modal { background:#fff; width:100%; border-radius:20px 20px 0 0; padding:20px 18px 24px; max-height:92vh; overflow:auto; }
+  .modal h2 { margin:0 0 14px; font-size:19px; }
+  label { display:block; font-size:13px; color:var(--gris); margin:12px 0 5px; font-weight:600; }
+  input, textarea { width:100%; padding:13px; border:1px solid var(--borde); border-radius:10px; font-size:16px; font-family:inherit; outline:none; background:#fff; }
+  input:focus, textarea:focus { border-color:var(--verde2); }
+  .monto { font-size:30px; font-weight:700; text-align:center; padding:14px; }
+  .rapidos { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px; }
+  .rapidos .chip { text-align:center; padding:9px 4px; }
+  .fila-btn { display:flex; gap:10px; margin-top:18px; }
+  .fila-btn .btn { flex:1; }
+  .ajuste { background:#fff; border-radius:14px; margin:10px 12px; padding:6px 16px 16px; }
+  .ayuda { font-size:13px; color:var(--gris); line-height:1.45; }
+  .peligro { color:var(--rojo); background:none; border:0; font-size:15px; padding:14px; width:100%; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- LISTA DE CLIENTES -->
+<section id="v-lista" class="vista on">
+  <header>
+    <div class="fila"><h1 id="nombre-negocio">Mis fiados</h1><button class="icono" onclick="irAjustes()" aria-label="Ajustes">⚙</button></div>
+    <div class="total"><small>Total por cobrar</small><b id="total">$0</b><span id="resumen">0 clientes deben</span></div>
+  </header>
+  <div class="buscar"><input id="q" type="search" placeholder="Buscar cliente…" oninput="pintarLista()"></div>
+  <div class="filtros">
+    <button class="chip on" data-f="todos" onclick="filtrar(this)">Todos</button>
+    <button class="chip" data-f="deben" onclick="filtrar(this)">Deben</button>
+    <button class="chip" data-f="viejos" onclick="filtrar(this)">+30 días sin pagar</button>
+    <button class="chip" data-f="aldia" onclick="filtrar(this)">Al día</button>
+  </div>
+  <ul id="lista"></ul>
+  <button class="fab" onclick="abrirCliente()">＋ Cliente</button>
+</section>
+
+<!-- DETALLE DE UN CLIENTE -->
+<section id="v-cliente" class="vista">
+  <header>
+    <div class="fila"><button class="icono" onclick="atras()" aria-label="Volver">←</button><h1 id="c-nombre"></h1><button class="icono" onclick="abrirCliente(actual)" aria-label="Editar">✎</button></div>
+    <div class="detalle-saldo"><small id="c-etiqueta">Debe</small><b id="c-saldo"></b><small id="c-tel"></small></div>
+  </header>
+  <div class="acciones">
+    <button class="btn fio" onclick="abrirMov('fio')">＋ Fió</button>
+    <button class="btn pago" onclick="abrirMov('pago')">－ Pagó</button>
+  </div>
+  <div class="acciones2">
+    <button class="btn wa" onclick="recordar()">Cobrar por WhatsApp</button>
+    <button class="btn gris" onclick="llamar()">Llamar</button>
+  </div>
+  <h3>Movimientos</h3>
+  <ul id="movs"></ul>
+</section>
+
+<!-- AJUSTES -->
+<section id="v-ajustes" class="vista">
+  <header><div class="fila"><button class="icono" onclick="atras()" aria-label="Volver">←</button><h1>Ajustes</h1></div></header>
+  <div class="ajuste">
+    <label>Nombre de tu negocio</label><input id="a-negocio" placeholder="Tienda Don José" onchange="guardarAjustes()">
+    <label>Símbolo de moneda</label><input id="a-moneda" placeholder="$" maxlength="4" onchange="guardarAjustes()">
+    <label>Código de país para WhatsApp</label><input id="a-pais" inputmode="numeric" placeholder="52 (México), 57 (Colombia), 1 (EE. UU.)…" onchange="guardarAjustes()">
+    <p class="ayuda">Se agrega a los teléfonos que no lo tengan, para que WhatsApp abra el chat correcto.</p>
+    <label>Mensaje de cobro</label><textarea id="a-plantilla" rows="4" onchange="guardarAjustes()"></textarea>
+    <p class="ayuda">Puedes usar {nombre}, {saldo} y {negocio}.</p>
+  </div>
+  <div class="ajuste">
+    <label>Copia de seguridad</label>
+    <p class="ayuda">Tus datos se guardan solo en este teléfono. Envíate una copia por WhatsApp o correo de vez en cuando; si cambias de celular, pégala aquí abajo.</p>
+    <button class="btn pago ancho" onclick="respaldar()">Enviar copia de seguridad</button>
+    <label>Restaurar copia</label><textarea id="a-importar" rows="3" placeholder="Pega aquí el texto de la copia"></textarea>
+    <div class="fila-btn"><button class="btn gris" onclick="restaurar()">Restaurar</button></div>
+  </div>
+</section>
+
+<!-- MODAL CLIENTE -->
+<div class="fondo-modal" id="m-cliente" onclick="if(event.target===this)cerrar()">
+  <div class="modal">
+    <h2 id="mc-titulo">Nuevo cliente</h2>
+    <label>Nombre</label><input id="mc-nombre" placeholder="Ej. María López" autocomplete="off">
+    <label>Teléfono (opcional)</label><input id="mc-tel" type="tel" placeholder="Ej. 55 1234 5678">
+    <div id="mc-inicial"><label>¿Ya te debe algo? (opcional)</label><input id="mc-deuda" type="number" inputmode="decimal" placeholder="0"></div>
+    <div class="fila-btn"><button class="btn gris" onclick="cerrar()">Cancelar</button><button class="btn pago" onclick="guardarCliente()">Guardar</button></div>
+    <button class="peligro" id="mc-borrar" onclick="borrarCliente()">Borrar cliente</button>
+  </div>
+</div>
+
+<!-- MODAL MOVIMIENTO -->
+<div class="fondo-modal" id="m-mov" onclick="if(event.target===this)cerrar()">
+  <div class="modal">
+    <h2 id="mm-titulo">Fió</h2>
+    <input id="mm-monto" class="monto" type="number" inputmode="decimal" placeholder="0">
+    <div class="rapidos" id="mm-rapidos"></div>
+    <label>Nota (opcional)</label><input id="mm-nota" placeholder="Ej. 2 refrescos y pan" autocomplete="off">
+    <div class="fila-btn"><button class="btn gris" onclick="cerrar()">Cancelar</button><button class="btn" id="mm-ok" onclick="guardarMov()">Guardar</button></div>
+  </div>
+</div>
+
+<script>
+const CLAVE = 'fiados-v1';
+const COLORES = ['#0F766E','#7C3AED','#DB2777','#EA580C','#2563EB','#65A30D','#0891B2','#B45309'];
+const DIA = 864e5;
+const PLANTILLA = 'Hola {nombre}, te saluda {negocio}. Te recuerdo que tienes un saldo pendiente de {saldo}. ¡Gracias por tu preferencia!';
+let D = cargar(), actual = null, tipoMov = 'fio', filtro = 'todos', movEditando = null;
+
+function cargar() {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.clientes) return d; } catch (e) {}
+  return { negocio: '', moneda: '$', pais: '', clientes: [], plantilla: PLANTILLA };
+}
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify(D)); }
+const $ = id => document.getElementById(id);
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const aviso = t => window.Android ? Android.aviso(t) : console.log(t);
+
+// montos en centavos para no perder decimales
+const aCent = v => Math.round(parseFloat(String(v).replace(',', '.')) * 100) || 0;
+function dinero(c) {
+  const n = Math.abs(c) / 100, dec = n % 1 ? 2 : 0;
+  return (c < 0 ? '-' : '') + D.moneda + n.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+const saldo = c => c.movs.reduce((s, m) => s + (m.tipo === 'fio' ? m.monto : -m.monto), 0);
+const ultimoPago = c => { const p = c.movs.filter(m => m.tipo === 'pago'); return p.length ? p[p.length - 1].t : null; };
+const ultimoMov = c => c.movs.length ? c.movs[c.movs.length - 1].t : c.creado;
+// días que lleva debiendo: desde el último pago o, si nunca pagó, desde que empezó a deber
+function diasDebiendo(c) {
+  if (saldo(c) <= 0) return 0;
+  const desde = ultimoPago(c) || (c.movs.find(m => m.tipo === 'fio') || {}).t || c.creado;
+  return Math.floor((Date.now() - desde) / DIA);
+}
+function hace(t) {
+  const d = Math.floor((Date.now() - t) / DIA);
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
+}
+function fecha(t) {
+  const f = new Date(t), m = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${f.getDate()} ${m[f.getMonth()]} ${f.getFullYear()} · ${String(f.getHours()).padStart(2,'0')}:${String(f.getMinutes()).padStart(2,'0')}`;
+}
+const inicial = n => n.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+const color = n => COLORES[[...n].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORES.length];
+
+// ---------- vistas ----------
+let pila = ['lista'];
+function ir(v) { document.querySelectorAll('.vista').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); window.scrollTo(0, 0); }
+function abrirVista(v) { pila.push(v); ir(v); }
+function atras() {
+  if (document.querySelector('.fondo-modal.on')) { cerrar(); return true; }
+  if (pila.length > 1) { pila.pop(); ir(pila[pila.length - 1]); pintarLista(); return true; }
+  return false;
+}
+
+function filtrar(b) {
+  filtro = b.dataset.f;
+  document.querySelectorAll('.filtros .chip').forEach(c => c.classList.toggle('on', c === b));
+  pintarLista();
+}
+
+function pintarLista() {
+  $('nombre-negocio').textContent = D.negocio || 'Mis fiados';
+  const deudores = D.clientes.filter(c => saldo(c) > 0);
+  $('total').textContent = dinero(deudores.reduce((s, c) => s + saldo(c), 0));
+  const viejos = deudores.filter(c => diasDebiendo(c) >= 30).length;
+  $('resumen').textContent = `${deudores.length} ${deudores.length === 1 ? 'cliente debe' : 'clientes deben'}` + (viejos ? ` · ${viejos} con +30 días` : '');
+
+  const q = $('q').value.trim().toLowerCase();
+  let ls = D.clientes.filter(c => c.nombre.toLowerCase().includes(q) || (c.tel || '').includes(q));
+  if (filtro === 'deben') ls = ls.filter(c => saldo(c) > 0);
+  if (filtro === 'viejos') ls = ls.filter(c => diasDebiendo(c) >= 30);
+  if (filtro === 'aldia') ls = ls.filter(c => saldo(c) <= 0);
+  ls.sort((a, b) => saldo(b) - saldo(a) || ultimoMov(b) - ultimoMov(a));
+
+  if (!D.clientes.length) {
+    $('lista').innerHTML = `<div class="vacio"><div>📒</div><b>Tu cuaderno está vacío</b><br>Toca <b>＋ Cliente</b> para anotar a la primera persona que te debe.</div>`;
+    return;
+  }
+  if (!ls.length) { $('lista').innerHTML = `<div class="vacio">No hay clientes con ese filtro.</div>`; return; }
+  $('lista').innerHTML = ls.map(c => {
+    const s = saldo(c), d = diasDebiendo(c);
+    const sub = s > 0 ? (d >= 30 ? `<span class="alerta">Debe hace ${d} días</span>` : `Último movimiento ${hace(ultimoMov(c))}`) : 'Al día';
+    return `<li class="cli" onclick="verCliente('${c.id}')">
+      <div class="avatar" style="background:${color(c.nombre)}">${esc(inicial(c.nombre))}</div>
+      <div class="info"><b>${esc(c.nombre)}</b><small>${sub}</small></div>
+      <div class="saldo ${s > 0 ? 'debe' : 'ok'}">${s > 0 ? dinero(s) : s < 0 ? 'A favor ' + dinero(-s) : '✓'}</div></li>`;
+  }).join('');
+}
+
+function verCliente(cid) { actual = D.clientes.find(c => c.id === cid); pintarCliente(); abrirVista('cliente'); }
+function pintarCliente() {
+  const c = actual, s = saldo(c);
+  $('c-nombre').textContent = c.nombre;
+  $('c-etiqueta').textContent = s > 0 ? 'Debe' : s < 0 ? 'Saldo a favor' : 'Al día';
+  $('c-saldo').textContent = dinero(Math.abs(s));
+  $('c-tel').textContent = c.tel || 'Sin teléfono';
+  const ms = c.movs.slice().reverse();
+  $('movs').innerHTML = ms.length ? ms.map(m => `<li class="mov" onclick="editarMov('${m.id}')">
+      <div class="tipo ${m.tipo}">${m.tipo === 'fio' ? '+' : '−'}</div>
+      <div class="info"><b>${m.tipo === 'fio' ? 'Fió' : 'Pagó'}${m.nota ? ' · ' + esc(m.nota) : ''}</b><small>${fecha(m.t)}</small></div>
+      <div class="saldo ${m.tipo === 'fio' ? 'debe' : 'ok'}">${dinero(m.monto)}</div></li>`).join('')
+    : `<div class="vacio">Sin movimientos todavía.</div>`;
+}
+
+// ---------- modales ----------
+function cerrar() { document.querySelectorAll('.fondo-modal').forEach(m => m.classList.remove('on')); document.activeElement.blur(); }
+function abrirModal(m, foco) { $(m).classList.add('on'); setTimeout(() => $(foco).focus(), 150); }
+
+function abrirCliente(c) {
+  const nuevo = !c;
+  $('mc-titulo').textContent = nuevo ? 'Nuevo cliente' : 'Editar cliente';
+  $('mc-nombre').value = nuevo ? '' : c.nombre;
+  $('mc-tel').value = nuevo ? '' : (c.tel || '');
+  $('mc-deuda').value = '';
+  $('mc-inicial').style.display = nuevo ? '' : 'none';
+  $('mc-borrar').style.display = nuevo ? 'none' : '';
+  $('m-cliente').dataset.editar = nuevo ? '' : c.id;
+  abrirModal('m-cliente', 'mc-nombre');
+}
+function guardarCliente() {
+  const nombre = $('mc-nombre').value.trim();
+  if (!nombre) { aviso('Escribe el nombre'); $('mc-nombre').focus(); return; }
+  const tel = $('mc-tel').value.trim(), editar = $('m-cliente').dataset.editar;
+  if (editar) {
+    Object.assign(actual, { nombre, tel });
+    guardar(); cerrar(); pintarCliente(); return;
+  }
+  if (D.clientes.some(c => c.nombre.toLowerCase() === nombre.toLowerCase()) && !confirm(`Ya tienes a "${nombre}". ¿Agregarlo de todos modos?`)) return;
+  const c = { id: id(), nombre, tel, creado: Date.now(), movs: [] };
+  const deuda = aCent($('mc-deuda').value);
+  if (deuda > 0) c.movs.push({ id: id(), t: Date.now(), tipo: 'fio', monto: deuda, nota: 'Saldo anterior' });
+  D.clientes.push(c); guardar(); cerrar(); pintarLista();
+  verCliente(c.id);
+}
+function borrarCliente() {
+  const s = saldo(actual);
+  if (!confirm(`¿Borrar a ${actual.nombre}${s > 0 ? ` (todavía debe ${dinero(s)})` : ''}? No se puede deshacer.`)) return;
+  D.clientes = D.clientes.filter(c => c !== actual); guardar(); cerrar(); atras();
+}
+
+function abrirMov(tipo, m) {
+  tipoMov = tipo; movEditando = m || null;
+  $('mm-titulo').textContent = (m ? 'Editar: ' : '') + (tipo === 'fio' ? `¿Cuánto fió ${actual.nombre}?` : `¿Cuánto pagó ${actual.nombre}?`);
+  $('mm-ok').className = 'btn ' + tipo;
+  $('mm-monto').value = m ? m.monto / 100 : '';
+  $('mm-nota').value = m ? m.nota : '';
+  const s = saldo(actual), rap = tipo === 'pago' && s > 0 ? [['Todo', s / 100], ['Mitad', Math.round(s / 2) / 100]] : [];
+  [20, 50, 100, 200].forEach(v => rap.push([dinero(v * 100), v]));
+  $('mm-rapidos').innerHTML = rap.map(([t, v]) => `<button class="chip" onclick="$('mm-monto').value=${v}">${esc(t)}</button>`).join('')
+    + (m ? `<button class="chip" style="color:var(--rojo)" onclick="borrarMov()">Borrar</button>` : '');
+  abrirModal('m-mov', 'mm-monto');
+}
+function editarMov(mid) { const m = actual.movs.find(x => x.id === mid); abrirMov(m.tipo, m); }
+function guardarMov() {
+  const monto = aCent($('mm-monto').value);
+  if (monto <= 0) { aviso('Escribe un monto'); $('mm-monto').focus(); return; }
+  const nota = $('mm-nota').value.trim();
+  if (movEditando) Object.assign(movEditando, { monto, nota });
+  else actual.movs.push({ id: id(), t: Date.now(), tipo: tipoMov, monto, nota });
+  guardar(); cerrar(); pintarCliente();
+  const s = saldo(actual);
+  aviso(s > 0 ? `Ahora debe ${dinero(s)}` : s === 0 ? '¡Quedó al día! 🎉' : `Tiene ${dinero(-s)} a favor`);
+}
+function borrarMov() {
+  if (!confirm('¿Borrar este movimiento?')) return;
+  actual.movs = actual.movs.filter(m => m !== movEditando); guardar(); cerrar(); pintarCliente();
+}
+
+// ---------- WhatsApp, llamada ----------
+function numero(tel) {
+  let n = (tel || '').replace(/\D/g, '');
+  const p = (D.pais || '').replace(/\D/g, '');
+  if (p && !(tel || '').trim().startsWith('+') && !n.startsWith(p)) n = p + n;
+  return n;
+}
+function abrirUrl(u) { window.Android ? Android.abrir(u) : window.open(u); }
+function recordar() {
+  const s = saldo(actual);
+  if (s <= 0) { aviso(`${actual.nombre} no debe nada`); return; }
+  const txt = D.plantilla.replace(/\{nombre\}/g, actual.nombre.split(' ')[0]).replace(/\{saldo\}/g, dinero(s)).replace(/\{negocio\}/g, D.negocio || 'tu tienda');
+  const n = numero(actual.tel);
+  abrirUrl((n ? `https://wa.me/${n}` : 'https://wa.me/') + '?text=' + encodeURIComponent(txt));
+}
+function llamar() {
+  if (!actual.tel) { aviso('Este cliente no tiene teléfono'); abrirCliente(actual); return; }
+  abrirUrl('tel:' + actual.tel.replace(/[^\d+]/g, ''));
+}
+
+// ---------- ajustes ----------
+function irAjustes() {
+  $('a-negocio').value = D.negocio; $('a-moneda').value = D.moneda; $('a-pais').value = D.pais || ''; $('a-plantilla').value = D.plantilla;
+  abrirVista('ajustes');
+}
+function guardarAjustes() {
+  D.negocio = $('a-negocio').value.trim(); D.moneda = $('a-moneda').value.trim() || '$';
+  D.pais = $('a-pais').value.replace(/\D/g, ''); D.plantilla = $('a-plantilla').value.trim() || PLANTILLA;
+  guardar();
+}
+function respaldar() {
+  const txt = 'FIADOS-RESPALDO:' + btoa(unescape(encodeURIComponent(JSON.stringify(D))));
+  if (window.Android) Android.compartir('Copia de seguridad de Fiados', txt);
+  else navigator.clipboard.writeText(txt).then(() => aviso('Copiado'));
+}
+function restaurar() {
+  try {
+    const t = $('a-importar').value.trim().replace(/^FIADOS-RESPALDO:/, '');
+    const d = JSON.parse(decodeURIComponent(escape(atob(t))));
+    if (!d.clientes) throw 0;
+    if (!confirm(`La copia tiene ${d.clientes.length} clientes y reemplaza los datos actuales. ¿Continuar?`)) return;
+    D = d; guardar(); $('a-importar').value = ''; aviso('Copia restaurada'); irAjustesRefresco();
+  } catch (e) { aviso('El texto no es una copia válida'); }
+}
+function irAjustesRefresco() { $('a-negocio').value = D.negocio; $('a-moneda').value = D.moneda; $('a-pais').value = D.pais || ''; $('a-plantilla').value = D.plantilla; }
+
+$('mm-monto').addEventListener('keydown', e => { if (e.key === 'Enter') guardarMov(); });
+pintarLista();
+</script>
+</body>
+</html>
