@@ -1,5 +1,5 @@
 {
- "duracao": 657.4,
+ "duracao": 623.7,
  "palavrasPorLegenda": 3,
  "destaques": [
   "madrugada.",
@@ -28,29 +28,29 @@
  "elementos": [
   {
    "tipo": "placa",
-   "inicio": 112.3,
-   "fim": 117.3,
+   "inicio": 93.9,
+   "fim": 98.9,
    "numero": "2022",
    "rotulo": "TUBBS Y KLERMAN · LA MENTE DESPUÉS DE MEDIANOCHE"
   },
   {
    "tipo": "placa",
-   "inicio": 199.6,
-   "fim": 204.6,
+   "inicio": 179.0,
+   "fim": 184.0,
    "numero": "1974",
    "rotulo": "DUTTON Y ARON · EL PUENTE COLGANTE"
   },
   {
    "tipo": "placa",
-   "inicio": 394.2,
-   "fim": 399.2,
+   "inicio": 365.2,
+   "fim": 370.2,
    "numero": "3200",
    "rotulo": "FAETÓN · EL ASTEROIDE DE LAS GEMÍNIDAS"
   },
   {
    "tipo": "placa",
-   "inicio": 479.0,
-   "fim": 484.0,
+   "inicio": 445.5,
+   "fim": 450.5,
    "numero": "1997",
    "rotulo": "ARTHUR ARON · LAS 36 PREGUNTAS"
   }
