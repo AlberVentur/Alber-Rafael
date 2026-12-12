@@ -1,0 +1,217 @@
+{
+  "titulo": "No lo mires a los ojos (terror, primera persona, solo diálogo)",
+  "personajes": {
+    "cajero": {
+      "voz": "es-MX-JorgeNeural",
+      "velocidad": "+10%",
+      "tono": "+0Hz",
+      "filtro": "ninguno",
+      "color": [
+        255,
+        255,
+        255
+      ]
+    },
+    "jefa": {
+      "voz": "es-MX-DaliaNeural",
+      "velocidad": "+8%",
+      "tono": "-2Hz",
+      "filtro": "telefono",
+      "color": [
+        255,
+        214,
+        90
+      ]
+    },
+    "senor": {
+      "voz": "es-US-AlonsoNeural",
+      "velocidad": "-10%",
+      "tono": "-14Hz",
+      "filtro": "eco",
+      "color": [
+        255,
+        105,
+        95
+      ]
+    }
+  },
+  "reemplazos": [
+    [
+      "tres treinta y tres",
+      "3:33"
+    ],
+    [
+      "tres y media",
+      "3:30"
+    ]
+  ],
+  "escenas": [
+    {
+      "escena": "telefono",
+      "personaje": "cajero",
+      "texto": "¿Bueno? Sí, jefa... ya casi cierro caja.",
+      "pausa": 0.25
+    },
+    {
+      "escena": "telefono",
+      "personaje": "jefa",
+      "seg": 4,
+      "texto": "Escúchame. A las tres treinta y tres va a entrar un señor de abrigo gris.",
+      "pausa": 0.25
+    },
+    {
+      "escena": "telefono",
+      "personaje": "cajero",
+      "seg": 11,
+      "texto": "¿Un señor? ¿Es en serio?",
+      "pausa": 0.25
+    },
+    {
+      "escena": "telefono",
+      "personaje": "jefa",
+      "seg": 13,
+      "texto": "Véndele lo que pida. Y pase lo que pase... no lo mires a los ojos.",
+      "pausa": 0.1
+    },
+    {
+      "escena": "telefono",
+      "personaje": "cajero",
+      "sfx": "colgado",
+      "llamada": false,
+      "pantalla": "LLAMADA FINALIZADA",
+      "texto": "¿Jefa? ¿Bueno?",
+      "pausa": 0.3
+    },
+    {
+      "escena": "reloj",
+      "hora": "3:33",
+      "sfx": "campana",
+      "texto": "",
+      "duracion": 0.6,
+      "pausa": 0.2
+    },
+    {
+      "escena": "cliente",
+      "personaje": "senor",
+      "texto": "Buenas noches, muchacho.",
+      "pausa": 0.35
+    },
+    {
+      "escena": "mostrador",
+      "personaje": "cajero",
+      "texto": "Bu... buenas noches. ¿Qué va a llevar?",
+      "pausa": 0.3
+    },
+    {
+      "escena": "mostrador",
+      "personaje": "senor",
+      "texto": "Lo de siempre. Agua... y un encendedor.",
+      "pausa": 0.3
+    },
+    {
+      "escena": "mostrador",
+      "personaje": "cajero",
+      "texto": "Son... treinta y ocho pesos.",
+      "pausa": 0.5
+    },
+    {
+      "escena": "cliente",
+      "cerca": true,
+      "tinte": [
+        235,
+        140,
+        130
+      ],
+      "personaje": "senor",
+      "texto": "Me estás mirando a los ojos, muchacho.",
+      "pausa": 0.3
+    },
+    {
+      "escena": "cliente",
+      "cerca": true,
+      "tinte": [
+        235,
+        140,
+        130
+      ],
+      "personaje": "cajero",
+      "texto": "Perdón, yo no...",
+      "pausa": 0.2
+    },
+    {
+      "escena": "cliente",
+      "cerca": true,
+      "tinte": [
+        225,
+        120,
+        110
+      ],
+      "parpadeo": true,
+      "personaje": "senor",
+      "texto": "Hace treinta años yo trabajaba aquí... como tú.",
+      "pausa": 0.3
+    },
+    {
+      "escena": "cliente",
+      "cerca": true,
+      "tinte": [
+        225,
+        120,
+        110
+      ],
+      "parpadeo": true,
+      "personaje": "senor",
+      "texto": "Y esa noche, alguien me miró a los ojos.",
+      "pausa": 0.2
+    },
+    {
+      "escena": "exterior",
+      "apagon": true,
+      "sfx": "apagon",
+      "texto": "",
+      "duracion": 0.4,
+      "pausa": 0.2
+    },
+    {
+      "escena": "llama",
+      "personaje": "senor",
+      "texto": "Ahora te toca a ti... cuidar la tienda.",
+      "pausa": 0.3
+    },
+    {
+      "escena": "llama",
+      "cerca": true,
+      "sfx": "golpe",
+      "texto": "",
+      "duracion": 0.5,
+      "pausa": 0.6
+    },
+    {
+      "escena": "reloj",
+      "hora": "3:30",
+      "texto": "",
+      "duracion": 0.6,
+      "pausa": 0.1
+    },
+    {
+      "escena": "cliente",
+      "fantasma": true,
+      "personaje": "jefa",
+      "texto": "¿Eres el nuevo? A las tres treinta y tres va a entrar un muchacho... de uniforme rojo.",
+      "pausa": 0.4
+    },
+    {
+      "escena": "cliente",
+      "fantasma": true,
+      "cerca": true,
+      "tinte": [
+        235,
+        140,
+        130
+      ],
+      "personaje": "jefa",
+      "texto": "No lo mires a los ojos.",
+      "pausa": 1.4
+    }
+  ]
+}

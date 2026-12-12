@@ -1,0 +1,132 @@
+{
+ "titulo": "Piso 13",
+ "lugar": "elevador",
+ "ambiente": "motor",
+ "chat": {
+  "nombre": "Don Beto (portero)",
+  "enviado": [
+   "Ya llegué, voy",
+   "subiendo 👍"
+  ]
+ },
+ "personajes": {
+  "vecino": {
+   "voz": "es-US-AlonsoNeural",
+   "velocidad": "-12%",
+   "tono": "-14Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    196,
+    140
+   ]
+  },
+  "joven": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+6%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "elevador": {
+   "voz": "es-CO-SalomeNeural",
+   "velocidad": "-18%",
+   "tono": "-4Hz",
+   "filtro": "telefono",
+   "color": [
+    140,
+    220,
+    255
+   ]
+  },
+  "portero": {
+   "voz": "es-CO-GonzaloNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "nota_de_voz",
+   "color": [
+    150,
+    240,
+    180
+   ],
+   "cursiva": true
+  }
+ },
+ "bloques": [
+  {
+   "camara": "puertas",
+   "piso": "3",
+   "boton": 12,
+   "vecino_mira": "hombro",
+   "giro_retraso": 0.3,
+   "personaje": "vecino",
+   "texto": "¿A qué piso va, joven?",
+   "pausa": 0.25
+  },
+  {
+   "camara": "vecino",
+   "piso": "4",
+   "personaje": "joven",
+   "texto": "Al doce, por favor.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "panel",
+   "piso": "6",
+   "boton": 13,
+   "vecino_mira": "frente",
+   "personaje": "vecino",
+   "texto": "Yo me bajo en el trece.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "panel",
+   "piso": "9",
+   "personaje": "joven",
+   "texto": "Pero... este edificio no tiene piso trece.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "puertas",
+   "piso": "13",
+   "parpadeo": true,
+   "sfx": "ding",
+   "personaje": "elevador",
+   "texto": "Piso... trece.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "telefono",
+   "piso": "13",
+   "sfx": "notificacion",
+   "personaje": "portero",
+   "texto": "Joven, soy Don Beto. No se suba al elevador con el señor del sombrero. Ese señor se quedó encerrado ahí hace treinta años.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "espejo",
+   "transicion": 1.0,
+   "piso": "13",
+   "personaje": "joven",
+   "texto": "Señor... usted no sale en el espejo.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "vecino_cerca",
+   "transicion": 1.6,
+   "vecino_mira": "camara",
+   "giro_dur": 1.8,
+   "vecino_sonrie": true,
+   "puertas": "abrir",
+   "puertas_retraso": 1.2,
+   "piso": "13",
+   "personaje": "vecino",
+   "texto": "Claro que no, joven. Ya llegamos... a mi piso.",
+   "pausa": 1.4
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+# Publica Fiados en TestFlight/App Store y en Google Play desde GitHub Actions.
+# Los secretos llegan como variables de entorno (ver .github/workflows/fiados.yml).
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Compila, firma y sube a TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]   # llavero temporal desbloqueado para que la Mac en la nube no pida contraseña
+    llave = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8"],
+      is_key_content_base64: false
+    )
+    # firma automática "en la nube" de Apple con la llave de App Store Connect: no hace falta Match
+    p8 = File.expand_path("asc_key.p8")
+    File.write(p8, ENV["ASC_KEY_P8"])
+    increment_build_number(xcodeproj: "ios/App/App.xcodeproj", build_number: ENV["BUILD_NUMBER"] || "1")
+    build_app(
+      project: "ios/App/App.xcodeproj",
+      scheme: "App",
+      export_method: "app-store",
+      output_directory: "build",
+      xcargs: "-allowProvisioningUpdates " \
+              "-authenticationKeyPath #{p8} -authenticationKeyID #{ENV['ASC_KEY_ID']} -authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']} " \
+              "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}",
+      export_xcargs: "-allowProvisioningUpdates " \
+              "-authenticationKeyPath #{p8} -authenticationKeyID #{ENV['ASC_KEY_ID']} -authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']}"
+    )
+    upload_to_testflight(api_key: llave, skip_waiting_for_build_processing: true)
+  end
+end
+
+platform :android do
+  desc "Sube el AAB firmado a Google Play (pista interna)"
+  lane :deploy do
+    upload_to_play_store(
+      json_key_data: ENV["PLAY_STORE_JSON"],
+      aab: "android/app/build/outputs/bundle/release/app-release.aab",
+      track: ENV["PLAY_TRACK"] || "internal",
+      release_status: ENV["PLAY_RELEASE_STATUS"] || "draft",
+      skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true
+    )
+  end
+end

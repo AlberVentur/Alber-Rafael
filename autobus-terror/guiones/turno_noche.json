@@ -1,0 +1,683 @@
+{
+ "titulo": "Turno de noche",
+ "lugar": "centro",
+ "ambiente": "zumbido",
+ "chat": {
+  "nombre": "Don Ernesto (Jefe)",
+  "llamada": true
+ },
+ "personajes": {
+  "guardia": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "radio": {
+   "voz": "es-US-AlonsoNeural",
+   "velocidad": "-4%",
+   "tono": "-6Hz",
+   "filtro": "radio",
+   "color": [
+    255,
+    220,
+    110
+   ]
+  },
+  "rosa": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-2%",
+   "tono": "-2Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    182,
+    222
+   ]
+  },
+  "rosa_falsa": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-14%",
+   "tono": "-14Hz",
+   "filtro": "eco",
+   "color": [
+    255,
+    130,
+    160
+   ]
+  },
+  "nina": {
+   "voz": "es-CO-SalomeNeural",
+   "velocidad": "-4%",
+   "tono": "+30Hz",
+   "filtro": "eco",
+   "color": [
+    160,
+    210,
+    255
+   ]
+  },
+  "voz_arriba": {
+   "voz": "es-CO-GonzaloNeural",
+   "velocidad": "-6%",
+   "tono": "-8Hz",
+   "filtro": "eco",
+   "color": [
+    205,
+    205,
+    205
+   ]
+  },
+  "ernesto_tel": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "+0%",
+   "tono": "+0Hz",
+   "filtro": "telefono",
+   "color": [
+    150,
+    240,
+    170
+   ]
+  },
+  "ernesto_fuera": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "-4%",
+   "tono": "-4Hz",
+   "filtro": "afuera",
+   "color": [
+    150,
+    240,
+    170
+   ]
+  },
+  "ernesto": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "+0%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    150,
+    240,
+    170
+   ]
+  },
+  "altavoz": {
+   "voz": "es-US-PalomaNeural",
+   "velocidad": "-8%",
+   "tono": "-2Hz",
+   "filtro": "altavoz",
+   "color": [
+    185,
+    185,
+    255
+   ]
+  }
+ },
+ "bloques": [
+  {
+   "camara": "entrada_dentro",
+   "personaje": "radio",
+   "texto": "¿Me copias, muchacho? Aquí el jefe de seguridad. Bienvenido a tu primer turno.",
+   "hora": "11:00 PM",
+   "sfx": "radio",
+   "reja": "cerrada",
+   "maniquies": 0,
+   "escaleras": false,
+   "rosa": null,
+   "manana": false
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "Le copio, jefe. Ya estoy adentro. Esto está enorme... y bien vacío."
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "Vacío es lo normal. Escucha bien, porque no te lo voy a repetir. El turno de noche tiene reglas."
+  },
+  {
+   "camara": "entrada_dentro",
+   "personaje": "guardia",
+   "texto": "¿Reglas? ¿Como no dormirme y no comerme las donas de la cafetería?"
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "No es broma. Regla uno: cada hora haces la ronda y me reportas por radio."
+  },
+  {
+   "camara": "cine_lejos",
+   "personaje": "radio",
+   "texto": "Regla dos: si alguien te habla desde el cine, no contestes. En el cine no hay nadie."
+  },
+  {
+   "camara": "maniquies",
+   "personaje": "radio",
+   "texto": "Regla tres: la tienda de maniquíes siempre está cerrada. Si ves la reja abierta, no entres. Y nunca les des la espalda."
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "radio",
+   "texto": "Regla cuatro: las escaleras eléctricas se apagan a las doce. Si se mueven después, no te subas."
+  },
+  {
+   "camara": "pasillo",
+   "personaje": "radio",
+   "texto": "Regla cinco: Doña Rosa, la de limpieza, se va a las dos. Si después de las tres te ofrece café... dile que no."
+  },
+  {
+   "camara": "entrada",
+   "personaje": "radio",
+   "texto": "Y regla seis, la más importante: las puertas abren a las seis. No salgas antes. Aunque te lo pida yo."
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "Aunque me lo pida usted... Ajá. Muy bien, jefe. Todo anotado."
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "Ríete si quieres. El último que se rió fue Ramiro. Cambio y fuera.",
+   "sfx": "radio",
+   "pausa": 0.6
+  },
+  {
+   "camara": "sala",
+   "personaje": "guardia",
+   "texto": "Bueno... cuarto de seguridad. Cuatro cámaras, un café frío y yo. Qué emoción.",
+   "transicion": 0.01
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa",
+   "texto": "¡Ay, mijo, me asustaste! ¿Tú eres el nuevo?",
+   "rosa": "sala"
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "guardia",
+   "texto": "Sí, señora, buenas noches. Me dijeron que usted es Doña Rosa."
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa",
+   "texto": "La mismita. Treinta años limpiando este lugar. ¿Ya te dieron las reglas?"
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "guardia",
+   "texto": "Sí... ¿son en serio? Porque suenan a broma para el nuevo."
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa",
+   "texto": "Mijo, aquí nadie bromea con eso. Ramiro, el guardia de antes, tampoco las creía."
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "guardia",
+   "texto": "¿Y qué le pasó a Ramiro?"
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa",
+   "texto": "Una noche se subió a las escaleras eléctricas... y ya no bajó. Cuídate, ¿sí? Yo ando por ahí trapeando.",
+   "pausa": 0.7
+  },
+  {
+   "camara": "pasillo",
+   "personaje": "guardia",
+   "texto": "Ronda de las doce. Pasillo principal, todo bien. Zapatería, cerrada. Cafetería, cerrada.",
+   "hora": "12:00 AM",
+   "rosa": "pasillo_lejos",
+   "transicion": 0.01
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "altavoz",
+   "texto": "Estimados clientes: el centro comercial ha cerrado. Gracias por su visita.",
+   "sfx": "ding"
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "guardia",
+   "texto": "¿Y eso? ¿Quién prendió el altavoz a esta hora?"
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "guardia",
+   "texto": "Escaleras apagadas. Regla cuatro, cumplida."
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "Jefe, ronda de las doce. Todo en orden. Bueno... el altavoz se prendió solo.",
+   "sfx": "radio"
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "El altavoz se prende solo. Ignóralo. Sigue caminando."
+  },
+  {
+   "camara": "cine",
+   "personaje": "nina",
+   "texto": "¿Hola? ¿Hay alguien allá afuera?",
+   "pausa": 0.6
+  },
+  {
+   "camara": "cine",
+   "personaje": "guardia",
+   "texto": "No hay nadie en el cine. No hay nadie en el cine.",
+   "pausa": 0.4
+  },
+  {
+   "camara": "cine_cerca",
+   "personaje": "nina",
+   "texto": "Me quedé dormida en la película... y está muy oscuro. ¿Me ayuda a salir?"
+  },
+  {
+   "camara": "cine_cerca",
+   "texto": "",
+   "duracion": 1.6
+  },
+  {
+   "camara": "cine_cerca",
+   "personaje": "nina",
+   "texto": "¿Por qué no me contesta? Yo sé que me está escuchando...",
+   "parpadeo": true
+  },
+  {
+   "camara": "pasillo_atras",
+   "personaje": "guardia",
+   "texto": "Regla dos. Regla dos. Camina y no voltees.",
+   "pausa": 0.7
+  },
+  {
+   "camara": "sala",
+   "personaje": "guardia",
+   "texto": "Ronda de la una. Primero, las cámaras.",
+   "hora": "1:00 AM",
+   "transicion": 0.01,
+   "rosa": null
+  },
+  {
+   "camara": "monitor2",
+   "personaje": "guardia",
+   "texto": "Cámara dos... la tienda de maniquíes. Juraría que ese estaba en la vitrina.",
+   "maniquies": 1
+  },
+  {
+   "camara": "maniquies",
+   "personaje": "guardia",
+   "texto": "La reja está abierta. Hace una hora estaba cerrada.",
+   "transicion": 0.01,
+   "reja": "abierta"
+  },
+  {
+   "camara": "maniquies",
+   "personaje": "guardia",
+   "texto": "Regla tres: no entrar y no darles la espalda. Fácil. Voy a caminar para atrás, como cangrejo."
+  },
+  {
+   "camara": "maniquies_cerca",
+   "personaje": "guardia",
+   "texto": "Ese... ese no estaba tan cerca del vidrio.",
+   "maniquies": 2,
+   "pausa": 0.4
+  },
+  {
+   "camara": "maniquies_cerca",
+   "texto": "",
+   "duracion": 1.0,
+   "sfx": "golpe",
+   "maniquies": 3,
+   "parpadeo": true,
+   "temblor": true
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "¡Jefe! La reja de los maniquíes está abierta y... creo que se están moviendo.",
+   "sfx": "radio"
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "¿Les diste la espalda?"
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "¡No! Bueno... casi."
+  },
+  {
+   "camara": "maniquies",
+   "personaje": "radio",
+   "texto": "Entonces sigues vivo. Regresa al cuarto caminando de frente a ellos. Y no corras. Les gusta cuando corres."
+  },
+  {
+   "camara": "maniquies",
+   "personaje": "guardia",
+   "texto": "Les gusta cuando corro... Perfecto. Primer día y ya tengo fans.",
+   "pausa": 0.7
+  },
+  {
+   "camara": "rosa_pasillo",
+   "personaje": "rosa",
+   "texto": "Bueno, mijo, ya terminé. Me voy a mi casa.",
+   "hora": "2:00 AM",
+   "rosa": "pasillo",
+   "transicion": 0.01,
+   "maniquies": 0,
+   "reja": "cerrada"
+  },
+  {
+   "camara": "rosa_pasillo",
+   "personaje": "guardia",
+   "texto": "¿Ya se va, Doña Rosa? ¿Me va a dejar solo con los maniquíes?"
+  },
+  {
+   "camara": "rosa_pasillo",
+   "personaje": "rosa",
+   "texto": "Ay, ellos no se meten con quien respeta las reglas. Y acuérdate: si después de las tres alguien te ofrece café... no soy yo."
+  },
+  {
+   "camara": "rosa_pasillo",
+   "personaje": "guardia",
+   "texto": "Entendido. No aceptar café de nadie. Ni de usted."
+  },
+  {
+   "camara": "rosa_pasillo",
+   "personaje": "rosa",
+   "texto": "Ni de mí. Cuídate mucho, mijo.",
+   "pausa": 0.6
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "guardia",
+   "texto": "No... no, no, no. Las escaleras se prendieron solas.",
+   "rosa": null,
+   "escaleras": true,
+   "sfx": "escalera",
+   "transicion": 0.01
+  },
+  {
+   "camara": "escaleras_arriba",
+   "personaje": "voz_arriba",
+   "texto": "¡Compañero! ¡Aquí arriba! ¡Encontré la salida de emergencia!",
+   "figura_arriba": true
+  },
+  {
+   "camara": "escaleras_arriba",
+   "personaje": "guardia",
+   "texto": "¿Quién anda ahí? El centro comercial está cerrado."
+  },
+  {
+   "camara": "escaleras_arriba",
+   "personaje": "voz_arriba",
+   "texto": "Soy guardia, como tú. Me quedé atrapado. Súbete rápido, antes de que se apaguen."
+  },
+  {
+   "camara": "escaleras",
+   "personaje": "guardia",
+   "texto": "Regla cuatro. Si se mueven, no me subo. Lo siento, amigo."
+  },
+  {
+   "camara": "escaleras_arriba",
+   "personaje": "voz_arriba",
+   "texto": "Yo tampoco creía en las reglas... y mírame. Sigo aquí arriba.",
+   "parpadeo": true,
+   "pausa": 0.4
+  },
+  {
+   "camara": "escaleras",
+   "texto": "",
+   "duracion": 1.2,
+   "escaleras": false,
+   "figura_arriba": false,
+   "sfx": "golpe"
+  },
+  {
+   "camara": "sala",
+   "personaje": "guardia",
+   "texto": "Tres de la mañana. Ya no siento las piernas... ni el valor.",
+   "hora": "3:00 AM",
+   "transicion": 0.01
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa_falsa",
+   "texto": "Mijo... te traje un cafecito. Está bien calientito.",
+   "rosa": "sala",
+   "cafe": true
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "guardia",
+   "texto": "¿Doña Rosa? ¿No que ya se había ido a su casa?"
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "rosa_falsa",
+   "texto": "Se me olvidó algo. Ándale, tómatelo. Te ves cansado."
+  },
+  {
+   "camara": "rosa_sala",
+   "personaje": "guardia",
+   "texto": "Gracias, pero... no tomo café. Me pone nervioso. Y ya estoy bastante nervioso."
+  },
+  {
+   "camara": "rosa_falsa",
+   "personaje": "rosa_falsa",
+   "texto": "Nada más un traguito. Por mí. Treinta años trayéndole café a los guardias..."
+  },
+  {
+   "camara": "rosa_falsa",
+   "personaje": "guardia",
+   "texto": "Le dije que no, señora. Regla cinco."
+  },
+  {
+   "camara": "rosa_falsa",
+   "personaje": "rosa_falsa",
+   "texto": "Qué lástima... Ramiro sí se lo tomó.",
+   "rosa_rara": true,
+   "pausa": 0.3
+  },
+  {
+   "camara": "rosa_sala",
+   "texto": "",
+   "duracion": 1.0,
+   "sfx": "golpe",
+   "parpadeo": true,
+   "rosa": null,
+   "rosa_rara": false,
+   "cafe": false
+  },
+  {
+   "camara": "sala",
+   "personaje": "guardia",
+   "texto": "Se fue. Se fue... Esa no era Doña Rosa. Esa no era Doña Rosa.",
+   "pausa": 0.7
+  },
+  {
+   "camara": "telefono",
+   "personaje": "ernesto_tel",
+   "texto": "¿Bueno? ¿Muchacho? Soy Don Ernesto, el jefe de seguridad. ¿Dónde estás?",
+   "hora": "4:00 AM",
+   "sfx": "llamada"
+  },
+  {
+   "camara": "telefono",
+   "personaje": "guardia",
+   "texto": "¿Don Ernesto? Pues aquí, en mi turno. Usted me dio las reglas por la radio."
+  },
+  {
+   "camara": "telefono",
+   "personaje": "ernesto_tel",
+   "texto": "¿Por radio? Yo no te he hablado por radio. El turno de noche se canceló hace dos años, desde que desapareció Ramiro."
+  },
+  {
+   "camara": "telefono",
+   "personaje": "guardia",
+   "texto": "Entonces... ¿quién me habla por la radio?"
+  },
+  {
+   "camara": "telefono",
+   "personaje": "ernesto_tel",
+   "texto": "No sé quién te abrió, pero sal de ahí. Ya. Por la puerta principal. Yo te espero afuera.",
+   "pausa": 0.5
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "No le hagas caso. Las cosas de aquí saben imitar voces. Regla seis: no salgas antes de las seis. Aunque te lo pida yo.",
+   "sfx": "radio"
+  },
+  {
+   "camara": "radio",
+   "personaje": "guardia",
+   "texto": "¿Y cómo sé que usted no es una de esas cosas?"
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "No lo sabes. Pero hasta ahora, mis reglas te han mantenido vivo. ¿O no?",
+   "pausa": 0.6
+  },
+  {
+   "camara": "monitor1",
+   "personaje": "guardia",
+   "texto": "Cámara uno... hay alguien afuera, en la puerta principal. Me está saludando.",
+   "figura_puerta": true,
+   "pausa": 0.7
+  },
+  {
+   "camara": "entrada",
+   "personaje": "ernesto_fuera",
+   "texto": "¡Muchacho! Ábreme, ya llegué. Hace mucho frío aquí afuera.",
+   "hora": "5:00 AM",
+   "transicion": 0.01
+  },
+  {
+   "camara": "entrada",
+   "personaje": "guardia",
+   "texto": "Son las cinco, Don Ernesto. Las puertas abren a las seis."
+  },
+  {
+   "camara": "entrada_cerca",
+   "personaje": "ernesto_fuera",
+   "texto": "Yo soy el jefe. Yo tengo las llaves. Ábreme... ¡Ábreme!",
+   "temblor": true,
+   "sfx": "golpe"
+  },
+  {
+   "camara": "pasillo_atras",
+   "personaje": "nina",
+   "texto": "Ábrele... ábrele...",
+   "pausa": 0.2
+  },
+  {
+   "camara": "pasillo_atras",
+   "personaje": "voz_arriba",
+   "texto": "Ábrele, compañero...",
+   "pausa": 0.2
+  },
+  {
+   "camara": "pasillo_atras",
+   "personaje": [
+    "nina",
+    "voz_arriba",
+    "rosa_falsa"
+   ],
+   "texto": "Ábrele.",
+   "parpadeo": true,
+   "maniquies": 3,
+   "reja": "abierta",
+   "pausa": 0.5
+  },
+  {
+   "camara": "entrada",
+   "personaje": "guardia",
+   "texto": "No. Regla seis. No salgo y no abro. Me quedo aquí hasta las seis.",
+   "pausa": 0.6
+  },
+  {
+   "camara": "entrada",
+   "texto": "",
+   "duracion": 2.0,
+   "hora": "5:59 AM",
+   "figura_puerta": false,
+   "reja": "cerrada",
+   "maniquies": 0
+  },
+  {
+   "camara": "entrada",
+   "personaje": "altavoz",
+   "texto": "Buenos días. El centro comercial abre sus puertas.",
+   "hora": "6:00 AM",
+   "manana": true,
+   "puertas": true,
+   "sfx": "ding",
+   "pausa": 0.5
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "ernesto",
+   "texto": "¿Y tú? ¿Quién eres tú? ¿Qué haces aquí adentro?",
+   "ernesto": true
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "guardia",
+   "texto": "Soy el guardia nuevo, Don Ernesto. Usted me llamó a las cuatro."
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "ernesto",
+   "texto": "¿Llamarte? Muchacho, yo ni tengo tu número. Y aquí no hay turno de noche desde hace dos años."
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "guardia",
+   "texto": "Pero... la radio. El jefe me dio las reglas por la radio."
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "ernesto",
+   "texto": "A ver esa radio... Esa radio era de Ramiro. La tenía en la mano la noche que lo buscamos en las escaleras.",
+   "pausa": 0.6
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "Gracias por cuidar mi turno, compañero. Seguiste todas las reglas.",
+   "sfx": "radio"
+  },
+  {
+   "camara": "radio",
+   "personaje": "radio",
+   "texto": "Ahora ya sabes por qué existen. Hoy en la noche... ¿vienes otra vez?",
+   "pausa": 0.6
+  },
+  {
+   "camara": "ernesto",
+   "personaje": "guardia",
+   "texto": "Ni loco, Ramiro. Ni loco.",
+   "pausa": 0.8
+  },
+  {
+   "camara": "pasillo_atras",
+   "personaje": "nina",
+   "texto": "Hasta la noche...",
+   "pausa": 1.6
+  }
+ ]
+}

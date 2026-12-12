@@ -1,0 +1,8 @@
+{
+  "name": "autobus-terror",
+  "private": true,
+  "description": "Render 3D (three.js + Chromium headless) del corto de terror del autobús",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

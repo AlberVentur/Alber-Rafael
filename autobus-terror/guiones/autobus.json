@@ -1,0 +1,114 @@
+{
+ "titulo": "El micro de las 11",
+ "ambiente": "motor",
+ "personajes": {
+  "senora": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-6%",
+   "tono": "-6Hz",
+   "filtro": "ninguno",
+   "color": [
+    240,
+    190,
+    255
+   ]
+  },
+  "joven": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+6%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "chofer": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "-10%",
+   "tono": "-12Hz",
+   "filtro": "eco",
+   "color": [
+    255,
+    226,
+    120
+   ]
+  },
+  "mama": {
+   "voz": "es-US-PalomaNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "nota_de_voz",
+   "color": [
+    150,
+    240,
+    180
+   ],
+   "cursiva": true
+  }
+ },
+ "bloques": [
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "camara",
+   "personaje": "senora",
+   "texto": "Joven, ¿me avisa cuando pasemos el metro?",
+   "pausa": 0.25
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "frente",
+   "giro_retraso": 0.9,
+   "giro_dur": 1.1,
+   "personaje": "joven",
+   "texto": "Sí, seño. Ya casi llegamos.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "pasillo",
+   "camara": "pasillo",
+   "personaje": "chofer",
+   "texto": "Nadie se baja... hasta la última parada.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "timbre",
+   "camara": "timbre",
+   "temblor": true,
+   "transicion": 0.35,
+   "personaje": "joven",
+   "sfx": "timbre",
+   "texto": "¿Cómo que nadie? Si yo me bajo en el metro...",
+   "pausa": 0.3
+  },
+  {
+   "escena": "telefono",
+   "camara": "telefono",
+   "sfx": "notificacion",
+   "personaje": "mama",
+   "texto": "Mijo... el micro de las once ya no pasa. Desde hace veinte años. Bájate como puedas.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "ventana",
+   "giro_dur": 0.1,
+   "personaje": "joven",
+   "texto": "Seño... ¿usted escuchó?",
+   "pausa": 0.45
+  },
+  {
+   "escena": "senora",
+   "rara": true,
+   "camara": "senora_cerca",
+   "transicion": 2.5,
+   "personaje": "senora",
+   "texto": "No se baje, joven. Aquí nadie se ha bajado nunca.",
+   "pausa": 1.3
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+out/frames/
+out/frames_largo/
+out/test_*.png
+__pycache__/
