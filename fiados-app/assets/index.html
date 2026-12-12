@@ -168,13 +168,21 @@ const CLAVE = 'fiados-v1';
 const COLORES = ['#0F766E','#7C3AED','#DB2777','#EA580C','#2563EB','#65A30D','#0891B2','#B45309'];
 const DIA = 864e5;
 const PLANTILLA = 'Hola {nombre}, te saluda {negocio}. Te recuerdo que tienes un saldo pendiente de {saldo}. ¡Gracias por tu preferencia!';
+// dentro de la app de tienda (App Store / Google Play) corre en Capacitor, con plugins nativos
+const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const P = NATIVO ? Capacitor.Plugins : {};
 let D = cargar(), actual = null, tipoMov = 'fio', filtro = 'todos', movEditando = null;
 
 function cargar() {
   try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.clientes) return d; } catch (e) {}
   return { negocio: '', moneda: '$', pais: '', clientes: [], plantilla: PLANTILLA };
 }
-function guardar() { localStorage.setItem(CLAVE, JSON.stringify(D)); }
+function guardar() {
+  const txt = JSON.stringify(D);
+  localStorage.setItem(CLAVE, txt);
+  // copia en el almacenamiento nativo: iOS puede vaciar el localStorage si el teléfono se queda sin espacio
+  if (P.Preferences) P.Preferences.set({ key: CLAVE, value: txt }).catch(() => {});
+}
 const $ = id => document.getElementById(id);
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -344,6 +352,7 @@ function numero(tel) {
 }
 function abrirUrl(u) {
   if (window.Android) Android.abrir(u);
+  else if (NATIVO) location.href = u;   // Capacitor abre WhatsApp, el teléfono o el navegador fuera de la app
   else if (u.startsWith('tel:')) location.href = u;
   else window.open(u, '_blank');
 }
@@ -372,6 +381,7 @@ function guardarAjustes() {
 function respaldar() {
   const txt = 'FIADOS-RESPALDO:' + btoa(unescape(encodeURIComponent(JSON.stringify(D))));
   if (window.Android) Android.compartir('Copia de seguridad de Fiados', txt);
+  else if (P.Share) P.Share.share({ title: 'Copia de seguridad de Fiados', text: txt, dialogTitle: 'Enviar copia' }).catch(() => {});
   else if (navigator.share) navigator.share({ title: 'Copia de seguridad de Fiados', text: txt }).catch(() => {});
   else navigator.clipboard.writeText(txt).then(() => aviso('Copia copiada al portapapeles'));
 }
@@ -391,9 +401,19 @@ $('mm-monto').addEventListener('keydown', e => { if (e.key === 'Enter') guardarM
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function ocultarInstalar() { $('instalar').classList.remove('on'); localStorage.setItem('fiados-sin-aviso', '1'); }
-if (esIphone && !instalada && !window.Android && !localStorage.getItem('fiados-sin-aviso')) $('instalar').classList.add('on');
-if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (esIphone && !instalada && !window.Android && !NATIVO && !localStorage.getItem('fiados-sin-aviso')) $('instalar').classList.add('on');
+if (!NATIVO && location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if (NATIVO) {
+  if (P.SystemBars) P.SystemBars.setStyle({ style: 'DARK', bar: 'StatusBar' }).catch(() => {});
+  // botón "atrás" de Android: cierra la ventana o vuelve a la lista; en la lista, sale de la app
+  if (P.App) P.App.addListener('backButton', () => { if (!atras()) P.App.exitApp(); });
+  // si el localStorage se vació, recupera los datos de la copia nativa
+  if (P.Preferences) P.Preferences.get({ key: CLAVE }).then(r => {
+    if (r && r.value && !localStorage.getItem(CLAVE)) { D = JSON.parse(r.value); localStorage.setItem(CLAVE, r.value); pintarLista(); }
+    else if (localStorage.getItem(CLAVE) && !(r && r.value)) guardar();
+  }).catch(() => {});
+}
 pintarLista();
 </script>
 <div class="toast" id="toast"></div>
