@@ -71,8 +71,8 @@
       if (a > 0) {
         x.save(); x.globalAlpha = a;
         insignia(540, 1340, 'Súper Gracias', salto(clamp((t - M.ya) / .4)));
-        mensaje(540, 1480, '@fan_supremo', 'US$5', '¡SUPREMO! 🔥', D.a.c, salto(clamp((t - M.ya - .8) / .35)));
-        mensaje(540, 1620, '@fan_carlos', 'US$10', '¡CARLOS! 💪', D.b.c, salto(clamp((t - M.ya - 1.3) / .35)));
+        mensaje(540, 1480, D.a.u || '@fan_supremo', 'US$5', D.a.msj, D.a.c, salto(clamp((t - M.ya - .8) / .35)));
+        mensaje(540, 1620, D.b.u || '@fan_carlos', 'US$10', D.b.msj, D.b.c, salto(clamp((t - M.ya - 1.3) / .35)));
         x.restore();
       }
       // 2) cada dólar es un voto: barra de fuerzas

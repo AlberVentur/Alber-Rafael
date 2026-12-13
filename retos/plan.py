@@ -103,8 +103,9 @@ print(f"{JUEGO}: voz hasta {t:.2f} s, video {DUR} s")
 
 # ------------------------------------------------------------------ datos del juego
 import juegos
-datos, sfx = getattr(juegos, JUEGO)(M, random.Random(G.get("semilla", 1)), G)
-plan = {"juego": JUEGO, "dur": DUR, "fps": 30, "M": M, "palabras": palabras, "frases": frases, "datos": datos,
+MOTOR = G.get("motor", JUEGO)
+datos, sfx = getattr(juegos, MOTOR)(M, random.Random(G.get("semilla", 1)), G)
+plan = {"juego": MOTOR, "dur": DUR, "fps": 30, "M": M, "palabras": palabras, "frases": frases, "datos": datos,
         "titulo": G.get("titulo", "")}
 json.dump(plan, open(f"{OUT}/plan.json", "w", encoding="utf-8"), ensure_ascii=False)
 

@@ -203,8 +203,8 @@ def batalla(M, rnd, G):
     t = M["pregunta"]
     while t < M["revela"] - .2: sfx.append((t, "tic", .25)); t += .5
     return {"batalla": True, "avatar": "🔥",
-            "a": {"n": ["SUPREMO"], "foto": "img/supremo.jpg", "c": "#ff2d55"},
-            "b": {"n": ["CARLOS", "MONTESQUIEU"], "foto": "img/carlos.jpg", "c": "#3f8bff"}}, sfx
+            **G.get("lados", {"a": {"n": ["SUPREMO"], "foto": "img/supremo.jpg", "c": "#ff2d55", "msj": "¡SUPREMO! 🔥"},
+                              "b": {"n": ["CARLOS", "MONTESQUIEU"], "foto": "img/carlos.jpg", "c": "#3f8bff", "msj": "¡CARLOS! 💪"}})}, sfx
 
 
 # ------------------------------------------------------------------ 8. ecuaciones con emojis
