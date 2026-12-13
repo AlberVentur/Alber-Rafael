@@ -1,0 +1,66 @@
+{
+ "titulo": "¿Cuántos cuadrados ves? 🟦 Casi nadie lo dice bien",
+ "semilla": 7,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Cuántos ^ycuadrados ves aquí?",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 2.6,
+   "antes": 0
+  },
+  {
+   "id": "a1",
+   "texto": "¡Cinco! {q4}Cuatro pequeños... y {q1}uno ^ggrande.",
+   "antes": 0
+  },
+  {
+   "id": "ya",
+   "texto": "Ahora el ^rdifícil.",
+   "antes": 0.4
+  },
+  {
+   "id": "r2",
+   "silencio": 5.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Cuántos cuadrados hay? {n1}^b¿Nueve, {n2}^btrece... o {n3}^bcatorce?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Son ^gcatorce!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "{p}Nueve pequeños, {m}cuatro medianos... y {g}uno ^ygrande.",
+   "antes": 0.2
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ]
+}

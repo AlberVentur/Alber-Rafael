@@ -158,7 +158,10 @@ function avion(t) {
 // tarjeta final: botón SEGUIR que una mano toca
 function seguir(t) {
   if (!M.seguir || t < M.seguir) return;
+  if (M.apoyo && t > M.apoyo + .35) return;
   const k = clamp((t - M.seguir) / .4), toque = M.seguir + 1.0, hecho = t >= toque;
+  const va = M.apoyo ? clamp((t - M.apoyo) / .35) : 0;
+  if (va > 0) { x.save(); x.globalAlpha = 1 - va; x.translate(0, -va * 200); }
   x.save(); x.fillStyle = `rgba(5,5,15,${.6 * k})`; x.fillRect(0, 0, W, H); x.restore();
   const cy = 1100, e = salto(k);
   x.save(); x.translate(W / 2, cy); x.scale(e, e);
@@ -190,6 +193,51 @@ function seguir(t) {
       emoji(['❤️', '💜', '💚'][i % 3], W / 2 - 200 + i * 65 + Math.sin(i * 3 + r * 4) * 25, cy + 120 - s * 520, 54, 1 - s);
     }
   }
+  if (va > 0) x.restore();
+}
+// tarjeta final de apoyo: "Súper Gracias" y "tu nombre en el próximo video"
+function insignia(px, py, txt, e = 1) {        // corazón con $ + texto, en una pastilla roja
+  x.save(); x.translate(px, py); x.scale(e, e);
+  x.font = '800 46px P'; const w = x.measureText(txt).width + 120;
+  x.fillStyle = '#e8202f'; x.shadowColor = '#ff3b4f'; x.shadowBlur = 30; redondo(-w / 2, -40, w, 80, 40); x.fill(); x.shadowBlur = 0;
+  const hx = -w / 2 + 50;
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(hx, 22);
+  x.bezierCurveTo(hx - 40, -4, hx - 22, -34, hx, -14); x.bezierCurveTo(hx + 22, -34, hx + 40, -4, hx, 22); x.fill();
+  x.fillStyle = '#e8202f'; x.font = '800 26px P'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', hx, -2);
+  x.fillStyle = '#fff'; x.font = '800 46px P'; x.textAlign = 'left'; x.fillText(txt, hx + 40, 3);
+  x.restore();
+}
+function apoyo(t) {
+  if (!M.apoyo || t < M.apoyo) return;
+  const k = clamp((t - M.apoyo) / .4), e = salto(clamp((t - M.apoyo - .1) / .45)), cy = 1080;
+  x.save(); x.fillStyle = `rgba(5,5,15,${.65 * Math.max(k, M.seguir ? 1 : 0)})`; x.fillRect(0, 0, W, H); x.restore();
+  x.save(); x.translate(W / 2, cy); x.scale(e, e);
+  x.fillStyle = 'rgba(22,12,30,.96)'; x.strokeStyle = hexA('#ff3b4f', .8); x.lineWidth = 4; x.shadowColor = '#ff3b4f'; x.shadowBlur = 40;
+  redondo(-420, -360, 840, 700, 48); x.fill(); x.stroke(); x.shadowBlur = 0;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#fff'; x.font = '800 52px P'; x.fillText('¿Apoyas el canal?', 0, -285);
+  insignia(0, -180, 'Súper Gracias', 1 + .05 * Math.sin(t * 8));
+  // mensaje de ejemplo con "tu nombre"
+  const m = salto(clamp((t - M.apoyo - .9) / .4));
+  x.save(); x.translate(0, 0); x.scale(m, m);
+  x.fillStyle = '#2a1418'; x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 3; redondo(-360, -80, 720, 170, 24); x.fill(); x.stroke();
+  x.fillStyle = '#3a2a5a'; x.beginPath(); x.arc(-275, 5, 50, 0, 7); x.fill(); emoji('😎', -275, 5, 62);
+  x.textAlign = 'left'; x.fillStyle = '#c8c6e0'; x.font = '600 34px P'; x.fillText('@TuNombre', -205, -32);
+  insignia(-205 + 120, 32, '¡Gracias!', .62);
+  x.restore();
+  // "¡saldrás en el próximo video!"
+  const s = salto(clamp((t - M.apoyo - 1.6) / .4));
+  x.save(); x.translate(0, 200); x.scale(s, s); x.rotate(-.03);
+  etiqueta('¡SALDRÁS EN EL PRÓXIMO VIDEO!', 0, 0, VERDE, '#14112b', 44);
+  x.restore();
+  x.textAlign = 'center'; x.fillStyle = '#c8c6e0'; x.font = '600 34px P'; x.globalAlpha = s; x.fillText('Gracias de corazón 💖', 0, 290);
+  x.restore();
+  // corazones y monedas que suben
+  const r = t - M.apoyo - .5;
+  for (let i = 0; i < 12; i++) {
+    const q = clamp(r / 2.2 - i * .06); if (q <= 0 || q >= 1) continue;
+    emoji(['❤️', '🪙', '💖'][i % 3], 120 + (i * 83) % 840 + Math.sin(i * 2 + r * 3) * 30, 1700 - q * 900, 56, 1 - q);
+  }
 }
 
 // ================= cuadro =================
@@ -197,7 +245,7 @@ window.renderAt = function (t) {
   const dif = t < M.ya ? 0 : t > M.pregunta ? .2 : clamp((t - M.ya) / (M.fin_mezcla - M.ya));
   fondo(t, dif);
   x.save(); window.JUEGO.dibujar(t, dif); x.restore();
-  barra(t, dif); contador(t); avion(t); seguir(t);
+  barra(t, dif); contador(t); avion(t); seguir(t); apoyo(t);
   if (!(M.seguir && t > M.seguir + .2)) subtitulo(t); else subtitulo(t);
   const v = x.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
@@ -207,7 +255,7 @@ window.renderAt = function (t) {
 window.cargar = async plan => {
   P = plan; M = plan.M; D = plan.datos;
   for (const p of ['600', '700', '800']) await document.fonts.load(`${p} 40px P`);
-  await document.fonts.load(`40px ${EMO}`, '🧠👆🔔❤️');
+  await document.fonts.load(`40px ${EMO}`, '🧠👆🔔❤️😎🪙💖');
   await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = `${plan.juego}.js`; s.onload = ok; s.onerror = mal; document.body.appendChild(s); });
   if (window.JUEGO.preparar) await window.JUEGO.preparar();
   return true;

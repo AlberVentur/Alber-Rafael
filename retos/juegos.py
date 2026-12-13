@@ -154,3 +154,41 @@ def cables(M, rnd, G):
     for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
     return {"cables": cs, "fin": fin, "foco": 2, "correcta": 0,
             "colores": ["#3fd4ff", "#ff5fd2", "#ffe14d"], "avatar": "💡"}, sfx
+
+
+# ------------------------------------------------------------------ 6. ¿cuál es su sombra?
+def sombra(M, rnd, G):
+    S = lambda e, fx=1, sx=1, sy=1, rot=0: {"e": e, "fx": fx, "sx": sx, "sy": sy, "rot": rot}
+    R = [
+        {"obj": "🐘", "s": [S("🦏"), S("🐘"), S("🐄")], "ok": 1, "ini": M["r1i"] - .1, "b": [M["r1"], M["r1_fin"]], "th": M["a1"]},
+        {"obj": "🦅", "s": [S("🕊️"), S("🦆"), S("🦅")], "ok": 2, "ini": M["ya"] - .1, "b": [M["r2"], M["r2_fin"]], "th": M["a2"]},
+        {"obj": "🦖", "s": [S("🦖", -1), S("🦖"), S("🦖", 1, 1.22, .84)], "ok": 1, "ini": M["ultimo"] - .1,
+         "b": [M["r3"], M["r3_fin"]], "th": M["revela"], "final": True},
+    ]
+    sfx = []
+    for r in R:
+        sfx.append((r["ini"], "whoosh", .3))
+        t = r["b"][0] + 1
+        while t < r["b"][1] - .2: sfx.append((t, "tic", .3)); t += 1
+    for r in R[:2]: sfx.append((r["th"] + .05, "acierto", .45))
+    for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
+    return {"rondas": R, "avatar": "👀"}, sfx
+
+
+# ------------------------------------------------------------------ 7. ¿cuántos cuadrados ves?
+def cuadrados(M, rnd, G):
+    # todos los cuadrados de una cuadrícula n×n: (fila, col, tamaño)
+    todos = lambda n: [(f, c, s) for s in range(1, n + 1) for f in range(n - s + 1) for c in range(n - s + 1)]
+    c2, c3 = todos(2), todos(3)
+    assert len(c2) == 5 and len(c3) == 14
+    # repaso al revelar: pequeños desde "nueve", medianos desde "cuatro", el grande en "uno"
+    rep = []
+    for i, q in enumerate(c3[:9]): rep.append({"q": q, "t": round(M["p"] + i * .11, 3)})
+    for i, q in enumerate(c3[9:13]): rep.append({"q": q, "t": round(M["m"] + i * .22, 3)})
+    rep.append({"q": c3[13], "t": round(M["g"], 3)})
+    pre = [{"q": q, "t": round(M["q4"] + i * .2, 3)} for i, q in enumerate(c2[:4])] + [{"q": c2[4], "t": round(M["q1"], 3)}]
+    sfx = [(r["t"], "tono:%d:.12" % (500 + 40 * i), .3) for i, r in enumerate(rep)]
+    sfx += [(r["t"], "tono:%d:.12" % (600 + 60 * i), .3) for i, r in enumerate(pre)]
+    t = M["r2"] + 1
+    while t < M["r2_fin"] - .2: sfx.append((t, "tic", .3)); t += 1
+    return {"pre": pre, "rep": rep, "opciones": ["9", "13", "14"], "correcta": 2, "avatar": "🟦"}, sfx
