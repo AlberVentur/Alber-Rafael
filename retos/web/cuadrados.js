@@ -20,8 +20,8 @@
     x.save(); x.globalAlpha = k; x.fillStyle = hexA(col, .22); x.strokeStyle = col; x.lineWidth = 10; x.shadowColor = col; x.shadowBlur = 25;
     redondo(px, py, l, l, 14); x.fill(); x.stroke(); x.restore();
   }
-  function contador(n, col) {
-    x.save(); x.translate(W / 2, 1540); x.fillStyle = 'rgba(16,14,44,.92)'; x.strokeStyle = col; x.lineWidth = 5;
+  function contador(n, col, y = 1540) {
+    x.save(); x.translate(W / 2, y); x.fillStyle = 'rgba(16,14,44,.92)'; x.strokeStyle = col; x.lineWidth = 5;
     redondo(-150, -70, 300, 140, 40); x.fill(); x.stroke();
     x.fillStyle = '#fff'; x.font = '800 96px P'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 0, 6); x.restore();
   }
@@ -35,7 +35,7 @@
           const vivo = i === D.pre.length - 1 || t < D.pre.at(-1).t;
           marcar(g, r.q, vivo ? clamp((t - r.t) / .15) * clamp((M.ya - .1 - t) / .3) : .25, COL[i], i);
         });
-        if (t > M.a1) contador(n, VERDE);
+        if (n) contador(n, VERDE);
         if (t > M.a1 - .1 && t < M.a1 + .9) { x.save(); x.globalAlpha = clamp((M.a1 + .9 - t) / .3); etiqueta('¡5!', W / 2, 600, VERDE, '#14112b', 70); x.restore(); }
         return;
       }
@@ -52,7 +52,7 @@
           const grupo = i < 9 ? 0 : i < 13 ? 1 : 2, gAct = n <= 9 ? 0 : n <= 13 ? 1 : 2;
           marcar(g, r.q, grupo === gAct ? (ultimo ? 1 : .55) : .12, ['#3fd4ff', '#ffe14d', VERDE][grupo], i);
         });
-        if (n) contador(n, n === 14 ? VERDE : AMARILLO);
+        if (n) contador(n, n === 14 ? VERDE : AMARILLO, 1475);
         if (n === 14) estallido(W / 2, CY, (t - D.rep.at(-1).t) / .9, VERDE);
       }
     }
