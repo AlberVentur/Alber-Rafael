@@ -1,40 +1,40 @@
 {
  "title": "Y si le pidieras a tu crush que fuera tu novia en una fiesta",
- "duration": 300.0,
+ "duration": 299.5,
  "music": [
   {
    "start": 0,
-   "end": 49.218,
+   "end": 48.383,
    "mood": "playful",
    "intensity": 0.4
   },
   {
-   "start": 49.218,
-   "end": 79.82,
+   "start": 48.383,
+   "end": 79.272,
    "mood": "tension",
    "intensity": 0.35
   },
   {
-   "start": 79.82,
-   "end": 125.558,
+   "start": 79.272,
+   "end": 124.911,
    "mood": "playful",
    "intensity": 0.6
   },
   {
-   "start": 125.558,
-   "end": 181.196,
+   "start": 124.911,
+   "end": 183.477,
    "mood": "tension",
    "intensity": 0.4
   },
   {
-   "start": 181.196,
-   "end": 211.743,
+   "start": 183.477,
+   "end": 217.983,
    "mood": "mystery",
    "intensity": 0.3
   },
   {
-   "start": 211.743,
-   "end": 300.0,
+   "start": 217.983,
+   "end": 299.5,
    "mood": "triumph",
    "intensity": 0.55
   }
@@ -44,7 +44,7 @@
   {
    "id": "s001",
    "start": 0,
-   "end": 7.968,
+   "end": 7.181,
    "line": "¿Qué pasaría si le pidieras a tu crush que fuera tu novia... en medio de una fiesta?",
    "scene": "title",
    "set": "title",
@@ -69,14 +69,14 @@
     "scene": "title",
     "speech": [
      0.6,
-     7.068
+     5.988
     ]
    }
   },
   {
    "id": "s002",
-   "start": 7.968,
-   "end": 16.614,
+   "start": 7.181,
+   "end": 14.359,
    "line": "Todo empieza un viernes en la noche, cuando te llega la invitación a la fiesta más grande del año.",
    "scene": "room",
    "set": "room",
@@ -98,7 +98,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     7.746
+     5.985
     ]
    },
    "amb": {
@@ -108,8 +108,8 @@
   },
   {
    "id": "s003",
-   "start": 16.614,
-   "end": 22.103,
+   "start": 14.359,
+   "end": 20.216,
    "line": "Y tu mejor amigo, Toño, te escribe: ella también va a ir.",
    "scene": "phone",
    "set": "phone",
@@ -119,12 +119,12 @@
    },
    "sfx": [
     {
-     "at": 0.33,
+     "at": 0.35,
      "name": "blip",
      "gain": -14
     },
     {
-     "at": 2.52,
+     "at": 2.69,
      "name": "blip",
      "gain": -14
     }
@@ -145,14 +145,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     4.589
+     4.664
     ]
    }
   },
   {
    "id": "s004",
-   "start": 22.103,
-   "end": 26.822,
+   "start": 20.216,
+   "end": 25.019,
    "line": "Ella. La persona que te gusta desde hace meses.",
    "scene": "face",
    "set": "face",
@@ -185,14 +185,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.819
+     3.61
     ]
    }
   },
   {
    "id": "s005",
-   "start": 26.822,
-   "end": 35.391,
+   "start": 25.019,
+   "end": 33.592,
    "line": "Y en tu cabeza aparece una idea loca. Una idea que podría salir increíble... o terriblemente mal.",
    "scene": "room",
    "set": "room",
@@ -212,7 +212,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     7.669
+     7.38
     ]
    },
    "amb": {
@@ -222,8 +222,8 @@
   },
   {
    "id": "s006",
-   "start": 35.391,
-   "end": 39.802,
+   "start": 33.592,
+   "end": 37.565,
    "line": "Esta vez se lo vas a pedir. Frente a todos.",
    "scene": "face",
    "set": "face",
@@ -240,14 +240,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.511
+     2.78
     ]
    }
   },
   {
    "id": "s007",
-   "start": 39.802,
-   "end": 49.218,
+   "start": 37.565,
+   "end": 48.383,
    "line": "Haces un plan perfecto. Paso uno: llegar guapo. Paso dos: hablar con el DJ. Paso tres: no hacer el ridículo.",
    "scene": "list",
    "set": "list",
@@ -257,17 +257,17 @@
    },
    "sfx": [
     {
-     "at": 0.75,
+     "at": 0.87,
      "name": "pop",
      "gain": -12
     },
     {
-     "at": 3.58,
+     "at": 4.11,
      "name": "pop",
      "gain": -12
     },
     {
-     "at": 6.4,
+     "at": 7.36,
      "name": "pop",
      "gain": -12
     }
@@ -282,14 +282,14 @@
     "scene": "list",
     "speech": [
      0.2,
-     8.516
+     8.625
     ]
    }
   },
   {
    "id": "s008",
-   "start": 49.218,
-   "end": 52.32,
+   "start": 48.383,
+   "end": 52.0,
    "line": "Sábado. Nueve de la noche.",
    "scene": "title",
    "set": "title",
@@ -314,14 +314,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     2.202
+     2.424
     ]
    }
   },
   {
    "id": "s009",
-   "start": 52.32,
-   "end": 60.504,
+   "start": 52.0,
+   "end": 60.101,
    "line": "Te pruebas cinco camisas. Te peinas diez veces. Y al final, te pones la sudadera de siempre.",
    "scene": "room",
    "set": "room",
@@ -336,7 +336,7 @@
     "scene": "room",
     "speech": [
      0.2,
-     7.284
+     6.908
     ]
    },
    "amb": {
@@ -346,8 +346,8 @@
   },
   {
    "id": "s010",
-   "start": 60.504,
-   "end": 67.841,
+   "start": 60.101,
+   "end": 67.0,
    "line": "Toño pasa por ti. Te dice que todo va a salir bien. Pero él también está sudando.",
    "scene": "street",
    "set": "street",
@@ -361,7 +361,7 @@
     "scene": "street",
     "speech": [
      0.2,
-     6.437
+     5.706
     ]
    },
    "amb": {
@@ -371,8 +371,8 @@
   },
   {
    "id": "s011",
-   "start": 67.841,
-   "end": 75.409,
+   "start": 67.0,
+   "end": 73.872,
    "line": "Desde la calle ya se escucha la música. Las luces de colores salen por las ventanas.",
    "scene": "house",
    "set": "house",
@@ -386,7 +386,7 @@
     "scene": "house",
     "speech": [
      0.2,
-     6.668
+     5.679
     ]
    },
    "amb": {
@@ -396,8 +396,8 @@
   },
   {
    "id": "s012",
-   "start": 75.409,
-   "end": 79.82,
+   "start": 73.872,
+   "end": 79.272,
    "line": "Tu corazón late más fuerte que las bocinas.",
    "scene": "face",
    "set": "face",
@@ -410,7 +410,7 @@
      "at": 0.0,
      "name": "heartbeat",
      "gain": -10,
-     "dur": 4.41,
+     "dur": 5.4,
      "bpm": 110
     }
    ],
@@ -422,14 +422,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.511
+     3.207
     ]
    }
   },
   {
    "id": "s013",
-   "start": 79.82,
-   "end": 88.928,
+   "start": 79.272,
+   "end": 87.938,
    "line": "Entras, y la fiesta está a todo lo que da. Gente bailando, gente gritando, y alguien dormido en el sofá.",
    "scene": "party",
    "set": "party",
@@ -444,7 +444,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     8.208
+     7.473
     ]
    },
    "amb": {
@@ -454,8 +454,8 @@
   },
   {
    "id": "s014",
-   "start": 88.928,
-   "end": 95.418,
+   "start": 87.938,
+   "end": 94.445,
    "line": "Y entonces la ves. Riéndose con sus amigas, bajo las luces de colores.",
    "scene": "party",
    "set": "party",
@@ -469,7 +469,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.59
+     5.315
     ]
    },
    "amb": {
@@ -479,8 +479,8 @@
   },
   {
    "id": "s015",
-   "start": 95.418,
-   "end": 100.445,
+   "start": 94.445,
+   "end": 99.389,
    "line": "Y por un segundo, se te olvida hasta cómo respirar.",
    "scene": "face",
    "set": "face",
@@ -504,14 +504,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.127
+     3.751
     ]
    }
   },
   {
    "id": "s016",
-   "start": 100.445,
-   "end": 108.321,
+   "start": 99.389,
+   "end": 107.002,
    "line": "Para calmarte, vas a la mesa de botanas. Y te comes medio tazón de papas en dos minutos.",
    "scene": "party",
    "set": "party",
@@ -525,7 +525,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     6.976
+     6.42
     ]
    },
    "amb": {
@@ -535,8 +535,8 @@
   },
   {
    "id": "s017",
-   "start": 108.321,
-   "end": 115.042,
+   "start": 107.002,
+   "end": 113.837,
    "line": "Luego buscas al DJ. Le explicas tu plan. Él sonríe, y te da el micrófono.",
    "scene": "party",
    "set": "party",
@@ -550,7 +550,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.821
+     5.642
     ]
    },
    "amb": {
@@ -560,8 +560,8 @@
   },
   {
    "id": "s018",
-   "start": 115.042,
-   "end": 120.608,
+   "start": 113.837,
+   "end": 119.714,
    "line": "Y te dice: cuando yo pare la música, el escenario es tuyo.",
    "scene": "face",
    "set": "face",
@@ -582,14 +582,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.666
+     4.684
     ]
    }
   },
   {
    "id": "s019",
-   "start": 120.608,
-   "end": 125.558,
+   "start": 119.714,
+   "end": 124.911,
    "line": "Y ahí te das cuenta de que ya no hay vuelta atrás.",
    "scene": "face",
    "set": "face",
@@ -606,14 +606,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.05
+     3.004
     ]
    }
   },
   {
    "id": "s020",
-   "start": 125.558,
-   "end": 130.97,
+   "start": 124.911,
+   "end": 130.146,
    "line": "La música se detiene de golpe. Todos se quedan callados.",
    "scene": "party",
    "set": "party",
@@ -624,12 +624,12 @@
    },
    "sfx": [
     {
-     "at": 0.43,
+     "at": 0.42,
      "name": "glitch",
      "gain": -6
     },
     {
-     "at": 0.65,
+     "at": 0.63,
      "name": "freeze",
      "gain": -14
     }
@@ -639,14 +639,14 @@
     "scene": "party",
     "speech": [
      0.2,
-     4.512
+     4.042
     ]
    }
   },
   {
    "id": "s021",
-   "start": 130.97,
-   "end": 137.306,
+   "start": 130.146,
+   "end": 136.991,
    "line": "Cien personas voltean a verte. Algunas sacan el celular para grabar.",
    "scene": "party",
    "set": "party",
@@ -666,14 +666,14 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.436
+     5.652
     ]
    }
   },
   {
    "id": "s022",
-   "start": 137.306,
-   "end": 143.95,
+   "start": 136.991,
+   "end": 143.856,
    "line": "Tú tienes el micrófono en la mano... y la mente completamente en blanco.",
    "scene": "face",
    "set": "face",
@@ -697,14 +697,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.744
+     5.673
     ]
    }
   },
   {
    "id": "s023",
-   "start": 143.95,
-   "end": 150.671,
+   "start": 143.856,
+   "end": 150.876,
    "line": "Empiezas a hablar. Y lo primero que dices es: hola... probando, probando.",
    "scene": "face",
    "set": "face",
@@ -726,14 +726,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.821
+     5.827
     ]
    }
   },
   {
    "id": "s024",
-   "start": 150.671,
-   "end": 156.93,
+   "start": 150.876,
+   "end": 157.366,
    "line": "Alguien se ríe. Luego otro. Y sientes cómo se te pone la cara roja.",
    "scene": "party",
    "set": "party",
@@ -747,7 +747,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.359
+     5.298
     ]
    },
    "amb": {
@@ -757,8 +757,8 @@
   },
   {
    "id": "s025",
-   "start": 156.93,
-   "end": 162.727,
+   "start": 157.366,
+   "end": 163.315,
    "line": "Pero entonces ves a Toño al fondo, levantándote los pulgares.",
    "scene": "face",
    "set": "face",
@@ -775,14 +775,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     4.897
+     4.756
     ]
    }
   },
   {
    "id": "s026",
-   "start": 162.727,
-   "end": 167.138,
+   "start": 163.315,
+   "end": 167.822,
    "line": "Respiras hondo. Y le hablas directo a ella.",
    "scene": "face",
    "set": "face",
@@ -799,14 +799,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.511
+     3.314
     ]
    }
   },
   {
    "id": "s027",
-   "start": 167.138,
-   "end": 178.402,
+   "start": 167.822,
+   "end": 179.936,
    "line": "Le dices que desde el primer día que la viste, no has dejado de pensar en ella. Que te hace reír. Y que con ella, todo es diferente.",
    "scene": "party",
    "set": "party",
@@ -820,14 +820,14 @@
     "scene": "party",
     "speech": [
      0.2,
-     10.364
+     10.921
     ]
    }
   },
   {
    "id": "s028",
-   "start": 178.402,
-   "end": 181.196,
+   "start": 179.936,
+   "end": 183.477,
    "line": "¿Quieres ser mi novia?",
    "scene": "title",
    "set": "title",
@@ -852,14 +852,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     1.894
+     1.349
     ]
    }
   },
   {
    "id": "s029",
-   "start": 181.196,
-   "end": 187.224,
+   "start": 183.477,
+   "end": 190.25,
    "line": "Silencio. Nadie respira. Hasta el DJ deja de masticar su chicle.",
    "scene": "party",
    "set": "party",
@@ -873,7 +873,7 @@
      "at": 0.0,
      "name": "clock",
      "gain": -14,
-     "dur": 6.03
+     "dur": 6.77
     }
    ],
    "params": {
@@ -881,14 +881,14 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.128
+     5.58
     ]
    }
   },
   {
    "id": "s030",
-   "start": 187.224,
-   "end": 193.791,
+   "start": 190.25,
+   "end": 197.172,
    "line": "Ella te mira. Sus amigas la miran a ella. Y el mundo entero se congela.",
    "scene": "face",
    "set": "face",
@@ -905,14 +905,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     5.667
+     5.729
     ]
    }
   },
   {
    "id": "s031",
-   "start": 193.791,
-   "end": 198.818,
+   "start": 197.172,
+   "end": 201.948,
    "line": "Pasan tres segundos. Que se sienten como tres años.",
    "scene": "counter",
    "set": "counter",
@@ -922,22 +922,22 @@
    },
    "sfx": [
     {
-     "at": 0.25,
+     "at": 0.24,
      "name": "tick",
      "gain": -6
     },
     {
-     "at": 1.34,
+     "at": 1.28,
      "name": "tick",
      "gain": -6
     },
     {
-     "at": 2.43,
+     "at": 2.31,
      "name": "tick",
      "gain": -6
     },
     {
-     "at": 3.62,
+     "at": 3.44,
      "name": "hit",
      "gain": -10
     }
@@ -946,14 +946,14 @@
     "scene": "counter",
     "speech": [
      0.2,
-     4.127
+     3.583
     ]
    }
   },
   {
    "id": "s032",
-   "start": 198.818,
-   "end": 204.692,
+   "start": 201.948,
+   "end": 209.435,
    "line": "Entonces, ella camina hacia ti. Despacio. Y toma el micrófono.",
    "scene": "party",
    "set": "party",
@@ -967,14 +967,14 @@
     "scene": "party",
     "speech": [
      0.2,
-     4.974
+     6.295
     ]
    }
   },
   {
    "id": "s033",
-   "start": 204.692,
-   "end": 208.256,
+   "start": 209.435,
+   "end": 213.461,
    "line": "Y dice: ¿por qué tardaste tanto?",
    "scene": "face",
    "set": "face",
@@ -996,14 +996,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     2.664
+     2.833
     ]
    }
   },
   {
    "id": "s034",
-   "start": 208.256,
-   "end": 211.743,
+   "start": 213.461,
+   "end": 217.983,
    "line": "¿Eso fue un sí? ¡Eso fue un sí!",
    "scene": "face",
    "set": "face",
@@ -1035,14 +1035,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     2.587
+     2.329
     ]
    }
   },
   {
    "id": "s035",
-   "start": 211.743,
-   "end": 219.773,
+   "start": 217.983,
+   "end": 226.091,
    "line": "La fiesta explota. Todos gritan, aplauden, y el DJ pone la canción más fuerte de la noche.",
    "scene": "party",
    "set": "party",
@@ -1056,13 +1056,13 @@
      "at": 0.05,
      "name": "cheer",
      "gain": -8,
-     "dur": 8.03
+     "dur": 8.11
     },
     {
      "at": 0.3,
      "name": "applause",
      "gain": -12,
-     "dur": 8.03
+     "dur": 8.11
     }
    ],
    "params": {
@@ -1070,7 +1070,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     7.13
+     6.915
     ]
    },
    "amb": {
@@ -1080,8 +1080,8 @@
   },
   {
    "id": "s036",
-   "start": 219.773,
-   "end": 223.953,
+   "start": 226.091,
+   "end": 230.275,
    "line": "Toño llora como si fuera su propia boda.",
    "scene": "party",
    "set": "party",
@@ -1102,7 +1102,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     3.28
+     2.991
     ]
    },
    "amb": {
@@ -1112,8 +1112,8 @@
   },
   {
    "id": "s037",
-   "start": 223.953,
-   "end": 230.366,
+   "start": 230.275,
+   "end": 236.963,
    "line": "Y tú bailas con ella, aunque no sabes bailar. Y a ella no le importa.",
    "scene": "party",
    "set": "party",
@@ -1127,7 +1127,7 @@
     "scene": "party",
     "speech": [
      0.2,
-     5.513
+     5.496
     ]
    },
    "amb": {
@@ -1137,8 +1137,8 @@
   },
   {
    "id": "s038",
-   "start": 230.366,
-   "end": 238.319,
+   "start": 236.963,
+   "end": 243.814,
    "line": "Más tarde, salen al patio a tomar aire. Las luces de la fiesta brillan detrás de ustedes.",
    "scene": "yard",
    "set": "yard",
@@ -1152,7 +1152,7 @@
     "scene": "yard",
     "speech": [
      0.2,
-     7.053
+     5.659
     ]
    },
    "amb": {
@@ -1162,8 +1162,8 @@
   },
   {
    "id": "s039",
-   "start": 238.319,
-   "end": 247.119,
+   "start": 243.814,
+   "end": 253.019,
    "line": "Ella te confiesa que llevaba semanas esperando que se lo dijeras. Que hasta pensó en pedírtelo ella.",
    "scene": "yard",
    "set": "yard",
@@ -1177,7 +1177,7 @@
     "scene": "yard",
     "speech": [
      0.2,
-     7.9
+     8.012
     ]
    },
    "amb": {
@@ -1187,8 +1187,8 @@
   },
   {
    "id": "s040",
-   "start": 247.119,
-   "end": 251.992,
+   "start": 253.019,
+   "end": 258.282,
    "line": "Y tú no sabes si reír, o desmayarte de felicidad.",
    "scene": "face",
    "set": "face",
@@ -1205,14 +1205,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     3.973
+     4.07
     ]
    }
   },
   {
    "id": "s041",
-   "start": 251.992,
-   "end": 259.483,
+   "start": 258.282,
+   "end": 264.971,
    "line": "Al día siguiente, tu video tiene miles de vistas. Toda la escuela habla de ustedes.",
    "scene": "phone",
    "set": "phone",
@@ -1232,14 +1232,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     6.591
+     5.496
     ]
    }
   },
   {
    "id": "s042",
-   "start": 259.483,
-   "end": 268.668,
+   "start": 264.971,
+   "end": 274.741,
    "line": "Los comentarios dicen: qué valiente. Qué bonito. Y uno que dice: ¿por qué yo no tengo un amigo como Toño?",
    "scene": "phone",
    "set": "phone",
@@ -1249,22 +1249,22 @@
    },
    "sfx": [
     {
-     "at": 0.73,
+     "at": 0.78,
      "name": "pop",
      "gain": -14
     },
     {
-     "at": 2.3,
+     "at": 2.44,
      "name": "pop",
      "gain": -14
     },
     {
-     "at": 4.13,
+     "at": 4.4,
      "name": "pop",
      "gain": -14
     },
     {
-     "at": 5.51,
+     "at": 5.86,
      "name": "pop",
      "gain": -14
     }
@@ -1274,14 +1274,14 @@
     "scene": "phone",
     "speech": [
      0.2,
-     8.285
+     8.578
     ]
    }
   },
   {
    "id": "s043",
-   "start": 268.668,
-   "end": 273.695,
+   "start": 274.741,
+   "end": 279.5,
    "line": "Y el lunes, llegan a la escuela tomados de la mano.",
    "scene": "klass",
    "set": "klass",
@@ -1295,7 +1295,7 @@
     "scene": "klass",
     "speech": [
      0.2,
-     4.127
+     3.566
     ]
    },
    "amb": {
@@ -1305,8 +1305,8 @@
   },
   {
    "id": "s044",
-   "start": 273.695,
-   "end": 280.955,
+   "start": 279.5,
+   "end": 286.323,
    "line": "Ahí entiendes que lo más difícil no era la respuesta. Era atreverte a preguntar.",
    "scene": "face",
    "set": "face",
@@ -1323,14 +1323,14 @@
     "scene": "face",
     "speech": [
      0.2,
-     6.36
+     5.631
     ]
    }
   },
   {
    "id": "s045",
-   "start": 280.955,
-   "end": 290.217,
+   "start": 286.323,
+   "end": 292.904,
    "line": "Así que si te gusta alguien... tal vez no necesitas una fiesta, ni un micrófono. Solo un poquito de valor.",
    "scene": "title",
    "set": "title",
@@ -1355,14 +1355,14 @@
     "scene": "title",
     "speech": [
      0.2,
-     8.362
+     5.388
     ]
    }
   },
   {
    "id": "s046",
-   "start": 290.217,
-   "end": 300.0,
+   "start": 292.904,
+   "end": 299.5,
    "line": "¿Y tú? ¿Te atreverías a pedirlo frente a todos? Te leo en los comentarios.",
    "scene": "end",
    "set": "end",
@@ -1381,7 +1381,7 @@
     "scene": "end",
     "speech": [
      0.2,
-     5.898
+     4.796
     ]
    }
   }
