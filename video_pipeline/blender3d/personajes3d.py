@@ -126,10 +126,10 @@ def personaje(nombre="aldeano", pos=(0, 0, 0), cara="aldeano", expresion="normal
     # cabeza: el pivote está en la base del cuello (encima del torso) para que gire desde ahí
     cabeza = vacio("cabeza", (0, 0, 0.45), torso)
     P["cabeza"] = cabeza
-    caja("cuello", (0, 0.0, 0.045), (0.11, 0.1, 0.13), m_piel, padre=cabeza, borde=borde,
+    caja("cuello", (0, 0.0, 0.03), (0.11, 0.1, 0.1), m_piel, padre=cabeza, borde=borde,
          bisel=0.02)
     R_C = 0.245
-    D = 0.1 + R_C          # centro del disco: su borde inferior apoya sobre el cuello
+    D = 0.06 + R_C         # centro del disco: el borde inferior queda pegado al cuello, sobre los hombros
     cilindro("disco", (0, 0.02, D), R_C * 0.985, 0.1, m_piel, rot=(math.pi / 2, 0, 0),
              padre=cabeza, borde=borde, seg=48)
     for sx in (-1, 1):

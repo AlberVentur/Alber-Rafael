@@ -199,6 +199,8 @@ def plano(nombre, pos, tam, material, rot=(0, 0, 0), padre=None):
     o = bpy.context.active_object
     o.name = nombre
     o.scale = (*tam, 1) if len(tam) == 2 else tam
+    # la escala se aplica a la malla: así escala (1,1,1) = tamaño real (cambios de cara, parpadeo)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _fin(o, material, padre, False, 0)
 
 
