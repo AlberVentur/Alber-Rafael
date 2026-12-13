@@ -137,3 +137,20 @@ def luces(M, rnd, G):
     return {"colores": cols, "flashes": fl, "cambios": cambios, "rojas": rojas,
             "opciones": ["6", "7", "8"], "correcta": 2, "avatar": "🔴"}, sfx + \
         [(M["revela"] + .4 + i * .17, "tono:1200:.1", .3) for i in range(8)]
+
+
+# ------------------------------------------------------------------ 5. ¿qué cable enciende el foco?
+def cables(M, rnd, G):
+    xs, fin = [240, 540, 840], [2, 0, 1]          # el cable 1 termina en el foco (derecha)
+    cs = []
+    for i in range(3):
+        pts = [[xs[i], 640]]
+        for k in range(1, 7):
+            pts.append([rnd.uniform(170, 910), 640 + k * 115, rnd.uniform(0, 6.28)])
+        pts.append([xs[fin[i]], 1460])
+        cs.append(pts)
+    sfx = [(M["mueven"], "whoosh", .3), (M["rapido"], "whoosh", .3),
+           (M["revela"] + .3, "tono:220:.9", .25), (M["revela"] + 1.45, "golpe", .5), (M["revela"] + 1.5, "campana", .3)]
+    for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
+    return {"cables": cs, "fin": fin, "foco": 2, "correcta": 0,
+            "colores": ["#3fd4ff", "#ff5fd2", "#ffe14d"], "avatar": "💡"}, sfx
