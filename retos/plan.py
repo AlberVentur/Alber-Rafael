@@ -145,6 +145,7 @@ def efecto(nombre):
     SFX[nombre] = x; return x
 
 comunes = [(M["c3"], "tic", .6), (M["c2"], "tic", .6), (M["c1"], "tic", .6), (M["revela"] + .1, "acierto", .75)]
+if G.get("batalla"): comunes = [(M["revela"] + .1, "acierto", .6)]
 if "apoyo" in M: comunes += [(M["apoyo"] + .15, "campana", .3), (M["apoyo"] + 1.7, "acierto", .35)]
 if "seguir" in M: comunes += [(M["seguir"] + 1.0, "click", .7), (M["seguir"] + 1.05, "campana", .35)]
 for tt, n, v in sfx + comunes:

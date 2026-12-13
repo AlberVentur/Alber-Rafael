@@ -93,7 +93,7 @@ function fondo(t, dif) {
 }
 function subtitulo(t) {
   const F = P.frases.find(([a, b]) => t >= P.palabras[a].a - .05 && t < Math.max(P.palabras[b].b + .5, (P.palabras[b + 1] || { a: 1e9 }).a - .05));
-  if (!F || (M.c3 && t >= M.c3 - .05 && t < M.revela - .05)) return;   // "tres, dos, uno" va en el contador
+  if (!F || (M.c3 && !D.batalla && t >= M.c3 - .05 && t < M.revela - .05)) return;   // "tres, dos, uno" va en el contador
   const [a, b] = F, tam = 62, y0 = 300, maxW = 960, esp = 18, ws = [];
   for (let i = a; i <= b; i++) {
     const w = P.palabras[i]; if (t < w.a - .05) break;
@@ -245,7 +245,7 @@ window.renderAt = function (t) {
   const dif = t < M.ya ? 0 : t > M.pregunta ? .2 : clamp((t - M.ya) / (M.fin_mezcla - M.ya));
   fondo(t, dif);
   x.save(); window.JUEGO.dibujar(t, dif); x.restore();
-  barra(t, dif); contador(t); avion(t); seguir(t); apoyo(t);
+  if (!D.batalla) { barra(t, dif); contador(t); } avion(t); seguir(t); apoyo(t);
   if (!(M.seguir && t > M.seguir + .2)) subtitulo(t); else subtitulo(t);
   const v = x.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);

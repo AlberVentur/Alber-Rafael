@@ -1,0 +1,48 @@
+{
+ "titulo": "BATALLA DE SÚPER CHAT 🔥 ¿Supremo o Carlos Montesquieu? Resultado en 24 horas",
+ "semilla": 1,
+ "dur": 30,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "^r¡Batalla de ^ysúper ^ychat! ¿Quién gana?",
+   "antes": 0.3
+  },
+  {
+   "id": "nombres",
+   "texto": "{s1}^r¿Supremo... o {s2}^bCarlos ^bMontesquieu?",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "Apoya a tu favorito con un ^ySúper ^yGracias... y escribe su ^gnombre en el mensaje.",
+   "antes": 0.35
+  },
+  {
+   "id": "puntos",
+   "texto": "Cada dólar es un ^gvoto para su equipo.",
+   "antes": 0.3
+  },
+  {
+   "id": "pregunta",
+   "texto": "Tienes {c3}^rveinticuatro {c2}^rhoras {c1}para votar.",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "Y en el ^ypróximo ^yvideo... ¡les doy el ^gresultado!",
+   "antes": 0.35
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para no perdértelo.",
+   "antes": 0.35
+  },
+  {
+   "id": "comenta",
+   "texto": "¿Quién crees que gana? Escríbelo en los ^ycomentarios.",
+   "antes": 0.6
+  }
+ ],
+ "batalla": true
+}

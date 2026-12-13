@@ -192,3 +192,16 @@ def cuadrados(M, rnd, G):
     t = M["r2"] + 1
     while t < M["r2_fin"] - .2: sfx.append((t, "tic", .3)); t += 1
     return {"pre": pre, "rep": rep, "opciones": ["9", "13", "14"], "correcta": 2, "avatar": "🟦"}, sfx
+
+
+# ------------------------------------------------------------------ batalla de súper chat (votación, resultado en 24 h)
+def batalla(M, rnd, G):
+    sfx = [(.35, "whoosh", .45), (.55, "golpe", .6), (M["s1"], "pop", .4), (M["s2"], "pop", .4),
+           (M["ya"] + .2, "campana", .3), (M["ya"] + 1.0, "pop", .35), (M["ya"] + 1.5, "pop", .35)]
+    t = M["puntos"]
+    while t < M["pregunta"]: sfx.append((t, "tono:%d:.1" % rnd.choice([900, 1100, 1300]), .2)); t += .3
+    t = M["pregunta"]
+    while t < M["revela"] - .2: sfx.append((t, "tic", .25)); t += .5
+    return {"batalla": True, "avatar": "🔥",
+            "a": {"n": ["SUPREMO"], "foto": "img/supremo.jpg", "c": "#ff2d55"},
+            "b": {"n": ["CARLOS", "MONTESQUIEU"], "foto": "img/carlos.jpg", "c": "#3f8bff"}}, sfx
