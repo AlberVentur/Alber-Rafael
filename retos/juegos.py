@@ -205,3 +205,22 @@ def batalla(M, rnd, G):
     return {"batalla": True, "avatar": "🔥",
             "a": {"n": ["SUPREMO"], "foto": "img/supremo.jpg", "c": "#ff2d55"},
             "b": {"n": ["CARLOS", "MONTESQUIEU"], "foto": "img/carlos.jpg", "c": "#3f8bff"}}, sfx
+
+
+# ------------------------------------------------------------------ 8. ecuaciones con emojis
+def emojis(M, rnd, G):
+    V = {"🍎": 10, "🍌": 4, "🥥": 3}
+    filas = [
+        {"t": M["ya"], "k": ["🍎", "+", "🍎", "+", "🍎"], "r": "30"},
+        {"t": M["e2"], "k": ["🍎", "+", "🍌", "+", "🍌"], "r": "18"},
+        {"t": M["e3"], "k": ["🍌", "−", "🥥"], "r": "1"},
+        {"t": M["ultima"], "k": ["🥥", "+", "🍎", "×", "🍌"], "r": "?", "final": True},
+    ]
+    assert V["🍎"] * 3 == 30 and V["🍎"] + 2 * V["🍌"] == 18 and V["🍌"] - V["🥥"] == 1
+    assert V["🥥"] + V["🍎"] * V["🍌"] == 43
+    sfx = [(f["t"], "pop", .4) for f in filas]
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .3)); t += 1
+    sfx += [(M["revela"] + .5 + i * .15, "pop", .3) for i in range(3)]
+    sfx += [(M["x"], "tono:880:.15", .35), (M["s"], "tono:1100:.2", .35)]
+    return {"filas": filas, "valores": V, "opciones": ["52", "43", "17"], "correcta": 1, "avatar": "🧮"}, sfx

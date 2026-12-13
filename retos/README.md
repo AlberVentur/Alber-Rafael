@@ -9,6 +9,12 @@ Videos verticales de 1080x1920 con la voz de ElevenLabs (Adam, `eleven_v4`). Los
 | 3 | `ejemplo/3_encuentra_intruso.mp4` | Encuentra el intruso en 5 segundos 🔍 ¿Puedes? |
 | 4 | `ejemplo/4_luz_roja.mp4` | ¿Cuántas veces se encendió la luz roja? 🔴 Nadie acierta |
 | 5 | `ejemplo/5_cable_foco.mp4` | ¿Qué cable enciende el foco? 💡 Sigue el cable con la vista |
+| 6 | `ejemplo/6_sombra.mp4` | ¿Cuál es su sombra? 👀 Solo los más rápidos aciertan |
+| 7 | `ejemplo/7_cuantos_cuadrados.mp4` | ¿Cuántos cuadrados ves? 🟦 Casi nadie lo dice bien |
+| 8 | `ejemplo/8_ecuacion_emojis.mp4` | Solo genios resuelven esto 🍎🍌🥥 ¿Cuánto da? |
+| — | `ejemplo/batalla_supremo_vs_carlos.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Supremo o Carlos Montesquieu? Resultado en 24 horas |
+
+Del 6 al 8 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
 
 ## Cómo se arma uno
 
