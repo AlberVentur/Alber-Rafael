@@ -50,26 +50,29 @@ LINEAS = [
 ]
 
 # plano, líneas que suenan en él, segundos extra al final, eventos (nombre -> palabra)
-GUION = [
-    ("casa_hook", ["l01"], 0.4, {}),
-    ("llegada", ["l02"], 0.3, {}),
-    ("tunel", ["l03"], 0.7, {}),
-    ("duda", ["l04", "l05"], 0.4, {"vamos": "vamos"}),
-    ("carrito", ["l06"], 0.3, {}),
-    ("dentro", ["l07"], 0.9, {"apago": "apagó"}),
-    ("solo", ["l08"], 0.5, {}),
-    ("afuera", ["l09"], 0.3, {}),
-    ("llama", ["l10"], 0.3, {}),
-    ("viejo", ["l11", "l12"], 0.4, {"monte": "monte"}),
-    ("monte", ["l13", "l14"], 0.3, {}),
-    ("sombras", ["l15"], 1.1, {"sombras": "sombras"}),
-    ("casa", ["l16"], 0.6, {}),
-    ("puerta", ["l17"], 1.3, {"manija": "manija", "abrio": "abrió"}),
-    ("final", ["l18"], 3.0, {}),
+GUION = [   # versión de 50 s (l02, l09, l11 y l14 no se usan)
+    ("casa_hook", ["l01"], 0.2, {}),
+    ("llegada", [], 1.1, {}),
+    ("tunel", ["l03"], 0.15, {}),
+    ("duda", ["l04", "l05"], 0.25, {"vamos": "vamos"}),
+    ("carrito", ["l06"], 0.1, {}),
+    ("dentro", ["l07"], 0.35, {"apago": "apagó"}),
+    ("solo", ["l08"], 0.15, {}),
+    ("afuera", [], 0.9, {}),
+    ("llama", ["l10"], 0.1, {}),
+    ("viejo", ["l12"], 0.25, {"monte": "monte"}),
+    ("monte", ["l13"], 0.15, {}),
+    ("sombras", ["l15"], 0.4, {"sombras": "sombras"}),
+    ("casa", ["l16"], 0.15, {}),
+    ("puerta", ["l17"], 0.5, {"manija": "manija", "abrio": "abrió"}),
+    ("final", ["l18"], 1.5, {}),
 ]
 
-HUECO_LINEA = 0.22   # silencio entre líneas de un mismo plano
-HUECO_PLANO = 0.25   # silencio entre planos
+TEMPO = 1.2          # voces un poco más rápidas
+PAUSA_MAX = 0.12     # pausas internas de las voces recortadas a esto
+
+HUECO_LINEA = 0.15   # silencio entre líneas de un mismo plano
+HUECO_PLANO = 0.18   # silencio entre planos
 
 NOCHE = L.NOCHE
 L.GRADO.update({
@@ -126,15 +129,33 @@ def bocas_linea(x, sr, t0_rel, fps):
     return out
 
 
+def comprimir_pausas(x, sr, maxp=PAUSA_MAX):
+    """Acorta los silencios internos de una línea de voz."""
+    v = int(0.01 * sr)
+    n = len(x) // v
+    r = np.array([np.sqrt(np.mean(x[i * v:(i + 1) * v] ** 2)) for i in range(n)])
+    on = r > r.max() * 0.04
+    out, run = [], 0
+    for i in range(n):
+        run = 0 if on[i] else run + 1
+        if run * 0.01 <= maxp:
+            out.append(x[i * v:(i + 1) * v])
+    return np.concatenate(out)
+
+
 def preparar(ffmpeg, sr):
     textos = {a: (q, t) for a, q, t in LINEAS}
     audios = {}
+    usadas = {a for _, ls, _, _ in GUION for a in ls}
     for a, _, _ in LINEAS:
+        if a not in usadas:
+            continue
         ruta = VOCES / (a + ".mp3")
         if not ruta.exists():
             raise SystemExit(f"Falta {ruta}: genera primero las voces con ElevenLabs.")
-        x = M.decodificar(ffmpeg, ruta)
+        x = M.decodificar(ffmpeg, ruta, TEMPO)
         x, _ = M.recortar_silencio(x)
+        x = comprimir_pausas(x, sr)
         x = x[: len(x) - 0]
         audios[a] = x / (np.abs(x).max() + 1e-6) * 0.9
     tomas, voz, bocas = [], [], []
