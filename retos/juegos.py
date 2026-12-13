@@ -98,3 +98,42 @@ def diferente(M, rnd, G):
     for r in R[:2]: sfx.append((r["th"] + .05, "acierto", .45))
     for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
     return {"rondas": R, "columna": 0, "avatar": "🔍"}, sfx
+
+
+# ------------------------------------------------------------------ 4. cuenta la luz roja
+def luces(M, rnd, G):
+    # bombilla 0 = roja; las demás distraen (la 1 es naranja, parecida)
+    cols = ["#ff2a3d", "#ff8a1f", "#ff5fd2", "#3fd4ff", "#4ef08a", "#ffe14d"]
+    fases = [  # inicio, fin, intervalo, duración encendida, rojas, dobles
+        (M["ya_fin"] + .1, M["rapido"] + .2, .62, .36, 2, False),
+        (M["rapido_fin"], M["mueven"] + .2, .42, .26, 2, False),
+        (M["mueven_fin"], M["ultimo"] + .2, .40, .24, 2, True),
+        (M["ultimo_fin"], M["pregunta"] - .15, .30, .18, 2, True),
+    ]
+    fl, sfx = [], []
+    for a, b, paso, d, rojas, dobles in fases:
+        n = int((b - a) / paso)
+        while True:
+            pos = sorted(rnd.sample(range(1, n - 1), rojas))
+            if all(q - p > 1 for p, q in zip(pos, pos[1:])): break
+        for k in range(n):
+            t = a + k * paso
+            if k in pos: quien = [0]
+            else:
+                quien = [rnd.choice([1, 1, 2, 3, 4, 5])]
+                if dobles and rnd.random() < .35: quien.append(rnd.choice([j for j in range(1, 6) if j != quien[0]]))
+            for q in quien: fl.append({"t": round(t, 3), "b": q, "d": d})
+            sfx.append((t, "tono:%d:.14" % rnd.choice([760, 880, 990]), .22))
+    assert sum(1 for f in fl if f["b"] == 0) == 8
+    # cambios de lugar: (inicio, duración, permutación de lugares)
+    lugar, cambios = list(range(6)), []
+    t = M["mueven"] + .15
+    while t < M["pregunta"] - .6:
+        i, j = rnd.sample(range(6), 2)
+        lugar[i], lugar[j] = lugar[j], lugar[i]
+        cambios.append({"t": round(t, 3), "d": .45, "l": list(lugar)}); sfx.append((t, "whoosh", .18))
+        t += rnd.uniform(.75, 1.1)
+    rojas = [f["t"] for f in fl if f["b"] == 0]
+    return {"colores": cols, "flashes": fl, "cambios": cambios, "rojas": rojas,
+            "opciones": ["6", "7", "8"], "correcta": 2, "avatar": "🔴"}, sfx + \
+        [(M["revela"] + .4 + i * .17, "tono:1200:.1", .3) for i in range(8)]
