@@ -391,7 +391,7 @@ BEATS_PARTY = [
     _b("sign_making", "Pasas toda la tarde haciéndolo. Cartulina, marcadores, y demasiada brillantina."),
     _b("sign", "Dice, en letras enormes: ¿quieres ser mi novia?", mode="clean"),
     _b("sign_making", "Terminas con brillantina en el pelo, en las cejas, y en lugares que no sabías que tenías.", mode="glitter"),
-    _b("outfit", "Te pruebas cinco camisas, una detrás de otra."),
+    _b("outfit", "Te pruebas cinco camisas, una detrás de otra, sin parar."),
     _b("outfit", "Y eliges la camisa azul, la que según tu mamá te hace ver muy guapo.", mode="final", shirt="#4f6f9a", pants="#3a4252"),
     _b("mirror", "Practicas frente al espejo. Hola. Me gustas. ¿Quieres ser mi novia? Veinte veces seguidas."),
     _t("bedroom", "worried", "Y a la vez número veinte, todavía te tiemblan las piernas."),
@@ -426,7 +426,7 @@ BEATS_PARTY = [
     _t("party", "smile", "Y te dice, riéndose: me ganaste por dos minutos.", who="crush", speech="Me ganaste por dos minutos."),
     _t("party", "laugh", "Y los dos dicen que sí, al mismo tiempo.", speech="¡Sí!"),
     _p("cheer", "La fiesta explota. Todos aplauden, gritan, y alguien lanza confeti que nadie sabe de dónde sacó."),
-    _p("dj_cry", "Toño, desde la mesa del DJ, llora de emoción, mientras pone una canción lenta."),
+    _p("dj_cry", "Toño, desde la mesa del DJ, llora de emoción mientras pone una canción lenta y romántica."),
     # Acto 5: el final
     _p("slow", "Bailan juntos. Tú le pisas los pies tres veces. A ella no le importa."),
     _p("slow", "Tu camisa sigue morada, el cartel sigue manchado, y nada de eso importa."),
