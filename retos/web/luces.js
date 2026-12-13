@@ -53,7 +53,7 @@
       opciones(t, D.opciones, [[300, 1590], [540, 1590], [780, 1590]], D.correcta, 120);
       if (t >= M.revela) {
         const [px, py] = pos[0];
-        x.save(); x.translate(540, 1460); const e = salto(clamp((t - M.revela - .3) / .3)); x.scale(e, e);
+        x.save(); x.translate(540, 1420); const e = salto(clamp((t - M.revela - .3) / .3)); x.scale(e, e);
         x.fillStyle = 'rgba(16,14,44,.92)'; x.strokeStyle = ROJO; x.lineWidth = 5; redondo(-170, -70, 340, 140, 40); x.fill(); x.stroke();
         emoji('🔴', -70, 0, 80); x.fillStyle = '#fff'; x.font = '800 90px P'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('×' + cuenta, 60, 6);
         x.restore();
