@@ -11,7 +11,7 @@ import math
 
 import os
 
-from kit3d import caja, cilindro, esfera, mat, mat_imagen, plano, vacio
+from kit3d import caja, cilindro, esfera, mat, mat_emision, mat_imagen, plano, vacio
 
 DIR_CARAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "caras")
 
@@ -226,3 +226,43 @@ def beto(pos=(0, 0, 0), escala=0.8, expresion="feliz", nombre="beto"):
     return personaje(nombre, pos, cara="beto", expresion=expresion, camisa=(0.2, 0.45, 0.75),
                      pantalon=(0.35, 0.28, 0.2), piel=(0.5, 0.3, 0.18), tirantes=(0.55, 0.1, 0.08),
                      sombrero=None, escala=escala)
+
+
+# reparto de «El túnel de la feria» ----------------------------------------------
+def paco(pos=(0, 0, 0), escala=0.78, expresion="feliz"):
+    return personaje("paco", pos, cara="paco", expresion=expresion, camisa=(0.85, 0.55, 0.1),
+                     pantalon=(0.2, 0.25, 0.4), piel=(0.62, 0.42, 0.28), tirantes=(0.2, 0.3, 0.55),
+                     sombrero=None, escala=escala)
+
+
+def viejo(pos=(0, 0, 0), escala=1.0, expresion="normal"):
+    P = personaje("viejo", pos, cara="viejo", expresion=expresion, camisa=(0.78, 0.74, 0.66),
+                  pantalon=(0.3, 0.26, 0.22), piel=(0.36, 0.22, 0.14),
+                  chaleco=(0.18, 0.12, 0.08), sombrero="ranchero",
+                  color_sombrero=(0.55, 0.45, 0.3), escala=escala)
+    # bastón en la mano izquierda
+    cilindro("baston", (0, -0.03, -0.5), 0.018, 0.85,
+             mat("baston", (0.25, 0.14, 0.06), rough=0.6), padre=P["codo_i"], borde=0.004, seg=8)
+    return P
+
+
+def sombra(pos=(0, 0, 0), escala=1.0, nombre="sombra"):
+    """Figura negra alta y delgada con ojos blancos tenues."""
+    P = {}
+    raiz = vacio(nombre, pos)
+    raiz.scale = (escala, escala, escala)
+    P["raiz"] = raiz
+    negro = mat("sombra", (0.004, 0.004, 0.006), rough=1.0, coat=0, spec=0.0)
+    cilindro("cuerpo", (0, 0, 1.05), 0.2, 1.9, negro, padre=raiz, borde=0, seg=16, radio2=0.12)
+    cabeza = vacio("cabeza", (0, 0, 2.05), raiz)
+    P["cabeza"] = cabeza
+    esfera("craneo", (0, 0, 0.05), 0.2, negro, escala=(0.9, 0.9, 1.15), padre=cabeza, borde=0, seg=16)
+    ojos = mat_emision("ojos_sombra", (0.9, 0.92, 1.0), 6)
+    for sx in (-1, 1):
+        esfera("ojo", (sx * 0.075, -0.17, 0.07), 0.025, ojos, escala=(1.4, 0.5, 0.7), padre=cabeza,
+               borde=0, seg=8)
+    for sx in (-1, 1):   # brazos largos colgando
+        h = vacio("hombro", (sx * 0.2, 0, 1.85), raiz)
+        P["hombro_" + ("d" if sx > 0 else "i")] = h
+        cilindro("brazo", (0, 0, -0.55), 0.05, 1.1, negro, padre=h, borde=0, seg=8, radio2=0.025)
+    return P

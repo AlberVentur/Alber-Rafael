@@ -29,6 +29,9 @@ PERSONAJES = {
                       lente_color=(30, 10, 12, 255)),
     "feriante": dict(piel=(232, 214, 200), pelo=(16, 12, 14), lentes=False, bigote=True,
                      peinado="corto", ojos_rojos=True),
+    "paco": dict(piel=(214, 160, 118), pelo=(96, 52, 24), lentes=True, bigote=False, peinado="corto"),
+    "viejo": dict(piel=(150, 98, 68), pelo=(228, 228, 232), lentes=False, bigote=True, peinado="corto",
+                  bigote_color=(236, 236, 240, 255)),
     "beto": dict(piel=(186, 124, 84), pelo=(26, 18, 14), lentes=False, bigote=False, peinado="corto"),
 }
 EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico"]
@@ -124,7 +127,8 @@ def cara(nombre, expr="normal", cerrado=False):
               outline=NEGRO, width=10)
     # bigote
     if cfg["bigote"]:
-        d.chord([C - 190, 620, C + 190, 780], 180, 360, fill=NEGRO)
+        d.chord([C - 190, 620, C + 190, 780], 180, 360, fill=cfg.get("bigote_color", NEGRO),
+                 outline=NEGRO, width=10)
     # boca
     if expr == "diabolico":
         d.chord([C - 260, 610, C + 260, 900], 0, 180, fill=(70, 5, 10, 255), outline=NEGRO, width=14)

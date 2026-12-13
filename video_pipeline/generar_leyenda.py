@@ -34,6 +34,9 @@ W, H, FPS = 1080, 1920, 30
 ESCENAS = AQUI / "blender3d" / "escenas_leyenda.py"   # script de Blender con los planos
 ENFASIS = set()        # palabras que dan un golpe de zoom
 OVERLAYS = []          # funciones extra(img, t, duracion) -> img (títulos, carteles)
+TRANSICIONES = {}      # plano -> "flash" | "negro" | "latigo" | "glitch" (entrada del plano)
+SACUDIDAS = set()      # palabras que sacuden la cámara (sustos)
+SONIDO = None          # función(tomas, plan, duracion, sr) -> np.array de efectos/ambiente
 
 GUION = [
     {"plano": "plaza", "texto": "Cada sábado, el pueblo bailaba en la plaza hasta la medianoche."},
@@ -59,7 +62,7 @@ def preparar_voz(guion, args, ffmpeg, tmp):
     audio = M.sintetizar_guion(tomas, args, ffmpeg, tmp)
     wav = Path(tmp) / "voz.wav"
     M.escribir_wav(wav, audio)
-    return tomas, wav
+    return tomas, wav, audio
 
 
 def plan_blender(tomas, args, dir_render):
@@ -247,6 +250,50 @@ def _init(plan, tomas_json):
     _G["golpes"] = [p[0] for tm in tomas for p in tm.palabras
                     if p[2].lower().strip(".,;:!?¡¿…«»\"") in ENFASIS]
     _G["dur"] = plan["duracion"]
+    _G["sustos"] = [p[0] for tm in tomas for p in tm.palabras
+                    if p[2].lower().strip(".,;:!?¡¿…«»\"") in SACUDIDAS]
+
+
+def sacudida(img, t, rng):
+    fuerza = 0.0
+    for t0 in _G["sustos"]:
+        if t0 <= t < t0 + 0.7:
+            fuerza = max(fuerza, (1 - (t - t0) / 0.7) ** 1.5)
+    if fuerza <= 0.01:
+        return img
+    dx, dy = rng.normal(0, 26 * fuerza, 2)
+    rot = rng.normal(0, 1.2 * fuerza)
+    z = 1.06
+    img = img.rotate(rot, Image.BICUBIC, translate=(dx, dy))
+    cw, ch = W / z, H / z
+    return img.resize((W, H), Image.BICUBIC, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2))
+
+
+def transicion(img, tipo, f, rng):
+    """Efecto en los primeros fotogramas de un plano."""
+    if tipo == "flash" and f < 7:
+        return Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), (1 - f / 7) ** 1.5)
+    if tipo == "negro" and f < 10:
+        return Image.blend(Image.new("RGB", img.size, (0, 0, 0)), img, f / 10)
+    if tipo == "latigo" and f < 6:
+        k = (1 - f / 6) ** 1.5
+        a = np.asarray(img).astype(np.float32)
+        acc = np.zeros_like(a)
+        n = 9
+        for j in range(n):
+            acc += np.roll(a, int((j - n / 2) * 30 * k) + int(-260 * k * k), axis=1)
+        return Image.fromarray((acc / n).astype(np.uint8))
+    if tipo == "glitch" and f < 6:
+        a = np.asarray(img).copy()
+        d = int(24 * (1 - f / 6)) + 4
+        a[..., 0] = np.roll(a[..., 0], d, axis=1)
+        a[..., 2] = np.roll(a[..., 2], -d, axis=1)
+        for _ in range(7):
+            y = rng.integers(0, H - 80)
+            h = rng.integers(10, 80)
+            a[y:y + h] = np.roll(a[y:y + h], rng.integers(-90, 90), axis=1)
+        return Image.fromarray(a)
+    return img
 
 
 def stats_toma(k, tm):
@@ -282,8 +329,12 @@ def componer(i):
     # fundido de entrada y salida
     t = i / FPS
     rel = min(1.0, (i + 1) / 8, (total - i) / 18)
+    rng = np.random.default_rng(i)
     img = golpe_zoom(img, t)
-    img = filtro(img, tm["plano"], _G["vineta"], np.random.default_rng(i), rel, stats_toma(k, tm))
+    img = sacudida(img, t, rng)
+    img = filtro(img, tm["plano"], _G["vineta"], rng, rel, stats_toma(k, tm))
+    if k > 0 or TRANSICIONES.get(tm["plano"]) in ("negro",):
+        img = transicion(img, TRANSICIONES.get(tm["plano"], ""), f, rng)
     img = _G["subs"].dibujar(img, t)
     for ov in OVERLAYS:
         img = ov(img, t, _G["dur"])
@@ -340,8 +391,20 @@ def main(guion_defecto=None, defectos=None):
     tmp.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, str(AQUI / "blender3d" / "caras2d.py")], check=True)
 
-    tomas, wav = preparar_voz(guion, args, ffmpeg, tmp)
+    tomas, wav, voz = preparar_voz(guion, args, ffmpeg, tmp)
     plan = plan_blender(tomas, args, tmp / "render")
+    if SONIDO is not None:   # ambiente y efectos debajo de la voz
+        fx = SONIDO(tomas, plan, args.duracion, M.SR)[: len(voz)]
+        fx = np.pad(fx, (0, len(voz) - len(fx)))
+        # la voz "empuja" hacia abajo el ambiente (ducking)
+        env = np.abs(voz)
+        k = int(0.12 * M.SR)
+        env = np.convolve(env, np.ones(k) / k, mode="same")
+        duck = 1.0 - 0.55 * np.clip(env / (env.max() * 0.25 + 1e-6), 0, 1)
+        mezcla = voz + fx * duck
+        mezcla *= 0.95 / max(1e-6, np.abs(mezcla).max())
+        wav = Path(tmp) / "mezcla.wav"
+        M.escribir_wav(wav, mezcla)
     ruta_plan = tmp / "plan.json"
     ruta_plan.write_text(json.dumps(plan, indent=1), encoding="utf-8")
     M.log("plan: " + ", ".join(f"{t['plano']}={t['frames']}" for t in plan["tomas"]))
