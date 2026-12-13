@@ -37,3 +37,64 @@ def caja(M, rnd, G):
     assert cuenta == 4, cuenta
     return {"eventos": ev, "final": cuenta, "colores": [rnd.choice(COLORES) for _ in range(cuenta)],
             "opciones": ["3", "4", "5"], "correcta": 1, "avatar": "📦"}, sfx
+
+
+# ------------------------------------------------------------------ 2. ¿qué cambió? (memoria)
+POOL = list("🍌🍇🍓🍒🍍🥝🍉🍑🥕🌽🍄🎈🎁🔑⏰📱🎧🚗🚲⭐🌙🔥💎🎸🧩🎲🍩🍪🧁🦆🐱🐶🐸🦋🌵🌻🐢🍔🚀🎩")
+
+
+def memoria(M, rnd, G):
+    def ronda(cols, filas, fijo, cambio, ta, tc, th, cand=None):
+        n = cols * filas
+        pool = [e for e in POOL if e not in (fijo, cambio)]
+        a = rnd.sample(pool, n - (1 if fijo else 0))
+        if fijo:
+            pos = rnd.randrange(n); a.insert(pos, fijo)
+        else:
+            pos = rnd.randrange(n)
+        b = list(a)
+        b[pos] = cambio or rnd.choice([e for e in pool if e not in a])
+        r = {"c": cols, "f": filas, "A": a, "B": b, "i": pos, "ta": round(ta, 3), "tc": round(tc, 3),
+             "tb": round(tc + .75, 3), "th": round(th, 3)}
+        if cand:
+            otros = rnd.sample([k for k in range(n) if k != pos and abs(k % cols - pos % cols) + abs(k // cols - pos // cols) > 1], 2)
+            r["cand"] = otros + [pos]                    # el cambio es el número 3
+        return r
+    rondas = [
+        ronda(3, 3, "🍎", "🍋", M["mira1"], M["r1_fin"], M["a1"]),
+        ronda(4, 3, "⚽", "🏀", M["ya"], M["r2_fin"], M["a2"]),
+        ronda(4, 4, None, None, M["r3"], M["r3_fin"], M["revela"], cand=True),
+    ]
+    for r, ini in zip(rondas, (M["mira1"] - .6, M["ya"] - .6, M["ultimo"] - .2)): r["ini"] = round(ini, 3)
+    sfx = []
+    for r in rondas:
+        sfx += [(r["tc"], "whoosh", .3), (r["tb"] - .3, "whoosh", .25), (r["ta"], "pop", .35)]
+    for r in rondas[:2]: sfx.append((r["th"] + .1, "acierto", .45))
+    t = rondas[2]["ta"] + 1
+    while t < rondas[2]["tc"]: sfx.append((t, "tic", .35)); t += 1
+    for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
+    return {"rondas": rondas, "avatar": "🧠"}, sfx
+
+
+# ------------------------------------------------------------------ 3. encuentra el intruso
+def diferente(M, rnd, G):
+    def ronda(c, f, base, intruso, ini, th, cols=None):
+        if cols:                                         # intruso dentro del grupo de columnas indicado
+            gc = c // 3; col = rnd.randrange(cols[0] * gc, cols[0] * gc + gc)
+            pos = rnd.randrange(1, f - 1) * c + col
+        else:
+            pos = rnd.randrange(c * f)
+        return {"c": c, "f": f, "e": base, "x": intruso, "i": pos, "ini": round(ini, 3), "th": round(th, 3),
+                "fin": None}
+    R = [ronda(5, 6, "🍎", "🍅", M["r1"] - .5, M["a1"]),
+         ronda(7, 8, "😀", "😃", M["r2"] - .4, M["a2"]),
+         ronda(9, 10, "🕓", "🕔", M["r3"] - .4, M["revela"], cols=[0])]
+    for a, b in zip(R, R[1:]): a["fin"] = round(b["ini"] - .1, 3)
+    sfx = []
+    for r in R:
+        sfx.append((r["ini"], "whoosh", .3))
+        t = r["ini"] + 1
+        while t < min(r["th"], M["pregunta"]) - .3: sfx.append((t, "tic", .3)); t += 1
+    for r in R[:2]: sfx.append((r["th"] + .05, "acierto", .45))
+    for k in (1, 2, 3): sfx.append((M[f"n{k}"], "pop", .3))
+    return {"rondas": R, "columna": 0, "avatar": "🔍"}, sfx

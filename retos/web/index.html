@@ -35,7 +35,7 @@ function etiqueta(txt, cx, cy, fondo, col, tam, esc = 1, rot = 0) {
   x.restore();
 }
 function emoji(e, px, py, tam, alpha = 1) {
-  x.save(); x.globalAlpha *= alpha; x.font = `${tam}px ${EMO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.save(); x.globalAlpha *= alpha; x.fillStyle = "#000"; x.font = `${tam}px ${EMO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(e, px, py + tam * .05); x.restore();
 }
 function brillo(px, py, r, col, a) {
