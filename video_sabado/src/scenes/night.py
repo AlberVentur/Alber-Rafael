@@ -278,12 +278,14 @@ class Outfit(Scene):
 
     def draw(self, p, t, u):
         if self.mode == "final":
-            h = draw_character(p, 640, 640, 1.3, shirt=HOODIE, pants="#8fb3d9", hair="curly",
+            h = draw_character(p, 640, 640, 1.3, shirt=self.opts.get("shirt", HOODIE),
+                               pants=self.opts.get("pants", "#8fb3d9"), hair="curly",
                                eyes="happy" if u > 0.3 else "open", mouth="smile" if u > 0.3 else None,
                                arms="up" if 0.3 < u < 0.6 else None)
             sy = 640 - 180 * 1.3
-            p.line([(628, sy + 8), (626, sy + 50)], "#e8e8e4", 3)
-            p.line([(652, sy + 8), (654, sy + 50)], "#e8e8e4", 3)
+            if "shirt" not in self.opts:
+                p.line([(628, sy + 8), (626, sy + 50)], "#e8e8e4", 3)
+                p.line([(652, sy + 8), (654, sy + 50)], "#e8e8e4", 3)
             if u > 0.3:
                 k = ease(seg(u, 0.3, 0.4))
                 for dx, dy in ((520, 200), (760, 190)):

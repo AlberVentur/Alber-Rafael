@@ -240,6 +240,9 @@ class Think(Scene):
         if self.opts.get("expr") in ("plain", "worried", "envy"):
             e["blink"] = self.blink_at(t, 2.3)
         f = {"you": you, "crush": crush, "tono": lambda *a, **k: tono(*a, headband=None, **k)}[who]
+        if self.opts.get("bg") == "party" and who in ("you", "crush"):
+            from src.scenes.party import her, me
+            f = (lambda *a, **k: me(*a, stained=True, **k)) if who == "you" else her
         x = 430
         if self.opts.get("expr") == "panic":
             x += math.sin(t * 45) * 4

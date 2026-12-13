@@ -372,12 +372,80 @@ BEATS_NIGHT = [
        tint="dusk", say="¿Y A MÍ NADIE ME INVITA?", size=22, pad_after_extra=2.5),
 ]
 
+
+# --------------------------------------------------------------------------
+# «¿Y si le pidieras a tu crush que fuera tu novia en medio de una fiesta?» (~6 min)
+# --------------------------------------------------------------------------
+def _p(mode, text, **kw):
+    return _b("party", text, mode=mode, **kw)
+
+
+BEATS_PARTY = [
+    # Acto 1: la decisión y el plan
+    _t("bedroom", "smile", "Es viernes por la tarde. Y hoy tomaste la decisión más importante de tu vida.", bubble="Hoy es el día."),
+    _b("heart_card", "Le vas a pedir a tu crush que sea tu novia."),
+    _t("bedroom", "panic", "En la fiesta de cumpleaños de Valeria. En medio de la fiesta. Frente a todo el mundo.", bubble="¿Frente a todos?"),
+    _t("kitchen", "smile", "Toño, que nunca ha tenido novia, se ofrece a ayudarte con el plan.", who="tono", speech="¡Yo te ayudo!"),
+    _t("kitchen", "smile", "Él va a ser el DJ. Cuando ponga la canción favorita de ella, apaga las luces, y tú sacas un cartel.", who="tono", speech="Yo pongo la música."),
+    _t("kitchen", "wide", "Un cartel. Te parece la idea más romántica y más peligrosa del mundo.", bubble="¿Un cartel?"),
+    _b("sign_making", "Pasas toda la tarde haciéndolo. Cartulina, marcadores, y demasiada brillantina."),
+    _b("sign", "Dice, en letras enormes: ¿quieres ser mi novia?", mode="clean"),
+    _b("sign_making", "Terminas con brillantina en el pelo, en las cejas, y en lugares que no sabías que tenías.", mode="glitter"),
+    _b("outfit", "Te pruebas cinco camisas, una detrás de otra."),
+    _b("outfit", "Y eliges la camisa azul, la que según tu mamá te hace ver muy guapo.", mode="final", shirt="#4f6f9a", pants="#3a4252"),
+    _b("mirror", "Practicas frente al espejo. Hola. Me gustas. ¿Quieres ser mi novia? Veinte veces seguidas."),
+    _t("bedroom", "worried", "Y a la vez número veinte, todavía te tiemblan las piernas."),
+    # Acto 2: la fiesta
+    _b("street_walk", "Por la noche, caminan juntos a la fiesta. Toño carga las bocinas. Tú cargas el cartel como si fuera un tesoro.", tint="dusk", bags=True),
+    _p("arrive", "La casa de Valeria está llena. Hay luces de colores, música a todo volumen, y gente bailando por todos lados."),
+    _p("dj", "Toño se instala en la mesa del DJ, se pone los audífonos, y te levanta el pulgar."),
+    _p("search", "Tú escondes el cartel detrás del sofá, y la buscas con la mirada."),
+    _p("find", "Y ahí está. Junto a la mesa de los bocadillos, riéndose con sus amigas."),
+    _p("her_close", "Lleva un vestido rojo y unos tenis blancos. Y tú te olvidas de cómo se respira."),
+    _p("wave", "Ella te ve, y te saluda con la mano. Tú le contestas con las dos, como si estuvieras aterrizando un avión."),
+    # Acto 3: todo sale mal
+    _p("spill", "De camino hacia ella, alguien te empuja, y un vaso entero de ponche de frutas cae sobre tu camisa."),
+    _t("party", "wide", "Tu camisa azul, ahora es morada.", content="bang"),
+    _b("sign", "Y lo peor de todo: también le cayó al cartel. Las letras se corrieron. Ahora dice: ¿quieres ser mi nov, y luego una mancha rosa.", mode="wet"),
+    _t("party", "panic", "Pero ya no hay vuelta atrás, porque Toño acaba de poner la canción.", bubble="¡No, no, no!"),
+    _p("wrong_song", "Solo que no es la canción favorita de ella. Es la canción del pollito. Y todo el mundo empieza a bailarla."),
+    _p("dj_sorry", "Toño te mira desde la mesa con cara de perdón, y apaga las luces de todos modos."),
+    _p("lights_off", "Todo se queda oscuro. Solo se ven ojos."),
+    _p("mic", "Alguien prende una linterna, justo sobre ti. Estás parado arriba de una silla, con un micrófono que hace un ruido horrible."),
+    _p("stare", "Cincuenta personas te miran. La música se detiene."),
+    _t("party", "panic", "Tu cerebro te ofrece dos opciones: huir por la ventana, o hablar.", bubble="¿Huir o hablar?"),
+    # Acto 4: el discurso
+    _p("speech", "Levantas el cartel manchado, respiras hondo, y hablas."),
+    _p("speech", "Le dices que no eres bueno con las palabras. Que se te traba la lengua cada vez que la ves."),
+    _p("speech", "Que te ríes de sus chistes aunque no los entiendas. Y que el mejor momento de tu día es cuando te dice hola."),
+    _p("ask", "Y le preguntas, con la voz temblando: ¿quieres ser mi novia?"),
+    _p("silence", "Silencio total. Alguien al fondo tose. Y un grillo, que nadie sabe cómo entró, empieza a cantar."),
+    _p("her_walk", "Ella camina hacia ti. La gente se hace a un lado para dejarla pasar."),
+    _b("sign", "Y de su bolsa saca una hoja doblada. Una hoja que dice: ¿quieres ser mi novio?", mode="her"),
+    _t("party", "wide", "Ella también lo tenía planeado. Para esta misma fiesta.", bubble="¡¿Ella también?!"),
+    _t("party", "smile", "Y te dice, riéndose: me ganaste por dos minutos.", who="crush", speech="Me ganaste por dos minutos."),
+    _t("party", "laugh", "Y los dos dicen que sí, al mismo tiempo.", speech="¡Sí!"),
+    _p("cheer", "La fiesta explota. Todos aplauden, gritan, y alguien lanza confeti que nadie sabe de dónde sacó."),
+    _p("dj_cry", "Toño, desde la mesa del DJ, llora de emoción, mientras pone una canción lenta."),
+    # Acto 5: el final
+    _p("slow", "Bailan juntos. Tú le pisas los pies tres veces. A ella no le importa."),
+    _p("slow", "Tu camisa sigue morada, el cartel sigue manchado, y nada de eso importa."),
+    _b("walk_together", "A la salida, caminan juntos de la mano, bajo las estrellas.", tint="night"),
+    _b("hands", "Ella te dice que va a guardar su hoja para siempre. Y tú vas a guardar tu cartel.", tint="night"),
+    _b("bed_think", "Esa noche, en tu cama, todavía tienes brillantina en las cejas, y una sonrisa que no se quita.", tint="night"),
+    _b("night_chat", "Tu teléfono vibra. Es ella. Dice: buenas noches, novio.", msgs=[("her", "Buenas noches, novio ❤")], time="1:12"),
+    _b("bed_night", "Novio. Repites la palabra en voz bajita, como si fuera nueva.", mode="smile", tint="night"),
+    _p("tono_mic", "Mientras tanto, en la fiesta, Toño toma el micrófono, y pregunta: ¿alguien quiere ser mi novia?"),
+    _p("tono_silence", "Y el grillo vuelve a cantar.", pad_after_extra=2.5),
+]
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "night"
-BEATS = {"night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "party"
+BEATS = {"party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY == "night" else \
+    (356.0, 364.0) if STORY == "party" else \
     (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see", "night"):
+if STORY in ("crush", "see", "night", "party"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
