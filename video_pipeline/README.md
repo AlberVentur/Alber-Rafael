@@ -76,3 +76,32 @@ hace falta, `SSL_CERT_FILE=/ruta/ca.crt`.
 - **Estilo**: `ESTILO = "brillo3d"` (por defecto) o `"cel"` para sombra plana de cómic.
 - **Personaje**: `dibujar_personaje(expr, ojos_cerrados, pose, k)` admite
   expresiones `feliz`/`sorpresa` y poses `cheque`/`sorpresa`; añade otras en la misma función.
+
+---
+
+# Video vertical estilo «leyenda» en 3D (Blender)
+
+`generar_leyenda.py` crea un video vertical 1080x1920 al estilo de las leyendas de
+terror de TikTok. Los personajes son muñecos 3D con cuerpo de bloques mate y
+cabeza-disco con la cara dibujada en 2D. El escenario es un pueblo de noche con
+textura de tierra, pasto seco, niebla y desenfoque de cámara. Lleva voz en
+off, subtítulos arriba (palabra actual en blanco) y un filtro de cine:
+gradación nocturna igualada al video de referencia, halación, viñeta y grano.
+
+```bash
+./setup.sh && ./setup_blender.sh
+python generar_leyenda.py                       # «El forastero del baile del sábado», 20 s
+python generar_leyenda.py --paralelo 3 --ancho 720 --alto 1280 --muestras 16   # más calidad
+```
+
+| Archivo | Qué hace |
+|---|---|
+| `blender3d/caras2d.py` | Dibuja las caras 2D (PNG) por personaje y expresión, con variante de ojos cerrados para el parpadeo |
+| `blender3d/kit3d.py` | Utilidades de bpy: materiales (mate, textura procedural, imagen), primitivas con contorno, cámara con DOF, niebla, animación |
+| `blender3d/personajes3d.py` | Muñecos: `forastero`, `lupita`, `abuela`, `aldeano(variante)` |
+| `blender3d/escenas_leyenda.py` | Escenario de la plaza y los planos (`plaza`, `forastero`, `baile`, `abuela`, `pezunas`, `cara`) |
+| `generar_leyenda.py` | Voz → plan de fotogramas → Blender (en paralelo) → filtro y subtítulos → mp4 |
+
+Guion propio: un JSON `[{"plano": "baile", "texto": "…", "eventos": {"detuvo": "detuvo"}}]`
+con `--guion`. Un evento marca el fotograma en que se dice esa palabra; el plano `cara`
+lo usa para apagar las luces. `--trabajo carpeta` reaprovecha las tomas ya renderizadas.
