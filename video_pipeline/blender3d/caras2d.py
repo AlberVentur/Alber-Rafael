@@ -34,10 +34,13 @@ PERSONAJES = {
                   bigote_color=(236, 236, 240, 255)),
     "beto": dict(piel=(186, 124, 84), pelo=(26, 18, 14), lentes=False, bigote=False, peinado="corto"),
 }
-EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico", "habla", "susto"]
+EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico", "habla", "susto",
+               "diablo_habla", "vacio", "enojo"]
 
 
 def _ojo(d, cx, cy, r, expr, cerrado, lentes, lente_color, rojo, piel=(150, 92, 58, 255)):
+    if expr == "diablo_habla":
+        expr = "diabolico"
     if cerrado:
         d.arc([cx - r, cy - r * 0.6, cx + r, cy + r * 0.9], 200, 340, fill=NEGRO, width=22)
         if lentes:
@@ -46,6 +49,13 @@ def _ojo(d, cx, cy, r, expr, cerrado, lentes, lente_color, rojo, piel=(150, 92, 
         return
     ry = r * (1.15 if expr in ("miedo", "susto", "diabolico") else 1.0)
     d.ellipse([cx - r, cy - ry, cx + r, cy + ry], fill=(250, 248, 242, 255), outline=NEGRO, width=20)
+    if expr == "vacio":   # hipnotizado: ojo en blanco, sin pupila, ojeras
+        d.arc([cx - r * 1.05, cy - ry * 1.05, cx + r * 1.05, cy + ry * 1.25], 20, 160,
+              fill=(90, 60, 80, 255), width=14)
+        if lentes:
+            d.ellipse([cx - r * 1.32, cy - r * 1.32, cx + r * 1.32, cy + r * 1.32], outline=lente_color,
+                      width=34)
+        return
     # pupila
     pr = {"miedo": 0.22, "susto": 0.22, "diabolico": 0.3}.get(expr, 0.42) * r
     py = cy + (r * 0.12 if expr == "triste" else 0)
@@ -107,7 +117,7 @@ def cara(nombre, expr="normal", cerrado=False):
         d = ImageDraw.Draw(img)
     # ojos
     r = 105 if expr not in ("miedo", "susto") else 115
-    rojo = nombre == "forastero" or (cfg.get("ojos_rojos") and expr == "diabolico")
+    rojo = nombre == "forastero" or (cfg.get("ojos_rojos") and expr in ("diabolico", "diablo_habla"))
     for sx in (-1, 1):
         _ojo(d, C + sx * 165, 490, r, expr, cerrado, cfg["lentes"],
              cfg.get("lente_color", NEGRO), rojo, piel)
@@ -117,7 +127,7 @@ def cara(nombre, expr="normal", cerrado=False):
     for sx in (-1, 1):
         if expr in ("miedo", "susto", "triste"):
             p = [(C + sx * 90, 330), (C + sx * 250, 360)]
-        elif expr == "diabolico":
+        elif expr in ("diabolico", "diablo_habla", "enojo"):
             p = [(C + sx * 70, 375), (C + sx * 260, 320)]
         else:
             p = [(C + sx * 90, 345), (C + sx * 250, 335)]
@@ -138,6 +148,17 @@ def cara(nombre, expr="normal", cerrado=False):
             d.polygon([(x - 15, 890 - abs(i) * 4), (x + 15, 890 - abs(i) * 4), (x, 845)],
                       fill=(245, 240, 225, 255))
         d.line([(C - 255, 760), (C + 255, 760)], fill=NEGRO, width=8)
+    elif expr == "diablo_habla":   # boca enorme abierta con dientes
+        d.ellipse([C - 230, 700, C + 230, 940], fill=(60, 4, 8, 255), outline=NEGRO, width=14)
+        for i in range(-6, 7):
+            x = C + i * 32
+            yt = 712 + abs(i) ** 2 * 1.6
+            d.polygon([(x - 15, yt), (x + 15, yt), (x, yt + 46)], fill=(245, 240, 225, 255))
+            yb = 928 - abs(i) ** 2 * 1.6
+            d.polygon([(x - 15, yb), (x + 15, yb), (x, yb - 40)], fill=(245, 240, 225, 255))
+    elif expr == "enojo":
+        d.chord([C - 90, 800, C + 90, 900], 180, 360, fill=(90, 15, 20, 255), outline=NEGRO, width=12)
+        d.line([(C - 80, 850), (C + 80, 850)], fill=(240, 236, 226, 255), width=14)
     elif expr == "miedo":
         d.ellipse([C - 50, 790, C + 50, 900], fill=(90, 15, 20, 255), outline=NEGRO, width=12)
     elif expr == "triste":
