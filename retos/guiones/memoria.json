@@ -1,0 +1,106 @@
+{
+ "titulo": "¿Qué cambió? 🧠 Solo 1 de cada 10 lo nota",
+ "semilla": 3,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Tienes memoria de ^yelefante? Vamos a comprobarlo.",
+   "antes": 0.3
+  },
+  {
+   "id": "mira1",
+   "texto": "Memoriza estos ^yobjetos.",
+   "antes": 0.2
+  },
+  {
+   "id": "r1",
+   "silencio": 3.2,
+   "antes": 0
+  },
+  {
+   "id": "q1",
+   "texto": "¿Qué ^ycambió?",
+   "antes": 0.9
+  },
+  {
+   "id": "p1",
+   "silencio": 1.6,
+   "antes": 0
+  },
+  {
+   "id": "a1",
+   "texto": "¡La ^gmanzana!",
+   "antes": 0
+  },
+  {
+   "id": "ya",
+   "texto": "Ahora con ^ymás objetos.",
+   "antes": 0.3
+  },
+  {
+   "id": "r2",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "q2",
+   "texto": "¿Qué cambió?",
+   "antes": 0.9
+  },
+  {
+   "id": "p2",
+   "silencio": 1.4,
+   "antes": 0
+  },
+  {
+   "id": "a2",
+   "texto": "¡El ^gbalón!",
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "Último nivel... solo ^rtres segundos.",
+   "antes": 0.3
+  },
+  {
+   "id": "r3",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Qué cambió? ¿El {n1}^buno, el {n2}^bdos... o el {n3}^btres?",
+   "antes": 1.0
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Era el ^gtres!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si lo viste, tu memoria es de otro ^ynivel.",
+   "antes": 0.35
+  },
+  {
+   "id": "cta",
+   "texto": "^yEnvíaselo a alguien, a ver si lo logra.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "Y ^rsígueme para más retos como este.",
+   "antes": 0.3
+  }
+ ]
+}

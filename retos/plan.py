@@ -46,15 +46,27 @@ def leer(ruta):
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 
+# voz de ElevenLabs (una toma por video, con el tiempo de cada palabra) si existe; si no, edge-tts
+ELEVEN_MP3, ELEVEN = f"audio/voz_{JUEGO}.mp3", None
+if os.path.exists(f"audio/voz_{JUEGO}.json"):
+    ELEVEN = [[w["start"], w["end"]] for w in json.load(open(f"audio/voz_{JUEGO}.json", encoding="utf-8"))
+              if not w["text"].startswith("[") and re.search(r"\w", w["text"])]
+    print(f"voz de ElevenLabs: {len(ELEVEN)} palabras")
+
 # ------------------------------------------------------------------ línea de tiempo
 M, palabras, frases, clips = {}, [], [], []
 t = 0.0
 for seg in G["segmentos"]:
+    seg = dict(seg)
     t += seg.get("antes", .4)
     if "silencio" in seg:                       # hueco sin voz (para que pase la acción)
         M[seg["id"]] = round(t, 3); t += seg["silencio"]; M[seg["id"] + "_fin"] = round(t, 3); continue
     toks = seg["texto"].split()
-    mp3, pal = asyncio.run(decir(" ".join(limpiar(k) for k in toks), seg.get("velocidad", VEL)))
+    if ELEVEN is not None:                       # toma única de ElevenLabs: se toman las palabras de este segmento
+        nh = sum(1 for k in toks if re.search(r"\w", limpiar(k)))
+        mp3, pal = ELEVEN_MP3, ELEVEN[:nh]; del ELEVEN[:nh]
+    else:
+        mp3, pal = asyncio.run(decir(" ".join(limpiar(k) for k in toks), seg.get("velocidad", VEL)))
     hablables = [i for i, k in enumerate(toks) if re.search(r"\w", limpiar(k))]
     if len(pal) != len(hablables):
         print(f"  aviso: {seg['id']}: {len(pal)} tiempos para {len(hablables)} palabras; se reparten")
@@ -63,7 +75,6 @@ for seg in G["segmentos"]:
     tiempos = {}
     for j, i in enumerate(hablables): tiempos[i] = pal[j]
     ultimo = None
-    voz = leer(mp3)
     # recorta el silencio inicial que deja edge-tts
     ini = max(0, pal[0][0] - .05)
     fin = pal[-1][1] + .15
@@ -83,6 +94,7 @@ for seg in G["segmentos"]:
     t += fin - ini
     M[seg["id"] + "_fin"] = round(t - .15, 3)
 
+if ELEVEN: print(f"  aviso: sobran {len(ELEVEN)} palabras de la toma")
 DUR = round(max(G.get("dur", 50), t + 1.2), 2)
 M.setdefault("fin_mezcla", M["pregunta"] - .35)
 print(f"{JUEGO}: voz hasta {t:.2f} s, video {DUR} s")
@@ -103,8 +115,9 @@ def poner(x, t, vol=1.0):
     if i >= len(mix): return
     x = x[: len(mix) - i]; mix[i:i + len(x)] += x * vol
 
+cache = {}
 for mp3, ini, fin, t0 in clips:
-    v = leer(mp3); poner(v[int(ini * SR):int(fin * SR)], t0, 1.0)
+    v = cache.setdefault(mp3, leer(mp3)); poner(v[int(ini * SR):int(fin * SR)], t0, 1.0)
 env = np.convolve(np.abs(mix), np.ones(int(.25 * SR)) / int(.25 * SR), "same")
 duck = 1 - .5 * np.clip(env / (env.max() * .25 + 1e-9), 0, 1)
 vol = np.full(len(mix), .30, np.float32) * duck

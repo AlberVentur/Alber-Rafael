@@ -1,0 +1,86 @@
+{
+ "titulo": "Encuentra el intruso en 5 segundos 🔍 ¿Puedes?",
+ "semilla": 5,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Puedes encontrar el ^yintruso en cinco segundos?",
+   "antes": 0.3
+  },
+  {
+   "id": "r1i",
+   "texto": "Empecemos ^gfácil.",
+   "antes": 0.2
+  },
+  {
+   "id": "r1",
+   "silencio": 3.6,
+   "antes": 0
+  },
+  {
+   "id": "a1",
+   "texto": "¡Aquí ^gestá!",
+   "antes": 0
+  },
+  {
+   "id": "ya",
+   "texto": "Ahora más ^ydifícil.",
+   "antes": 0.5
+  },
+  {
+   "id": "r2",
+   "silencio": 4.6,
+   "antes": 0
+  },
+  {
+   "id": "a2",
+   "texto": "¡Este ^gera!",
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "Y este es solo para ^rgenios.",
+   "antes": 0.5
+  },
+  {
+   "id": "r3",
+   "silencio": 5.4,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿En qué columna está? ¿La {n1}^buno, la {n2}^bdos... o la {n3}^btres?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Estaba en la ^guno!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si lo encontraste, tienes vista de ^yáguila.",
+   "antes": 0.35
+  },
+  {
+   "id": "cta",
+   "texto": "^yEnvíaselo a alguien, a ver si lo logra.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "Y ^rsígueme para más retos como este.",
+   "antes": 0.3
+  }
+ ]
+}

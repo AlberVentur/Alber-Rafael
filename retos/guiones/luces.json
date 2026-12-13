@@ -1,0 +1,91 @@
+{
+ "titulo": "¿Cuántas veces se encendió la luz roja? 🔴 Nadie acierta",
+ "semilla": 9,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "Cuenta cuántas veces se enciende la luz ^rroja.",
+   "antes": 0.3
+  },
+  {
+   "id": "reglas",
+   "texto": "Solo la roja... las demás ^bno cuentan.",
+   "antes": 0.2
+  },
+  {
+   "id": "ya",
+   "texto": "¡^gAtento!",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 4.0,
+   "antes": 0
+  },
+  {
+   "id": "rapido",
+   "texto": "Más ^yrápido...",
+   "antes": 0
+  },
+  {
+   "id": "r2",
+   "silencio": 3.8,
+   "antes": 0
+  },
+  {
+   "id": "mueven",
+   "texto": "¡Ahora cambian de ^ylugar!",
+   "antes": 0
+  },
+  {
+   "id": "r3",
+   "silencio": 4.0,
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "¡No pierdas la ^ycuenta!",
+   "antes": 0
+  },
+  {
+   "id": "r4",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Cuántas veces se encendió la roja? ¿{n1}^bSeis, {n2}^bsiete... o {n3}^bocho?",
+   "antes": 0.3
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Fueron ^gocho!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si acertaste, tu concentración es ^yincreíble.",
+   "antes": 0.35
+  },
+  {
+   "id": "cta",
+   "texto": "^yEnvíaselo a alguien, a ver si lo logra.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "Y ^rsígueme para más retos como este.",
+   "antes": 0.3
+  }
+ ]
+}
