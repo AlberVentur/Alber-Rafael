@@ -1,0 +1,3075 @@
+{
+ "source": "xtts:narrador-sabado",
+ "words": [
+  {
+   "word": "¿Qué",
+   "start": 0.6,
+   "end": 0.923
+  },
+  {
+   "word": "pasaría",
+   "start": 0.923,
+   "end": 1.57
+  },
+  {
+   "word": "si",
+   "start": 1.57,
+   "end": 1.813
+  },
+  {
+   "word": "le",
+   "start": 1.813,
+   "end": 2.055
+  },
+  {
+   "word": "pidieras",
+   "start": 2.055,
+   "end": 2.783
+  },
+  {
+   "word": "a",
+   "start": 2.783,
+   "end": 2.945
+  },
+  {
+   "word": "tu",
+   "start": 2.945,
+   "end": 3.187
+  },
+  {
+   "word": "crush",
+   "start": 3.187,
+   "end": 3.672
+  },
+  {
+   "word": "que",
+   "start": 3.672,
+   "end": 3.996
+  },
+  {
+   "word": "fuera",
+   "start": 3.996,
+   "end": 4.481
+  },
+  {
+   "word": "tu",
+   "start": 4.481,
+   "end": 4.723
+  },
+  {
+   "word": "novia...",
+   "start": 4.723,
+   "end": 5.208
+  },
+  {
+   "word": "en",
+   "start": 5.208,
+   "end": 5.451
+  },
+  {
+   "word": "medio",
+   "start": 5.451,
+   "end": 5.936
+  },
+  {
+   "word": "de",
+   "start": 5.936,
+   "end": 6.179
+  },
+  {
+   "word": "una",
+   "start": 6.179,
+   "end": 6.502
+  },
+  {
+   "word": "fiesta?",
+   "start": 6.502,
+   "end": 7.068
+  },
+  {
+   "word": "Todo",
+   "start": 8.168,
+   "end": 8.557
+  },
+  {
+   "word": "empieza",
+   "start": 8.557,
+   "end": 9.179
+  },
+  {
+   "word": "un",
+   "start": 9.179,
+   "end": 9.413
+  },
+  {
+   "word": "viernes",
+   "start": 9.413,
+   "end": 10.035
+  },
+  {
+   "word": "en",
+   "start": 10.035,
+   "end": 10.268
+  },
+  {
+   "word": "la",
+   "start": 10.268,
+   "end": 10.502
+  },
+  {
+   "word": "noche,",
+   "start": 10.502,
+   "end": 10.969
+  },
+  {
+   "word": "cuando",
+   "start": 10.969,
+   "end": 11.513
+  },
+  {
+   "word": "te",
+   "start": 11.513,
+   "end": 11.747
+  },
+  {
+   "word": "llega",
+   "start": 11.747,
+   "end": 12.213
+  },
+  {
+   "word": "la",
+   "start": 12.213,
+   "end": 12.447
+  },
+  {
+   "word": "invitación",
+   "start": 12.447,
+   "end": 13.302
+  },
+  {
+   "word": "a",
+   "start": 13.302,
+   "end": 13.458
+  },
+  {
+   "word": "la",
+   "start": 13.458,
+   "end": 13.691
+  },
+  {
+   "word": "fiesta",
+   "start": 13.691,
+   "end": 14.236
+  },
+  {
+   "word": "más",
+   "start": 14.236,
+   "end": 14.547
+  },
+  {
+   "word": "grande",
+   "start": 14.547,
+   "end": 15.092
+  },
+  {
+   "word": "del",
+   "start": 15.092,
+   "end": 15.403
+  },
+  {
+   "word": "año.",
+   "start": 15.403,
+   "end": 15.714
+  },
+  {
+   "word": "Y",
+   "start": 16.814,
+   "end": 16.977
+  },
+  {
+   "word": "tu",
+   "start": 16.977,
+   "end": 17.22
+  },
+  {
+   "word": "mejor",
+   "start": 17.22,
+   "end": 17.708
+  },
+  {
+   "word": "amigo,",
+   "start": 17.708,
+   "end": 18.196
+  },
+  {
+   "word": "Toño,",
+   "start": 18.196,
+   "end": 18.602
+  },
+  {
+   "word": "te",
+   "start": 18.602,
+   "end": 18.846
+  },
+  {
+   "word": "escribe:",
+   "start": 18.846,
+   "end": 19.496
+  },
+  {
+   "word": "ella",
+   "start": 19.496,
+   "end": 19.903
+  },
+  {
+   "word": "también",
+   "start": 19.903,
+   "end": 20.553
+  },
+  {
+   "word": "va",
+   "start": 20.553,
+   "end": 20.797
+  },
+  {
+   "word": "a",
+   "start": 20.797,
+   "end": 20.959
+  },
+  {
+   "word": "ir.",
+   "start": 20.959,
+   "end": 21.203
+  },
+  {
+   "word": "Ella.",
+   "start": 22.303,
+   "end": 22.696
+  },
+  {
+   "word": "La",
+   "start": 22.696,
+   "end": 22.932
+  },
+  {
+   "word": "persona",
+   "start": 22.932,
+   "end": 23.562
+  },
+  {
+   "word": "que",
+   "start": 23.562,
+   "end": 23.876
+  },
+  {
+   "word": "te",
+   "start": 23.876,
+   "end": 24.113
+  },
+  {
+   "word": "gusta",
+   "start": 24.113,
+   "end": 24.585
+  },
+  {
+   "word": "desde",
+   "start": 24.585,
+   "end": 25.057
+  },
+  {
+   "word": "hace",
+   "start": 25.057,
+   "end": 25.45
+  },
+  {
+   "word": "meses.",
+   "start": 25.45,
+   "end": 25.922
+  },
+  {
+   "word": "Y",
+   "start": 27.022,
+   "end": 27.183
+  },
+  {
+   "word": "en",
+   "start": 27.183,
+   "end": 27.424
+  },
+  {
+   "word": "tu",
+   "start": 27.424,
+   "end": 27.664
+  },
+  {
+   "word": "cabeza",
+   "start": 27.664,
+   "end": 28.227
+  },
+  {
+   "word": "aparece",
+   "start": 28.227,
+   "end": 28.869
+  },
+  {
+   "word": "una",
+   "start": 28.869,
+   "end": 29.19
+  },
+  {
+   "word": "idea",
+   "start": 29.19,
+   "end": 29.592
+  },
+  {
+   "word": "loca.",
+   "start": 29.592,
+   "end": 29.994
+  },
+  {
+   "word": "Una",
+   "start": 29.994,
+   "end": 30.315
+  },
+  {
+   "word": "idea",
+   "start": 30.315,
+   "end": 30.716
+  },
+  {
+   "word": "que",
+   "start": 30.716,
+   "end": 31.038
+  },
+  {
+   "word": "podría",
+   "start": 31.038,
+   "end": 31.6
+  },
+  {
+   "word": "salir",
+   "start": 31.6,
+   "end": 32.082
+  },
+  {
+   "word": "increíble...",
+   "start": 32.082,
+   "end": 32.885
+  },
+  {
+   "word": "o",
+   "start": 32.885,
+   "end": 33.045
+  },
+  {
+   "word": "terriblemente",
+   "start": 33.045,
+   "end": 34.17
+  },
+  {
+   "word": "mal.",
+   "start": 34.17,
+   "end": 34.491
+  },
+  {
+   "word": "Esta",
+   "start": 35.591,
+   "end": 35.985
+  },
+  {
+   "word": "vez",
+   "start": 35.985,
+   "end": 36.3
+  },
+  {
+   "word": "se",
+   "start": 36.3,
+   "end": 36.537
+  },
+  {
+   "word": "lo",
+   "start": 36.537,
+   "end": 36.773
+  },
+  {
+   "word": "vas",
+   "start": 36.773,
+   "end": 37.089
+  },
+  {
+   "word": "a",
+   "start": 37.089,
+   "end": 37.246
+  },
+  {
+   "word": "pedir.",
+   "start": 37.246,
+   "end": 37.719
+  },
+  {
+   "word": "Frente",
+   "start": 37.719,
+   "end": 38.271
+  },
+  {
+   "word": "a",
+   "start": 38.271,
+   "end": 38.429
+  },
+  {
+   "word": "todos.",
+   "start": 38.429,
+   "end": 38.902
+  },
+  {
+   "word": "Haces",
+   "start": 40.002,
+   "end": 40.491
+  },
+  {
+   "word": "un",
+   "start": 40.491,
+   "end": 40.736
+  },
+  {
+   "word": "plan",
+   "start": 40.736,
+   "end": 41.143
+  },
+  {
+   "word": "perfecto.",
+   "start": 41.143,
+   "end": 41.877
+  },
+  {
+   "word": "Paso",
+   "start": 41.877,
+   "end": 42.285
+  },
+  {
+   "word": "uno:",
+   "start": 42.285,
+   "end": 42.611
+  },
+  {
+   "word": "llegar",
+   "start": 42.611,
+   "end": 43.182
+  },
+  {
+   "word": "guapo.",
+   "start": 43.182,
+   "end": 43.671
+  },
+  {
+   "word": "Paso",
+   "start": 43.671,
+   "end": 44.078
+  },
+  {
+   "word": "dos:",
+   "start": 44.078,
+   "end": 44.405
+  },
+  {
+   "word": "hablar",
+   "start": 44.405,
+   "end": 44.975
+  },
+  {
+   "word": "con",
+   "start": 44.975,
+   "end": 45.301
+  },
+  {
+   "word": "el",
+   "start": 45.301,
+   "end": 45.546
+  },
+  {
+   "word": "DJ.",
+   "start": 45.546,
+   "end": 45.791
+  },
+  {
+   "word": "Paso",
+   "start": 45.791,
+   "end": 46.198
+  },
+  {
+   "word": "tres:",
+   "start": 46.198,
+   "end": 46.606
+  },
+  {
+   "word": "no",
+   "start": 46.606,
+   "end": 46.85
+  },
+  {
+   "word": "hacer",
+   "start": 46.85,
+   "end": 47.34
+  },
+  {
+   "word": "el",
+   "start": 47.34,
+   "end": 47.584
+  },
+  {
+   "word": "ridículo.",
+   "start": 47.584,
+   "end": 48.318
+  },
+  {
+   "word": "Sábado.",
+   "start": 49.418,
+   "end": 49.979
+  },
+  {
+   "word": "Nueve",
+   "start": 49.979,
+   "end": 50.459
+  },
+  {
+   "word": "de",
+   "start": 50.459,
+   "end": 50.699
+  },
+  {
+   "word": "la",
+   "start": 50.699,
+   "end": 50.94
+  },
+  {
+   "word": "noche.",
+   "start": 50.94,
+   "end": 51.42
+  },
+  {
+   "word": "Te",
+   "start": 52.52,
+   "end": 52.759
+  },
+  {
+   "word": "pruebas",
+   "start": 52.759,
+   "end": 53.396
+  },
+  {
+   "word": "cinco",
+   "start": 53.396,
+   "end": 53.873
+  },
+  {
+   "word": "camisas.",
+   "start": 53.873,
+   "end": 54.51
+  },
+  {
+   "word": "Te",
+   "start": 54.51,
+   "end": 54.749
+  },
+  {
+   "word": "peinas",
+   "start": 54.749,
+   "end": 55.306
+  },
+  {
+   "word": "diez",
+   "start": 55.306,
+   "end": 55.704
+  },
+  {
+   "word": "veces.",
+   "start": 55.704,
+   "end": 56.181
+  },
+  {
+   "word": "Y",
+   "start": 56.181,
+   "end": 56.341
+  },
+  {
+   "word": "al",
+   "start": 56.341,
+   "end": 56.579
+  },
+  {
+   "word": "final,",
+   "start": 56.579,
+   "end": 57.057
+  },
+  {
+   "word": "te",
+   "start": 57.057,
+   "end": 57.296
+  },
+  {
+   "word": "pones",
+   "start": 57.296,
+   "end": 57.773
+  },
+  {
+   "word": "la",
+   "start": 57.773,
+   "end": 58.012
+  },
+  {
+   "word": "sudadera",
+   "start": 58.012,
+   "end": 58.728
+  },
+  {
+   "word": "de",
+   "start": 58.728,
+   "end": 58.967
+  },
+  {
+   "word": "siempre.",
+   "start": 58.967,
+   "end": 59.604
+  },
+  {
+   "word": "Toño",
+   "start": 60.704,
+   "end": 61.099
+  },
+  {
+   "word": "pasa",
+   "start": 61.099,
+   "end": 61.493
+  },
+  {
+   "word": "por",
+   "start": 61.493,
+   "end": 61.809
+  },
+  {
+   "word": "ti.",
+   "start": 61.809,
+   "end": 62.046
+  },
+  {
+   "word": "Te",
+   "start": 62.046,
+   "end": 62.283
+  },
+  {
+   "word": "dice",
+   "start": 62.283,
+   "end": 62.678
+  },
+  {
+   "word": "que",
+   "start": 62.678,
+   "end": 62.994
+  },
+  {
+   "word": "todo",
+   "start": 62.994,
+   "end": 63.388
+  },
+  {
+   "word": "va",
+   "start": 63.388,
+   "end": 63.625
+  },
+  {
+   "word": "a",
+   "start": 63.625,
+   "end": 63.783
+  },
+  {
+   "word": "salir",
+   "start": 63.783,
+   "end": 64.257
+  },
+  {
+   "word": "bien.",
+   "start": 64.257,
+   "end": 64.651
+  },
+  {
+   "word": "Pero",
+   "start": 64.651,
+   "end": 65.046
+  },
+  {
+   "word": "él",
+   "start": 65.046,
+   "end": 65.283
+  },
+  {
+   "word": "también",
+   "start": 65.283,
+   "end": 65.915
+  },
+  {
+   "word": "está",
+   "start": 65.915,
+   "end": 66.309
+  },
+  {
+   "word": "sudando.",
+   "start": 66.309,
+   "end": 66.941
+  },
+  {
+   "word": "Desde",
+   "start": 68.041,
+   "end": 68.509
+  },
+  {
+   "word": "la",
+   "start": 68.509,
+   "end": 68.742
+  },
+  {
+   "word": "calle",
+   "start": 68.742,
+   "end": 69.21
+  },
+  {
+   "word": "ya",
+   "start": 69.21,
+   "end": 69.444
+  },
+  {
+   "word": "se",
+   "start": 69.444,
+   "end": 69.677
+  },
+  {
+   "word": "escucha",
+   "start": 69.677,
+   "end": 70.301
+  },
+  {
+   "word": "la",
+   "start": 70.301,
+   "end": 70.535
+  },
+  {
+   "word": "música.",
+   "start": 70.535,
+   "end": 71.08
+  },
+  {
+   "word": "Las",
+   "start": 71.08,
+   "end": 71.392
+  },
+  {
+   "word": "luces",
+   "start": 71.392,
+   "end": 71.859
+  },
+  {
+   "word": "de",
+   "start": 71.859,
+   "end": 72.093
+  },
+  {
+   "word": "colores",
+   "start": 72.093,
+   "end": 72.717
+  },
+  {
+   "word": "salen",
+   "start": 72.717,
+   "end": 73.184
+  },
+  {
+   "word": "por",
+   "start": 73.184,
+   "end": 73.496
+  },
+  {
+   "word": "las",
+   "start": 73.496,
+   "end": 73.808
+  },
+  {
+   "word": "ventanas.",
+   "start": 73.808,
+   "end": 74.509
+  },
+  {
+   "word": "Tu",
+   "start": 75.609,
+   "end": 75.84
+  },
+  {
+   "word": "corazón",
+   "start": 75.84,
+   "end": 76.456
+  },
+  {
+   "word": "late",
+   "start": 76.456,
+   "end": 76.841
+  },
+  {
+   "word": "más",
+   "start": 76.841,
+   "end": 77.149
+  },
+  {
+   "word": "fuerte",
+   "start": 77.149,
+   "end": 77.688
+  },
+  {
+   "word": "que",
+   "start": 77.688,
+   "end": 77.996
+  },
+  {
+   "word": "las",
+   "start": 77.996,
+   "end": 78.304
+  },
+  {
+   "word": "bocinas.",
+   "start": 78.304,
+   "end": 78.92
+  },
+  {
+   "word": "Entras,",
+   "start": 80.02,
+   "end": 80.581
+  },
+  {
+   "word": "y",
+   "start": 80.581,
+   "end": 80.741
+  },
+  {
+   "word": "la",
+   "start": 80.741,
+   "end": 80.981
+  },
+  {
+   "word": "fiesta",
+   "start": 80.981,
+   "end": 81.542
+  },
+  {
+   "word": "está",
+   "start": 81.542,
+   "end": 81.942
+  },
+  {
+   "word": "a",
+   "start": 81.942,
+   "end": 82.102
+  },
+  {
+   "word": "todo",
+   "start": 82.102,
+   "end": 82.502
+  },
+  {
+   "word": "lo",
+   "start": 82.502,
+   "end": 82.743
+  },
+  {
+   "word": "que",
+   "start": 82.743,
+   "end": 83.063
+  },
+  {
+   "word": "da.",
+   "start": 83.063,
+   "end": 83.303
+  },
+  {
+   "word": "Gente",
+   "start": 83.303,
+   "end": 83.784
+  },
+  {
+   "word": "bailando,",
+   "start": 83.784,
+   "end": 84.504
+  },
+  {
+   "word": "gente",
+   "start": 84.504,
+   "end": 84.985
+  },
+  {
+   "word": "gritando,",
+   "start": 84.985,
+   "end": 85.706
+  },
+  {
+   "word": "y",
+   "start": 85.706,
+   "end": 85.866
+  },
+  {
+   "word": "alguien",
+   "start": 85.866,
+   "end": 86.506
+  },
+  {
+   "word": "dormido",
+   "start": 86.506,
+   "end": 87.147
+  },
+  {
+   "word": "en",
+   "start": 87.147,
+   "end": 87.387
+  },
+  {
+   "word": "el",
+   "start": 87.387,
+   "end": 87.628
+  },
+  {
+   "word": "sofá.",
+   "start": 87.628,
+   "end": 88.028
+  },
+  {
+   "word": "Y",
+   "start": 89.128,
+   "end": 89.287
+  },
+  {
+   "word": "entonces",
+   "start": 89.287,
+   "end": 90.0
+  },
+  {
+   "word": "la",
+   "start": 90.0,
+   "end": 90.238
+  },
+  {
+   "word": "ves.",
+   "start": 90.238,
+   "end": 90.555
+  },
+  {
+   "word": "Riéndose",
+   "start": 90.555,
+   "end": 91.268
+  },
+  {
+   "word": "con",
+   "start": 91.268,
+   "end": 91.585
+  },
+  {
+   "word": "sus",
+   "start": 91.585,
+   "end": 91.902
+  },
+  {
+   "word": "amigas,",
+   "start": 91.902,
+   "end": 92.457
+  },
+  {
+   "word": "bajo",
+   "start": 92.457,
+   "end": 92.853
+  },
+  {
+   "word": "las",
+   "start": 92.853,
+   "end": 93.17
+  },
+  {
+   "word": "luces",
+   "start": 93.17,
+   "end": 93.646
+  },
+  {
+   "word": "de",
+   "start": 93.646,
+   "end": 93.884
+  },
+  {
+   "word": "colores.",
+   "start": 93.884,
+   "end": 94.518
+  },
+  {
+   "word": "Y",
+   "start": 95.618,
+   "end": 95.775
+  },
+  {
+   "word": "por",
+   "start": 95.775,
+   "end": 96.089
+  },
+  {
+   "word": "un",
+   "start": 96.089,
+   "end": 96.325
+  },
+  {
+   "word": "segundo,",
+   "start": 96.325,
+   "end": 96.953
+  },
+  {
+   "word": "se",
+   "start": 96.953,
+   "end": 97.189
+  },
+  {
+   "word": "te",
+   "start": 97.189,
+   "end": 97.424
+  },
+  {
+   "word": "olvida",
+   "start": 97.424,
+   "end": 97.974
+  },
+  {
+   "word": "hasta",
+   "start": 97.974,
+   "end": 98.445
+  },
+  {
+   "word": "cómo",
+   "start": 98.445,
+   "end": 98.838
+  },
+  {
+   "word": "respirar.",
+   "start": 98.838,
+   "end": 99.545
+  },
+  {
+   "word": "Para",
+   "start": 100.645,
+   "end": 101.039
+  },
+  {
+   "word": "calmarte,",
+   "start": 101.039,
+   "end": 101.748
+  },
+  {
+   "word": "vas",
+   "start": 101.748,
+   "end": 102.063
+  },
+  {
+   "word": "a",
+   "start": 102.063,
+   "end": 102.221
+  },
+  {
+   "word": "la",
+   "start": 102.221,
+   "end": 102.457
+  },
+  {
+   "word": "mesa",
+   "start": 102.457,
+   "end": 102.851
+  },
+  {
+   "word": "de",
+   "start": 102.851,
+   "end": 103.088
+  },
+  {
+   "word": "botanas.",
+   "start": 103.088,
+   "end": 103.718
+  },
+  {
+   "word": "Y",
+   "start": 103.718,
+   "end": 103.875
+  },
+  {
+   "word": "te",
+   "start": 103.875,
+   "end": 104.112
+  },
+  {
+   "word": "comes",
+   "start": 104.112,
+   "end": 104.585
+  },
+  {
+   "word": "medio",
+   "start": 104.585,
+   "end": 105.057
+  },
+  {
+   "word": "tazón",
+   "start": 105.057,
+   "end": 105.53
+  },
+  {
+   "word": "de",
+   "start": 105.53,
+   "end": 105.766
+  },
+  {
+   "word": "papas",
+   "start": 105.766,
+   "end": 106.239
+  },
+  {
+   "word": "en",
+   "start": 106.239,
+   "end": 106.476
+  },
+  {
+   "word": "dos",
+   "start": 106.476,
+   "end": 106.791
+  },
+  {
+   "word": "minutos.",
+   "start": 106.791,
+   "end": 107.421
+  },
+  {
+   "word": "Luego",
+   "start": 108.521,
+   "end": 109.003
+  },
+  {
+   "word": "buscas",
+   "start": 109.003,
+   "end": 109.565
+  },
+  {
+   "word": "al",
+   "start": 109.565,
+   "end": 109.806
+  },
+  {
+   "word": "DJ.",
+   "start": 109.806,
+   "end": 110.047
+  },
+  {
+   "word": "Le",
+   "start": 110.047,
+   "end": 110.288
+  },
+  {
+   "word": "explicas",
+   "start": 110.288,
+   "end": 111.01
+  },
+  {
+   "word": "tu",
+   "start": 111.01,
+   "end": 111.251
+  },
+  {
+   "word": "plan.",
+   "start": 111.251,
+   "end": 111.653
+  },
+  {
+   "word": "Él",
+   "start": 111.653,
+   "end": 111.894
+  },
+  {
+   "word": "sonríe,",
+   "start": 111.894,
+   "end": 112.456
+  },
+  {
+   "word": "y",
+   "start": 112.456,
+   "end": 112.616
+  },
+  {
+   "word": "te",
+   "start": 112.616,
+   "end": 112.857
+  },
+  {
+   "word": "da",
+   "start": 112.857,
+   "end": 113.098
+  },
+  {
+   "word": "el",
+   "start": 113.098,
+   "end": 113.339
+  },
+  {
+   "word": "micrófono.",
+   "start": 113.339,
+   "end": 114.142
+  },
+  {
+   "word": "Y",
+   "start": 115.242,
+   "end": 115.401
+  },
+  {
+   "word": "te",
+   "start": 115.401,
+   "end": 115.641
+  },
+  {
+   "word": "dice:",
+   "start": 115.641,
+   "end": 116.039
+  },
+  {
+   "word": "cuando",
+   "start": 116.039,
+   "end": 116.598
+  },
+  {
+   "word": "yo",
+   "start": 116.598,
+   "end": 116.837
+  },
+  {
+   "word": "pare",
+   "start": 116.837,
+   "end": 117.236
+  },
+  {
+   "word": "la",
+   "start": 117.236,
+   "end": 117.475
+  },
+  {
+   "word": "música,",
+   "start": 117.475,
+   "end": 118.033
+  },
+  {
+   "word": "el",
+   "start": 118.033,
+   "end": 118.272
+  },
+  {
+   "word": "escenario",
+   "start": 118.272,
+   "end": 119.07
+  },
+  {
+   "word": "es",
+   "start": 119.07,
+   "end": 119.309
+  },
+  {
+   "word": "tuyo.",
+   "start": 119.309,
+   "end": 119.708
+  },
+  {
+   "word": "Y",
+   "start": 120.808,
+   "end": 120.962
+  },
+  {
+   "word": "ahí",
+   "start": 120.962,
+   "end": 121.27
+  },
+  {
+   "word": "te",
+   "start": 121.27,
+   "end": 121.501
+  },
+  {
+   "word": "das",
+   "start": 121.501,
+   "end": 121.809
+  },
+  {
+   "word": "cuenta",
+   "start": 121.809,
+   "end": 122.348
+  },
+  {
+   "word": "de",
+   "start": 122.348,
+   "end": 122.579
+  },
+  {
+   "word": "que",
+   "start": 122.579,
+   "end": 122.887
+  },
+  {
+   "word": "ya",
+   "start": 122.887,
+   "end": 123.118
+  },
+  {
+   "word": "no",
+   "start": 123.118,
+   "end": 123.349
+  },
+  {
+   "word": "hay",
+   "start": 123.349,
+   "end": 123.657
+  },
+  {
+   "word": "vuelta",
+   "start": 123.657,
+   "end": 124.196
+  },
+  {
+   "word": "atrás.",
+   "start": 124.196,
+   "end": 124.658
+  },
+  {
+   "word": "La",
+   "start": 125.758,
+   "end": 125.993
+  },
+  {
+   "word": "música",
+   "start": 125.993,
+   "end": 126.542
+  },
+  {
+   "word": "se",
+   "start": 126.542,
+   "end": 126.777
+  },
+  {
+   "word": "detiene",
+   "start": 126.777,
+   "end": 127.404
+  },
+  {
+   "word": "de",
+   "start": 127.404,
+   "end": 127.64
+  },
+  {
+   "word": "golpe.",
+   "start": 127.64,
+   "end": 128.11
+  },
+  {
+   "word": "Todos",
+   "start": 128.11,
+   "end": 128.58
+  },
+  {
+   "word": "se",
+   "start": 128.58,
+   "end": 128.816
+  },
+  {
+   "word": "quedan",
+   "start": 128.816,
+   "end": 129.364
+  },
+  {
+   "word": "callados.",
+   "start": 129.364,
+   "end": 130.07
+  },
+  {
+   "word": "Cien",
+   "start": 131.17,
+   "end": 131.561
+  },
+  {
+   "word": "personas",
+   "start": 131.561,
+   "end": 132.264
+  },
+  {
+   "word": "voltean",
+   "start": 132.264,
+   "end": 132.889
+  },
+  {
+   "word": "a",
+   "start": 132.889,
+   "end": 133.046
+  },
+  {
+   "word": "verte.",
+   "start": 133.046,
+   "end": 133.514
+  },
+  {
+   "word": "Algunas",
+   "start": 133.514,
+   "end": 134.14
+  },
+  {
+   "word": "sacan",
+   "start": 134.14,
+   "end": 134.609
+  },
+  {
+   "word": "el",
+   "start": 134.609,
+   "end": 134.843
+  },
+  {
+   "word": "celular",
+   "start": 134.843,
+   "end": 135.468
+  },
+  {
+   "word": "para",
+   "start": 135.468,
+   "end": 135.859
+  },
+  {
+   "word": "grabar.",
+   "start": 135.859,
+   "end": 136.406
+  },
+  {
+   "word": "Tú",
+   "start": 137.506,
+   "end": 137.747
+  },
+  {
+   "word": "tienes",
+   "start": 137.747,
+   "end": 138.309
+  },
+  {
+   "word": "el",
+   "start": 138.309,
+   "end": 138.551
+  },
+  {
+   "word": "micrófono",
+   "start": 138.551,
+   "end": 139.354
+  },
+  {
+   "word": "en",
+   "start": 139.354,
+   "end": 139.595
+  },
+  {
+   "word": "la",
+   "start": 139.595,
+   "end": 139.836
+  },
+  {
+   "word": "mano...",
+   "start": 139.836,
+   "end": 140.238
+  },
+  {
+   "word": "y",
+   "start": 140.238,
+   "end": 140.399
+  },
+  {
+   "word": "la",
+   "start": 140.399,
+   "end": 140.64
+  },
+  {
+   "word": "mente",
+   "start": 140.64,
+   "end": 141.122
+  },
+  {
+   "word": "completamente",
+   "start": 141.122,
+   "end": 142.247
+  },
+  {
+   "word": "en",
+   "start": 142.247,
+   "end": 142.488
+  },
+  {
+   "word": "blanco.",
+   "start": 142.488,
+   "end": 143.05
+  },
+  {
+   "word": "Empiezas",
+   "start": 144.15,
+   "end": 144.905
+  },
+  {
+   "word": "a",
+   "start": 144.905,
+   "end": 145.073
+  },
+  {
+   "word": "hablar.",
+   "start": 145.073,
+   "end": 145.66
+  },
+  {
+   "word": "Y",
+   "start": 145.66,
+   "end": 145.828
+  },
+  {
+   "word": "lo",
+   "start": 145.828,
+   "end": 146.08
+  },
+  {
+   "word": "primero",
+   "start": 146.08,
+   "end": 146.751
+  },
+  {
+   "word": "que",
+   "start": 146.751,
+   "end": 147.086
+  },
+  {
+   "word": "dices",
+   "start": 147.086,
+   "end": 147.59
+  },
+  {
+   "word": "es:",
+   "start": 147.59,
+   "end": 147.841
+  },
+  {
+   "word": "hola...",
+   "start": 147.841,
+   "end": 148.261
+  },
+  {
+   "word": "probando,",
+   "start": 148.261,
+   "end": 149.016
+  },
+  {
+   "word": "probando.",
+   "start": 149.016,
+   "end": 149.771
+  },
+  {
+   "word": "Alguien",
+   "start": 150.871,
+   "end": 151.506
+  },
+  {
+   "word": "se",
+   "start": 151.506,
+   "end": 151.744
+  },
+  {
+   "word": "ríe.",
+   "start": 151.744,
+   "end": 152.062
+  },
+  {
+   "word": "Luego",
+   "start": 152.062,
+   "end": 152.538
+  },
+  {
+   "word": "otro.",
+   "start": 152.538,
+   "end": 152.935
+  },
+  {
+   "word": "Y",
+   "start": 152.935,
+   "end": 153.093
+  },
+  {
+   "word": "sientes",
+   "start": 153.093,
+   "end": 153.728
+  },
+  {
+   "word": "cómo",
+   "start": 153.728,
+   "end": 154.125
+  },
+  {
+   "word": "se",
+   "start": 154.125,
+   "end": 154.363
+  },
+  {
+   "word": "te",
+   "start": 154.363,
+   "end": 154.601
+  },
+  {
+   "word": "pone",
+   "start": 154.601,
+   "end": 154.998
+  },
+  {
+   "word": "la",
+   "start": 154.998,
+   "end": 155.236
+  },
+  {
+   "word": "cara",
+   "start": 155.236,
+   "end": 155.633
+  },
+  {
+   "word": "roja.",
+   "start": 155.633,
+   "end": 156.03
+  },
+  {
+   "word": "Pero",
+   "start": 157.13,
+   "end": 157.521
+  },
+  {
+   "word": "entonces",
+   "start": 157.521,
+   "end": 158.226
+  },
+  {
+   "word": "ves",
+   "start": 158.226,
+   "end": 158.539
+  },
+  {
+   "word": "a",
+   "start": 158.539,
+   "end": 158.696
+  },
+  {
+   "word": "Toño",
+   "start": 158.696,
+   "end": 159.087
+  },
+  {
+   "word": "al",
+   "start": 159.087,
+   "end": 159.322
+  },
+  {
+   "word": "fondo,",
+   "start": 159.322,
+   "end": 159.792
+  },
+  {
+   "word": "levantándote",
+   "start": 159.792,
+   "end": 160.809
+  },
+  {
+   "word": "los",
+   "start": 160.809,
+   "end": 161.122
+  },
+  {
+   "word": "pulgares.",
+   "start": 161.122,
+   "end": 161.827
+  },
+  {
+   "word": "Respiras",
+   "start": 162.927,
+   "end": 163.637
+  },
+  {
+   "word": "hondo.",
+   "start": 163.637,
+   "end": 164.11
+  },
+  {
+   "word": "Y",
+   "start": 164.11,
+   "end": 164.267
+  },
+  {
+   "word": "le",
+   "start": 164.267,
+   "end": 164.504
+  },
+  {
+   "word": "hablas",
+   "start": 164.504,
+   "end": 165.056
+  },
+  {
+   "word": "directo",
+   "start": 165.056,
+   "end": 165.686
+  },
+  {
+   "word": "a",
+   "start": 165.686,
+   "end": 165.844
+  },
+  {
+   "word": "ella.",
+   "start": 165.844,
+   "end": 166.238
+  },
+  {
+   "word": "Le",
+   "start": 167.338,
+   "end": 167.576
+  },
+  {
+   "word": "dices",
+   "start": 167.576,
+   "end": 168.053
+  },
+  {
+   "word": "que",
+   "start": 168.053,
+   "end": 168.37
+  },
+  {
+   "word": "desde",
+   "start": 168.37,
+   "end": 168.847
+  },
+  {
+   "word": "el",
+   "start": 168.847,
+   "end": 169.085
+  },
+  {
+   "word": "primer",
+   "start": 169.085,
+   "end": 169.641
+  },
+  {
+   "word": "día",
+   "start": 169.641,
+   "end": 169.958
+  },
+  {
+   "word": "que",
+   "start": 169.958,
+   "end": 170.276
+  },
+  {
+   "word": "la",
+   "start": 170.276,
+   "end": 170.514
+  },
+  {
+   "word": "viste,",
+   "start": 170.514,
+   "end": 170.991
+  },
+  {
+   "word": "no",
+   "start": 170.991,
+   "end": 171.229
+  },
+  {
+   "word": "has",
+   "start": 171.229,
+   "end": 171.547
+  },
+  {
+   "word": "dejado",
+   "start": 171.547,
+   "end": 172.102
+  },
+  {
+   "word": "de",
+   "start": 172.102,
+   "end": 172.341
+  },
+  {
+   "word": "pensar",
+   "start": 172.341,
+   "end": 172.896
+  },
+  {
+   "word": "en",
+   "start": 172.896,
+   "end": 173.135
+  },
+  {
+   "word": "ella.",
+   "start": 173.135,
+   "end": 173.532
+  },
+  {
+   "word": "Que",
+   "start": 173.532,
+   "end": 173.849
+  },
+  {
+   "word": "te",
+   "start": 173.849,
+   "end": 174.088
+  },
+  {
+   "word": "hace",
+   "start": 174.088,
+   "end": 174.485
+  },
+  {
+   "word": "reír.",
+   "start": 174.485,
+   "end": 174.882
+  },
+  {
+   "word": "Y",
+   "start": 174.882,
+   "end": 175.04
+  },
+  {
+   "word": "que",
+   "start": 175.04,
+   "end": 175.358
+  },
+  {
+   "word": "con",
+   "start": 175.358,
+   "end": 175.676
+  },
+  {
+   "word": "ella,",
+   "start": 175.676,
+   "end": 176.073
+  },
+  {
+   "word": "todo",
+   "start": 176.073,
+   "end": 176.47
+  },
+  {
+   "word": "es",
+   "start": 176.47,
+   "end": 176.708
+  },
+  {
+   "word": "diferente.",
+   "start": 176.708,
+   "end": 177.502
+  },
+  {
+   "word": "¿Quieres",
+   "start": 178.602,
+   "end": 179.247
+  },
+  {
+   "word": "ser",
+   "start": 179.247,
+   "end": 179.57
+  },
+  {
+   "word": "mi",
+   "start": 179.57,
+   "end": 179.812
+  },
+  {
+   "word": "novia?",
+   "start": 179.812,
+   "end": 180.296
+  },
+  {
+   "word": "Silencio.",
+   "start": 181.396,
+   "end": 182.111
+  },
+  {
+   "word": "Nadie",
+   "start": 182.111,
+   "end": 182.588
+  },
+  {
+   "word": "respira.",
+   "start": 182.588,
+   "end": 183.224
+  },
+  {
+   "word": "Hasta",
+   "start": 183.224,
+   "end": 183.701
+  },
+  {
+   "word": "el",
+   "start": 183.701,
+   "end": 183.939
+  },
+  {
+   "word": "DJ",
+   "start": 183.939,
+   "end": 184.178
+  },
+  {
+   "word": "deja",
+   "start": 184.178,
+   "end": 184.575
+  },
+  {
+   "word": "de",
+   "start": 184.575,
+   "end": 184.814
+  },
+  {
+   "word": "masticar",
+   "start": 184.814,
+   "end": 185.529
+  },
+  {
+   "word": "su",
+   "start": 185.529,
+   "end": 185.768
+  },
+  {
+   "word": "chicle.",
+   "start": 185.768,
+   "end": 186.324
+  },
+  {
+   "word": "Ella",
+   "start": 187.424,
+   "end": 187.82
+  },
+  {
+   "word": "te",
+   "start": 187.82,
+   "end": 188.058
+  },
+  {
+   "word": "mira.",
+   "start": 188.058,
+   "end": 188.454
+  },
+  {
+   "word": "Sus",
+   "start": 188.454,
+   "end": 188.771
+  },
+  {
+   "word": "amigas",
+   "start": 188.771,
+   "end": 189.326
+  },
+  {
+   "word": "la",
+   "start": 189.326,
+   "end": 189.563
+  },
+  {
+   "word": "miran",
+   "start": 189.563,
+   "end": 190.039
+  },
+  {
+   "word": "a",
+   "start": 190.039,
+   "end": 190.197
+  },
+  {
+   "word": "ella.",
+   "start": 190.197,
+   "end": 190.593
+  },
+  {
+   "word": "Y",
+   "start": 190.593,
+   "end": 190.752
+  },
+  {
+   "word": "el",
+   "start": 190.752,
+   "end": 190.989
+  },
+  {
+   "word": "mundo",
+   "start": 190.989,
+   "end": 191.465
+  },
+  {
+   "word": "entero",
+   "start": 191.465,
+   "end": 192.019
+  },
+  {
+   "word": "se",
+   "start": 192.019,
+   "end": 192.257
+  },
+  {
+   "word": "congela.",
+   "start": 192.257,
+   "end": 192.891
+  },
+  {
+   "word": "Pasan",
+   "start": 193.991,
+   "end": 194.462
+  },
+  {
+   "word": "tres",
+   "start": 194.462,
+   "end": 194.855
+  },
+  {
+   "word": "segundos.",
+   "start": 194.855,
+   "end": 195.562
+  },
+  {
+   "word": "Que",
+   "start": 195.562,
+   "end": 195.876
+  },
+  {
+   "word": "se",
+   "start": 195.876,
+   "end": 196.112
+  },
+  {
+   "word": "sienten",
+   "start": 196.112,
+   "end": 196.74
+  },
+  {
+   "word": "como",
+   "start": 196.74,
+   "end": 197.133
+  },
+  {
+   "word": "tres",
+   "start": 197.133,
+   "end": 197.525
+  },
+  {
+   "word": "años.",
+   "start": 197.525,
+   "end": 197.918
+  },
+  {
+   "word": "Entonces,",
+   "start": 199.018,
+   "end": 199.746
+  },
+  {
+   "word": "ella",
+   "start": 199.746,
+   "end": 200.151
+  },
+  {
+   "word": "camina",
+   "start": 200.151,
+   "end": 200.717
+  },
+  {
+   "word": "hacia",
+   "start": 200.717,
+   "end": 201.203
+  },
+  {
+   "word": "ti.",
+   "start": 201.203,
+   "end": 201.445
+  },
+  {
+   "word": "Despacio.",
+   "start": 201.445,
+   "end": 202.174
+  },
+  {
+   "word": "Y",
+   "start": 202.174,
+   "end": 202.336
+  },
+  {
+   "word": "toma",
+   "start": 202.336,
+   "end": 202.74
+  },
+  {
+   "word": "el",
+   "start": 202.74,
+   "end": 202.983
+  },
+  {
+   "word": "micrófono.",
+   "start": 202.983,
+   "end": 203.792
+  },
+  {
+   "word": "Y",
+   "start": 204.892,
+   "end": 205.056
+  },
+  {
+   "word": "dice:",
+   "start": 205.056,
+   "end": 205.467
+  },
+  {
+   "word": "¿por",
+   "start": 205.467,
+   "end": 205.795
+  },
+  {
+   "word": "qué",
+   "start": 205.795,
+   "end": 206.124
+  },
+  {
+   "word": "tardaste",
+   "start": 206.124,
+   "end": 206.863
+  },
+  {
+   "word": "tanto?",
+   "start": 206.863,
+   "end": 207.356
+  },
+  {
+   "word": "¿Eso",
+   "start": 208.456,
+   "end": 208.797
+  },
+  {
+   "word": "fue",
+   "start": 208.797,
+   "end": 209.138
+  },
+  {
+   "word": "un",
+   "start": 209.138,
+   "end": 209.394
+  },
+  {
+   "word": "sí?",
+   "start": 209.394,
+   "end": 209.65
+  },
+  {
+   "word": "¡Eso",
+   "start": 209.65,
+   "end": 209.991
+  },
+  {
+   "word": "fue",
+   "start": 209.991,
+   "end": 210.332
+  },
+  {
+   "word": "un",
+   "start": 210.332,
+   "end": 210.587
+  },
+  {
+   "word": "sí!",
+   "start": 210.587,
+   "end": 210.843
+  },
+  {
+   "word": "La",
+   "start": 211.943,
+   "end": 212.182
+  },
+  {
+   "word": "fiesta",
+   "start": 212.182,
+   "end": 212.74
+  },
+  {
+   "word": "explota.",
+   "start": 212.74,
+   "end": 213.377
+  },
+  {
+   "word": "Todos",
+   "start": 213.377,
+   "end": 213.855
+  },
+  {
+   "word": "gritan,",
+   "start": 213.855,
+   "end": 214.412
+  },
+  {
+   "word": "aplauden,",
+   "start": 214.412,
+   "end": 215.129
+  },
+  {
+   "word": "y",
+   "start": 215.129,
+   "end": 215.289
+  },
+  {
+   "word": "el",
+   "start": 215.289,
+   "end": 215.527
+  },
+  {
+   "word": "DJ",
+   "start": 215.527,
+   "end": 215.766
+  },
+  {
+   "word": "pone",
+   "start": 215.766,
+   "end": 216.165
+  },
+  {
+   "word": "la",
+   "start": 216.165,
+   "end": 216.404
+  },
+  {
+   "word": "canción",
+   "start": 216.404,
+   "end": 217.041
+  },
+  {
+   "word": "más",
+   "start": 217.041,
+   "end": 217.36
+  },
+  {
+   "word": "fuerte",
+   "start": 217.36,
+   "end": 217.917
+  },
+  {
+   "word": "de",
+   "start": 217.917,
+   "end": 218.156
+  },
+  {
+   "word": "la",
+   "start": 218.156,
+   "end": 218.395
+  },
+  {
+   "word": "noche.",
+   "start": 218.395,
+   "end": 218.873
+  },
+  {
+   "word": "Toño",
+   "start": 219.973,
+   "end": 220.358
+  },
+  {
+   "word": "llora",
+   "start": 220.358,
+   "end": 220.82
+  },
+  {
+   "word": "como",
+   "start": 220.82,
+   "end": 221.205
+  },
+  {
+   "word": "si",
+   "start": 221.205,
+   "end": 221.436
+  },
+  {
+   "word": "fuera",
+   "start": 221.436,
+   "end": 221.898
+  },
+  {
+   "word": "su",
+   "start": 221.898,
+   "end": 222.129
+  },
+  {
+   "word": "propia",
+   "start": 222.129,
+   "end": 222.668
+  },
+  {
+   "word": "boda.",
+   "start": 222.668,
+   "end": 223.053
+  },
+  {
+   "word": "Y",
+   "start": 224.153,
+   "end": 224.312
+  },
+  {
+   "word": "tú",
+   "start": 224.312,
+   "end": 224.549
+  },
+  {
+   "word": "bailas",
+   "start": 224.549,
+   "end": 225.105
+  },
+  {
+   "word": "con",
+   "start": 225.105,
+   "end": 225.422
+  },
+  {
+   "word": "ella,",
+   "start": 225.422,
+   "end": 225.818
+  },
+  {
+   "word": "aunque",
+   "start": 225.818,
+   "end": 226.373
+  },
+  {
+   "word": "no",
+   "start": 226.373,
+   "end": 226.611
+  },
+  {
+   "word": "sabes",
+   "start": 226.611,
+   "end": 227.087
+  },
+  {
+   "word": "bailar.",
+   "start": 227.087,
+   "end": 227.642
+  },
+  {
+   "word": "Y",
+   "start": 227.642,
+   "end": 227.801
+  },
+  {
+   "word": "a",
+   "start": 227.801,
+   "end": 227.959
+  },
+  {
+   "word": "ella",
+   "start": 227.959,
+   "end": 228.356
+  },
+  {
+   "word": "no",
+   "start": 228.356,
+   "end": 228.594
+  },
+  {
+   "word": "le",
+   "start": 228.594,
+   "end": 228.832
+  },
+  {
+   "word": "importa.",
+   "start": 228.832,
+   "end": 229.466
+  },
+  {
+   "word": "Más",
+   "start": 230.566,
+   "end": 230.881
+  },
+  {
+   "word": "tarde,",
+   "start": 230.881,
+   "end": 231.354
+  },
+  {
+   "word": "salen",
+   "start": 231.354,
+   "end": 231.826
+  },
+  {
+   "word": "al",
+   "start": 231.826,
+   "end": 232.063
+  },
+  {
+   "word": "patio",
+   "start": 232.063,
+   "end": 232.535
+  },
+  {
+   "word": "a",
+   "start": 232.535,
+   "end": 232.693
+  },
+  {
+   "word": "tomar",
+   "start": 232.693,
+   "end": 233.165
+  },
+  {
+   "word": "aire.",
+   "start": 233.165,
+   "end": 233.559
+  },
+  {
+   "word": "Las",
+   "start": 233.559,
+   "end": 233.874
+  },
+  {
+   "word": "luces",
+   "start": 233.874,
+   "end": 234.347
+  },
+  {
+   "word": "de",
+   "start": 234.347,
+   "end": 234.583
+  },
+  {
+   "word": "la",
+   "start": 234.583,
+   "end": 234.82
+  },
+  {
+   "word": "fiesta",
+   "start": 234.82,
+   "end": 235.371
+  },
+  {
+   "word": "brillan",
+   "start": 235.371,
+   "end": 236.001
+  },
+  {
+   "word": "detrás",
+   "start": 236.001,
+   "end": 236.553
+  },
+  {
+   "word": "de",
+   "start": 236.553,
+   "end": 236.789
+  },
+  {
+   "word": "ustedes.",
+   "start": 236.789,
+   "end": 237.419
+  },
+  {
+   "word": "Ella",
+   "start": 238.519,
+   "end": 238.908
+  },
+  {
+   "word": "te",
+   "start": 238.908,
+   "end": 239.141
+  },
+  {
+   "word": "confiesa",
+   "start": 239.141,
+   "end": 239.841
+  },
+  {
+   "word": "que",
+   "start": 239.841,
+   "end": 240.152
+  },
+  {
+   "word": "llevaba",
+   "start": 240.152,
+   "end": 240.775
+  },
+  {
+   "word": "semanas",
+   "start": 240.775,
+   "end": 241.397
+  },
+  {
+   "word": "esperando",
+   "start": 241.397,
+   "end": 242.175
+  },
+  {
+   "word": "que",
+   "start": 242.175,
+   "end": 242.486
+  },
+  {
+   "word": "se",
+   "start": 242.486,
+   "end": 242.719
+  },
+  {
+   "word": "lo",
+   "start": 242.719,
+   "end": 242.952
+  },
+  {
+   "word": "dijeras.",
+   "start": 242.952,
+   "end": 243.575
+  },
+  {
+   "word": "Que",
+   "start": 243.575,
+   "end": 243.886
+  },
+  {
+   "word": "hasta",
+   "start": 243.886,
+   "end": 244.352
+  },
+  {
+   "word": "pensó",
+   "start": 244.352,
+   "end": 244.819
+  },
+  {
+   "word": "en",
+   "start": 244.819,
+   "end": 245.052
+  },
+  {
+   "word": "pedírtelo",
+   "start": 245.052,
+   "end": 245.83
+  },
+  {
+   "word": "ella.",
+   "start": 245.83,
+   "end": 246.219
+  },
+  {
+   "word": "Y",
+   "start": 247.319,
+   "end": 247.476
+  },
+  {
+   "word": "tú",
+   "start": 247.476,
+   "end": 247.712
+  },
+  {
+   "word": "no",
+   "start": 247.712,
+   "end": 247.948
+  },
+  {
+   "word": "sabes",
+   "start": 247.948,
+   "end": 248.419
+  },
+  {
+   "word": "si",
+   "start": 248.419,
+   "end": 248.655
+  },
+  {
+   "word": "reír,",
+   "start": 248.655,
+   "end": 249.048
+  },
+  {
+   "word": "o",
+   "start": 249.048,
+   "end": 249.206
+  },
+  {
+   "word": "desmayarte",
+   "start": 249.206,
+   "end": 250.07
+  },
+  {
+   "word": "de",
+   "start": 250.07,
+   "end": 250.306
+  },
+  {
+   "word": "felicidad.",
+   "start": 250.306,
+   "end": 251.092
+  },
+  {
+   "word": "Al",
+   "start": 252.192,
+   "end": 252.429
+  },
+  {
+   "word": "día",
+   "start": 252.429,
+   "end": 252.744
+  },
+  {
+   "word": "siguiente,",
+   "start": 252.744,
+   "end": 253.533
+  },
+  {
+   "word": "tu",
+   "start": 253.533,
+   "end": 253.77
+  },
+  {
+   "word": "video",
+   "start": 253.77,
+   "end": 254.243
+  },
+  {
+   "word": "tiene",
+   "start": 254.243,
+   "end": 254.717
+  },
+  {
+   "word": "miles",
+   "start": 254.717,
+   "end": 255.19
+  },
+  {
+   "word": "de",
+   "start": 255.19,
+   "end": 255.427
+  },
+  {
+   "word": "vistas.",
+   "start": 255.427,
+   "end": 255.979
+  },
+  {
+   "word": "Toda",
+   "start": 255.979,
+   "end": 256.374
+  },
+  {
+   "word": "la",
+   "start": 256.374,
+   "end": 256.61
+  },
+  {
+   "word": "escuela",
+   "start": 256.61,
+   "end": 257.242
+  },
+  {
+   "word": "habla",
+   "start": 257.242,
+   "end": 257.715
+  },
+  {
+   "word": "de",
+   "start": 257.715,
+   "end": 257.952
+  },
+  {
+   "word": "ustedes.",
+   "start": 257.952,
+   "end": 258.583
+  },
+  {
+   "word": "Los",
+   "start": 259.683,
+   "end": 260.006
+  },
+  {
+   "word": "comentarios",
+   "start": 260.006,
+   "end": 260.977
+  },
+  {
+   "word": "dicen:",
+   "start": 260.977,
+   "end": 261.462
+  },
+  {
+   "word": "qué",
+   "start": 261.462,
+   "end": 261.785
+  },
+  {
+   "word": "valiente.",
+   "start": 261.785,
+   "end": 262.513
+  },
+  {
+   "word": "Qué",
+   "start": 262.513,
+   "end": 262.836
+  },
+  {
+   "word": "bonito.",
+   "start": 262.836,
+   "end": 263.402
+  },
+  {
+   "word": "Y",
+   "start": 263.402,
+   "end": 263.564
+  },
+  {
+   "word": "uno",
+   "start": 263.564,
+   "end": 263.887
+  },
+  {
+   "word": "que",
+   "start": 263.887,
+   "end": 264.211
+  },
+  {
+   "word": "dice:",
+   "start": 264.211,
+   "end": 264.615
+  },
+  {
+   "word": "¿por",
+   "start": 264.615,
+   "end": 264.938
+  },
+  {
+   "word": "qué",
+   "start": 264.938,
+   "end": 265.262
+  },
+  {
+   "word": "yo",
+   "start": 265.262,
+   "end": 265.504
+  },
+  {
+   "word": "no",
+   "start": 265.504,
+   "end": 265.747
+  },
+  {
+   "word": "tengo",
+   "start": 265.747,
+   "end": 266.232
+  },
+  {
+   "word": "un",
+   "start": 266.232,
+   "end": 266.474
+  },
+  {
+   "word": "amigo",
+   "start": 266.474,
+   "end": 266.959
+  },
+  {
+   "word": "como",
+   "start": 266.959,
+   "end": 267.364
+  },
+  {
+   "word": "Toño?",
+   "start": 267.364,
+   "end": 267.768
+  },
+  {
+   "word": "Y",
+   "start": 268.868,
+   "end": 269.025
+  },
+  {
+   "word": "el",
+   "start": 269.025,
+   "end": 269.261
+  },
+  {
+   "word": "lunes,",
+   "start": 269.261,
+   "end": 269.732
+  },
+  {
+   "word": "llegan",
+   "start": 269.732,
+   "end": 270.282
+  },
+  {
+   "word": "a",
+   "start": 270.282,
+   "end": 270.439
+  },
+  {
+   "word": "la",
+   "start": 270.439,
+   "end": 270.674
+  },
+  {
+   "word": "escuela",
+   "start": 270.674,
+   "end": 271.303
+  },
+  {
+   "word": "tomados",
+   "start": 271.303,
+   "end": 271.931
+  },
+  {
+   "word": "de",
+   "start": 271.931,
+   "end": 272.167
+  },
+  {
+   "word": "la",
+   "start": 272.167,
+   "end": 272.402
+  },
+  {
+   "word": "mano.",
+   "start": 272.402,
+   "end": 272.795
+  },
+  {
+   "word": "Ahí",
+   "start": 273.895,
+   "end": 274.207
+  },
+  {
+   "word": "entiendes",
+   "start": 274.207,
+   "end": 274.987
+  },
+  {
+   "word": "que",
+   "start": 274.987,
+   "end": 275.299
+  },
+  {
+   "word": "lo",
+   "start": 275.299,
+   "end": 275.532
+  },
+  {
+   "word": "más",
+   "start": 275.532,
+   "end": 275.844
+  },
+  {
+   "word": "difícil",
+   "start": 275.844,
+   "end": 276.468
+  },
+  {
+   "word": "no",
+   "start": 276.468,
+   "end": 276.702
+  },
+  {
+   "word": "era",
+   "start": 276.702,
+   "end": 277.014
+  },
+  {
+   "word": "la",
+   "start": 277.014,
+   "end": 277.248
+  },
+  {
+   "word": "respuesta.",
+   "start": 277.248,
+   "end": 278.028
+  },
+  {
+   "word": "Era",
+   "start": 278.028,
+   "end": 278.34
+  },
+  {
+   "word": "atreverte",
+   "start": 278.34,
+   "end": 279.119
+  },
+  {
+   "word": "a",
+   "start": 279.119,
+   "end": 279.275
+  },
+  {
+   "word": "preguntar.",
+   "start": 279.275,
+   "end": 280.055
+  },
+  {
+   "word": "Así",
+   "start": 281.155,
+   "end": 281.478
+  },
+  {
+   "word": "que",
+   "start": 281.478,
+   "end": 281.801
+  },
+  {
+   "word": "si",
+   "start": 281.801,
+   "end": 282.044
+  },
+  {
+   "word": "te",
+   "start": 282.044,
+   "end": 282.286
+  },
+  {
+   "word": "gusta",
+   "start": 282.286,
+   "end": 282.771
+  },
+  {
+   "word": "alguien...",
+   "start": 282.771,
+   "end": 283.418
+  },
+  {
+   "word": "tal",
+   "start": 283.418,
+   "end": 283.741
+  },
+  {
+   "word": "vez",
+   "start": 283.741,
+   "end": 284.064
+  },
+  {
+   "word": "no",
+   "start": 284.064,
+   "end": 284.307
+  },
+  {
+   "word": "necesitas",
+   "start": 284.307,
+   "end": 285.115
+  },
+  {
+   "word": "una",
+   "start": 285.115,
+   "end": 285.438
+  },
+  {
+   "word": "fiesta,",
+   "start": 285.438,
+   "end": 286.004
+  },
+  {
+   "word": "ni",
+   "start": 286.004,
+   "end": 286.246
+  },
+  {
+   "word": "un",
+   "start": 286.246,
+   "end": 286.489
+  },
+  {
+   "word": "micrófono.",
+   "start": 286.489,
+   "end": 287.297
+  },
+  {
+   "word": "Solo",
+   "start": 287.297,
+   "end": 287.701
+  },
+  {
+   "word": "un",
+   "start": 287.701,
+   "end": 287.943
+  },
+  {
+   "word": "poquito",
+   "start": 287.943,
+   "end": 288.59
+  },
+  {
+   "word": "de",
+   "start": 288.59,
+   "end": 288.832
+  },
+  {
+   "word": "valor.",
+   "start": 288.832,
+   "end": 289.317
+  },
+  {
+   "word": "¿Y",
+   "start": 290.417,
+   "end": 290.58
+  },
+  {
+   "word": "tú?",
+   "start": 290.58,
+   "end": 290.824
+  },
+  {
+   "word": "¿Te",
+   "start": 290.824,
+   "end": 291.068
+  },
+  {
+   "word": "atreverías",
+   "start": 291.068,
+   "end": 291.964
+  },
+  {
+   "word": "a",
+   "start": 291.964,
+   "end": 292.126
+  },
+  {
+   "word": "pedirlo",
+   "start": 292.126,
+   "end": 292.778
+  },
+  {
+   "word": "frente",
+   "start": 292.778,
+   "end": 293.347
+  },
+  {
+   "word": "a",
+   "start": 293.347,
+   "end": 293.51
+  },
+  {
+   "word": "todos?",
+   "start": 293.51,
+   "end": 293.999
+  },
+  {
+   "word": "Te",
+   "start": 293.999,
+   "end": 294.243
+  },
+  {
+   "word": "leo",
+   "start": 294.243,
+   "end": 294.568
+  },
+  {
+   "word": "en",
+   "start": 294.568,
+   "end": 294.813
+  },
+  {
+   "word": "los",
+   "start": 294.813,
+   "end": 295.138
+  },
+  {
+   "word": "comentarios.",
+   "start": 295.138,
+   "end": 296.115
+  }
+ ]
+}

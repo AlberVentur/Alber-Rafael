@@ -1,0 +1,1389 @@
+{
+ "title": "Y si le pidieras a tu crush que fuera tu novia en una fiesta",
+ "duration": 300.0,
+ "music": [
+  {
+   "start": 0,
+   "end": 49.218,
+   "mood": "playful",
+   "intensity": 0.4
+  },
+  {
+   "start": 49.218,
+   "end": 79.82,
+   "mood": "tension",
+   "intensity": 0.35
+  },
+  {
+   "start": 79.82,
+   "end": 125.558,
+   "mood": "playful",
+   "intensity": 0.6
+  },
+  {
+   "start": 125.558,
+   "end": 181.196,
+   "mood": "tension",
+   "intensity": 0.4
+  },
+  {
+   "start": 181.196,
+   "end": 211.743,
+   "mood": "mystery",
+   "intensity": 0.3
+  },
+  {
+   "start": 211.743,
+   "end": 300.0,
+   "mood": "triumph",
+   "intensity": 0.55
+  }
+ ],
+ "sfx": [],
+ "shots": [
+  {
+   "id": "s001",
+   "start": 0,
+   "end": 7.968,
+   "line": "¿Qué pasaría si le pidieras a tu crush que fuera tu novia... en medio de una fiesta?",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "¿Y SI LE PIDIERAS",
+     "A TU CRUSH QUE FUERA TU NOVIA",
+     "EN MEDIO DE UNA FIESTA?"
+    ],
+    "scene": "title",
+    "speech": [
+     0.6,
+     7.068
+    ]
+   }
+  },
+  {
+   "id": "s002",
+   "start": 7.968,
+   "end": 16.614,
+   "line": "Todo empieza un viernes en la noche, cuando te llega la invitación a la fiesta más grande del año.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.8,
+     "name": "phonebuzz",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "pose": "sit",
+    "phone": true,
+    "e": "happy",
+    "scene": "room",
+    "speech": [
+     0.2,
+     7.746
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s003",
+   "start": 16.614,
+   "end": 22.103,
+   "line": "Y tu mejor amigo, Toño, te escribe: ella también va a ir.",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.33,
+     "name": "blip",
+     "gain": -14
+    },
+    {
+     "at": 2.52,
+     "name": "blip",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "mode": "chat",
+    "who": "t",
+    "msgs": [
+     [
+      "t",
+      "¿Ya viste la invitación?"
+     ],
+     [
+      "t",
+      "ELLA va a ir"
+     ]
+    ],
+    "scene": "phone",
+    "speech": [
+     0.2,
+     4.589
+    ]
+   }
+  },
+  {
+   "id": "s004",
+   "start": 22.103,
+   "end": 26.822,
+   "line": "Ella. La persona que te gusta desde hace meses.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "shimmer",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "surprised"
+     ],
+     [
+      0.5,
+      "happy"
+     ]
+    ],
+    "bg": "nroom",
+    "blush": true,
+    "hearts": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     3.819
+    ]
+   }
+  },
+  {
+   "id": "s005",
+   "start": 26.822,
+   "end": 35.391,
+   "line": "Y en tu cabeza aparece una idea loca. Una idea que podría salir increíble... o terriblemente mal.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "pose": "sit",
+    "e": "thinking",
+    "thought": [
+     "party",
+     "heart",
+     "oops"
+    ],
+    "scene": "room",
+    "speech": [
+     0.2,
+     7.669
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s006",
+   "start": 35.391,
+   "end": 39.802,
+   "line": "Esta vez se lo vas a pedir. Frente a todos.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "determined",
+    "bg": "nroom",
+    "rings": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     3.511
+    ]
+   }
+  },
+  {
+   "id": "s007",
+   "start": 39.802,
+   "end": 49.218,
+   "line": "Haces un plan perfecto. Paso uno: llegar guapo. Paso dos: hablar con el DJ. Paso tres: no hacer el ridículo.",
+   "scene": "list",
+   "set": "list",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.75,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 3.58,
+     "name": "pop",
+     "gain": -12
+    },
+    {
+     "at": 6.4,
+     "name": "pop",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "title": "EL PLAN",
+    "items": [
+     "1. Llegar guapo",
+     "2. Hablar con el DJ",
+     "3. No hacer el ridículo"
+    ],
+    "scene": "list",
+    "speech": [
+     0.2,
+     8.516
+    ]
+   }
+  },
+  {
+   "id": "s008",
+   "start": 49.218,
+   "end": 52.32,
+   "line": "Sábado. Nueve de la noche.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "SÁBADO",
+     "9:00 PM"
+    ],
+    "big": true,
+    "scene": "title",
+    "speech": [
+     0.2,
+     2.202
+    ]
+   }
+  },
+  {
+   "id": "s009",
+   "start": 52.32,
+   "end": 60.504,
+   "line": "Te pruebas cinco camisas. Te peinas diez veces. Y al final, te pones la sudadera de siempre.",
+   "scene": "room",
+   "set": "room",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "pose": "dress",
+    "e": "nervous",
+    "scene": "room",
+    "speech": [
+     0.2,
+     7.284
+    ]
+   },
+   "amb": {
+    "name": "roomtone",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s010",
+   "start": 60.504,
+   "end": 67.841,
+   "line": "Toño pasa por ti. Te dice que todo va a salir bien. Pero él también está sudando.",
+   "scene": "street",
+   "set": "street",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "walk2",
+    "scene": "street",
+    "speech": [
+     0.2,
+     6.437
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s011",
+   "start": 67.841,
+   "end": 75.409,
+   "line": "Desde la calle ya se escucha la música. Las luces de colores salen por las ventanas.",
+   "scene": "house",
+   "set": "house",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "party",
+    "scene": "house",
+    "speech": [
+     0.2,
+     6.668
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -26
+   }
+  },
+  {
+   "id": "s012",
+   "start": 75.409,
+   "end": 79.82,
+   "line": "Tu corazón late más fuerte que las bocinas.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "heartbeat",
+     "gain": -10,
+     "dur": 4.41,
+     "bpm": 110
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "nervous",
+    "bg": "house",
+    "beat": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     3.511
+    ]
+   }
+  },
+  {
+   "id": "s013",
+   "start": 79.82,
+   "end": 88.928,
+   "line": "Entras, y la fiesta está a todo lo que da. Gente bailando, gente gritando, y alguien dormido en el sofá.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [],
+   "params": {
+    "mode": "arrive",
+    "scene": "party",
+    "speech": [
+     0.2,
+     8.208
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s014",
+   "start": 88.928,
+   "end": 95.418,
+   "line": "Y entonces la ves. Riéndose con sus amigas, bajo las luces de colores.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "see",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.59
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s015",
+   "start": 95.418,
+   "end": 100.445,
+   "line": "Y por un segundo, se te olvida hasta cómo respirar.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "shimmer",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "happy",
+    "bg": "party",
+    "blush": true,
+    "hearts": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     4.127
+    ]
+   }
+  },
+  {
+   "id": "s016",
+   "start": 100.445,
+   "end": 108.321,
+   "line": "Para calmarte, vas a la mesa de botanas. Y te comes medio tazón de papas en dos minutos.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "snack",
+    "scene": "party",
+    "speech": [
+     0.2,
+     6.976
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s017",
+   "start": 108.321,
+   "end": 115.042,
+   "line": "Luego buscas al DJ. Le explicas tu plan. Él sonríe, y te da el micrófono.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "dj",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.821
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s018",
+   "start": 115.042,
+   "end": 120.608,
+   "line": "Y te dice: cuando yo pare la música, el escenario es tuyo.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "d",
+    "e": "smirk",
+    "bg": "party",
+    "talk": true,
+    "say": [
+     "TU MOMENTO",
+     0.3
+    ],
+    "scene": "face",
+    "speech": [
+     0.2,
+     4.666
+    ]
+   }
+  },
+  {
+   "id": "s019",
+   "start": 120.608,
+   "end": 125.558,
+   "line": "Y ahí te das cuenta de que ya no hay vuelta atrás.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "nervous",
+    "bg": "party",
+    "sweat": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     4.05
+    ]
+   }
+  },
+  {
+   "id": "s020",
+   "start": 125.558,
+   "end": 130.97,
+   "line": "La música se detiene de golpe. Todos se quedan callados.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.43,
+     "name": "glitch",
+     "gain": -6
+    },
+    {
+     "at": 0.65,
+     "name": "freeze",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "mode": "stop",
+    "scene": "party",
+    "speech": [
+     0.2,
+     4.512
+    ]
+   }
+  },
+  {
+   "id": "s021",
+   "start": 130.97,
+   "end": 137.306,
+   "line": "Cien personas voltean a verte. Algunas sacan el celular para grabar.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "flash",
+     "gain": -16
+    }
+   ],
+   "params": {
+    "mode": "stare",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.436
+    ]
+   }
+  },
+  {
+   "id": "s022",
+   "start": 137.306,
+   "end": 143.95,
+   "line": "Tú tienes el micrófono en la mano... y la mente completamente en blanco.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.1,
+     "name": "hit",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": "shocked",
+    "bg": "party",
+    "mic": true,
+    "blank": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     5.744
+    ]
+   }
+  },
+  {
+   "id": "s023",
+   "start": 143.95,
+   "end": 150.671,
+   "line": "Empiezas a hablar. Y lo primero que dices es: hola... probando, probando.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "nervous",
+    "bg": "party",
+    "mic": true,
+    "talk": true,
+    "say": [
+     "PROBANDO, PROBANDO...",
+     0.45
+    ],
+    "scene": "face",
+    "speech": [
+     0.2,
+     5.821
+    ]
+   }
+  },
+  {
+   "id": "s024",
+   "start": 150.671,
+   "end": 156.93,
+   "line": "Alguien se ríe. Luego otro. Y sientes cómo se te pone la cara roja.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "laugh",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.359
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -18
+   }
+  },
+  {
+   "id": "s025",
+   "start": 156.93,
+   "end": 162.727,
+   "line": "Pero entonces ves a Toño al fondo, levantándote los pulgares.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "t",
+    "e": "joy",
+    "bg": "party",
+    "thumbs": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     4.897
+    ]
+   }
+  },
+  {
+   "id": "s026",
+   "start": 162.727,
+   "end": 167.138,
+   "line": "Respiras hondo. Y le hablas directo a ella.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "determined",
+    "bg": "party",
+    "mic": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     3.511
+    ]
+   }
+  },
+  {
+   "id": "s027",
+   "start": 167.138,
+   "end": 178.402,
+   "line": "Le dices que desde el primer día que la viste, no has dejado de pensar en ella. Que te hace reír. Y que con ella, todo es diferente.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "confess",
+    "scene": "party",
+    "speech": [
+     0.2,
+     10.364
+    ]
+   }
+  },
+  {
+   "id": "s028",
+   "start": 178.402,
+   "end": 181.196,
+   "line": "¿Quieres ser mi novia?",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "¿QUIERES SER",
+     "MI NOVIA?"
+    ],
+    "hearts": true,
+    "scene": "title",
+    "speech": [
+     0.2,
+     1.894
+    ]
+   }
+  },
+  {
+   "id": "s029",
+   "start": 181.196,
+   "end": 187.224,
+   "line": "Silencio. Nadie respira. Hasta el DJ deja de masticar su chicle.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "clock",
+     "gain": -14,
+     "dur": 6.03
+    }
+   ],
+   "params": {
+    "mode": "silence",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.128
+    ]
+   }
+  },
+  {
+   "id": "s030",
+   "start": 187.224,
+   "end": 193.791,
+   "line": "Ella te mira. Sus amigas la miran a ella. Y el mundo entero se congela.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "surprised",
+    "bg": "party",
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     5.667
+    ]
+   }
+  },
+  {
+   "id": "s031",
+   "start": 193.791,
+   "end": 198.818,
+   "line": "Pasan tres segundos. Que se sienten como tres años.",
+   "scene": "counter",
+   "set": "counter",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.25,
+     "name": "tick",
+     "gain": -6
+    },
+    {
+     "at": 1.34,
+     "name": "tick",
+     "gain": -6
+    },
+    {
+     "at": 2.43,
+     "name": "tick",
+     "gain": -6
+    },
+    {
+     "at": 3.62,
+     "name": "hit",
+     "gain": -10
+    }
+   ],
+   "params": {
+    "scene": "counter",
+    "speech": [
+     0.2,
+     4.127
+    ]
+   }
+  },
+  {
+   "id": "s032",
+   "start": 198.818,
+   "end": 204.692,
+   "line": "Entonces, ella camina hacia ti. Despacio. Y toma el micrófono.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "walk",
+    "scene": "party",
+    "speech": [
+     0.2,
+     4.974
+    ]
+   }
+  },
+  {
+   "id": "s033",
+   "start": 204.692,
+   "end": 208.256,
+   "line": "Y dice: ¿por qué tardaste tanto?",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "smirk",
+    "bg": "party",
+    "mic": true,
+    "talk": true,
+    "say": [
+     "¿POR QUÉ TARDASTE TANTO?",
+     0.35
+    ],
+    "scene": "face",
+    "speech": [
+     0.2,
+     2.664
+    ]
+   }
+  },
+  {
+   "id": "s034",
+   "start": 208.256,
+   "end": 211.743,
+   "line": "¿Eso fue un sí? ¡Eso fue un sí!",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.3,
+     "name": "shimmer",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "who": "h",
+    "e": [
+     [
+      0,
+      "confused"
+     ],
+     [
+      0.45,
+      "joy"
+     ]
+    ],
+    "bg": "party",
+    "hearts": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     2.587
+    ]
+   }
+  },
+  {
+   "id": "s035",
+   "start": 211.743,
+   "end": 219.773,
+   "line": "La fiesta explota. Todos gritan, aplauden, y el DJ pone la canción más fuerte de la noche.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "cheer",
+     "gain": -8,
+     "dur": 8.03
+    },
+    {
+     "at": 0.3,
+     "name": "applause",
+     "gain": -12,
+     "dur": 8.03
+    }
+   ],
+   "params": {
+    "mode": "cheer",
+    "scene": "party",
+    "speech": [
+     0.2,
+     7.13
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s036",
+   "start": 219.773,
+   "end": 223.953,
+   "line": "Toño llora como si fuera su propia boda.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.0,
+     "name": "applause",
+     "gain": -18,
+     "dur": 4.18
+    }
+   ],
+   "params": {
+    "mode": "tono",
+    "scene": "party",
+    "speech": [
+     0.2,
+     3.28
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s037",
+   "start": 223.953,
+   "end": 230.366,
+   "line": "Y tú bailas con ella, aunque no sabes bailar. Y a ella no le importa.",
+   "scene": "party",
+   "set": "party",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "dance",
+    "scene": "party",
+    "speech": [
+     0.2,
+     5.513
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -22
+   }
+  },
+  {
+   "id": "s038",
+   "start": 230.366,
+   "end": 238.319,
+   "line": "Más tarde, salen al patio a tomar aire. Las luces de la fiesta brillan detrás de ustedes.",
+   "scene": "yard",
+   "set": "yard",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "sit",
+    "scene": "yard",
+    "speech": [
+     0.2,
+     7.053
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s039",
+   "start": 238.319,
+   "end": 247.119,
+   "line": "Ella te confiesa que llevaba semanas esperando que se lo dijeras. Que hasta pensó en pedírtelo ella.",
+   "scene": "yard",
+   "set": "yard",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "talk",
+    "scene": "yard",
+    "speech": [
+     0.2,
+     7.9
+    ]
+   },
+   "amb": {
+    "name": "wind",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s040",
+   "start": 247.119,
+   "end": 251.992,
+   "line": "Y tú no sabes si reír, o desmayarte de felicidad.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "h",
+    "e": "joy",
+    "bg": "yard",
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     3.973
+    ]
+   }
+  },
+  {
+   "id": "s041",
+   "start": 251.992,
+   "end": 259.483,
+   "line": "Al día siguiente, tu video tiene miles de vistas. Toda la escuela habla de ustedes.",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.2,
+     "name": "counter",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "mode": "views",
+    "scene": "phone",
+    "speech": [
+     0.2,
+     6.591
+    ]
+   }
+  },
+  {
+   "id": "s042",
+   "start": 259.483,
+   "end": 268.668,
+   "line": "Los comentarios dicen: qué valiente. Qué bonito. Y uno que dice: ¿por qué yo no tengo un amigo como Toño?",
+   "scene": "phone",
+   "set": "phone",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 0.73,
+     "name": "pop",
+     "gain": -14
+    },
+    {
+     "at": 2.3,
+     "name": "pop",
+     "gain": -14
+    },
+    {
+     "at": 4.13,
+     "name": "pop",
+     "gain": -14
+    },
+    {
+     "at": 5.51,
+     "name": "pop",
+     "gain": -14
+    }
+   ],
+   "params": {
+    "mode": "comments",
+    "scene": "phone",
+    "speech": [
+     0.2,
+     8.285
+    ]
+   }
+  },
+  {
+   "id": "s043",
+   "start": 268.668,
+   "end": 273.695,
+   "line": "Y el lunes, llegan a la escuela tomados de la mano.",
+   "scene": "klass",
+   "set": "klass",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "mode": "hands",
+    "scene": "klass",
+    "speech": [
+     0.2,
+     4.127
+    ]
+   },
+   "amb": {
+    "name": "murmur",
+    "gain": -28
+   }
+  },
+  {
+   "id": "s044",
+   "start": 273.695,
+   "end": 280.955,
+   "line": "Ahí entiendes que lo más difícil no era la respuesta. Era atreverte a preguntar.",
+   "scene": "face",
+   "set": "face",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [],
+   "params": {
+    "who": "c",
+    "e": "smile",
+    "bg": "yard",
+    "blush": true,
+    "scene": "face",
+    "speech": [
+     0.2,
+     6.36
+    ]
+   }
+  },
+  {
+   "id": "s045",
+   "start": 280.955,
+   "end": 290.217,
+   "line": "Así que si te gusta alguien... tal vez no necesitas una fiesta, ni un micrófono. Solo un poquito de valor.",
+   "scene": "title",
+   "set": "title",
+   "bars": null,
+   "in": {
+    "type": "fade",
+    "dur": 0.6
+   },
+   "sfx": [
+    {
+     "at": 0.05,
+     "name": "whoosh",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "lines": [
+     "SOLO NECESITAS",
+     "UN POQUITO DE VALOR"
+    ],
+    "hearts": true,
+    "scene": "title",
+    "speech": [
+     0.2,
+     8.362
+    ]
+   }
+  },
+  {
+   "id": "s046",
+   "start": 290.217,
+   "end": 300.0,
+   "line": "¿Y tú? ¿Te atreverías a pedirlo frente a todos? Te leo en los comentarios.",
+   "scene": "end",
+   "set": "end",
+   "bars": null,
+   "in": {
+    "type": "cut"
+   },
+   "sfx": [
+    {
+     "at": 1.0,
+     "name": "ding",
+     "gain": -12
+    }
+   ],
+   "params": {
+    "scene": "end",
+    "speech": [
+     0.2,
+     5.898
+    ]
+   }
+  }
+ ]
+}
