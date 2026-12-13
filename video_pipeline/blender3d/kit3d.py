@@ -9,6 +9,8 @@ Se usa DENTRO de Blender:  blender -b --python escenas_leyenda.py -- ...
 import math
 import random
 
+import os
+
 import bpy
 from mathutils import Vector
 
@@ -37,6 +39,9 @@ def escena_nueva(ancho=720, alto=1280, fps=30, muestras=16):
     e.use_soft_shadows = True
     e.shadow_cube_size = "1024"
     e.shadow_cascade_size = "2048"
+    if os.environ.get("KIT3D_RAPIDO"):   # renders largos: sombras y niebla más ligeras
+        e.shadow_cube_size = "512"
+        e.shadow_cascade_size = "1024"
     s.view_settings.view_transform = "Filmic"
     s.view_settings.look = "Medium High Contrast"
     return s
@@ -246,7 +251,8 @@ def camara(pos, objetivo, lente=35, fstop=2.2):
     c.dof.use_dof = True
     c.dof.focus_object = foco
     c.dof.aperture_fstop = fstop
-    c.sensor_fit = "AUTO"
+    c.sensor_fit = "VERTICAL"   # mismo encuadre vertical en 9:16 y 16:9 (el horizontal se abre a los lados)
+    c.sensor_height = 36
     c.clip_end = 400
     o = bpy.data.objects.new("cam", c)
     bpy.context.scene.collection.objects.link(o)
@@ -317,7 +323,7 @@ def niebla(densidad=0.015, color=(0.5, 0.6, 0.9), fin=60.0):
     nt.links.new(v.outputs[0], nt.nodes["World Output"].inputs["Volume"])
     e = bpy.context.scene.eevee
     e.volumetric_end = fin
-    e.volumetric_tile_size = "8"
+    e.volumetric_tile_size = "16" if os.environ.get("KIT3D_RAPIDO") else "8"
     e.use_volumetric_lights = True
     return v
 
