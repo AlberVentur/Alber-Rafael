@@ -466,6 +466,7 @@ def parte_inicio(img, t, dur):
     capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
     nombre = PARTES[_T["parte"]][0]
     _texto(capa, [("EL TÚNEL DE LA FERIA", 54, (255, 255, 255, 255), -120, 6),
+                  ("Completa en YouTube: ZUMI STORIES", 40, (255, 120, 120, 255), 245, 5),
                   ("PARTE %d" % _T["parte"], int(170 * esc), (255, 214, 60, 255), 20, 12),
                   (nombre, 70, (255, 70, 80, 255), 160, 7)], L.W // 2, int(L.H * 0.7))
     return _sobre(img, capa, a)
@@ -483,15 +484,45 @@ def parte_fin(img, t, dur):
     capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
     n = _T["parte"]
     if n + 1 in PARTES:
-        lineas = [("PARTE %d" % (n + 1), int(190 * esc), (255, 214, 60, 255), 0, 14),
-                  (PARTES[n][1], 62, (255, 255, 255, 255), 165, 8),
-                  ("SÍGUEME para no perdértela", 52, (255, 90, 110, 255), 255, 7)]
+        lineas = [("PARTE %d" % (n + 1), int(190 * esc), (255, 214, 60, 255), -40, 14),
+                  (PARTES[n][1], 62, (255, 255, 255, 255), 115, 8)]
     else:
-        lineas = [("FIN", int(210 * esc), (255, 214, 60, 255), 0, 14),
-                  ("¿Tú te subirías?", 66, (255, 255, 255, 255), 165, 8),
-                  ("SÍGUEME para más historias", 52, (255, 90, 110, 255), 255, 7)]
-    _texto(capa, lineas, L.W // 2, int(L.H * 0.5))
+        lineas = [("FIN", int(210 * esc), (255, 214, 60, 255), -40, 14),
+                  ("¿Tú te subirías?", 66, (255, 255, 255, 255), 115, 8)]
+    lineas += [("Mira la historia COMPLETA", 56, (255, 255, 255, 255), 250, 7),
+               ("en YouTube", 56, (255, 255, 255, 255), 318, 7)]
+    _texto(capa, lineas, L.W // 2, int(L.H * 0.42))
+    capa = _canal(capa, L.W // 2, int(L.H * 0.42) + 440, 1.0 + 0.06 * np.sin(x * 9))
     return _sobre(img, capa, a)
+
+
+def _canal(capa, cx, cy, esc=1.0, tam=86):
+    """Placa roja estilo YouTube con el nombre del canal."""
+    d = ImageDraw.Draw(capa)
+    f = M.fuente(int(tam * esc))
+    txt = "ZUMI STORIES"
+    w = d.textlength(txt, font=f)
+    h = tam * esc
+    pad = 0.45 * h
+    caja = [cx - w / 2 - pad - h * 0.9, cy - h * 0.85, cx + w / 2 + pad, cy + h * 0.85]
+    d.rounded_rectangle(caja, radius=int(h * 0.45), fill=(230, 20, 30, 255), outline=(255, 255, 255, 255),
+                        width=6)
+    # botón de play
+    px = caja[0] + pad + h * 0.25
+    d.polygon([(px, cy - h * 0.42), (px, cy + h * 0.42), (px + h * 0.68, cy)], fill=(255, 255, 255, 255))
+    d.text((cx + h * 0.45, cy), txt, font=f, fill=(255, 255, 255, 255), anchor="mm")
+    return capa
+
+
+def canal_inicio(img, t, dur):
+    """Short: recordatorio pequeño del canal arriba a la derecha durante el inicio."""
+    if not (2.4 <= t < 7.0):
+        return img
+    a = min(1.0, (t - 2.4) / 0.3, (7.0 - t) / 0.4)
+    capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    _texto(capa, [("Historia completa en YouTube", 34, (255, 255, 255, 255), 0, 4)], L.W // 2, int(L.H * 0.9))
+    capa = _canal(capa, L.W // 2, int(L.H * 0.9) + 70, 1.0, tam=44)
+    return _sobre(img, capa, a * 0.95, brillo=False)
 
 
 # ---------------------------------------------------------------------------
@@ -633,7 +664,7 @@ def main():
         M.escribir_wav(wav_p, x)
         salida = AQUI / f"tunel_feria_parte{n}_short.mp4"
         seg = dict(f0=f0, n=f1 - f0, t0=t_ini, dur=t_fin - t_ini, k0=a, vertical=True,
-                   overlays=[parte_inicio, parte_fin])
+                   overlays=[parte_inicio, canal_inicio, parte_fin])
         codificar_seg(plan, tomas, wav_p, salida, ffmpeg, args.trabajos, args.crf + 2, seg)
         M.log(f"short parte {n} listo: {salida.name} ({t_fin - t_ini:.1f}s)")
     M.log(f"todo listo en {time.time() - t0:.0f}s")
