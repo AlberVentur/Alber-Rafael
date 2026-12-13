@@ -1,0 +1,66 @@
+{
+ "duracao": 573.4,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "fiesta?",
+  "B.",
+  "amarilla.",
+  "semana\".",
+  "pedir.",
+  "morirte.",
+  "mirando.",
+  "mitad.",
+  "cuatro.",
+  "foco.",
+  "gato.",
+  "nombre.",
+  "perfectamente.",
+  "cóctel.",
+  "pelo.",
+  "fuerte.",
+  "League.",
+  "nunca.",
+  "pelota.",
+  "dolor.",
+  "novia?\"",
+  "humanidad.",
+  "gustaba.\"",
+  "simpatía\".",
+  "creemos.",
+  "terraza,",
+  "solos.",
+  "ti.",
+  "móvil."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 103.0,
+   "fim": 108.0,
+   "numero": "2000",
+   "rotulo": "THOMAS GILOVICH · EL EFECTO FOCO"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 197.8,
+   "fim": 202.8,
+   "numero": "1959",
+   "rotulo": "NEVILLE MORAY · EL EFECTO FIESTA DE CÓCTEL"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 313.7,
+   "fim": 318.7,
+   "numero": "2003",
+   "rotulo": "NAOMI EISENBERGER · RECHAZO Y DOLOR"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 442.3,
+   "fim": 447.3,
+   "numero": "2018",
+   "rotulo": "ERICA BOOTHBY · LA BRECHA DE LA SIMPATÍA"
+  }
+ ]
+}
