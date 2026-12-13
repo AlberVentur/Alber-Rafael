@@ -34,7 +34,7 @@ PERSONAJES = {
                   bigote_color=(236, 236, 240, 255)),
     "beto": dict(piel=(186, 124, 84), pelo=(26, 18, 14), lentes=False, bigote=False, peinado="corto"),
 }
-EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico"]
+EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico", "habla", "susto"]
 
 
 def _ojo(d, cx, cy, r, expr, cerrado, lentes, lente_color, rojo, piel=(150, 92, 58, 255)):
@@ -44,10 +44,10 @@ def _ojo(d, cx, cy, r, expr, cerrado, lentes, lente_color, rojo, piel=(150, 92, 
             d.ellipse([cx - r * 1.32, cy - r * 1.32, cx + r * 1.32, cy + r * 1.32], outline=lente_color,
                       width=34)
         return
-    ry = r * (1.15 if expr in ("miedo", "diabolico") else 1.0)
+    ry = r * (1.15 if expr in ("miedo", "susto", "diabolico") else 1.0)
     d.ellipse([cx - r, cy - ry, cx + r, cy + ry], fill=(250, 248, 242, 255), outline=NEGRO, width=20)
     # pupila
-    pr = {"miedo": 0.22, "diabolico": 0.3}.get(expr, 0.42) * r
+    pr = {"miedo": 0.22, "susto": 0.22, "diabolico": 0.3}.get(expr, 0.42) * r
     py = cy + (r * 0.12 if expr == "triste" else 0)
     col = (230, 20, 20, 255) if rojo else NEGRO
     d.ellipse([cx - pr, py - pr, cx + pr, py + pr], fill=col)
@@ -97,7 +97,7 @@ def cara(nombre, expr="normal", cerrado=False):
     d = ImageDraw.Draw(img)
     d.ellipse([12, 12, S - 12, S - 12], outline=NEGRO, width=24)
     # rubor
-    if expr in ("feliz", "normal") and nombre != "forastero":
+    if expr in ("feliz", "normal", "habla") and nombre != "forastero":
         rub = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         dr = ImageDraw.Draw(rub)
         for sx in (-1, 1):
@@ -106,7 +106,7 @@ def cara(nombre, expr="normal", cerrado=False):
         img.alpha_composite(rub.filter(ImageFilter.GaussianBlur(10)))
         d = ImageDraw.Draw(img)
     # ojos
-    r = 105 if expr not in ("miedo",) else 115
+    r = 105 if expr not in ("miedo", "susto") else 115
     rojo = nombre == "forastero" or (cfg.get("ojos_rojos") and expr == "diabolico")
     for sx in (-1, 1):
         _ojo(d, C + sx * 165, 490, r, expr, cerrado, cfg["lentes"],
@@ -115,7 +115,7 @@ def cara(nombre, expr="normal", cerrado=False):
         d.line([(C - 30, 470), (C + 30, 470)], fill=cfg.get("lente_color", NEGRO), width=26)
     # cejas
     for sx in (-1, 1):
-        if expr == "miedo" or expr == "triste":
+        if expr in ("miedo", "susto", "triste"):
             p = [(C + sx * 90, 330), (C + sx * 250, 360)]
         elif expr == "diabolico":
             p = [(C + sx * 70, 375), (C + sx * 260, 320)]
@@ -142,12 +142,17 @@ def cara(nombre, expr="normal", cerrado=False):
         d.ellipse([C - 50, 790, C + 50, 900], fill=(90, 15, 20, 255), outline=NEGRO, width=12)
     elif expr == "triste":
         d.arc([C - 80, 815, C + 80, 920], 200, 340, fill=NEGRO, width=16)
+    elif expr == "habla":
+        d.ellipse([C - 70, 790, C + 70, 885], fill=(90, 15, 20, 255), outline=NEGRO, width=12)
+        d.chord([C - 45, 845, C + 45, 885], 180, 360, fill=(200, 80, 90, 255))
+    elif expr == "susto":
+        d.arc([C - 60, 835, C + 60, 885], 200, 340, fill=NEGRO, width=14)
     elif expr == "feliz":
         d.chord([C - 100, 760, C + 100, 880], 0, 180, fill=(90, 15, 20, 255), outline=NEGRO, width=12)
     else:
         d.line([(C - 55, 830), (C + 55, 830)], fill=NEGRO, width=14)
     # lágrimas / sudor
-    if expr in ("miedo", "triste"):
+    if expr in ("miedo", "susto", "triste"):
         for sx in (-1, 1):
             x, y = C + sx * 300, 560
             d.ellipse([x - 26, y, x + 26, y + 70], fill=(120, 190, 255, 255), outline=NEGRO, width=8)
