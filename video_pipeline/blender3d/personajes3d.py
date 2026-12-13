@@ -106,7 +106,7 @@ def personaje(nombre="aldeano", pos=(0, 0, 0), cara="aldeano", expresion="normal
                          mat("tirante_" + nombre, tirantes, **mate), padre=torso, borde=0.004,
                          bisel=0.004)
     if rebozo is not None:
-        caja("rebozo", (0, 0, 0.42), (0.38, 0.25, 0.12), mat("rebozo", rebozo, rough=0.9),
+        caja("rebozo", (0, 0.01, 0.39), (0.38, 0.23, 0.1), mat("rebozo", rebozo, rough=0.9),
              padre=torso, borde=borde, bisel=0.05)
 
     m_manga = m_saco or (mat("vestido_" + nombre, vestido, **mate) if vestido else m_cam)
@@ -123,52 +123,62 @@ def personaje(nombre="aldeano", pos=(0, 0, 0), cara="aldeano", expresion="normal
         esfera("mano", (0, -0.005, -0.26), 0.07, m_mano, escala=(1, 0.6, 1.1), padre=codo,
                borde=borde, seg=20)
 
-    cabeza = vacio("cabeza", (0, 0, 0.47), torso)
+    # cabeza: el pivote está en la base del cuello (encima del torso) para que gire desde ahí
+    cabeza = vacio("cabeza", (0, 0, 0.45), torso)
     P["cabeza"] = cabeza
-    caja("cuello", (0, 0, 0.0), (0.09, 0.09, 0.08), m_piel, padre=cabeza, borde=borde, bisel=0.02)
-    # cabeza-disco
+    caja("cuello", (0, 0.0, 0.045), (0.11, 0.1, 0.13), m_piel, padre=cabeza, borde=borde,
+         bisel=0.02)
     R_C = 0.245
-    cilindro("disco", (0, 0.02, 0.25), R_C * 0.985, 0.1, m_piel, rot=(math.pi / 2, 0, 0),
+    D = 0.1 + R_C          # centro del disco: su borde inferior apoya sobre el cuello
+    cilindro("disco", (0, 0.02, D), R_C * 0.985, 0.1, m_piel, rot=(math.pi / 2, 0, 0),
              padre=cabeza, borde=borde, seg=48)
     for sx in (-1, 1):
-        esfera("oreja", (sx * R_C * 0.98, 0.02, 0.23), 0.055, m_piel, escala=(0.45, 0.8, 1),
+        esfera("oreja", (sx * R_C * 0.98, 0.02, D - 0.02), 0.055, m_piel, escala=(0.45, 0.8, 1),
                padre=cabeza, borde=borde, seg=16)
     base = DIR_CARAS + "/%s_%s" % (cara, expresion)
-    c_abierta = plano("cara", (0, -0.034, 0.25), (2 * R_C, 2 * R_C, 1), mat_imagen(base + ".png"),
+    c_abierta = plano("cara", (0, -0.034, D), (2 * R_C, 2 * R_C, 1), mat_imagen(base + ".png"),
                       rot=(math.pi / 2, 0, 0), padre=cabeza)
-    c_cerrada = plano("cara_c", (0, -0.035, 0.25), (2 * R_C, 2 * R_C, 1),
+    c_cerrada = plano("cara_c", (0, -0.035, D), (2 * R_C, 2 * R_C, 1),
                       mat_imagen(base + "_cerrados.png"), rot=(math.pi / 2, 0, 0), padre=cabeza)
     c_cerrada.scale = (0, 0, 0)
-    # nuca: casquete de pelo detrás del disco
     pelo = {"abuela": (0.6, 0.6, 0.62)}.get(cara, (0.03, 0.022, 0.018))
-    cilindro("nuca", (0, 0.075, 0.26), R_C * 0.93, 0.012, mat("nuca_" + nombre, pelo, rough=0.6),
+    cilindro("nuca", (0, 0.075, D + 0.01), R_C * 0.93, 0.012, mat("nuca_" + nombre, pelo, rough=0.6),
              rot=(math.pi / 2, 0, 0), padre=cabeza, borde=0, seg=40)
     P["cara"], P["cara_c"] = c_abierta, c_cerrada
     if trenzas:
         m_pelo = mat("pelo_" + nombre, (0.03, 0.02, 0.015), rough=0.5)
         for sx in (-1, 1):
             for i in range(5):
-                esfera("trenza", (sx * 0.23, 0.04, 0.12 - i * 0.07), 0.045, m_pelo, padre=cabeza,
-                       borde=borde, seg=14)
-            esfera("liston", (sx * 0.23, 0.04, -0.23), 0.04, mat("liston", (0.75, 0.05, 0.1)),
+                esfera("trenza", (sx * 0.23, 0.04, D - 0.15 - i * 0.07), 0.045, m_pelo,
+                       padre=cabeza, borde=borde, seg=14)
+            esfera("liston", (sx * 0.23, 0.04, D - 0.5), 0.04, mat("liston", (0.75, 0.05, 0.1)),
                    escala=(1.6, 0.6, 0.8), padre=cabeza, borde=borde, seg=14)
     if chongo is not None:
-        esfera("chongo", (0, 0.1, 0.52), 0.1, mat("chongo", chongo, rough=0.6), padre=cabeza,
+        esfera("chongo", (0, 0.1, D + 0.25), 0.1, mat("chongo", chongo, rough=0.6), padre=cabeza,
                borde=borde)
     if sombrero == "ranchero":
         m_s = mat("sombrero_" + nombre, color_sombrero, rough=0.8, coat=0.02, spec=0.2)
-        cilindro("ala", (0, 0.04, 0.47), 0.42, 0.03, m_s, padre=cabeza, borde=borde, seg=40)
-        cilindro("copa", (0, 0.04, 0.57), 0.2, 0.2, m_s, padre=cabeza, borde=borde, radio2=0.16, seg=32)
-        caja("hendidura", (0, 0.04, 0.675), (0.05, 0.25, 0.03), m_s, padre=cabeza, borde=0, bisel=0.01)
-        cilindro("banda", (0, 0.04, 0.505), 0.199, 0.045, mat("banda_" + nombre, banda, **mate),
+        cilindro("ala", (0, 0.04, D + 0.2), 0.42, 0.03, m_s, padre=cabeza, borde=borde, seg=40)
+        cilindro("copa", (0, 0.04, D + 0.3), 0.2, 0.2, m_s, padre=cabeza, borde=borde, radio2=0.16,
+                 seg=32)
+        caja("hendidura", (0, 0.04, D + 0.405), (0.05, 0.25, 0.03), m_s, padre=cabeza, borde=0,
+             bisel=0.01)
+        cilindro("banda", (0, 0.04, D + 0.235), 0.199, 0.045, mat("banda_" + nombre, banda, **mate),
                  padre=cabeza, borde=0, radio2=0.19, seg=32)
+    elif sombrero == "copa":
+        m_s = mat("chistera", (0.03, 0.02, 0.03), rough=0.45, coat=0.2)
+        cilindro("ala", (0, 0.04, D + 0.2), 0.3, 0.025, m_s, padre=cabeza, borde=borde, seg=40)
+        cilindro("copa", (0, 0.04, D + 0.42), 0.2, 0.44, m_s, padre=cabeza, borde=borde, seg=32)
+        cilindro("banda", (0, 0.04, D + 0.25), 0.205, 0.07, mat("banda_morada", (0.45, 0.05, 0.4),
+                                                              rough=0.5),
+                 padre=cabeza, borde=0, seg=32)
     elif sombrero == "fedora":
         m_s = mat("fedora", (0.02, 0.02, 0.025), rough=0.5, coat=0.15)
-        cilindro("ala", (0, 0.04, 0.47), 0.36, 0.025, m_s, padre=cabeza, borde=borde, seg=40)
-        cilindro("copa", (0, 0.04, 0.58), 0.21, 0.22, m_s, padre=cabeza, borde=borde, radio2=0.17,
-                 seg=32)
-        cilindro("banda", (0, 0.04, 0.51), 0.208, 0.05, mat("banda_roja", (0.55, 0.02, 0.03),
-                                                           rough=0.5),
+        cilindro("ala", (0, 0.04, D + 0.2), 0.36, 0.025, m_s, padre=cabeza, borde=borde, seg=40)
+        cilindro("copa", (0, 0.04, D + 0.31), 0.21, 0.22, m_s, padre=cabeza, borde=borde,
+                 radio2=0.17, seg=32)
+        cilindro("banda", (0, 0.04, D + 0.24), 0.208, 0.05, mat("banda_roja", (0.55, 0.02, 0.03),
+                                                              rough=0.5),
                  padre=cabeza, borde=0, radio2=0.2, seg=32)
     return P
 
@@ -203,3 +213,17 @@ def aldeano(pos=(0, 0, 0), escala=1.0, variante=0, expresion="feliz"):
     chalecos = [None, None, (0.3, 0.17, 0.08)]
     return personaje("aldeano%d" % variante, pos, cara="aldeano" if v != 1 else "aldeano2",
                      expresion=expresion, camisa=camisas[v], chaleco=chalecos[v], escala=escala)
+
+
+# reparto de «La feria de los sábados» ---------------------------------------
+def feriante(pos=(0, 0, 0), escala=1.0, expresion="feliz"):
+    return personaje("feriante", pos, cara="feriante", expresion=expresion,
+                     camisa=(0.85, 0.82, 0.78), chaleco=(0.62, 0.04, 0.1), pantalon=(0.08, 0.06, 0.1),
+                     botas=(0.02, 0.02, 0.02), piel=(0.78, 0.68, 0.6), sombrero="copa",
+                     guantes=True, escala=escala)
+
+
+def beto(pos=(0, 0, 0), escala=0.8, expresion="feliz", nombre="beto"):
+    return personaje(nombre, pos, cara="beto", expresion=expresion, camisa=(0.2, 0.45, 0.75),
+                     pantalon=(0.35, 0.28, 0.2), piel=(0.5, 0.3, 0.18), tirantes=(0.55, 0.1, 0.08),
+                     sombrero=None, escala=escala)

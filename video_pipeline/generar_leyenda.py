@@ -31,6 +31,9 @@ sys.path.insert(0, str(AQUI))
 import generar_muestra_10s as M  # noqa: E402  (voz, ffmpeg, fuentes)
 
 W, H, FPS = 1080, 1920, 30
+ESCENAS = AQUI / "blender3d" / "escenas_leyenda.py"   # script de Blender con los planos
+ENFASIS = set()        # palabras que dan un golpe de zoom
+OVERLAYS = []          # funciones extra(img, t, duracion) -> img (títulos, carteles)
 
 GUION = [
     {"plano": "plaza", "texto": "Cada sábado, el pueblo bailaba en la plaza hasta la medianoche."},
@@ -60,7 +63,7 @@ def preparar_voz(guion, args, ffmpeg, tmp):
 
 
 def plan_blender(tomas, args, dir_render):
-    plan = {"ancho": args.ancho, "alto": args.alto, "fps": FPS, "muestras": args.muestras,
+    plan = {"duracion": args.duracion, "ancho": args.ancho, "alto": args.alto, "fps": FPS, "muestras": args.muestras,
             "salida": str(dir_render), "tomas": []}
     total = round(args.duracion * FPS)
     acumulado = 0
@@ -85,7 +88,7 @@ def render_tomas(plan, ruta_plan, paralelo):
     blender = shutil.which("blender")
     if not blender:
         sys.exit("ERROR: no se encontró 'blender' en el PATH (ver setup_blender.sh)")
-    script = AQUI / "blender3d" / "escenas_leyenda.py"
+    script = ESCENAS
 
     def una(i):
         t0 = time.time()
@@ -110,12 +113,17 @@ def render_tomas(plan, ruta_plan, paralelo):
 # ---------------------------------------------------------------------------
 # 3) filtro y subtítulos
 # ---------------------------------------------------------------------------
-def igualar_color(img, objetivo, fuerza=0.7):
-    """Transferencia de color (Reinhard) en YCbCr hacia las estadísticas del video de referencia."""
+def estadisticas(img):
+    a = np.asarray(img.convert("YCbCr")).astype(np.float32).reshape(-1, 3)
+    return a.mean(0), a.std(0) + 1e-3
+
+
+def igualar_color(img, objetivo, fuerza=0.7, stats=None):
+    """Transferencia de color (Reinhard) en YCbCr hacia las estadísticas del video de referencia.
+    `stats` fija las estadísticas de origen para toda la toma (así un apagón sí oscurece)."""
     a = np.asarray(img.convert("YCbCr")).astype(np.float32)
     med, des = np.array(objetivo[0], np.float32), np.array(objetivo[1], np.float32)
-    m0 = a.reshape(-1, 3).mean(0)
-    s0 = a.reshape(-1, 3).std(0) + 1e-3
+    m0, s0 = stats if stats is not None else estadisticas(img)
     b = (a - m0) * (des / s0) + med
     b = a + (b - a) * fuerza
     return Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), "YCbCr").convert("RGB")
@@ -127,8 +135,8 @@ def crear_vineta():
     return np.clip(1.0 - 0.55 * np.clip(d - 0.45, 0, 1) ** 1.6, 0, 1)[..., None]
 
 
-def filtro(img, plano, vineta, rng, f_rel=1.0):
-    img = igualar_color(img, GRADO.get(plano, NOCHE))
+def filtro(img, plano, vineta, rng, f_rel=1.0, stats=None):
+    img = igualar_color(img, GRADO.get(plano, NOCHE), stats=stats)
     a = np.asarray(img).astype(np.float32) / 255.0
     # curva en S suave + negros levantados hacia azul (look de cine nocturno)
     a = a * a * (3 - 2 * a) * 0.35 + a * 0.65
@@ -235,6 +243,30 @@ def _init(plan, tomas_json):
         tomas.append(tm)
     _G["subs"] = Subs(tomas)
     _G["vineta"] = crear_vineta()
+    _G["stats"] = {}
+    _G["golpes"] = [p[0] for tm in tomas for p in tm.palabras
+                    if p[2].lower().strip(".,;:!?¡¿…«»\"") in ENFASIS]
+    _G["dur"] = plan["duracion"]
+
+
+def stats_toma(k, tm):
+    if k not in _G["stats"]:
+        f = min(5, tm["frames"] - 1)
+        src = Path(_G["plan"]["salida"]) / ("toma_%02d" % k) / ("f_%04d.png" % f)
+        _G["stats"][k] = estadisticas(Image.open(src).convert("RGB").resize((W // 4, H // 4)))
+    return _G["stats"][k]
+
+
+def golpe_zoom(img, t):
+    z = 1.0
+    for t0 in _G["golpes"]:
+        if t0 <= t < t0 + 0.6:
+            x = (t - t0) / 0.6
+            z += 0.09 * (1 - x) ** 2
+    if z <= 1.001:
+        return img
+    cw, ch = W / z, H / z
+    return img.resize((W, H), Image.BICUBIC, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2))
 
 
 def componer(i):
@@ -250,8 +282,11 @@ def componer(i):
     # fundido de entrada y salida
     t = i / FPS
     rel = min(1.0, (i + 1) / 8, (total - i) / 18)
-    img = filtro(img, tm["plano"], _G["vineta"], np.random.default_rng(i), rel)
+    img = golpe_zoom(img, t)
+    img = filtro(img, tm["plano"], _G["vineta"], np.random.default_rng(i), rel, stats_toma(k, tm))
     img = _G["subs"].dibujar(img, t)
+    for ov in OVERLAYS:
+        img = ov(img, t, _G["dur"])
     return np.asarray(img).tobytes()
 
 
@@ -276,7 +311,7 @@ def codificar(plan, tomas, wav, salida, ffmpeg, trabajos, crf):
 
 
 # ---------------------------------------------------------------------------
-def main():
+def main(guion_defecto=None, defectos=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--salida", default=str(AQUI / "leyenda_sabado_20s.mp4"))
     ap.add_argument("--guion", default=None, help="JSON: [{plano, texto, eventos?}]")
@@ -292,10 +327,13 @@ def main():
     ap.add_argument("--trabajos", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--crf", type=int, default=19)
     ap.add_argument("--trabajo", default=None, help="carpeta de trabajo (reanuda renders)")
+    if defectos:
+        ap.set_defaults(**defectos)
     args = ap.parse_args()
     args.sin_voz = False
 
-    guion = json.loads(Path(args.guion).read_text(encoding="utf-8")) if args.guion else GUION
+    guion = (json.loads(Path(args.guion).read_text(encoding="utf-8")) if args.guion
+             else (guion_defecto or GUION))
     ffmpeg = M.buscar_ffmpeg()
     t0 = time.time()
     tmp = Path(args.trabajo or tempfile.mkdtemp(prefix="leyenda_"))

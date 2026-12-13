@@ -27,6 +27,9 @@ PERSONAJES = {
     "abuela": dict(piel=(140, 88, 58), pelo=(200, 200, 205), lentes=True, bigote=False, peinado="raya"),
     "forastero": dict(piel=(222, 218, 212), pelo=(20, 18, 22), lentes=True, bigote=False, peinado="corto",
                       lente_color=(30, 10, 12, 255)),
+    "feriante": dict(piel=(232, 214, 200), pelo=(16, 12, 14), lentes=False, bigote=True,
+                     peinado="corto", ojos_rojos=True),
+    "beto": dict(piel=(186, 124, 84), pelo=(26, 18, 14), lentes=False, bigote=False, peinado="corto"),
 }
 EXPRESIONES = ["normal", "feliz", "miedo", "triste", "diabolico"]
 
@@ -101,7 +104,7 @@ def cara(nombre, expr="normal", cerrado=False):
         d = ImageDraw.Draw(img)
     # ojos
     r = 105 if expr not in ("miedo",) else 115
-    rojo = nombre == "forastero"
+    rojo = nombre == "forastero" or (cfg.get("ojos_rojos") and expr == "diabolico")
     for sx in (-1, 1):
         _ojo(d, C + sx * 165, 490, r, expr, cerrado, cfg["lentes"],
              cfg.get("lente_color", NEGRO), rojo, piel)
