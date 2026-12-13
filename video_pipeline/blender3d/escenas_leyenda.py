@@ -407,6 +407,7 @@ def main():
     out = os.path.join(plan["salida"], "toma_%02d" % idx)
     os.makedirs(out, exist_ok=True)
     s.render.filepath = os.path.join(out, "f_")
+    s.render.use_overwrite = False      # reanudar tomas a medias
     if plan.get("solo_frame") is not None:
         s.frame_set(int(plan["solo_frame"] * N))
         s.render.filepath = os.path.join(out, "prueba.png")

@@ -15,10 +15,12 @@ voces_historia/hNN.mp3 (partes 2-5).
 """
 import argparse
 import json
+import shutil
 import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
 from pathlib import Path
 from types import SimpleNamespace
@@ -583,6 +585,28 @@ def codificar_seg(plan, tomas, wav, salida, ffmpeg, trabajos, crf, seg):
         sys.exit("ERROR: ffmpeg falló al codificar")
 
 
+def render_indices(plan, ruta_plan, indices, paralelo):
+    """Como L.render_tomas pero sólo para algunas tomas (reanuda las que quedaron a medias)."""
+    blender = shutil.which("blender")
+
+    def una(i):
+        t1 = time.time()
+        out = Path(plan["salida"]) / ("toma_%02d" % i)
+        n = plan["tomas"][i]["frames"]
+        if out.exists() and len(list(out.glob("f_*.png"))) >= n:
+            return
+        r = subprocess.run([blender, "-b", "--python", str(L.ESCENAS), "--", str(ruta_plan), str(i)],
+                           capture_output=True, text=True)
+        if r.returncode != 0 or len(list(out.glob("f_*.png"))) < n:
+            sys.stderr.write(r.stdout[-3000:] + r.stderr[-3000:])
+            raise RuntimeError(f"Blender falló en la toma {i}")
+        M.log(f"3D: toma {i} ({plan['tomas'][i]['plano']}, {n} fotogramas) en {time.time() - t1:.0f}s")
+
+    orden = sorted(indices, key=lambda i: -plan["tomas"][i]["frames"])
+    with ThreadPoolExecutor(paralelo) as ex:
+        list(ex.map(una, orden))
+
+
 def modo(horizontal):
     if horizontal:
         L.W, L.H = 1920, 1080
@@ -604,7 +628,7 @@ def main():
     ap.add_argument("--trabajo", default=str(AQUI / "trabajo_historia"))
     ap.add_argument("--solo-plan", action="store_true", help="sólo calcula duración y plan")
     ap.add_argument("--solo-shorts", action="store_true")
-    ap.add_argument("--sin-shorts", action="store_true")
+    ap.add_argument("--solo-horizontal", action="store_true")
     args = ap.parse_args()
     t0 = time.time()
     os.environ["KIT3D_RAPIDO"] = "1"
@@ -637,28 +661,16 @@ def main():
     M.log("plan: " + ", ".join(f"{t['plano']}={t['frames']}" for t in plan["tomas"]))
     if args.solo_plan:
         return
-    L.render_tomas(plan, ruta_plan, args.paralelo)
-
     total = sum(t["frames"] for t in plan["tomas"])
-    if not args.solo_shorts:
-        modo(True)
-        _T["titulo"] = tomas[1].inicio + 0.2
-        seg = dict(f0=0, n=total, t0=0.0, dur=dur, k0=0, vertical=False, overlays=[titulo_h, fin_h])
-        codificar_seg(plan, tomas, wav, args.salida, ffmpeg, args.trabajos, args.crf, seg)
-        M.guardar_srt(tomas, Path(args.salida).with_suffix(".srt"))
-        M.log(f"horizontal listo: {args.salida} ({time.time() - t0:.0f}s)")
-    if args.sin_shorts:
-        return
-    modo(False)
-    for n, (a, b) in sorted(partes.items()):
-        if n < 2:
-            continue
+
+    def short(n):
+        a, b = partes[n]
+        modo(False)
         _T["parte"] = n
         f0 = plan["tomas"][a]["f0"]
         f1 = plan["tomas"][b]["f0"] + plan["tomas"][b]["frames"]
         t_ini, t_fin = f0 / L.FPS, f1 / L.FPS
-        # audio del tramo con fundidos cortos
-        x = mezcla[int(t_ini * sr): int(t_fin * sr)].copy()
+        x = mezcla[int(t_ini * sr): int(t_fin * sr)].copy()      # audio del tramo
         x = S.fundido(x, sr, 0.05, 0.4)
         wav_p = tmp / f"parte{n}.wav"
         M.escribir_wav(wav_p, x)
@@ -667,6 +679,27 @@ def main():
                    overlays=[parte_inicio, canal_inicio, parte_fin])
         codificar_seg(plan, tomas, wav_p, salida, ffmpeg, args.trabajos, args.crf + 2, seg)
         M.log(f"short parte {n} listo: {salida.name} ({t_fin - t_ini:.1f}s)")
+
+    def horizontal():
+        modo(True)
+        _T["titulo"] = tomas[1].inicio + 0.2
+        seg = dict(f0=0, n=total, t0=0.0, dur=dur, k0=0, vertical=False, overlays=[titulo_h, fin_h])
+        codificar_seg(plan, tomas, wav, args.salida, ffmpeg, args.trabajos, args.crf, seg)
+        M.guardar_srt(tomas, Path(args.salida).with_suffix(".srt"))
+        M.log(f"horizontal listo: {args.salida} ({time.time() - t0:.0f}s)")
+
+    # primero los shorts (parte por parte), luego el video horizontal completo
+    if not args.solo_horizontal:
+        for n in sorted(partes):
+            if n < 2:
+                continue
+            a, b = partes[n]
+            render_indices(plan, ruta_plan, list(range(a, b + 1)), args.paralelo)
+            short(n)
+    if args.solo_shorts:
+        return
+    render_indices(plan, ruta_plan, list(range(len(plan["tomas"]))), args.paralelo)
+    horizontal()
     M.log(f"todo listo en {time.time() - t0:.0f}s")
 
 
