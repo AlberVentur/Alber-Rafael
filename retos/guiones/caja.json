@@ -19,12 +19,12 @@
   },
   {
    "id": "ya",
-   "texto": "¡^gEmpezamos!",
+   "texto": "^g¡Empezamos!",
    "antes": 0.3
   },
   {
    "id": "r1",
-   "silencio": 4.2,
+   "silencio": 3.2,
    "antes": 0
   },
   {
@@ -34,7 +34,7 @@
   },
   {
    "id": "r2",
-   "silencio": 3.6,
+   "silencio": 2.8,
    "antes": 0
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "id": "r3",
-   "silencio": 3.2,
+   "silencio": 2.4,
    "antes": 0
   },
   {
@@ -54,7 +54,7 @@
   },
   {
    "id": "r4",
-   "silencio": 3.2,
+   "silencio": 2.4,
    "antes": 0
   },
   {
@@ -64,12 +64,12 @@
   },
   {
    "id": "r5",
-   "silencio": 2.4,
+   "silencio": 1.8,
    "antes": 0
   },
   {
    "id": "pregunta",
-   "texto": "¿Cuántas pelotas quedaron dentro? ¿{n1}^bTres, {n2}^bcuatro... o {n3}^bcinco?",
+   "texto": "¿Cuántas pelotas quedaron dentro? {n1}^b¿Tres, {n2}^bcuatro... o {n3}^bcinco?",
    "antes": 0.3
   },
   {

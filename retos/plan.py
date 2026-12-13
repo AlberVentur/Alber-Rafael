@@ -19,7 +19,9 @@ OUT = f"salida/{JUEGO}"; os.makedirs(OUT, exist_ok=True); os.makedirs("salida/_v
 if os.environ.get("CA_BUNDLE", "/root/.ccr/ca-bundle.crt") and os.path.exists("/root/.ccr/ca-bundle.crt"):
     import certifi
     certifi.where = lambda: "/root/.ccr/ca-bundle.crt"
-import edge_tts, hashlib
+import hashlib
+try: import edge_tts
+except ImportError: edge_tts = None
 
 VOZ, VEL = G.get("voz", "es-DO-EmilioNeural"), G.get("velocidad", "+10%")
 

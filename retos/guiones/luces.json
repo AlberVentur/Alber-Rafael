@@ -14,7 +14,7 @@
   },
   {
    "id": "ya",
-   "texto": "¡^gAtento!",
+   "texto": "^g¡Atento!",
    "antes": 0.3
   },
   {
@@ -54,7 +54,7 @@
   },
   {
    "id": "pregunta",
-   "texto": "¿Cuántas veces se encendió la roja? ¿{n1}^bSeis, {n2}^bsiete... o {n3}^bocho?",
+   "texto": "¿Cuántas veces se encendió la roja? {n1}^b¿Seis, {n2}^bsiete... o {n3}^bocho?",
    "antes": 0.3
   },
   {
