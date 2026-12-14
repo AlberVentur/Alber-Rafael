@@ -15,6 +15,8 @@ from src.scenes.phone import Phone
 from src.scenes.placeholder import Placeholder
 from src.scenes.street import Street
 
+from src.scenes.sleepover import Pajama, Sleepover, FortInside  # noqa: E402
+
 REGISTRY = {
     "bedroom_wide": BedroomWide,
     "phone": Phone,
@@ -42,6 +44,7 @@ REGISTRY = {
     # «¿Y si tu crush te invitara a su casa a las 3 de la madrugada?»
     "night_chat": NightChat, "outfit": Outfit, "sneak": Sneak, "night_street": NightStreet,
     "party": PartyRoom, "sign": Sign, "sign_making": SignMaking,
+    "pajama": Pajama, "sleepover": Sleepover, "fort": FortInside,
     "house_front": HouseFront, "backyard": Backyard, "sky": Sky, "abuela_close": AbuelaClose,
 }
 

@@ -439,13 +439,80 @@ BEATS_PARTY = [
     _p("tono_silence", "Y el grillo vuelve a cantar.", pad_after_extra=2.5),
 ]
 
+BEATS_SLEEPOVER = [
+    # Acto 1: la invitación
+    _t("bedroom", "plain", "Es sábado por la tarde, y estás acostado sin hacer absolutamente nada.", bubble="Qué aburrido."),
+    _b("night_chat", "Hasta que tu teléfono vibra. Es un mensaje de tu crush.", mode="lock", time="5:12", day="sábado", preview="¿Quieres venir a mi…"),
+    _b("night_chat", "Dice: ¿quieres venir a mi pijamada hoy en la noche?", msgs=[("her", "¿Quieres venir a mi pijamada hoy en la noche?")], time="5:12"),
+    _t("bedroom", "panic", "Una pijamada. En su casa. Toda la noche. Tu cerebro deja de funcionar.", bubble="¿TODA la noche?"),
+    _b("night_chat", "Y ella agrega: van a estar mis primas, mi mejor amiga y mi abuela haciendo panqueques.",
+       msgs=[("her", "¿Quieres venir a mi pijamada hoy en la noche?"), ("her", "Van mis primas, mi mejor amiga y mi abuela")], time="5:13"),
+    _t("bedroom", "laugh", "Respiras otra vez. Es una pijamada de verdad, con abuela y todo.", bubble="Ah, menos mal."),
+    _b("night_chat", "Escribes rápido, antes de arrepentirte: ¡claro que sí, allí estaré!",
+       msgs=[("her", "Van mis primas, mi mejor amiga y mi abuela"), ("me", "¡Claro que sí! Allí estaré.")], time="5:14"),
+    # Acto 2: la pijama
+    _t("bedroom", "worried", "Pero entonces te das cuenta de un problema muy serio. ¿Qué te vas a poner?", bubble="¿Pijama?"),
+    _b("pajama", "Buscas en todo tu armario, y solo tienes una pijama. Es verde. Y es de dinosaurio.", mode="reveal"),
+    _t("kitchen", "smile", "Toño te ve con ella en la mano y te dice: llévala con orgullo, hermano.", who="tono", speech="Con orgullo, hermano."),
+    _t("kitchen", "smile", "Dice que a las chicas les gustan los hombres que no tienen miedo de ser ellos mismos.", who="tono", speech="Confía en mí."),
+    _t("kitchen", "worried", "Toño nunca ha tenido novia. Pero no tienes otra opción, así que la guardas en la mochila.", bubble="Ni modo."),
+    # Acto 3: la llegada
+    _b("night_street", "A las siete en punto, caminas hasta su casa con tu almohada bajo el brazo.", mode="walk", tint="dusk"),
+    _b("house_front", "Tocas el timbre. Y ella abre la puerta, ya en pijama, con una sonrisa enorme.", mode="door", tint="dusk"),
+    _b("sleepover", "Te lleva a la sala, donde ya hay un fuerte de cobijas gigante con foquitos de colores.", mode="arrive", tint="dusk"),
+    _b("sleepover", "Sus dos primas y su mejor amiga te miran de arriba a abajo, en completo silencio.", mode="judge", tint="dusk"),
+    _b("sleepover", "Hasta que la prima más pequeña dice muy seria: está bien, puedes pasar.", mode="pasa", tint="dusk"),
+    _b("abuela_close", "Y la abuela sale de la cocina y te pregunta: ¿tú eres el muchacho del que tanto habla mi nieta?",
+       bg="sleepover", say="¿Tú eres el muchacho del que habla mi nieta?", size=21, tint="dusk"),
+    _b("sleepover", "Tu crush se tapa la cara con un cojín. Las primas no paran de reírse.", mode="giggle", tint="dusk"),
+    # Acto 4: el dinosaurio
+    _b("pajama", "Llega la hora de ponerse la pijama. Te miras en el espejo del baño. Eres un dinosaurio.", mode="mirror"),
+    _b("sleepover", "Sales del baño, y la sala entera se queda en silencio total.", mode="dino_enter", tint="dusk"),
+    _b("sleepover", "Hasta que ella se levanta y grita: ¡qué bonita! Y te enseña sus calcetines… también de dinosaurio.", mode="dino_love", tint="dusk"),
+    _t("sleepover", "laugh", "Toño tenía razón. Por primera vez en la historia, Toño tenía razón.", outfit="dino", bubble="¡Gracias, Toño!", tint="dusk"),
+    # Acto 5: la noche
+    _b("sleepover", "Ponen una película de terror. Ella se sienta justo a tu lado, compartiendo las palomitas.", mode="movie", tint="night"),
+    _b("sleepover", "En la parte más fea, todas gritan, y ella te agarra del brazo sin pensarlo.", mode="scream", tint="night"),
+    _t("sleepover", "dreamy", "No ves nada más de la película. Solo piensas en que todavía no te ha soltado.", outfit="dino", content="heart", tint="night"),
+    _b("sleepover", "Después, sin ningún aviso, empieza la guerra de almohadas. Todas contra el dinosaurio.", mode="pillow", tint="dusk"),
+    _b("sleepover", "Una almohada se rompe, y terminas cubierto de plumas, como un pollito gigante.", mode="feathers", tint="dusk"),
+    _b("sleepover", "Luego se sientan en círculo para jugar verdad o reto.", mode="truth", tint="dusk"),
+    _b("sleepover", "Su mejor amiga te mira con una sonrisa peligrosa y te pregunta: ¿verdad o reto?", mode="truth_ask", tint="dusk"),
+    _t("sleepover", "panic", "Si dices verdad, te van a preguntar quién te gusta. Y ella está sentada ahí mismo.", outfit="dino", bubble="Reto. ¡Reto!", tint="dusk"),
+    _b("sleepover", "El reto es cantar una canción de amor, usando un cepillo como micrófono.", mode="sing", tint="dusk"),
+    _b("sleepover", "Cantas horrible, pero con todo el corazón. Y al final, la abuela aplaude desde la cocina.", mode="clap", tint="dusk"),
+    # Acto 6: medianoche
+    _b("card", "Ya es medianoche."),
+    _b("sleepover", "Apagan las luces. La mejor amiga cuenta historias de miedo con una linterna.", mode="flashlight", tint="night"),
+    _b("sleepover", "Hacen sombras en la pared. Un perro, un pájaro, y algo que nadie logra adivinar.", mode="shadows", tint="night"),
+    _b("sleepover", "Una por una, todas se van quedando dormidas. La amiga ronca como un tractor.", mode="snore", tint="night"),
+    _b("fort", "Y solo quedan ustedes dos, despiertos, dentro del fuerte de cobijas, hablando en voz baja.", mode="talk", tint="night"),
+    _b("fort", "De sus miedos, de sus sueños, y de qué dinosaurio serían si pudieran elegir.", mode="talk", tint="night"),
+    _b("fort", "Ella dice que sería un triceratops, porque son tiernos pero nadie se mete con ellos.", mode="trice", tint="night"),
+    _b("fort", "Y tú le dices: cualquiera, mientras esté cerca de ti.", mode="near", tint="night"),
+    _b("fort", "Ella no dice nada. Solo sonríe, y apoya la cabeza en tu hombro.", mode="lean", tint="night"),
+    _b("fort", "Y así, sin darse cuenta, los dos se quedan dormidos.", mode="sleep", tint="night"),
+    # Acto 7: la mañana
+    _b("card", "A la mañana siguiente."),
+    _b("sleepover", "Te despierta un flash. La abuela les tomó una foto a los dos dormidos en el fuerte.", mode="morning"),
+    _b("night_chat", "Y ya la mandó al grupo de la familia. Con tres corazones.", mode="photo", time="8:02",
+       msgs=[("her", "Abuela: ¡Qué bonitos los dos!")]),
+    _b("sleepover", "En el desayuno hay panqueques en forma de corazón. A ti te tocan tres. A los demás, solo uno.", mode="breakfast"),
+    _b("sleepover", "Las primas se dan cuenta y empiezan a cantar: ¡son novios, son novios!", mode="tease"),
+    _b("house_front", "En la puerta, ella te despide y te dice que eres el mejor dinosaurio del mundo.", mode="goodbye"),
+    _b("night_street", "Caminas a casa con plumas en el pelo, oliendo a panqueques, y con la sonrisa más grande de tu vida.", mode="dawn"),
+    _t("living", "smile", "Y cuando abres la puerta, Toño te está esperando, en pijama, con su almohada, y te pregunta: ¿a qué hora empieza la próxima?",
+       who="tono", speech="¿Y la próxima pijamada?", pad_after_extra=2.5),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "party"
-BEATS = {"party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "sleepover"
+BEATS = {"sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY == "night" else \
-    (356.0, 364.0) if STORY == "party" else \
+    (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party"):
+if STORY in ("crush", "see", "night", "party", "sleepover"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)

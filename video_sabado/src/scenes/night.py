@@ -190,14 +190,14 @@ class NightChat(Scene):
         time = self.opts.get("time", "3:01")
         if self.mode == "lock":
             p.text((x0 + x1) / 2, y0 + 150, time, 84, fill="#e8e8e4")
-            p.text((x0 + x1) / 2, y0 + 215, "domingo", 22, fill="#9aa3b2")
+            p.text((x0 + x1) / 2, y0 + 215, self.opts.get("day", "domingo"), 22, fill="#9aa3b2")
             k = ease(seg(u, 0.12, 0.24))
             if k:
                 p.rect(x0 + 30, y0 + 290 - 20 * (1 - k), x1 - 30, y0 + 380 - 20 * (1 - k), "#e8e8e4", radius=18)
                 if k > 0.9:
                     draw_head(p, x0 + 70, y0 + 335, 20, hair="long", eyes="happy")
                     p.text(x0 + 102, y0 + 318, "Ella ❤", 18, fill="#2a2a2a", anchor="lm")
-                    p.text(x0 + 102, y0 + 350, "¿Estás despierto?", 18, fill="#4a4a4a", anchor="lm")
+                    p.text(x0 + 102, y0 + 350, self.opts.get("preview", "¿Estás despierto?"), 18, fill="#4a4a4a", anchor="lm")
             p.circle(x1 - 10, 600, 26, "#0d0d0d")
             return
         p.rect(x0 + 14, y0 + 14, x1 - 14, y0 + 90, "#4a4f6a", radius=30)
@@ -722,17 +722,23 @@ class AbuelaClose(Scene):
     """Primer plano de la abuela. mode: ask, wink."""
 
     def background(self, p):
-        backyard(p)
+        if self.opts.get("bg"):
+            from src.scenes.crush import BGS
+            BGS[self.opts["bg"]](p)
+        else:
+            backyard(p)
 
     def draw(self, p, t, u):
-        twinkle(p, t, 430)
+        if not self.opts.get("bg"):
+            twinkle(p, t, 430)
         if self.mode == "wink":
             abuela(p, 600, 900, 1.9, eyes="wink" if u > 0.25 else "open", mouth="smile",
                    glasses=u <= 0.25 or u > 0.6)
         else:
             abuela(p, 600, 900, 1.9, eyes="smirk", look=(0.6, 0.2), mouth=None)
             if u > 0.12:
-                bubble(p, 900, 160, "¿Tú eres el del pelo rizado?", 24, tail=(-60, 40))
+                bubble(p, 900, 160, self.opts.get("say", "¿Tú eres el del pelo rizado?"),
+                       self.opts.get("size", 24), tail=(-60, 40))
 
     def camera(self, t, u):
         return dict(zoom=lerp(1.0, 1.06, u))

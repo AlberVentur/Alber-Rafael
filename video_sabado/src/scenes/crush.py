@@ -243,6 +243,12 @@ class Think(Scene):
         if self.opts.get("bg") == "party" and who in ("you", "crush"):
             from src.scenes.party import her, me
             f = (lambda *a, **k: me(*a, stained=True, **k)) if who == "you" else her
+        if self.opts.get("outfit") == "dino" and who == "you":
+            from src.scenes.sleepover import dino
+            f = dino
+        elif self.opts.get("outfit") == "pj" and who == "crush":
+            from src.scenes.night import her_pj
+            f = her_pj
         x = 430
         if self.opts.get("expr") == "panic":
             x += math.sin(t * 45) * 4
