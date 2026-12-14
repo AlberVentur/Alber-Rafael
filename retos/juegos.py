@@ -273,3 +273,15 @@ def agua(M, rnd, G):
     sfx = [(t0, "tono:300:.8", .2), (t0 + .9, "golpe", .4), (t0 + 2.6, "campana", .3)]
     sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
     return {"t0": round(t0, 3), "opciones": ["1", "2", "3"], "correcta": 1, "avatar": "💧"}, sfx
+
+
+# ------------------------------------------------------------------ 12. ¿qué llave abre el candado?
+def llave(M, rnd, G):
+    cerr = [3, 1, 4, 2, 3]
+    llaves = [[3, 1, 4, 3, 3], [3, 2, 4, 1, 3], list(cerr)]     # 1: un diente distinto, 2: dos cambiados, 3: la buena
+    assert llaves[2] == cerr and llaves[0] != cerr and llaves[1] != cerr
+    sfx = [(M["revela"] + .9, "click", .8), (M["revela"] + 1.0, "golpe", .5)]
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    return {"cerr": cerr, "llaves": llaves, "correcta": 2, "avatar": "🔑"}, sfx
