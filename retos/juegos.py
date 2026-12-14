@@ -265,3 +265,11 @@ def carrera(M, rnd, G):
     t = T0
     while t < T1: sfx.append((t, "tono:%d:.06" % rnd.choice([200, 240]), .12)); t += .25
     return {"corr": corr, "T0": T0, "T1": T1, "orden": [3, 0, 1, 2], "avatar": "🏁"}, sfx
+
+
+# ------------------------------------------------------------------ 11. ¿qué vaso se llena primero? (tubos y tapones)
+def agua(M, rnd, G):
+    t0 = M["revela"] - .1
+    sfx = [(t0, "tono:300:.8", .2), (t0 + .9, "golpe", .4), (t0 + 2.6, "campana", .3)]
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    return {"t0": round(t0, 3), "opciones": ["1", "2", "3"], "correcta": 1, "avatar": "💧"}, sfx
