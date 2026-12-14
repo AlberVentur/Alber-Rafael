@@ -1,0 +1,65 @@
+{
+ "duracao": 556.0,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "pijama.",
+  "trece.",
+  "amarilla.",
+  "entrante.",
+  "quitaste.",
+  "barbilla.",
+  "miedo.",
+  "preciosa.",
+  "protegido.",
+  "tú.",
+  "propia?",
+  "rato.",
+  "nervioso.",
+  "imagen.",
+  "ayuda.",
+  "incómodas.",
+  "voz.",
+  "enamore.\"",
+  "pared.",
+  "avergüenza?\"",
+  "sigo.\"",
+  "ciento.",
+  "creyendo.",
+  "dormida.",
+  "revés.",
+  "cámara.\"",
+  "dinosaurio.\"",
+  "apagada."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 151.7,
+   "fim": 156.7,
+   "numero": "2021",
+   "rotulo": "JEREMY BAILENSON · CANSANCIO EN VIDEOLLAMADAS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 253.7,
+   "fim": 258.7,
+   "numero": "2021",
+   "rotulo": "KUMAR Y EPLEY · LA VOZ NOS UNE MÁS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 333.6,
+   "fim": 338.6,
+   "numero": "1997",
+   "rotulo": "ARTHUR ARON · LAS 36 PREGUNTAS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 421.2,
+   "fim": 426.2,
+   "numero": "2015",
+   "rotulo": "ANNE-MARIE CHANG · PANTALLAS Y MELATONINA"
+  }
+ ]
+}
