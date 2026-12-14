@@ -224,3 +224,44 @@ def emojis(M, rnd, G):
     sfx += [(M["revela"] + .5 + i * .15, "pop", .3) for i in range(3)]
     sfx += [(M["x"], "tono:880:.15", .35), (M["s"], "tono:1100:.2", .35)]
     return {"filas": filas, "valores": V, "opciones": ["52", "43", "17"], "correcta": 1, "avatar": "🧮"}, sfx
+
+
+# ------------------------------------------------------------------ 9. ¿en qué caja quedó el diamante? (4 cajas que se mezclan)
+def diamante(M, rnd, G):
+    fases = [(M["ya_fin"] + .1, M["rapido"] + .3, .62), (M["rapido_fin"], M["ultimo"] + .3, .42),
+             (M["ultimo_fin"], M["pregunta"] - .3, .28)]
+    for intento in range(500):
+        sw, pos = [], [0, 1, 2, 3]                 # pos[caja] = lugar
+        for a, b, d in fases:
+            t = a
+            while t + d <= b:
+                i, j = rnd.sample(range(4), 2)
+                sw.append({"t": round(t, 3), "d": d, "a": i, "b": j}); t += d + .05
+        lugar = 1
+        for s in sw:
+            if lugar == s["a"]: lugar = s["b"]
+            elif lugar == s["b"]: lugar = s["a"]
+        if lugar == 2: break
+    assert lugar == 2
+    sfx = [(s["t"], "whoosh", .18) for s in sw] + [(M["mira"] + .9, "golpe", .5)]
+    sfx += [(M[f"n{k}"], "pop", .3) for k in (1, 2, 3, 4)]
+    return {"cambios": sw, "inicio": 1, "final": 2, "opciones": ["1", "2", "3", "4"], "correcta": 2, "avatar": "💎"}, sfx
+
+
+# ------------------------------------------------------------------ 10. ¿quién gana la carrera? (foto finish)
+def carrera(M, rnd, G):
+    T0, T1 = M["ya_fin"] - .15, M["r3_fin"]
+    u = lambda t: round((t - T0) / (T1 - T0), 3)
+    ug, uf = u(M["giro"]), u(M["final"])
+    # puntos (u, avance) de cada corredor; avance 1 = meta
+    corr = [
+        {"e": "🐢", "n": "TORTUGA", "k": [[0, 0], [ug, .42], [uf, .78], [1, .985]]},
+        {"e": "🐇", "n": "CONEJO", "k": [[0, 0], [ug * .6, .5], [ug, .56], [uf - .02, .56], [1, .98]], "duerme": [M["giro"], M["final"] - .3]},
+        {"e": "🐌", "n": "CARACOL", "k": [[0, 0], [ug, .36], [uf, .74], [1, .975]]},
+        {"e": "🦆", "n": "PATO", "k": [[0, 0], [ug, .4], [uf, .72], [1, .995]]},
+    ]
+    sfx = [(M["ya_fin"] - .2, "golpe", .6), (T1, "click", .7), (T1 + .02, "tono:1500:.3", .3)]
+    sfx += [(M[f"k{i}"], "pop", .35) for i in (1, 2, 3, 4)] + [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3, 4)]
+    t = T0
+    while t < T1: sfx.append((t, "tono:%d:.06" % rnd.choice([200, 240]), .12)); t += .25
+    return {"corr": corr, "T0": T0, "T1": T1, "orden": [3, 0, 1, 2], "avatar": "🏁"}, sfx

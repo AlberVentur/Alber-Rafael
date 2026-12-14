@@ -1,0 +1,81 @@
+{
+ "titulo": "¿En qué caja quedó el diamante? 💎 Síguelo con la vista",
+ "semilla": 11,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Puedes seguir el ^ydiamante?",
+   "antes": 0.3
+  },
+  {
+   "id": "mira",
+   "texto": "Mira bien... ^gaquí está.",
+   "antes": 0.2
+  },
+  {
+   "id": "ya",
+   "texto": "^g¡Empezamos!",
+   "antes": 0.6
+  },
+  {
+   "id": "r1",
+   "silencio": 3.2,
+   "antes": 0
+  },
+  {
+   "id": "rapido",
+   "texto": "Más ^yrápido...",
+   "antes": 0
+  },
+  {
+   "id": "r2",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "¡Ahora a toda ^rvelocidad!",
+   "antes": 0
+  },
+  {
+   "id": "r3",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Dónde está el diamante? ¿En la {n1}^buno, la {n2}^bdos, la {n3}^btres... o la {n4}^bcuatro?",
+   "antes": 0.3
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Estaba en la ^gtres!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si acertaste, tienes vista de ^yáguila.",
+   "antes": 0.3
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ]
+}
