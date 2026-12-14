@@ -47,7 +47,7 @@ Así que buscas el botón. Lo encuentras. Y desapareces del cuadradito. De repen
 
 Capítulo tres. La voz.
 
-Hablan del examen. Luego de un profesor que siempre dice "a ver, a ver" antes de cada frase. Luego de nada en concreto. Y el tiempo pasa sin que te des cuenta.
+Habláis del examen. Luego de un profesor que siempre dice "a ver, a ver" antes de cada frase. Luego de nada en concreto. Y el tiempo pasa sin que te des cuenta.
 
 Y en un momento, tú le preguntas: "Oye… ¿y por qué me has llamado? Podías haberme escrito."
 
