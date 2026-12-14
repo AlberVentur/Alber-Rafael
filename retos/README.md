@@ -12,9 +12,14 @@ Videos verticales de 1080x1920 con la voz de ElevenLabs (Adam, `eleven_v4`). Los
 | 6 | `ejemplo/6_sombra.mp4` | ¿Cuál es su sombra? 👀 Solo los más rápidos aciertan |
 | 7 | `ejemplo/7_cuantos_cuadrados.mp4` | ¿Cuántos cuadrados ves? 🟦 Casi nadie lo dice bien |
 | 8 | `ejemplo/8_ecuacion_emojis.mp4` | Solo genios resuelven esto 🍎🍌🥥 ¿Cuánto da? |
+| 9 | `ejemplo/9_diamante.mp4` | ¿En qué caja quedó el diamante? 💎 Síguelo con la vista |
+| 10 | `ejemplo/10_carrera.mp4` | ¿Quién gana la carrera? 🏁 Elige antes de verlo |
+| 11 | `ejemplo/11_agua.mp4` | ¿Qué vaso se llena primero? 💧 El 95% falla |
+| 12 | `ejemplo/12_llave.mp4` | ¿Qué llave abre el candado? 🔑 Solo una encaja |
+| — | `ejemplo/batalla_messi_vs_cristiano.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Messi o Cristiano Ronaldo? Resultado en 24 horas |
 | — | `ejemplo/batalla_supremo_vs_carlos.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Supremo o Carlos Montesquieu? Resultado en 24 horas |
 
-Del 6 al 8 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
+Del 6 al 12 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
 
 ## Cómo se arma uno
 
