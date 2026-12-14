@@ -493,7 +493,7 @@ BEATS_SLEEPOVER = [
     _b("fort", "Ella no dice nada. Solo sonríe, y apoya la cabeza en tu hombro.", mode="lean", tint="night"),
     _b("fort", "Y así, sin darse cuenta, los dos se quedan dormidos.", mode="sleep", tint="night"),
     # Acto 7: la mañana
-    _b("card", "A la mañana siguiente."),
+    _b("card", "Y así, llegó la mañana siguiente."),
     _b("sleepover", "Te despierta un flash. La abuela les tomó una foto a los dos dormidos en el fuerte.", mode="morning"),
     _b("night_chat", "Y ya la mandó al grupo de la familia. Con tres corazones.", mode="photo", time="8:02",
        msgs=[("her", "Abuela: ¡Qué bonitos los dos!")]),
