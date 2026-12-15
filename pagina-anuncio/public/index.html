@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Vitrina</title>
-<meta name="description" content="Un solo espacio para anunciar tu negocio. Para quitar el anuncio actual, paga un dólar más.">
+<meta name="description" content="Un solo espacio para anunciar tu negocio. Para quitar el anuncio actual, paga US$5 más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ a{color:inherit}
 .screen{padding:18px}
 .ribbon{display:inline-block;background:var(--oro);color:var(--tinta);font-weight:800;padding:6px 16px;border-radius:8px;border:3px solid #2a1a14;font-size:15px;margin-bottom:14px}
 .ad{border:4px solid #2a1a14;border-radius:14px;padding:22px 18px;background:linear-gradient(135deg,#c4232f,#8f1420);color:#fff;display:grid;gap:12px;justify-items:center}
-.ad img{width:120px;height:120px;object-fit:cover;border-radius:50%;border:5px solid #fff;background:#fff}
+.ad img{width:100%;max-height:340px;object-fit:cover;border-radius:10px;border:4px solid #fff;background:#fff}
 .ad h2{font-size:clamp(28px,6vw,42px);text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .ad p{font-size:17px;max-width:40ch}
 .ad .go{background:#fff;color:#8f1420;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
@@ -81,7 +81,12 @@ textarea{min-height:84px;resize:vertical}
 .row span{color:#6b5a4a}.row b{text-align:right;overflow-wrap:anywhere}
 .big{font-family:"Alfa Slab One",serif;font-size:26px;color:var(--acento)}
 .copy{background:#2a1a14;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:800 15px Inter;min-height:44px;cursor:pointer;width:100%}
-.wa{background:#25d366;color:#08331a;width:100%}
+.send{width:100%;margin-top:16px}.send[disabled]{opacity:.6;cursor:wait}
+.priv{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(16px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.35);color:var(--crema);font-weight:600;font-size:14px;text-decoration:none;border:2px solid rgba(246,234,210,.35)}
+.priv:hover{background:rgba(0,0,0,.55)}
+input[type=file]{padding:10px;background:#fff7e6;font-size:15px}
+.ok{background:#e6f6ec;border:3px solid var(--verde);border-radius:14px;padding:18px;color:#0d4a27}
+.ok b{display:block;font-size:20px;margin-bottom:4px}
 .note{background:#fff4d6;border:3px solid var(--oro);border-radius:12px;padding:12px;font-size:14px;margin-top:14px}
 .warn{color:var(--acento);font-weight:800;font-size:14px;min-height:20px;margin-top:8px}
 
@@ -99,9 +104,10 @@ footer{background:#170c09;color:#a8937a;font-size:14px;text-align:center}
 <body>
 
 <header class="stage band">
+  <a class="priv" href="/admin"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Usuario privado</a>
   <div class="lamp"></div>
   <h1 class="brand" id="marca">La Vitrina</h1>
-  <p class="tag">Un solo anuncio. Para quitarlo, paga un dólar más.</p>
+  <p class="tag" id="tag">Una sola publicidad. Para quitarla, paga US$5 más.</p>
 
   <div class="monitor">
     <div class="bar"><i></i><i></i><i></i><b id="marca2">La Vitrina</b></div>
@@ -132,19 +138,20 @@ footer{background:#170c09;color:#a8937a;font-size:14px;text-align:center}
   <div class="wrap">
     <h2>Pon tu negocio en la vitrina</h2>
     <p>Precio ahora: <b id="price2">US$5</b> <span id="price2p"></span></p>
-    <div class="grid">
-      <form class="card" id="form">
+    <form class="grid" id="form" novalidate>
+      <div class="card">
         <h3><span>1</span>Tu anuncio</h3>
         <label for="negocio">Nombre del negocio</label>
-        <input id="negocio" maxlength="40" required placeholder="Ej: Pizzería Don Luis">
+        <input id="negocio" name="negocio" maxlength="40" required placeholder="Ej: Pizzería Don Luis">
         <label for="texto">Frase del anuncio</label>
-        <textarea id="texto" maxlength="120" required placeholder="Ej: La mejor pizza de Santiago, delivery gratis"></textarea>
+        <textarea id="texto" name="texto" maxlength="120" required placeholder="Ej: La mejor pizza de Santiago, delivery gratis"></textarea>
         <label for="contacto">WhatsApp o Instagram del negocio</label>
-        <input id="contacto" maxlength="80" required placeholder="Ej: 809-555-0123 o @donluispizza">
+        <input id="contacto" name="contacto" maxlength="80" required placeholder="Ej: 809-555-0123 o @donluispizza">
         <label for="nombre">Tu nombre</label>
-        <input id="nombre" maxlength="40" required placeholder="Quien hace el pago">
-        <p class="hint">Tu logo o foto la mandas junto al comprobante por WhatsApp.</p>
-      </form>
+        <input id="nombre" name="nombre" maxlength="40" required placeholder="Quien hace el pago">
+        <label for="telefono">Tu teléfono</label>
+        <input id="telefono" name="telefono" type="tel" maxlength="30" required placeholder="Para avisarte cuando salga">
+      </div>
 
       <div class="card">
         <h3><span>2</span>Haz la transferencia</h3>
@@ -159,14 +166,19 @@ footer{background:#170c09;color:#a8937a;font-size:14px;text-align:center}
         <button class="copy" type="button" id="copyBtn">Copiar número de cuenta</button>
       </div>
 
-      <div class="card">
-        <h3><span>3</span>Manda el comprobante</h3>
-        <p>Toca el botón: se abre WhatsApp con tu anuncio ya escrito. <b>Adjunta la foto del comprobante</b> y tu logo, y envía.</p>
-        <button class="btn wa" type="button" id="waBtn" style="margin-top:16px">Enviar comprobante por WhatsApp</button>
+      <div class="card" id="paso3">
+        <h3><span>3</span>Sube el comprobante</h3>
+        <label for="comprobante">Foto del comprobante de pago</label>
+        <input id="comprobante" name="comprobante" type="file" accept="image/*" required>
+        <label for="logo">Foto de tu publicidad</label>
+        <input id="logo" name="logo" type="file" accept="image/*" required>
+        <p class="hint">Esta es la foto que saldrá en la vitrina.</p>
+        <p class="hint">JPG, PNG o WEBP, máximo 8 MB cada una.</p>
+        <button class="btn send" type="submit" id="sendBtn">Enviar mi anuncio</button>
         <p class="warn" id="warn" role="alert"></p>
         <div class="note">Tu anuncio sale cuando confirmemos el pago. Si otro negocio pagó antes que tú y el precio subió, te avisamos para que pagues la diferencia o te devolvemos el dinero.</div>
       </div>
-    </div>
+    </form>
   </div>
 </section>
 
@@ -179,71 +191,66 @@ footer{background:#170c09;color:#a8937a;font-size:14px;text-align:center}
 
 <footer class="band">Pagos por transferencia bancaria. Los anuncios se publican después de confirmar el pago.</footer>
 
-<script src="datos.js"></script>
 <script>
 {
-const D = window.DATOS || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const usd = n => "US$" + Number(n).toLocaleString("es-DO");
+let D = null;
 const rd = n => "RD$" + Math.round(n * (D.tasaPesos || 0)).toLocaleString("es-DO");
-const actual = D.anuncioActual;
-const precio = actual ? Number(actual.pagado) + Number(D.aumento) : Number(D.precioInicial);
 
-for (const id of ["marca", "marca2"]) $(id).textContent = D.marca || "La Vitrina";
-document.title = D.marca || "La Vitrina";
-$("aum").textContent = usd(D.aumento);
-
-// pantalla
-if (actual) {
-  const img = actual.imagen ? `<img src="${esc(actual.imagen)}" alt="">` : "";
-  const link = /^https:\/\//.test(actual.contacto || "") ? `<a class="go" href="${esc(actual.contacto)}">Contactar</a>` : (actual.contacto ? `<b>${esc(actual.contacto)}</b>` : "");
-  $("ad").innerHTML = `<div class="ad">${img}<h2>${esc(actual.negocio)}</h2><p>${esc(actual.texto)}</p>${link}</div>`;
-  $("adMeta").textContent = `Pagó ${usd(actual.pagado)}${actual.fecha ? " · desde " + actual.fecha : ""}`;
-  $("ribbon").textContent = `+${usd(D.aumento)} Y LO REEMPLAZAS`;
-  $("priceLbl").textContent = "PARA QUITARLO";
-} else {
-  $("ad").innerHTML = `<div class="ad vacio"><h2>DISPONIBLE</h2><p>Sé el primero. Tu negocio aquí por solo ${esc(usd(precio))}.</p></div>`;
-  $("adMeta").textContent = "Todavía nadie ha comprado este espacio.";
+function pintar() {
+  const actual = D.actual, precio = D.precio;
+  for (const id of ["marca", "marca2"]) $(id).textContent = D.marca;
+  document.title = D.marca;
+  $("aum").textContent = usd(D.aumento);
+  $("tag").textContent = `Una sola publicidad. Para quitarla, paga ${usd(D.aumento)} más.`;
+  if (actual) {
+    const img = actual.logo ? `<img src="${esc(actual.logo)}" alt="">` : "";
+    const link = /^https:\/\//.test(actual.contacto) ? `<a class="go" href="${esc(actual.contacto)}">Contactar</a>` : `<b>${esc(actual.contacto)}</b>`;
+    $("ad").innerHTML = `<div class="ad">${img}<h2>${esc(actual.negocio)}</h2><p>${esc(actual.texto)}</p>${link}</div>`;
+    $("adMeta").textContent = `Pagó ${usd(actual.pagado)} · desde ${new Date(actual.fecha).toLocaleDateString("es-DO")}`;
+    $("ribbon").textContent = `+${usd(D.aumento)} Y LO REEMPLAZAS`;
+    $("priceLbl").textContent = "PARA QUITARLO";
+  } else {
+    $("ad").innerHTML = `<div class="ad vacio"><h2>DISPONIBLE</h2><p>Sé el primero. Tu negocio aquí por solo ${esc(usd(precio))}.</p></div>`;
+    $("adMeta").textContent = "Todavía nadie ha comprado este espacio.";
+  }
+  for (const id of ["price", "price2", "monto"]) $(id).textContent = usd(precio);
+  if (D.tasaPesos) { $("pricePesos").textContent = "≈ " + rd(precio); $("price2p").textContent = "(≈ " + rd(precio) + ")"; $("montoP").textContent = "≈ " + rd(precio); }
+  $("ladder").innerHTML = Array.from({length: 5}, (_, i) =>
+    `<div style="height:${56 + i * 18}px">${i ? "" : "<span>Ahora</span>"}${esc(usd(precio + i * D.aumento))}</div>`).join("");
+  const B = D.banco;
+  $("bNombre").textContent = B.nombre; $("bTipo").textContent = B.tipo; $("bNum").textContent = B.numero;
+  if (B.titular) $("bTit").textContent = B.titular; else $("bTitRow").hidden = true;
+  $("hist").innerHTML = D.historial.length
+    ? D.historial.map(h => `<div class="item"><span>${esc(h.negocio)}</span><b>${esc(usd(h.pagado))}</b></div>`).join("")
+    : `<p class="empty">Aún no hay negocios. El primero que compre queda en la historia.</p>`;
 }
-for (const id of ["price", "price2", "monto"]) $(id).textContent = usd(precio);
-if (D.tasaPesos) { $("pricePesos").textContent = "≈ " + rd(precio); $("price2p").textContent = "(≈ " + rd(precio) + ")"; $("montoP").textContent = "≈ " + rd(precio); }
 
-// escalera de precios
-const base = precio;
-$("ladder").innerHTML = Array.from({length: 5}, (_, i) => {
-  const v = base + i * D.aumento;
-  return `<div style="height:${56 + i * 18}px">${i ? "" : "<span>Ahora</span>"}${esc(usd(v))}</div>`;
-}).join("");
+fetch("/api/estado").then(r => r.json()).then(d => { D = d; pintar(); })
+  .catch(() => { $("adMeta").textContent = "No se pudo cargar. Recarga la página."; });
 
-// banco
-const B = D.banco || {};
-$("bNombre").textContent = B.nombre || ""; $("bTipo").textContent = B.tipo || ""; $("bNum").textContent = B.numero || "";
-if (B.titular) $("bTit").textContent = B.titular; else $("bTitRow").hidden = true;
 $("copyBtn").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(B.numero || ""); $("copyBtn").textContent = "¡Copiado!"; }
-  catch { $("copyBtn").textContent = "Cuenta: " + (B.numero || ""); }
+  const n = D ? D.banco.numero : "";
+  try { await navigator.clipboard.writeText(n); $("copyBtn").textContent = "¡Copiado!"; }
+  catch { $("copyBtn").textContent = "Cuenta: " + n; }
   setTimeout(() => $("copyBtn").textContent = "Copiar número de cuenta", 2500);
 });
 
-// historial
-const H = D.historial || [];
-$("hist").innerHTML = H.length
-  ? H.map(h => `<div class="item"><span>${esc(h.negocio)}</span><b>${esc(usd(h.pagado))}</b></div>`).join("")
-  : `<p class="empty">Aún no hay negocios. El primero que compre queda en la historia.</p>`;
-
-// WhatsApp
-$("waBtn").addEventListener("click", () => {
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
   const f = $("form");
-  if (!f.reportValidity()) { $("warn").textContent = "Completa los datos de tu anuncio (paso 1)."; return; }
-  if (!D.whatsapp) { $("warn").textContent = "Falta configurar el número de WhatsApp de la página."; return; }
-  $("warn").textContent = "";
-  const v = id => $(id).value.trim();
-  const msg = `Hola, quiero el espacio de ${D.marca}.\n\n` +
-    `Negocio: ${v("negocio")}\nAnuncio: ${v("texto")}\nContacto: ${v("contacto")}\n` +
-    `Pagué: ${usd(precio)}${D.tasaPesos ? " (≈ " + rd(precio) + ")" : ""}\nA nombre de: ${v("nombre")}\n\n` +
-    `Adjunto la foto del comprobante y mi logo.`;
-  location.href = `https://wa.me/${encodeURIComponent(D.whatsapp)}?text=${encodeURIComponent(msg)}`;
+  if (!f.checkValidity()) { $("warn").textContent = "Completa todos los datos y sube las dos fotos: el comprobante y tu publicidad."; f.reportValidity(); return; }
+  $("warn").textContent = ""; $("sendBtn").disabled = true; $("sendBtn").textContent = "Enviando…";
+  try {
+    const r = await fetch("/api/compras", { method: "POST", body: new FormData(f) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "No se pudo enviar. Intenta de nuevo.");
+    $("paso3").innerHTML = `<div class="ok"><b>¡Recibido!</b>Revisaremos tu comprobante de ${esc(usd(j.precio))}. Cuando lo confirmemos, tu negocio sale en la vitrina y te avisamos al teléfono que pusiste.</div>`;
+  } catch (err) {
+    $("warn").textContent = err.message; $("sendBtn").disabled = false; $("sendBtn").textContent = "Enviar mi anuncio";
+  }
 });
 }
 </script>
