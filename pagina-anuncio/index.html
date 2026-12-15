@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Vitrina</title>
+<meta name="description" content="Un solo espacio para anunciar tu negocio. Para quitar el anuncio actual, paga un dólar más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#7a1420;--rojo2:#4a0a12;--crema:#f6ead2;--tinta:#1d1412;--oro:#f3b730;--acento:#e23b3b;--verde:#1f9d55}
+*{box-sizing:border-box;min-width:0;margin:0}
+[hidden]{display:none!important}
+body{background:var(--rojo2);color:var(--crema);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+
+/* ---------- escenario ---------- */
+.stage{position:relative;overflow:hidden;text-align:center;
+  background:
+    radial-gradient(ellipse 45% 70% at 50% 0%,rgba(255,226,160,.32),transparent 70%),
+    repeating-linear-gradient(90deg,#8a1a26 0 38px,#6e1220 38px 52px,#7f1723 52px 90px);
+  padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#3a2018,#24140f)}
+.lamp{width:70px;height:22px;margin:0 auto 18px;border-radius:0 0 40px 40px;background:#c9a24a;box-shadow:0 10px 40px 10px rgba(255,220,140,.5)}
+.brand{font-size:clamp(34px,7vw,56px);color:var(--crema);text-shadow:0 4px 0 #2a0a0e}
+.tag{font-weight:800;color:var(--oro);margin:6px 0 26px;font-size:clamp(16px,2.6vw,20px)}
+
+.monitor{position:relative;z-index:1;max-width:560px;margin:0 auto;background:var(--crema);color:var(--tinta);border-radius:18px;border:6px solid #2a1a14;
+  box-shadow:0 24px 0 -8px #2a1a14,0 30px 60px rgba(0,0,0,.5)}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:4px solid #2a1a14}
+.bar i{width:12px;height:12px;border-radius:50%;background:#e23b3b}.bar i:nth-child(2){background:#f3b730}.bar i:nth-child(3){background:#1f9d55}
+.bar b{flex:1;font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;margin-right:46px}
+.screen{padding:18px}
+.ribbon{display:inline-block;background:var(--oro);color:var(--tinta);font-weight:800;padding:6px 16px;border-radius:8px;border:3px solid #2a1a14;font-size:15px;margin-bottom:14px}
+.ad{border:4px solid #2a1a14;border-radius:14px;padding:22px 18px;background:linear-gradient(135deg,#c4232f,#8f1420);color:#fff;display:grid;gap:12px;justify-items:center}
+.ad img{width:120px;height:120px;object-fit:cover;border-radius:50%;border:5px solid #fff;background:#fff}
+.ad h2{font-size:clamp(28px,6vw,42px);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ad p{font-size:17px;max-width:40ch}
+.ad .go{background:#fff;color:#8f1420;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.ad.vacio{background:repeating-linear-gradient(-45deg,#efe0c2 0 16px,#e8d6b4 16px 32px);color:var(--tinta)}
+.ad.vacio h2{text-shadow:none;letter-spacing:.02em}
+.meta{font-size:14px;color:#6b5a4a;margin-top:10px}
+.stand{width:120px;height:46px;margin:0 auto;background:#2a1a14;clip-path:polygon(35% 0,65% 0,80% 100%,20% 100%);position:relative;z-index:1}
+.price{position:relative;z-index:2;display:inline-block;margin:-6px auto 0;background:var(--crema);color:var(--tinta);border:5px solid #2a1a14;border-radius:14px;padding:10px 26px;transform:rotate(-2deg);box-shadow:0 8px 0 #2a1a14}
+.price small{display:block;font-weight:800;font-size:13px;color:#6b5a4a}
+.price strong{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(40px,9vw,60px);line-height:1}
+.price em{display:block;font-style:normal;font-size:14px;font-weight:600}
+.cta{position:relative;z-index:2;display:block;width:fit-content;margin:26px auto 0;padding-bottom:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 30px;border-radius:999px;border:4px solid #2a1a14;background:var(--oro);color:var(--tinta);
+  font:800 18px Inter,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 6px 0 #2a1a14}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2a1a14}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* ---------- reglas ---------- */
+.rules{background:var(--crema);color:var(--tinta)}
+.rules h2{font-size:clamp(28px,5vw,40px);margin-bottom:20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.step{border:4px solid #2a1a14;border-radius:16px;padding:18px;background:#fff}
+.step .n{font-family:"Alfa Slab One",serif;font-size:30px;color:var(--acento)}
+.step b{display:block;font-size:18px;margin:4px 0}
+.ladder{display:flex;gap:6px;margin-top:22px;align-items:flex-end;max-width:560px}
+.ladder div{flex:1;background:var(--rojo);color:#fff;border-radius:8px 8px 0 0;padding:6px 2px;font-weight:800;font-size:13px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.2}
+.ladder div:first-child{background:var(--acento)}
+
+/* ---------- compra ---------- */
+.buy{background:var(--rojo)}
+.buy h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:22px}
+.card{background:var(--crema);color:var(--tinta);border:4px solid #2a1a14;border-radius:18px;padding:20px}
+.card h3{font-size:19px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.card h3 span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acento);color:#fff;font-size:16px;flex:none}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+input,textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border:3px solid #2a1a14;border-radius:10px;background:#fff;color:var(--tinta)}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:13px;color:#6b5a4a}
+.bank{display:grid;gap:8px;margin:6px 0 14px}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #d8c7a6;padding:8px 0}
+.row span{color:#6b5a4a}.row b{text-align:right;overflow-wrap:anywhere}
+.big{font-family:"Alfa Slab One",serif;font-size:26px;color:var(--acento)}
+.copy{background:#2a1a14;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:800 15px Inter;min-height:44px;cursor:pointer;width:100%}
+.wa{background:#25d366;color:#08331a;width:100%}
+.note{background:#fff4d6;border:3px solid var(--oro);border-radius:12px;padding:12px;font-size:14px;margin-top:14px}
+.warn{color:var(--acento);font-weight:800;font-size:14px;min-height:20px;margin-top:8px}
+
+/* ---------- historial ---------- */
+.hist{background:#24140f}
+.hist h2{font-size:clamp(26px,4.5vw,36px);margin-bottom:16px}
+.list{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;gap:12px;background:#3a2018;border-radius:12px;padding:12px 16px}
+.item b{color:var(--oro)}
+.empty{color:#c9b59a}
+footer{background:#170c09;color:#a8937a;font-size:14px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.price{animation:sway 3s ease-in-out infinite}@keyframes sway{50%{transform:rotate(1deg)}}}
+</style>
+</head>
+<body>
+
+<header class="stage band">
+  <div class="lamp"></div>
+  <h1 class="brand" id="marca">La Vitrina</h1>
+  <p class="tag">Un solo anuncio. Para quitarlo, paga un dólar más.</p>
+
+  <div class="monitor">
+    <div class="bar"><i></i><i></i><i></i><b id="marca2">La Vitrina</b></div>
+    <div class="screen">
+      <div class="ribbon" id="ribbon">UN SOLO ANUNCIO</div>
+      <div id="ad"></div>
+      <p class="meta" id="adMeta"></p>
+    </div>
+  </div>
+  <div class="stand"></div>
+  <div class="price"><small id="priceLbl">PRIMER ANUNCIO</small><strong id="price">US$5</strong><em id="pricePesos"></em></div>
+  <div class="cta"><a class="btn" href="#comprar">Poner mi negocio aquí</a></div>
+</header>
+
+<section class="rules band">
+  <div class="wrap">
+    <h2>Cómo funciona</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Hay un solo espacio</b>Solo un negocio sale anunciado a la vez, arriba de todo.</div>
+      <div class="step"><div class="n">2</div><b>Para quitarlo, pagas más</b>Cada compra sube el precio <span id="aum">US$1</span>. Quien paga, se queda con el espacio.</div>
+      <div class="step"><div class="n">3</div><b>Te quedas hasta que alguien pague</b>Tu anuncio sigue ahí hasta que otro negocio pague el siguiente precio.</div>
+    </div>
+    <div class="ladder" id="ladder" aria-label="Cómo sube el precio"></div>
+  </div>
+</section>
+
+<section class="buy band" id="comprar">
+  <div class="wrap">
+    <h2>Pon tu negocio en la vitrina</h2>
+    <p>Precio ahora: <b id="price2">US$5</b> <span id="price2p"></span></p>
+    <div class="grid">
+      <form class="card" id="form">
+        <h3><span>1</span>Tu anuncio</h3>
+        <label for="negocio">Nombre del negocio</label>
+        <input id="negocio" maxlength="40" required placeholder="Ej: Pizzería Don Luis">
+        <label for="texto">Frase del anuncio</label>
+        <textarea id="texto" maxlength="120" required placeholder="Ej: La mejor pizza de Santiago, delivery gratis"></textarea>
+        <label for="contacto">WhatsApp o Instagram del negocio</label>
+        <input id="contacto" maxlength="80" required placeholder="Ej: 809-555-0123 o @donluispizza">
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" maxlength="40" required placeholder="Quien hace el pago">
+        <p class="hint">Tu logo o foto la mandas junto al comprobante por WhatsApp.</p>
+      </form>
+
+      <div class="card">
+        <h3><span>2</span>Haz la transferencia</h3>
+        <div class="bank">
+          <div class="row"><span>Monto</span><b class="big" id="monto">US$5</b></div>
+          <div class="row"><span>En pesos</span><b id="montoP"></b></div>
+          <div class="row"><span>Banco</span><b id="bNombre"></b></div>
+          <div class="row"><span>Tipo</span><b id="bTipo"></b></div>
+          <div class="row"><span>Cuenta</span><b id="bNum"></b></div>
+          <div class="row" id="bTitRow"><span>Titular</span><b id="bTit"></b></div>
+        </div>
+        <button class="copy" type="button" id="copyBtn">Copiar número de cuenta</button>
+      </div>
+
+      <div class="card">
+        <h3><span>3</span>Manda el comprobante</h3>
+        <p>Toca el botón: se abre WhatsApp con tu anuncio ya escrito. <b>Adjunta la foto del comprobante</b> y tu logo, y envía.</p>
+        <button class="btn wa" type="button" id="waBtn" style="margin-top:16px">Enviar comprobante por WhatsApp</button>
+        <p class="warn" id="warn" role="alert"></p>
+        <div class="note">Tu anuncio sale cuando confirmemos el pago. Si otro negocio pagó antes que tú y el precio subió, te avisamos para que pagues la diferencia o te devolvemos el dinero.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hist band">
+  <div class="wrap">
+    <h2>Negocios que han estado en la vitrina</h2>
+    <div class="list" id="hist"></div>
+  </div>
+</section>
+
+<footer class="band">Pagos por transferencia bancaria. Los anuncios se publican después de confirmar el pago.</footer>
+
+<script src="datos.js"></script>
+<script>
+{
+const D = window.DATOS || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = n => "US$" + Number(n).toLocaleString("es-DO");
+const rd = n => "RD$" + Math.round(n * (D.tasaPesos || 0)).toLocaleString("es-DO");
+const actual = D.anuncioActual;
+const precio = actual ? Number(actual.pagado) + Number(D.aumento) : Number(D.precioInicial);
+
+for (const id of ["marca", "marca2"]) $(id).textContent = D.marca || "La Vitrina";
+document.title = D.marca || "La Vitrina";
+$("aum").textContent = usd(D.aumento);
+
+// pantalla
+if (actual) {
+  const img = actual.imagen ? `<img src="${esc(actual.imagen)}" alt="">` : "";
+  const link = /^https:\/\//.test(actual.contacto || "") ? `<a class="go" href="${esc(actual.contacto)}">Contactar</a>` : (actual.contacto ? `<b>${esc(actual.contacto)}</b>` : "");
+  $("ad").innerHTML = `<div class="ad">${img}<h2>${esc(actual.negocio)}</h2><p>${esc(actual.texto)}</p>${link}</div>`;
+  $("adMeta").textContent = `Pagó ${usd(actual.pagado)}${actual.fecha ? " · desde " + actual.fecha : ""}`;
+  $("ribbon").textContent = `+${usd(D.aumento)} Y LO REEMPLAZAS`;
+  $("priceLbl").textContent = "PARA QUITARLO";
+} else {
+  $("ad").innerHTML = `<div class="ad vacio"><h2>DISPONIBLE</h2><p>Sé el primero. Tu negocio aquí por solo ${esc(usd(precio))}.</p></div>`;
+  $("adMeta").textContent = "Todavía nadie ha comprado este espacio.";
+}
+for (const id of ["price", "price2", "monto"]) $(id).textContent = usd(precio);
+if (D.tasaPesos) { $("pricePesos").textContent = "≈ " + rd(precio); $("price2p").textContent = "(≈ " + rd(precio) + ")"; $("montoP").textContent = "≈ " + rd(precio); }
+
+// escalera de precios
+const base = precio;
+$("ladder").innerHTML = Array.from({length: 5}, (_, i) => {
+  const v = base + i * D.aumento;
+  return `<div style="height:${56 + i * 18}px">${i ? "" : "<span>Ahora</span>"}${esc(usd(v))}</div>`;
+}).join("");
+
+// banco
+const B = D.banco || {};
+$("bNombre").textContent = B.nombre || ""; $("bTipo").textContent = B.tipo || ""; $("bNum").textContent = B.numero || "";
+if (B.titular) $("bTit").textContent = B.titular; else $("bTitRow").hidden = true;
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(B.numero || ""); $("copyBtn").textContent = "¡Copiado!"; }
+  catch { $("copyBtn").textContent = "Cuenta: " + (B.numero || ""); }
+  setTimeout(() => $("copyBtn").textContent = "Copiar número de cuenta", 2500);
+});
+
+// historial
+const H = D.historial || [];
+$("hist").innerHTML = H.length
+  ? H.map(h => `<div class="item"><span>${esc(h.negocio)}</span><b>${esc(usd(h.pagado))}</b></div>`).join("")
+  : `<p class="empty">Aún no hay negocios. El primero que compre queda en la historia.</p>`;
+
+// WhatsApp
+$("waBtn").addEventListener("click", () => {
+  const f = $("form");
+  if (!f.reportValidity()) { $("warn").textContent = "Completa los datos de tu anuncio (paso 1)."; return; }
+  if (!D.whatsapp) { $("warn").textContent = "Falta configurar el número de WhatsApp de la página."; return; }
+  $("warn").textContent = "";
+  const v = id => $(id).value.trim();
+  const msg = `Hola, quiero el espacio de ${D.marca}.\n\n` +
+    `Negocio: ${v("negocio")}\nAnuncio: ${v("texto")}\nContacto: ${v("contacto")}\n` +
+    `Pagué: ${usd(precio)}${D.tasaPesos ? " (≈ " + rd(precio) + ")" : ""}\nA nombre de: ${v("nombre")}\n\n` +
+    `Adjunto la foto del comprobante y mi logo.`;
+  location.href = `https://wa.me/${encodeURIComponent(D.whatsapp)}?text=${encodeURIComponent(msg)}`;
+});
+}
+</script>
+</body>
+</html>
