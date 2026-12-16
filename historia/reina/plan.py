@@ -60,7 +60,8 @@ print(f"duración {dur:.1f}s ({dur/60:.2f} min), {len(tomas)} tomas")
 
 # --- música: en bucle, con atenuación bajo las voces y salida suave
 mus = None
-if os.path.exists(f"{A}/musica.mp3"):
+MUSICA = False   # sin música de fondo (a pedido)
+if MUSICA and os.path.exists(f"{A}/musica.mp3"):
     m = carga(f"{A}/musica.mp3")
     xf = int(3 * SR)
     reps = []
