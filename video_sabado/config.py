@@ -506,13 +506,99 @@ BEATS_SLEEPOVER = [
 ]
 
 
+BEATS_PHOTOS = [
+    # Acto 1: la primera foto
+    _b("bed_phone", "Son las once de la noche. Estás en tu cama, mirando el techo, sin una gota de sueño.", mode="wait", clock="10:59", tint="night"),
+    _b("photo_chat", "Y de repente, tu teléfono vibra. Es tu crush. Y te mandó una foto.", mode="lock", time="11:00"),
+    _t("bedroom", "panic", "Una foto. A las once de la noche. Tu corazón late tan fuerte que casi despierta a Toño.", bubble="¿Una FOTO?", tint="night"),
+    _b("photo_chat", "La abres con los ojos medio cerrados, por si acaso. Y es… la luna.", kind="moon", time="11:00"),
+    _b("photo_full", "Una luna enorme, redonda y brillante. Y abajo, un mensaje: mira qué bonita está la luna hoy.", kind="moon",
+       caption="Mira qué bonita está la luna hoy"),
+    _b("bed_phone", "Te quedas sonriendo como tonto. De todas las personas del mundo, le mandó la luna a ti.", mode="smile", tint="night"),
+    _b("shoot", "Quieres responder con algo igual de bonito. Así que vas a tu ventana, y le tomas una foto a la luna.", mode="window", tint="night"),
+    _b("photo_full", "Pero tu teléfono es viejo. La foto sale como una mancha blanca y borrosa. Parece un huevo frito.", kind="my_moon"),
+    _b("photo_chat", "No sabes qué más hacer, así que se la mandas igual, y escribes: la mía salió un poquito diferente.",
+       kind="my_moon", who="me", caption="La mía salió un poquito diferente", time="11:04"),
+    _b("photo_chat", "Ella responde: jajaja, parece un huevo frito. Y tú te ríes solo, en la oscuridad.",
+       msgs=[("me", "La mía salió un poquito diferente"), ("her", "Jajaja parece un huevo frito")], time="11:05"),
+    _b("bed_phone", "Esa noche te duermes con el teléfono en la mano, y con la sonrisa todavía puesta.", mode="sleep", tint="night"),
+    # Acto 2: el ritual
+    _b("card", "A la noche siguiente."),
+    _b("bed_phone", "Son las once otra vez. Y sin darte cuenta, ya estás mirando el teléfono, esperando.", mode="check", clock="10:59", tint="night"),
+    _b("photo_chat", "A las once en punto, vibra. Otra foto.", mode="lock", time="11:00", day="martes"),
+    _b("photo_full", "Esta vez es su gato, Michi, con un gorrito de cumpleaños y cara de odiar su vida.", kind="cat_hat"),
+    _b("photo_chat", "Dice: hoy Michi cumple tres años, y no quiere celebrar con nadie.", kind="cat_hat", caption="Michi cumple 3 y no quiere fiesta", time="11:00"),
+    _b("bed_phone", "Te ríes tan fuerte que tienes que taparte la boca con la almohada.", mode="laugh", tint="night"),
+    _b("shoot", "Y le respondes con lo único interesante que hay en tu casa a esa hora: tu cena. Una sopa instantánea.", mode="noodles", tint="night"),
+    _b("photo_full", "Ella dice que es la sopa más triste que ha visto en su vida. Y que mañana te va a mandar algo mejor.", kind="noodles"),
+    _b("card", "Y así fue como empezó todo."),
+    _b("photo_full", "Cada noche, a las once, llega una foto. Los panqueques que le salieron quemados.", kind="pancakes"),
+    _b("photo_full", "Una selfie con mascarilla verde, una toalla en la cabeza, y pepinos en los ojos.", kind="mask"),
+    _b("photo_full", "La lluvia golpeando su ventana, en una noche de tormenta.", kind="rain"),
+    _b("photo_full", "Un dibujo que hizo en la clase de matemáticas, en vez de poner atención. Y el dibujo… eres tú.", kind="drawing"),
+    _t("bedroom", "dreamy", "Ahora pasas el día entero esperando que lleguen las once. Las clases se te hacen eternas.", content="heart"),
+    _t("kitchen", "smile", "Toño empieza a sospechar, porque a las once menos cinco ya estás acostado, y peinado.", who="tono", speech="¿Peinado para dormir?", tint="night"),
+    _t("kitchen", "worried", "Le dices que no es nada, que solo tienes mucho sueño. Toño no te cree ni un poquito.", bubble="No es nada.", tint="night"),
+    # Acto 3: la selfie
+    _b("shoot", "Una noche decides que te toca mandar algo más valiente. Una selfie.", mode="selfie", tint="night"),
+    _b("shoot", "Te tomas veintitrés fotos. En todas sales con cara rara. Pero en la número veinticuatro, por fin, sales bien.", mode="retakes", tint="night"),
+    _b("photo_full", "La mandas. Y solo después te das cuenta: atrás, en la puerta, está Toño. Con mascarilla verde y una toalla en la cabeza.", kind="tono_bomb"),
+    _t("bedroom", "panic", "Quieres borrarla, pero ya es demasiado tarde. Abajo dice: visto.", bubble="¡NOOO!", tint="night"),
+    _b("photo_chat", "Ella responde: ¿quién es él? Salúdalo de mi parte. Dice que tiene la piel muy bonita.",
+       kind="tono_bomb", who="me", msgs=[("her", "¿Quién es él? Jajaja salúdalo")], time="11:02"),
+    _t("kitchen", "laugh", "Al día siguiente, Toño está orgullosísimo. Dice que es su primera vez en el teléfono de una chica.", who="tono", speech="¡Soy famoso!"),
+    # Acto 4: la noche sin foto
+    _b("card", "Pero un jueves…"),
+    _b("bed_phone", "Son las once. Las once y cinco. Las once y media. Y no llega nada.", mode="worried", clock="11:30", tint="night"),
+    _b("photo_chat", "Revisas el teléfono cada dos minutos. Lo apagas y lo vuelves a prender. Revisas si tienes señal.", mode="none", time="11:47"),
+    _t("bedroom", "worried", "Empiezas a pensar lo peor. ¿Se aburrió de ti? ¿Fue culpa de Toño? ¿Fue la sopa triste?", bubble="¿Hice algo mal?", tint="night"),
+    _b("photo_chat", "Al final le escribes, solo para saber: ¿todo bien? Y el mensaje se queda ahí, sin leer.",
+       msgs=[("me", "¿Todo bien?")], unread=True, time="11:58"),
+    _b("bed_phone", "Esa noche casi no duermes. El techo de tu cuarto nunca había sido tan aburrido.", mode="worried", clock="2:14", tint="night"),
+    _t("class", "smile", "Al día siguiente, en la escuela, ella llega corriendo a buscarte antes de que suene el timbre.", who="crush", speech="¡Perdón, perdón!"),
+    _t("class", "smile", "Te explica que su teléfono se le cayó al lavamanos, y que se apagó para siempre.", who="crush", speech="¡Se cayó al agua!"),
+    _t("class", "smile", "Y que lo peor no fue perder el teléfono. Lo peor fue no poder mandarte tu foto de las once.", who="crush", speech="No pude mandarte tu foto."),
+    _t("class", "dreamy", "Tu foto. Dijo tu foto. Como si las once de la noche ya fueran solo de ustedes dos.", content="heart"),
+    _b("bed_phone", "Esa noche, a las once en punto, tu teléfono vibra. Es un número que no conoces.", mode="check", clock="11:00", tint="night"),
+    _b("photo_full", "Es una foto borrosa, con un dedo gigante tapando la mitad. Viene del teléfono de su abuela.", kind="abuela"),
+    _b("photo_chat", "Abajo dice: soy yo. Mi abuela me prestó su teléfono, pero no sé usar esta cámara.",
+       kind="abuela", caption="Soy yo, con el cel de mi abuela", name="Desconocido", time="11:00"),
+    _b("bed_phone", "Y te das cuenta de que le pidió el teléfono a su abuela, solo para no fallarte.", mode="smile", tint="night"),
+    # Acto 5: la invitación
+    _b("card", "Una semana después."),
+    _b("photo_chat", "Esa noche, la foto llega un minuto antes de las once. Eso nunca había pasado.", mode="lock", time="10:59", day="sábado"),
+    _b("photo_full", "Es ella, sosteniendo una hoja de papel. Escribió con marcador: ¿mañana vemos la luna juntos, en persona?", kind="sign"),
+    _t("bedroom", "panic", "Lees la pregunta cinco veces, para estar seguro de que no estás soñando.", bubble="¿EN PERSONA?", tint="night"),
+    _b("photo_chat", "Escribes: sí. Lo borras, porque parece muy poquito. Y al final mandas: sí, sí, mil veces sí.",
+       msgs=[("me", "Sí, sí, mil veces sí")], time="10:59"),
+    _t("kitchen", "smile", "Al día siguiente, Toño te ayuda a arreglarte. Te presta su perfume, y su mascarilla verde.", who="tono", speech="Para la piel bonita."),
+    _b("night_street", "A las diez y media caminas hacia su casa, con galletas y dos chocolates calientes.", mode="walk", tint="night"),
+    _b("backyard", "Ella te espera en su patio, con cobijas en el pasto. Y con Michi, que obviamente no quería venir.", mode="reveal"),
+    _b("backyard", "Se acuestan a mirar el cielo. La luna está enorme. Más grande y más bonita que en cualquier foto.", mode="lying"),
+    _b("backyard", "Hablan bajito de todas las fotos. Del huevo frito, de la sopa triste, y del dedo de la abuela.", mode="talk"),
+    _b("backyard", "Ella se ríe tanto que tiene que taparse la boca para no despertar a los vecinos.", mode="laugh"),
+    _t("backyard", "smile", "Ella dice que la luna se ve mucho mejor así, en persona.", who="crush", speech="Se ve mejor en persona."),
+    _t("backyard", "smile", "Y tú le dices que no sabes, porque no has estado mirando la luna.", speech="No estaba mirando la luna."),
+    _b("backyard", "Ella se queda callada, y despacito, te toma de la mano.", mode="hand"),
+    _b("photo_full", "Y se toman su primera foto juntos, con la luna atrás. Y esta vez, la foto no sale borrosa.", kind="both"),
+    # Final
+    _b("photo_chat", "Esa noche, a las once en punto, llega una foto. Es la de ustedes dos. Y abajo dice: mi foto favorita.",
+       kind="both", caption="Mi foto favorita ❤", time="11:00"),
+    _b("bed_phone", "La pones de fondo de pantalla. Y te duermes mirándola.", mode="sleep", tint="night"),
+    _b("photo_chat", "Y justo cuando cierras los ojos, el teléfono vuelve a vibrar. Es Toño, desde el cuarto de al lado.",
+       mode="lock", who="tono", name="Toño", preview="Te envió una foto", time="11:03", day="domingo"),
+    _b("photo_full", "Una selfie con mascarilla verde, pepinos en los ojos, y un mensaje: ¿y a mí nadie me manda fotos?",
+       kind="tono_mask", caption="¿Y a mí nadie me manda fotos?", pad_after_extra=2.5),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "sleepover"
-BEATS = {"sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY == "night" else \
+STORY = "photos"
+BEATS = {"photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover"):
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
