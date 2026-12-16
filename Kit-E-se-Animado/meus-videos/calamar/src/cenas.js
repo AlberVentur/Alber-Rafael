@@ -1518,8 +1518,8 @@ E(I(4), (d, a) => { const tc = R0(a, 'crush'); return { ...DOR, A: [EJ({ x: 0, z
 // 6. Abres los ojos.
 E(I(6), (d, a) => ({ ...DOR, ambo: { gente: false }, A: [DORM(YJ, { x: -.95, z: LZ, y: .74, eyes: [[0, 'shut'], [.5, 'wide']] })], cam: [[-1.0, 2.3, .4], [-2.1, .9, -1.3], [-1.3, 2.05, .1], [-2.1, .9, -1.3]], range: 1.6, lookFn: (u) => ({ exposure: lerp(.5, 1, smooth(0, .8, u)) }) }));
 // 7. Lo primero que ves es un techo altísimo, gris, con luces blancas.
-E(I(7), (d, a) => { const tt = R0(a, 'techo'), tl = R0(a, 'luces'); return { ...DOR, A: [], cam: [[-2.0, 1.0, -1.2], [-1.0, 11, -4], [-2.0, 1.0, -1.2], [1.0, 11, -3]], range: 12, blur: 6,
-  L: [[['⬆️ UN TECHO ALTÍSIMO'], tt - .1, 'w', [-1.6, 6.5, -3.5], 3.0, tl - .15], [['💡 LUCES BLANCAS'], tl - .1, 'y', [0, 8.5, -4], 3.0, 1]] }; });
+E(I(7), (d, a) => { const tt = R0(a, 'techo'), tl = R0(a, 'luces'); return { ...DOR, A: [], cam: [[0, 1.4, 2.6], [-.6, 6.5, -6], [0, 1.4, 2.3], [.6, 7, -6]], range: 12, blur: 6,
+  L: [[['⬆️ UN TECHO ALTÍSIMO'], tt - .1, 'w', [0, 4.2, -3], 2.4, tl - .15], [['💡 LUCES BLANCAS'], tl - .1, 'y', [0, 4.2, -3], 2.4, 1]] }; });
 // 8. Lo segundo, una litera. Y lo tercero, un número cosido en tu pecho. El ciento cuarenta y siete.
 E(I(8), (d, a) => { const tl = R0(a, 'litera'), tn = R0(a, 'numero'), tc = R0(a, 'ciento'); return { ...DOR, ambo: { gente: false }, A: [SBYO({ eyes: [[0, 'look'], [tn, 'down'], [tc + .6, 'wide']], pose: (k, u) => (u > tn ? k.pose({ armL: [12, 8], armR: [70, 95], head: 14 }) : null) })], cam: [[-.4, 1.3, 2.4], [-1.1, 1.0, -1.0], [-.7, 1.2, 1.1], [-.95, 1.15, -.8]], range: 1.6,
   L: [[['🛏️ UNA LITERA'], tl - .1, 'w', [-2.2, 1.9, -1.0], 1.4, tn - .15], [['🧵 UN NÚMERO COSIDO'], tn - .1, 'w', [-1.9, 1.8, -.8], 1.6, tc - .15], [['147'], tc - .1, 'y', [-1.7, 1.75, -.7], .8, 1]] }; });
@@ -1547,7 +1547,7 @@ E(I(20), (d, a) => { const tl = R0(a, 'litera'); return { ...DOR, ambo: { gente:
   L: [[['👀 LA LITERA DE AL LADO'], tl - .2, 'w', [.9, 2.1, -.8], 1.9, 1]] }; });
 // 22. Con el pelo recogido, frotándose los ojos, igual de perdida que tú.
 E(I(22), (d, a) => { const tp = R0(a, 'pelo'), tf = R0(a, 'frotandose'), tg = R0(a, 'perdida'); return { ...DOR, ambo: { gente: false }, A: [SBEL({ eyes: [[0, 'shut'], [tg, 'look']], pose: (k, u) => (u > tf - .2 && u < tg ? k.pose({ armL: [130 + Math.sin(u * 12) * 8, 150], armR: [130 + Math.cos(u * 12) * 8, 150] }) : null) })], cam: UNO(.9, 1.2, 2.0, -.78), range: 1.4,
-  L: [[['🎀 PELO RECOGIDO'], tp - .1, 'w', [0, 1.9, -.6], 1.5, tf - .15], [['😴 FROTÁNDOSE LOS OJOS'], tf - .1, 'w', [-.1, 1.9, -.6], 2.0, tg - .15], [['🤷 PERDIDA'], tg - .1, 'y', [.1, 1.9, -.6], 1.2, 1]] }; });
+  L: [[['🎀 PELO RECOGIDO'], tp - .1, 'w', [.9, 1.85, -.3], 1.1, tf - .15], [['😴 FROTÁNDOSE LOS OJOS'], tf - .1, 'w', [.9, 1.85, -.3], 1.2, tg - .15], [['🤷 PERDIDA'], tg - .1, 'y', [.9, 1.85, -.3], .9, 1]] }; });
 // 23. Tu crush. La chica de la clase de historia. La que se ríe tapándose la boca.
 E(I(23), (d, a) => { const th = R0(a, 'historia'), tr = R0(a, 'rie'); return { ...AULC, A: [ELLA({ outfit: 'amarelo', hair: 'bun', hairc: '#3A2216', x: .6, z: .5, eyes: [[0, 'look'], [tr, 'happy']], pose: (k, u) => (u > tr ? tapaB(k, u) : k.pose()) }), YO({ outfit: 'azul', x: -.8, z: .6, eyes: [[0, 'heart']] })], cam: [[0, 1.6, 4.4], [0, 1.4, -.5], [.2, 1.55, 3.8], [.2, 1.4, -.5]], range: 3,
   L: [[['💛 TU CRUSH'], .1, 'y', [.6, 2.4, .5], 1.3, th - .3], [['📜 CLASE DE HISTORIA'], th - .3, 'w', [0, 2.75, -.5], 2.2, 1], [['🤭 SE RÍE TAPÁNDOSE LA BOCA'], tr - .1, 'p', [.6, 2.4, .5], 2.6, 1]] }; });
@@ -1573,7 +1573,7 @@ E(I(35), (d, a) => { const tb = R0(a, 'bienvenidos'), td = R0(a, 'diez'); return
   H: [[['BIENVENIDOS.'], tb - .1, [-.5, 2.3, .3], 1.1, td - .8, 60], [['EL PRIMER JUEGO EMPIEZA', 'EN DIEZ MINUTOS. ⏱️'], td - .8, [-.5, 2.3, .3], 1.6, 99, 46]], x: (c, A) => megafono(c, A[0]) }; });
 // 37. Ella te agarra de la manga. No te agarra la mano. La manga. Pero para ti, eso ya cuenta como una cita.
 E(I(37), (d, a) => { const tm = R0(a, 'manga'), tn = R0(a, 'mano'), tc = R0(a, 'cita'); return { ...DOR, A: [YJ({ x: -.3, z: .3, eyes: [[0, 'look'], [tc - .2, 'heart']] }), EJ({ x: .3, z: .3, eyes: [[0, 'wide']], pose: (k) => k.pose({ armL: [12, 8], armR: [48, 40] }) })], cam: [[0, 1.25, 2.4], [-.1, 1.05, .3], [0, 1.4, 2.6], [0, 1.35, .3]], range: 1.6,
-  L: [[['👕 LA MANGA'], tm - .1, 'w', [-.9, 1.7, .4], 1.1, tn - .15], [['✋ ❌ LA MANO'], tn - .1, 'r', [-.9, 1.7, .4], 1.1, tc - .4], [['💘 ESTO ES UNA CITA'], tc - .3, 'p', [-.9, 2.15, .4], 1.6, 1]] }; });
+  L: [[['👕 LA MANGA'], tm - .1, 'w', [-.75, 1.75, 1.0], .8, tn - .15], [['✋ ❌ LA MANO'], tn - .1, 'r', [-.75, 1.75, 1.0], .8, tc - .4], [['💘 ESTO ES UNA CITA'], tc - .3, 'p', [-.9, 2.15, .4], 1.6, 1]] }; });
 
 // ===================== CAPÍTULO 2 (frases 41–88) =====================
 // 41. Capítulo dos. Luz roja, luz verde.
@@ -1730,7 +1730,7 @@ E(I(138), (d, a) => { const tf = R0(a, 'fuertes'), tn = R0(a, 'nadie'); return {
   L: [[['💪 BUSCAN A LOS FUERTES'], tf - .4, 'w', [0, 2.9, -.8], 2.6, tn - .15], [['🥲 A VOSOTROS, NADIE'], tn - .2, 'b', [0, 2.4, .6], 2.0, 1]] }; });
 // 140. Al final acabáis con un señor mayor, tres chicas, una pareja de gemelos y dos chicos que solo hablan de criptomonedas.
 E(I(140), (d, a) => { const ts = R0(a, 'senor'), tc = R0(a, 'chicas'), tg = R0(a, 'gemelos'), tk = R0(a, 'criptomonedas'); const X = (i) => -3.6 + i * .8; return { ...DOR, A: [YJ({ x: X(0), z: .3 }), EJ({ x: X(1), z: .3 }), VIEJO({ x: X(2), z: .3, eyes: [[0, 'happy']] }), JUG(3, { x: X(3), z: .3 }), JUG(5, { x: X(4), z: .3 }), JUG(2, { x: X(5), z: .3 }), JUG(0, { x: X(6), z: .3, eyes: [[0, 'flat']] }), JUG(0, { x: X(7), z: .3, eyes: [[0, 'flat']] }), JUG(1, { x: X(8), z: .3, eyes: [[0, 'lookl']], talk: [[tk - .5, d]] }), JUG(4, { x: X(9), z: .3, eyes: [[0, 'lookl']], talk: [[tk - .3, d]] })], cam: [[-3, 1.7, 4.2], [-2.0, 1.3, .3], [2.5, 1.7, 4.2], [2.0, 1.3, .3]], range: 4,
-  L: [[['👴 UN SEÑOR MAYOR'], ts - .1, 'w', [X(2), 2.35, .3], 1.4, 1], [['👩👩👩 TRES CHICAS'], tc - .1, 'w', [X(4), 2.75, .3], 1.5, 1], [['👯 GEMELOS'], tg - .1, 'y', [X(6.5), 2.35, .3], 1.2, 1], [['🪙 CRIPTO'], tk - .1, 'p', [X(8.5), 2.75, .3], 1.0, 1]] }; });
+  L: [[['👴 UN SEÑOR MAYOR'], ts - .1, 'w', [X(2), 2.35, .3], 1.4, tc - .15], [['👩👩👩 TRES CHICAS'], tc - .1, 'w', [X(4), 2.75, .3], 1.5, 1], [['👯 GEMELOS'], tg - .1, 'y', [X(6.5), 2.35, .3], 1.2, 1], [['🪙 CRIPTO'], tk - .1, 'p', [X(8.5), 2.75, .3], 1.0, 1]] }; });
 // 141. Al otro lado, diez hombres que parecen armarios.
 E(I(141), (d, a) => { const ta = R0(a, 'armarios'); return { ...TOR, A: [0, 1, 2, 3, 4].map((i) => ARM(i, { x: 3.0 + i * 1.0, z: .2 * (i % 2), y: TY - .12, pose: cruzaB })), cam: [[1.2, TY + 1.8, 4.5], [5, TY + 1.4, 0], [1.6, TY + 1.7, 3.8], [5, TY + 1.4, 0]], range: 4,
   L: [[['🚪 ARMARIOS'], ta - .1, 'r', [5, TY + 3.0, 0], 1.8, 1]] }; });
@@ -1767,35 +1767,35 @@ E(I(165), (d, a) => { const tp = R0(a, 'poco'), tv = R0(a, 'venir'); const k = (
   L: [[['⏸️ SE PARA'], .2, 'w', [.4, TY + 2.2, 0], 1.2, tp - .15], [['⬅️ POCO A POCO…'], tp - .1, 'y', [.4, TY + 2.2, 0], 1.7, 1]], x: (c) => { const cu = c.userData.cuerda, n = c.userData.nudo; return (u) => { cu.position.x = k(u); n.position.x = k(u); }; } }; });
 // 168. Los armarios, cada uno tirando por su cuenta, se descoordinan. Y en un último tirón, se van todos hacia delante.
 E(I(168), (d, a) => { const td = R0(a, 'descoordinan'), tu = R0(a, 'ultimo'), tdl = R0(a, 'delante'); const f = (u) => smooth(tu, tdl + .3, u); return { ...TOR, A: [0, 1, 2, 3].map((i) => ARM(i, { x: 2.6 + i * 1.1, z: 0, y: TY - .12, eyes: [[0, 'angry'], [tu + .4, 'wide']], move: (u) => [2.6 + i * 1.1 - f(u) * 2.4, TY - .12 - f(u) * (i === 0 ? 1.5 : .1), 0], pose: (k, u) => (u > tu + .2 ? k.pose({ armL: [150, 20], armR: [150, 20], lean: 25 }) : tira(k, u * (1.3 + i * .9) + i, 1)) })), cam: [[1.0, TY + 1.4, 5.2], [3.6, TY + .6, 0], [.6, TY + 1.0, 4.6], [3.0, TY + .2, 0]], range: 4,
-  L: [[['🔀 SE DESCOORDINAN'], td - .1, 'w', [4, TY + 2.6, 0], 2.2, tu - .15], [['💥 ¡ÚLTIMO TIRÓN!'], tu - .1, 'y', [4, TY + 2.6, 0], 2.0, 1]], x: (c) => { const cu = c.userData.cuerda, n = c.userData.nudo; return (u) => { const k = -.6 - f(u) * 2.4; cu.position.x = k; n.position.x = k; }; } }; });
+  L: [[['🔀 SE DESCOORDINAN'], td - .1, 'w', [3.4, TY + 2.9, .9], 2.2, tu - .15], [['💥 ¡ÚLTIMO TIRÓN!'], tu - .1, 'y', [3.4, TY + 2.9, .9], 2.0, 1]], x: (c) => { const cu = c.userData.cuerda, n = c.userData.nudo; return (u) => { const k = -.6 - f(u) * 2.4; cu.position.x = k; n.position.x = k; }; } }; });
 // 170. Habéis ganado. Y tú tienes las manos en carne viva, y ella también.
 E(I(170), (d, a) => { const tm = R0(a, 'manos'); return { ...TOR, A: [YJ({ x: -3.6, z: .2, y: TY - .12, eyes: [[0, 'happy']], pose: (k, u) => (u > tm ? k.pose({ armL: [70, 80], armR: [70, 80] }) : k.cheer(u)) }), EJ({ x: -2.8, z: .2, y: TY - .12, eyes: [[0, 'happy']], pose: (k, u) => (u > tm + .8 ? k.pose({ armL: [70, 80], armR: [70, 80] }) : k.cheer(u, 1)) }), VIEJO({ x: -4.6, z: .1, y: TY - .12, eyes: [[0, 'happy']], pose: (k, u) => k.cheer(u, 2) })], cam: [[-2.4, TY + 1.5, 3.6], [-3.4, TY + 1.0, 0], [-2.8, TY + 1.4, 3.0], [-3.4, TY + 1.0, 0]], range: 2.6,
-  L: [[['🏆 ¡HABÉIS GANADO!'], .1, 'y', [-3.4, TY + 2.4, .2], 2.0, tm - .15], [['🖐️🔥 EN CARNE VIVA'], tm - .1, 'r', [-3.4, TY + 2.4, .2], 2.0, 1]] }; });
+  L: [[['🏆 ¡HABÉIS GANADO!'], .1, 'y', [-3.4, TY + 2.75, .8], 2.0, tm - .15], [['🖐️🔥 EN CARNE VIVA'], tm - .1, 'r', [-3.4, TY + 2.75, .8], 2.0, 1]] }; });
 // 172. Y os quedáis tirados en el suelo, riéndoos, mirando un cielo que no es de verdad.
-E(I(172), (d, a) => { const tc = R0(a, 'cielo'); return { ...TOR, ambo: { cielo: true }, A: [DORM(YJ, { x: -2.6, z: .3, y: TY + .02, eyes: [[0, 'happy']] }), DORM(EJ, { x: -2.6, z: -.3, y: TY + .02, eyes: [[0, 'happy']] })], cam: [[-3.0, TY + 3.2, .4], [-3.4, TY, 0], [-3.2, TY + 2.6, .3], [-3.4, TY, 0]], range: 2.4,
-  L: [[['😂 RIÉNDOOS'], .2, 'p', [-2.6, TY + 1.0, 1.0], 1.2, tc - .15], [['🎨 UN CIELO DE MENTIRA'], tc - .1, 'w', [-2.6, TY + 1.0, 1.0], 1.9, 1]] }; });
+E(I(172), (d, a) => { const tc = R0(a, 'cielo'); return { ...TOR, ambo: { cielo: true }, A: [SA(YJ, -3.9, .3, { y: TY - .57, eyes: [[0, 'happy']] }), SA(EJ, -3.2, .3, { y: TY - .57, eyes: [[0, 'happy']] })], cam: [[-3.55, TY + 1.2, 3.9], [-3.55, TY + .9, .3], [-3.5, TY + 1.15, 3.5], [-3.55, TY + .9, .3]], range: 3, blur: 3,
+  L: [[['😂 RIÉNDOOS'], .2, 'p', [-3.55, TY + 1.85, .3], 1.0, tc - .15], [['🎨 UN CIELO DE MENTIRA'], tc - .1, 'w', [-3.55, TY + 1.85, .3], 1.2, 1]] }; });
 // 173. Ella te dice: "Si salimos de aquí, me tienes que invitar a una galleta. De las de verdad."
-E(I(173), (d, a) => { const ts = R0(a, 'salimos'); return { ...TOR, ambo: { cielo: true }, A: [DORM(YJ, { x: -2.6, z: .3, y: TY + .02, eyes: [[0, 'look']] }), DORM(EJ, { x: -2.6, z: -.3, y: TY + .02, eyes: [[0, 'happy']], talk: [[ts - .2, d]] })], cam: [[-3.0, TY + 2.2, 1.2], [-3.4, TY + .2, 0], [-3.1, TY + 2.0, 1.0], [-3.4, TY + .2, 0]], range: 2,
-  H: [[['SI SALIMOS DE AQUÍ, ME INVITAS', 'A UNA GALLETA. DE LAS DE VERDAD 🍪'], ts - .2, [-2.6, TY + 1.0, .8], 2.2, 99, 40]] }; });
+E(I(173), (d, a) => { const ts = R0(a, 'salimos'); return { ...TOR, ambo: { cielo: true }, A: [SA(YJ, -3.9, .3, { y: TY - .57, eyes: [[0, 'look']] }), SA(EJ, -3.2, .3, { y: TY - .57, eyes: [[0, 'happy']], talk: [[ts - .2, d]] })], cam: [[-3.55, TY + 1.2, 3.9], [-3.55, TY + .9, .3], [-3.5, TY + 1.15, 3.5], [-3.55, TY + .9, .3]], range: 3, blur: 3,
+  H: [[['SI SALIMOS DE AQUÍ, ME INVITAS', 'A UNA GALLETA. DE LAS DE VERDAD 🍪'], ts - .2, [-3.2, TY + 1.9, .3], 1.6, 99, 40]] }; });
 // 175. Y tú le dices que sí. Por una vez, decir que sí te parece una buena idea.
-E(I(175), (d, a) => { const ts = R0(a, 'si'), tb = R0(a, 'buena'); return { ...TOR, ambo: { cielo: true }, A: [DORM(YJ, { x: -2.6, z: .3, y: TY + .02, eyes: [[0, 'happy'], [tb, 'heart']], talk: [[ts - .1, ts + .5]] })], cam: [[-3.0, TY + 1.6, 1.4], [-3.6, TY + .2, .3], [-3.1, TY + 1.5, 1.2], [-3.6, TY + .2, .3]], range: 1.6,
-  L: [[['✅ SÍ'], ts - .1, 'y', [-3.0, TY + .8, .9], .8, tb - .5], [['💡 UNA BUENA IDEA'], tb - .5, 'p', [-3.0, TY + .8, .9], 1.5, 1]] }; });
+E(I(175), (d, a) => { const ts = R0(a, 'si'), tb = R0(a, 'buena'); return { ...TOR, ambo: { cielo: true }, A: [SA(YJ, -3.9, .3, { y: TY - .57, eyes: [[0, 'happy'], [tb, 'heart']], talk: [[ts - .1, ts + .5]] })], cam: [[-3.55, TY + 1.2, 3.9], [-3.55, TY + .9, .3], [-3.5, TY + 1.15, 3.5], [-3.55, TY + .9, .3]], range: 3, blur: 3,
+  L: [[['✅ SÍ'], ts - .1, 'y', [-3.55, TY + 1.85, .3], .7, tb - .5], [['💡 UNA BUENA IDEA'], tb - .5, 'p', [-3.55, TY + 1.85, .3], 1.1, 1]] }; });
 
 // ===================== CAPÍTULO 5 (frases 177–204) =====================
 // 177. Capítulo cinco. Parejas.
 CAP(I(177), 'CINCO', 'PAREJAS', 'dormG', { night: true, gente: false });
 // 179. Esa noche, por primera vez, dormís en literas pegadas. Hablas con ella hasta las tantas, en susurros.
-E(I(179), (d, a) => { const tp = R0(a, 'pegadas'), ts = R0(a, 'susurros'); return { ...DORN, ambo: { night: true, gente: false }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'look']], talk: [[ts - 1, ts]] }), DORM(EJ, { x: -.95, z: LZ + .25, y: .74, eyes: [[0, 'happy']], talk: [[ts, d]] })], cam: [[-.2, 1.7, .9], [-1.9, .85, -1.3], [-.4, 1.6, .6], [-1.9, .85, -1.3]], range: 1.6,
-  L: [[['🛏️🛏️ LITERAS PEGADAS'], tp - .2, 'w', [-1.6, 1.55, -.6], 1.4, ts - .5], [['🤫 EN SUSURROS'], ts - .3, 'b', [-1.6, 1.55, -.6], 1.2, 1]] }; });
+E(I(179), (d, a) => { const tp = R0(a, 'pegadas'), ts = R0(a, 'susurros'); return { ...DORN, ambo: { night: true, gente: false }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'look']], talk: [[ts - 1, ts]] }), DORM(EJ, { x: -.95, z: LZ + .25, y: .74, eyes: [[0, 'happy']], talk: [[ts, d]] })], cam: [[-.2, 1.7, .9], [-1.9, .85, -1.3], [-.4, 1.6, .6], [-1.9, .85, -1.3]],  range: 2.5, blur: 3,
+  L: [[['🛏️🛏️ LITERAS PEGADAS'], tp - .2, 'w', [-1.5, 1.5, -.5], .9, ts - .5], [['🤫 EN SUSURROS'], ts - .3, 'b', [-1.5, 1.5, -.5], 1.2, 1]] }; });
 // 181. De su perro. De tu miedo a las alturas. De la galleta que te va a pedir.
-E(I(181), (d, a) => { const tp = R0(a, 'perro'), ta = R0(a, 'alturas'), tg = R0(a, 'galleta'); return { ...DORN, ambo: { night: true, gente: false }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'look']], talk: [[ta - .8, ta + .3]] }), DORM(EJ, { x: -.95, z: LZ + .25, y: .74, eyes: [[0, 'happy']], talk: [[tp - .5, tp + .5], [tg - .5, d]] })], cam: [[-1.4, 2.4, .6], [-2.0, .8, -1.2], [-1.5, 2.3, .4], [-2.0, .8, -1.2]], range: 1.8,
-  L: [[['🐶 SU PERRO'], tp - .1, 'y', [-2.4, 1.5, -.8], .9, 1], [['🏔️ TU MIEDO A LAS ALTURAS'], ta - .5, 'w', [-1.6, 1.85, -.8], 1.4, 1], [['🍪 LA GALLETA'], tg - .1, 'p', [-.8, 1.5, -.8], .9, 1]] }; });
+E(I(181), (d, a) => { const tp = R0(a, 'perro'), ta = R0(a, 'alturas'), tg = R0(a, 'galleta'); return { ...DORN, ambo: { night: true, gente: false }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'look']], talk: [[ta - .8, ta + .3]] }), DORM(EJ, { x: -.95, z: LZ + .25, y: .74, eyes: [[0, 'happy']], talk: [[tp - .5, tp + .5], [tg - .5, d]] })], cam: [[-.2, 1.7, .9], [-1.9, .85, -1.3], [-.4, 1.6, .6], [-1.9, .85, -1.3]],  range: 2.5, blur: 3,
+  L: [[['🐶 SU PERRO'], tp - .1, 'y', [-1.5, 1.5, -.5], .7, ta - .6], [['🏔️ TU MIEDO A LAS ALTURAS'], ta - .5, 'w', [-1.5, 1.5, -.5], .9, tg - .2], [['🍪 LA GALLETA'], tg - .1, 'p', [-1.5, 1.5, -.5], .9, 1]] }; });
 // 184. Y justo antes de dormirse, ella te dice: "Oye… ¿por qué nunca me hablaste en clase?"
 E(I(184), (d, a) => { const to = R0(a, 'oye'); return { ...DORN, ambo: { night: true, gente: false }, A: [DORM(EJ, { x: -.95, z: LZ + .25, y: .74, eyes: [[0, 'shut'], [to - .2, 'look']], talk: [[to - .1, d]] })], cam: [[-1.5, 1.45, .4], [-2.15, .95, -1.05], [-1.6, 1.4, .25], [-2.15, .95, -1.05]], range: 1.2,
-  H: [[['OYE… ¿POR QUÉ NUNCA', 'ME HABLASTE EN CLASE?'], to - .2, [-1.5, 1.5, -.6], .95, 99, 44]] }; });
+  H: [[['OYE… ¿POR QUÉ NUNCA', 'ME HABLASTE EN CLASE?'], to - .2, [-1.6, 1.45, -.5], .8, 99, 44]] }; });
 // 186. Y tú abres la boca para contestar…
 E(I(186), (d, a) => ({ ...DORN, ambo: { night: true, gente: false }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'wide']], talk: [[.6, d]] })], cam: [[-1.5, 1.45, .2], [-2.15, .95, -1.5], [-1.6, 1.4, .05], [-2.15, .95, -1.5]], range: 1.2,
-  L: [[['😮 …'], .5, 'w', [-1.5, 1.45, -.8], .6, 1]] }));
+  L: [[['😮 …'], .5, 'w', [-1.6, 1.4, -.8], .6, 1]] }));
 // 187. Y se encienden todas las luces.
 E(I(187), (d, a) => { const te = R0(a, 'encienden'); return { ...DOR, ambo: { alarma: true }, A: [DORM(YJ, { x: -.95, z: LZ - .2, y: .74, eyes: [[0, 'look'], [te, 'wide']] })], cam: [[1.5, 3.2, 4.5], [-1.2, 1, -1.3], [1.8, 3.8, 5.2], [-1.2, 1.2, -1.3]], range: 4, lookFn: (u) => ({ exposure: u < te ? .25 : 1.05 }), shake: (u) => (u > te && u < te + .4 ? .006 : 0),
   L: [[['💡💡💡'], te, 'y', [-1.2, 2.6, -1], 1.4, 1]] }; });
