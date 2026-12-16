@@ -1,0 +1,59 @@
+{
+ "duracao": 608.7,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "crush.",
+  "ciento",
+  "cuarenta",
+  "siete.",
+  "ocho.",
+  "maletín?\"",
+  "manga.",
+  "cita.",
+  "muñeca",
+  "gigante,",
+  "flamenco",
+  "treinta",
+  "centímetros.",
+  "mitad.",
+  "adrenalina.\"",
+  "paraguas.",
+  "dalgona.",
+  "gratis.",
+  "\"Lámela.\"",
+  "entero.",
+  "cuerda.",
+  "armarios.",
+  "mitad",
+  "\"¡Uno!",
+  "ganado.",
+  "parejas.\"",
+  "siento.\"",
+  "persona.",
+  "segunda"
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 177.1,
+   "fim": 182.1,
+   "numero": "1974",
+   "rotulo": "DUTTON Y ARON · EL PUENTE DEL MIEDO"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 333.3,
+   "fim": 338.3,
+   "numero": "AÑOS 60",
+   "rotulo": "LA DALGONA EN LAS CALLES DE COREA"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 431.9,
+   "fim": 436.9,
+   "numero": "1913",
+   "rotulo": "MAX RINGELMANN · TIRAR EN GRUPO"
+  }
+ ]
+}
