@@ -525,7 +525,7 @@ BEATS_PHOTOS = [
     # Acto 2: el ritual
     _b("card", "A la noche siguiente."),
     _b("bed_phone", "Son las once otra vez. Y sin darte cuenta, ya estás mirando el teléfono, esperando.", mode="check", clock="10:59", tint="night"),
-    _b("photo_chat", "A las once en punto, vibra. Otra foto.", mode="lock", time="11:00", day="martes"),
+    _b("photo_chat", "Y a las once en punto, el teléfono vibra otra vez. Es otra foto de ella.", mode="lock", time="11:00", day="martes"),
     _b("photo_full", "Esta vez es su gato, Michi, con un gorrito de cumpleaños y cara de odiar su vida.", kind="cat_hat"),
     _b("photo_chat", "Dice: hoy Michi cumple tres años, y no quiere celebrar con nadie.", kind="cat_hat", caption="Michi cumple 3 y no quiere fiesta", time="11:00"),
     _b("bed_phone", "Te ríes tan fuerte que tienes que taparte la boca con la almohada.", mode="laugh", tint="night"),
