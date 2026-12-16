@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  @font-face { font-family: P; font-weight: 800; src: url(poppins-latin-800-normal.woff2); }
+  @font-face { font-family: P; font-weight: 700; src: url(poppins-latin-700-normal.woff2); }
+  html,body{margin:0;background:#000} canvas{display:block}
+</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080, c = document.getElementById('c'), x = c.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const suave = k => k * k * (3 - 2 * k);
+const ease = k => 1 - Math.pow(1 - k, 3);
+let P, PLAN_TOMA = {};
+</script>
+<script src="personajes.js"></script><script src="escenarios.js"></script><script src="tomas.js"></script>
+<script>
+// ---------- filtro: grano, polvo, viñeta, tono cálido ----------
+const GRANO = Array.from({ length: 4 }, (_, k) => {
+  const g = document.createElement('canvas'); g.width = g.height = 256; const gx = g.getContext('2d'), im = gx.createImageData(256, 256);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  gx.putImageData(im, 0, 0); return g;
+});
+const POLVO = Array.from({ length: 45 }, (_, i) => ({ x: rnd(i + 200) * W, y: rnd(i + 300) * H, r: 1.5 + rnd(i + 400) * 3.5, v: 6 + rnd(i + 500) * 14, f: i }));
+function filtro(t, tono) {
+  x.save();
+  x.globalCompositeOperation = 'soft-light'; x.fillStyle = tono || 'rgba(255,150,90,.22)'; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+  for (const p of POLVO) { const px = (p.x + Math.sin(t * .3 + p.f) * 40) % W, py = ((p.y - t * p.v) % H + H) % H; x.globalAlpha = .18 + .14 * Math.sin(t + p.f); x.fillStyle = '#fff3dc'; x.beginPath(); x.arc(px, py, p.r, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  const v = x.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(12,0,8,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .13;
+  const g = GRANO[Math.floor(t * 24) % 4], ox = Math.floor(rnd(Math.floor(t * 24)) * 256);
+  x.translate(-ox, -ox); x.fillStyle = x.createPattern(g, 'repeat'); x.fillRect(0, 0, W + 256, H + 256);
+  x.restore();
+}
+// ---------- cámara a partir de claves [t, cx, cy, zoom, curva] ----------
+function camara(cl, tt) {
+  let i = 0; while (i < cl.length - 1 && tt >= cl[i + 1][0]) i++;
+  const a = cl[i], b = cl[Math.min(i + 1, cl.length - 1)];
+  if (a === b || tt <= a[0]) return { cx: a[1], cy: a[2], z: a[3], sac: 0 };
+  const dur = Math.max(.01, b[0] - a[0]), k = clamp((tt - a[0]) / dur);
+  if (b[4] === 'golpe') { const e = ease(clamp((tt - a[0]) / Math.min(dur, .35))); return { cx: lerp(a[1], b[1], e), cy: lerp(a[2], b[2], e), z: lerp(a[3], b[3], e), sac: Math.exp(-(tt - a[0]) * 7) }; }
+  const e = suave(k); return { cx: lerp(a[1], b[1], e), cy: lerp(a[2], b[2], e), z: lerp(a[3], b[3], e), sac: 0 };
+}
+function tomaEn(t) { let i = 0; while (i < P.tomas.length - 1 && t >= P.tomas[i + 1].a) i++; return i; }
+function dibujaToma(i, t) {
+  const tm = P.tomas[i], tt = t - tm.a, d = tm.b - tm.a;
+  const ev = P.voces.filter(e => e.a < tm.b && e.b > tm.a).map(e => ({ ...e, a: e.a - tm.a, b: e.b - tm.a }));
+  const h = { at: (v, n) => { const l = ev.filter(e => e.v === v); return l[n] ? l[n].a : undefined; } };
+  PLAN_TOMA = { k: tt / d };
+  const st = TOMA[tm.accion](tt, d, h);
+  let { cx, cy, z, sac } = camara(st.cam, tt);
+  z *= 1 + .012 * Math.sin(t * .4); cx += Math.sin(t * 61) * 10 * sac + Math.sin(t * .5) * 4; cy += Math.cos(t * 47) * 10 * sac + Math.cos(t * .37) * 3;
+  x.setTransform(z, 0, 0, z, W / 2 - cx * z, H / 2 - cy * z);
+  ESCENA[st.esc](t, st.v);
+  const hablan = new Set(ev.filter(e => tt >= e.a && tt < e.b).map(e => e.v));
+  [...st.actores].sort((a, b) => a.y - b.y).forEach(a => DIBUJA[a.tipo]({ ...a, t, habla: a.voz && hablan.has(a.voz) }));
+  if (st.frente) st.frente(t);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  filtro(t, { calabozo: 'rgba(90,120,255,.18)', jardin: 'rgba(110,120,255,.16)', castillo: 'rgba(150,120,255,.14)' }[st.esc]);
+  if (st.titulo) titulo(tt, d);
+  if (st.cierre) cierre(tt, d);
+}
+function titulo(tt, d) {
+  const k = clamp(tt / .8) * clamp((6.5 - tt) / .8); if (k <= 0) return;
+  x.save(); x.globalAlpha = k; x.textAlign = 'center';
+  x.fillStyle = 'rgba(10,4,14,.45)'; x.fillRect(0, 760, W, 230);
+  x.font = '800 74px P'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 20; x.fillStyle = '#fff3dc'; x.fillText('¿QUÉ PASARÍA SI UNA REINA', W / 2, 860);
+  x.fillStyle = '#ffd27a'; x.fillText('SE ENAMORA DE TI?', W / 2, 950); x.restore();
+}
+function cierre(tt, d) {
+  const k = clamp((tt - 1) / .6); if (k <= 0) return;
+  x.save(); x.globalAlpha = k; x.textAlign = 'center';
+  x.translate(W / 2, 900); const e = 1 + .04 * Math.sin(tt * 4); x.scale(e, e);
+  x.fillStyle = '#e0282f'; x.beginPath(); x.roundRect(-230, -60, 460, 110, 55); x.fill();
+  x.fillStyle = '#fff'; x.font = '800 54px P'; x.fillText('SUSCRÍBETE', 0, 18); x.restore();
+}
+window.renderAt = function (t) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const i = tomaEn(t); dibujaToma(i, t);
+  // fundido al cambiar de escenario
+  const tm = P.tomas[i], prev = P.tomas[i - 1], next = P.tomas[i + 1];
+  let neg = 0;
+  if (!prev || prev.esc !== tm.esc) neg = Math.max(neg, 1 - clamp((t - tm.a) / .35));
+  if (!next || next.esc !== tm.esc) neg = Math.max(neg, 1 - clamp((tm.b - t) / .35));
+  if (neg > 0) { x.fillStyle = `rgba(0,0,0,${neg})`; x.fillRect(0, 0, W, H); }
+};
+window.cargar = async plan => { P = plan; for (const p of ['700', '800']) await document.fonts.load(`${p} 40px P`); return true; };
+</script></body></html>
