@@ -285,3 +285,75 @@ def llave(M, rnd, G):
     t = M["r1"] + 1
     while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
     return {"cerr": cerr, "llaves": llaves, "correcta": 2, "avatar": "🔑"}, sfx
+
+
+# ------------------------------------------------------------------ 13. ¿qué engranaje gira igual que el rojo?
+def engranajes(M, rnd, G):
+    import math
+    pos = [(200, 900), (390, 900), (580, 900), (770, 900), (860, 1067), (680, 1128), (500, 1185), (320, 1245)]
+    N = 12
+    fases = [0.0]
+    for i in range(1, len(pos)):
+        (ax, ay), (bx, by) = pos[i - 1], pos[i]
+        assert 180 < math.hypot(bx - ax, by - ay) < 200, i
+        phi = math.atan2(by - ay, bx - ax)
+        fases.append(2 * phi + math.pi + math.pi / N - fases[-1])
+    etiquetas = {3: 1, 4: 2, 5: 3}                 # gira igual que el rojo (0): índices pares -> el 2
+    assert [i for i in etiquetas if i % 2 == 0] == [4]
+    sfx = [(M["revela"] - .05, "tono:220:1.2", .15), (M["revela"] + .3, "acierto", .4)]
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    return {"pos": pos, "fases": fases, "dientes": N, "etiquetas": etiquetas, "correcta": 1}, sfx
+
+
+# ------------------------------------------------------------------ 14. ¿hacia dónde se inclina la balanza? (palanca)
+def balanza(M, rnd, G):
+    izq, der = (4, 3), (6, 2)                      # (kilos, distancia): 4·3 = 6·2 -> equilibrio
+    assert izq[0] * izq[1] == der[0] * der[1]
+    sfx = [(M["revela"] + .05, "golpe", .5), (M["revela"] + .6, "acierto", .4)]
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    return {"izq": izq, "der": der, "opciones": ["⬅ IZQUIERDA", "DERECHA ➡", "= IGUAL"], "correcta": 2}, sfx
+
+
+# ------------------------------------------------------------------ 15. ¿dónde cae la segunda bola? (flechas que cambian)
+def bolas(M, rnd, G):
+    flechas = [[1], [-1, 1], [1, -1, -1]]          # -1 izquierda, 1 derecha
+    def soltar(f):
+        c, camino = 0, [(0, 0)]
+        for r in range(3):
+            d = f[r][c]; f[r][c] = -d
+            c = c + (1 if d > 0 else 0)
+            camino.append((r + 1, c))
+        return camino
+    f = [list(r) for r in flechas]
+    c1, c2 = soltar(f), soltar(f)
+    assert c1[-1][1] == 2 and c2[-1][1] == 1      # la 1.ª cae en la 3, la 2.ª en la 2
+    a1, b1 = M["cuenta"] - .1, M["cuenta"] + 1.3
+    a2, b2 = b1 + .25, max(M["revela"] + .05, b1 + 1.4)
+    sfx = [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3, 4)]
+    for a, b in ((a1, b1), (a2, b2)):
+        for k in range(1, 4): sfx.append((a + (b - a) * k / 4.2, "click", .5))
+        sfx.append((b, "golpe", .45))
+    sfx.append((b2 + .1, "acierto", .4))
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    return {"flechas": flechas, "caminos": [c1, c2], "tiempos": [[a1, b1], [a2, b2]], "correcta": 1}, sfx
+
+
+# ------------------------------------------------------------------ 16. ¿cuántos cubos hay?
+def cubos(M, rnd, G):
+    alturas = [[3, 2, 1], [2, 1, 0], [1, 0, 0]]
+    total = sum(map(sum, alturas))
+    H = lambda r, c: alturas[r][c] if 0 <= r < 3 and 0 <= c < 3 else 0
+    ocultos = [[r, c, z] for r in range(3) for c in range(3) for z in range(alturas[r][c])
+               if z < alturas[r][c] - 1 and H(r + 1, c) > z and H(r, c + 1) > z]
+    assert total == 10 and len(ocultos) == 4
+    sfx = [(M["revela"] + .05, "tono:300:.8", .2)]
+    sfx += [(M["revela"] + .9 + i * .09, "pop", .2) for i in range(total)]
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    return {"alturas": alturas, "ocultos": ocultos, "opciones": ["6", "8", "10"], "correcta": 2}, sfx

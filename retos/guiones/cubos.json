@@ -1,0 +1,62 @@
+{
+ "titulo": "¿Cuántos cubos hay? 🧊 Cuenta bien",
+ "semilla": 18,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Cuántos ^ycubos hay?",
+   "antes": 0.3
+  },
+  {
+   "id": "mira",
+   "texto": "Cuenta también los que no se ^bven.",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "Tienes cinco ^rsegundos.",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 5.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "{n1}^b¿Seis, {n2}^bocho... o {n3}^bdiez?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "^g¡Diez!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "Hay ^ycuatro cubos escondidos debajo.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ],
+ "dur": 36
+}

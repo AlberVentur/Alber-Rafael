@@ -16,10 +16,14 @@ Videos verticales de 1080x1920 con la voz de ElevenLabs (Adam, `eleven_v4`). Los
 | 10 | `ejemplo/10_carrera.mp4` | ¿Quién gana la carrera? 🏁 Elige antes de verlo |
 | 11 | `ejemplo/11_agua.mp4` | ¿Qué vaso se llena primero? 💧 El 95% falla |
 | 12 | `ejemplo/12_llave.mp4` | ¿Qué llave abre el candado? 🔑 Solo una encaja |
+| 13 | `ejemplo/13_engranajes.mp4` | ¿Qué engranaje gira igual que el rojo? ⚙️ Piénsalo bien |
+| 14 | `ejemplo/14_balanza.mp4` | ¿Hacia dónde se inclina la balanza? ⚖️ El 90% falla |
+| 15 | `ejemplo/15_bolas.mp4` | ¿Dónde cae la segunda bola? 🔴 Las flechas cambian |
+| 16 | `ejemplo/16_cubos.mp4` | ¿Cuántos cubos hay? 🧊 Cuenta bien |
 | — | `ejemplo/batalla_messi_vs_cristiano.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Messi o Cristiano Ronaldo? Resultado en 24 horas |
 | — | `ejemplo/batalla_supremo_vs_carlos.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Supremo o Carlos Montesquieu? Resultado en 24 horas |
 
-Del 6 al 12 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
+Del 6 al 16 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
 
 ## Cómo se arma uno
 
