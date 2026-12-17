@@ -1,0 +1,62 @@
+{
+ "titulo": "¿Qué número sigue? 🔢 Solo el 5% acierta",
+ "semilla": 19,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Qué número ^ysigue?",
+   "antes": 0.3
+  },
+  {
+   "id": "mira",
+   "texto": "{s1}Dos, {s2}seis, {s3}doce, {s4}veinte, {s5}^btreinta...",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "Tienes cinco ^rsegundos.",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 5.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "{n1}^b¿Cuarenta y dos, {n2}^bcuarenta... o {n3}^btreinta y seis?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "^g¡Cuarenta y dos!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "Se suma {x}cuatro, seis, ocho, diez... y luego ^ydoce.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ],
+ "dur": 36
+}

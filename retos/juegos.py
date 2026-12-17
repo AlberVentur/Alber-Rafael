@@ -357,3 +357,41 @@ def cubos(M, rnd, G):
     t = M["r1"] + 1
     while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
     return {"alturas": alturas, "ocultos": ocultos, "opciones": ["6", "8", "10"], "correcta": 2}, sfx
+
+
+def _tics(M, sfx):
+    t = M["r1"] + 1
+    while t < M["r1_fin"] - .2: sfx.append((t, "tic", .35)); t += 1
+    sfx += [(M[f"n{i}"], "pop", .3) for i in (1, 2, 3)]
+    return sfx
+
+
+# ------------------------------------------------------------------ 17. ¿qué número sigue?
+def secuencia(M, rnd, G):
+    nums = [n * (n + 1) for n in range(1, 7)]       # 2 6 12 20 30 42
+    assert nums == [2, 6, 12, 20, 30, 42]
+    tiempos = [M[f"s{i}"] for i in range(1, 6)]
+    sfx = [(t, "pop", .35) for t in tiempos] + [(M["revela"] + .05, "tono:300:.8", .2)]
+    sfx += [(M["x"] + i * .55, "tono:880:.12", .25) for i in range(5)]
+    return {"nums": nums, "tiempos": tiempos, "opciones": ["42", "40", "36"], "correcta": 0}, _tics(M, sfx)
+
+
+# ------------------------------------------------------------------ 18. ¿qué hora se ve en el espejo?
+def espejo(M, rnd, G):
+    h, m = 3, 30
+    ang_h = (h + m / 60) / 12                       # fracción de vuelta
+    espejo_h = (1 - ang_h) * 12                     # volteado horizontal
+    assert abs(espejo_h - 8.5) < 1e-9              # 8:30
+    sfx = [(M["revela"] + .05, "whoosh", .5), (M["revela"] + .7, "golpe", .35)]
+    return {"h": h, "m": m, "opciones": ["9:30", "3:30", "8:30"], "correcta": 2}, _tics(M, sfx)
+
+
+# ------------------------------------------------------------------ 19. ¿cuántas palabras están en su propio color?
+def colores(M, rnd, G):
+    pal = [("ROJO", "VERDE"), ("AZUL", "AZUL"), ("AMARILLO", "MORADO"),
+           ("VERDE", "ROJO"), ("NARANJA", "AZUL"), ("VERDE", "VERDE"),
+           ("ROSA", "AMARILLO"), ("MORADO", "MORADO"), ("AMARILLO", "ROSA")]
+    buenas = [i for i, (p, c) in enumerate(pal) if p == c]
+    assert len(buenas) == 3
+    sfx = [(M["revela"] + .05, "tono:300:.8", .2)] + [(M[k], "pop", .4) for k in ("x", "y", "z")]
+    return {"pal": pal, "buenas": buenas, "marcas": ["x", "y", "z"], "opciones": ["2", "3", "4"], "correcta": 1}, _tics(M, sfx)

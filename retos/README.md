@@ -20,10 +20,13 @@ Videos verticales de 1080x1920 con la voz de ElevenLabs (Adam, `eleven_v4`). Los
 | 14 | `ejemplo/14_balanza.mp4` | ¿Hacia dónde se inclina la balanza? ⚖️ El 90% falla |
 | 15 | `ejemplo/15_bolas.mp4` | ¿Dónde cae la segunda bola? 🔴 Las flechas cambian |
 | 16 | `ejemplo/16_cubos.mp4` | ¿Cuántos cubos hay? 🧊 Cuenta bien |
+| 17 | `ejemplo/17_secuencia.mp4` | ¿Qué número sigue? 🔢 Solo el 5% acierta |
+| 18 | `ejemplo/18_espejo.mp4` | ¿Qué hora se ve en el espejo? 🪞 Casi todos fallan |
+| 19 | `ejemplo/19_colores.mp4` | ¿Cuántas palabras están en su color? 🎨 No leas, mira |
 | — | `ejemplo/batalla_messi_vs_cristiano.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Messi o Cristiano Ronaldo? Resultado en 24 horas |
 | — | `ejemplo/batalla_supremo_vs_carlos.mp4` | BATALLA DE SÚPER CHAT 🔥 ¿Supremo o Carlos Montesquieu? Resultado en 24 horas |
 
-Del 6 al 16 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
+Del 6 al 19 terminan con la tarjeta de apoyo: Súper Gracias y «saldrás en el próximo video».
 
 ## Cómo se arma uno
 
