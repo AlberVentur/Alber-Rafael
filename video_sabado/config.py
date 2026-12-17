@@ -592,13 +592,91 @@ BEATS_PHOTOS = [
 ]
 
 
+BEATS_NEIGHBOR = [
+    # Acto 1: la mudanza
+    _t("bedroom", "plain", "Es domingo por la mañana. Hace tres años que la casa de al lado está vacía, y nadie la quiere comprar.", bubble="Otro domingo más."),
+    _b("moving", "Pero hoy, un camión de mudanza enorme se estaciona justo enfrente de esa casa.", mode="truck"),
+    _b("moving", "Te asomas por la ventana, escondido detrás de la cortina, como un espía de película.", mode="peek"),
+    _b("moving", "Primero bajan cajas. Muchas cajas. Una que dice cocina, otra que dice libros, y otra que dice ropa.", mode="truck"),
+    _b("moving", "Y entonces, de la parte de atrás del coche, baja ella. Con una caja que dice peluches.", mode="her_out"),
+    _t("houses", "panic", "Tu crush. La chica más bonita de toda la escuela. Se está mudando a la casa de al lado.", bubble="¿¡ELLA!?"),
+    _b("moving", "Ella levanta la mirada, justo hacia tu ventana, y te saluda con la mano.", mode="wave"),
+    _b("moving", "Y tú, en lugar de saludar como una persona normal, te tiras al suelo.", mode="duck"),
+    _t("kitchen", "laugh", "Toño, que lo vio todo desde la cocina, se ríe tanto que se le sale el café por la nariz.", who="tono", speech="¡Te tiraste al piso!"),
+    _t("kitchen", "smile", "Cuando se calma, te dice que no seas cobarde. Que salgas a ayudarle con las cajas.", who="tono", speech="¡Ve a ayudar!"),
+    _t("kitchen", "worried", "Ayudar. Con las cajas. Enfrente de ella. Con estos brazos de fideo.", bubble="¿Con estos brazos?"),
+    # Acto 2: las cajas
+    _b("moving", "Sales con tu mejor sonrisa, y le preguntas si necesita ayuda. Ella sonríe y te da una caja.", mode="help"),
+    _b("moving", "La caja dice libros. Pesa como un refrigerador. Pero tú la cargas como si fuera una almohada.", mode="heavy"),
+    _b("moving", "Y a mitad del camino, la caja se rompe. De adentro salen volando… cómics.", mode="box_fall"),
+    _t("houses", "wide", "Y no cualquier cómic. Los mismos cómics que tú coleccionas desde los diez años.", bubble="¿Son míos?"),
+    _t("houses", "smile", "Ella se pone roja, y te pregunta casi en susurro: ¿a ti también te gustan?", who="crush", speech="¿También te gustan?"),
+    _t("houses", "dreamy", "Le dices que tienes la colección completa. Y por primera vez, ella te mira como si fueras interesante.", content="heart"),
+    _b("moving", "En eso, su perro Toby sale corriendo de la casa, cruza el jardín, y se mete directo a la tuya.", mode="dog"),
+    _t("kitchen", "panic", "Lo encuentran en la cocina, comiéndose el sándwich que Toño había dejado en la mesa.", who="tono", speech="¡Mi sándwich!"),
+    _t("houses", "laugh", "Ella se ríe tanto que se tiene que sentar en el piso. Y tú decides que es el mejor domingo de tu vida.", who="crush", speech="¡Jajaja!"),
+    # Acto 3: las ventanas
+    _b("card", "Esa misma noche."),
+    _b("windows", "Abres la cortina de tu cuarto. Y descubres algo que te cambia la vida para siempre.", mode="discover"),
+    _b("windows", "Tu ventana queda justo enfrente de la ventana de su cuarto. A tres metros de distancia.", mode="discover"),
+    _b("windows", "Ella también abre su cortina. Se miran. Y los dos cierran la cortina al mismo tiempo.", mode="close"),
+    _t("bedroom", "panic", "Tres metros. Vas a pasar el resto de tu vida a tres metros de ella.", bubble="¡TRES METROS!", tint="night"),
+    _b("windows", "Cinco minutos después, ella abre otra vez, y pega una hoja en el vidrio. Dice: hola, vecino.", mode="sign", her="Hola,|vecino :)"),
+    _b("windows", "Buscas un cuaderno y un marcador, y le escribes con tu mejor letra: bienvenida al barrio.",
+       mode="sign", her="Hola,|vecino :)", me="¡Bienvenida|al barrio!"),
+    _b("windows", "Ella escribe: ¿cuál es tu cómic favorito? Y ahí empieza todo.", mode="sign", her="¿Tu cómic|favorito?"),
+    _b("windows", "Se pasan la noche entera hablando con hojas de papel, hasta que se te acaba el cuaderno.", mode="signs"),
+    _b("windows", "A la una de la mañana, ella escribe: buenas noches, vecino. Y apaga la luz.", mode="light_off", her="Buenas noches,|vecino"),
+    _b("bed_night", "Te acuestas, y te quedas mirando el techo con una sonrisa que no te cabe en la cara.", mode="smile", tint="night"),
+    # Acto 4: ser vecinos
+    _b("card", "Las semanas siguientes."),
+    _b("walk_together", "Ahora caminan juntos a la escuela todas las mañanas. Porque, claro, van por el mismo camino.", tint="afternoon"),
+    _b("walk_together", "Ella te presta sus cómics, y tú le prestas los tuyos. Y los dos fingen que es solo por los cómics.", tint="afternoon"),
+    _b("fence", "En las tardes, platican por encima de la cerca del jardín, hasta que se mete el sol.", mode="talk"),
+    _b("fence", "Y Toby, el perro, decide que eres su juguete favorito. Te persigue cada vez que sales al jardín.", mode="dog"),
+    _b("windows", "Una noche, construyen un teléfono con dos vasos y un hilo, de ventana a ventana.", mode="cups"),
+    _b("windows", "No se escucha casi nada. Pero ninguno de los dos lo quiere admitir.", mode="cups_talk"),
+    _t("kitchen", "smile", "Toño te recuerda que existen los teléfonos de verdad. Tú le dices que eso no es romántico.", who="tono", speech="Existe el celular, ¿eh?"),
+    _t("kitchen", "worried", "Toño dice que tampoco es romántico gritar ¿qué? doce veces por un vaso. Y tiene razón.", bubble="¿Qué? ¿QUÉ?"),
+    # Acto 5: la hoja misteriosa
+    _b("card", "Pero un viernes…"),
+    _b("windows", "Ella pega una hoja en su ventana que dice: tengo que contarte algo.", mode="sign", her="Tengo que|contarte algo"),
+    _t("bedroom", "panic", "Se te congela la sangre. ¿Se va a mudar otra vez? ¿Tiene novio? ¿Toby se comió otra cosa de Toño?", bubble="¿Qué hice?", tint="night"),
+    _b("windows", "Ella voltea la hoja. Del otro lado dice: mañana hay una fiesta en el barrio. ¿Vas conmigo?",
+       mode="sign", her="Fiesta del barrio|mañana.|¿Vas conmigo?", ),
+    _t("bedroom", "dreamy", "Contigo. Escribió conmigo. Con ella. Juntos. A una fiesta.", content="heart", tint="night"),
+    _b("windows", "Escribes sí, en letras tan grandes que seguramente se ven desde la calle.", mode="sign", me="¡SÍ!", size=60,
+       her="Fiesta del barrio|mañana.|¿Vas conmigo?"),
+    _t("kitchen", "smile", "Al día siguiente, Toño te presta su camisa buena, y te da un consejo: no bailes.", who="tono", speech="Tú no bailes."),
+    _t("kitchen", "worried", "Le preguntas por qué. Y él solo te mira, con mucha lástima.", bubble="¿Por qué?"),
+    # Acto 6: la fiesta
+    _b("card", "La fiesta del barrio."),
+    _b("fence", "La calle entera está llena de luces, comida, y vecinos que bailan muy mal.", mode="party"),
+    _b("fence", "Ella llega con un vestido nuevo y el pelo suelto. Y tú te olvidas de cómo se habla.", mode="party"),
+    _b("fence", "Toño se roba el micrófono, y canta una canción romántica. Muy fuerte, y muy desafinado.", mode="sing"),
+    _b("fence", "Y en medio de la canción, ella te toma de la mano, y te jala a bailar.", mode="dance"),
+    _t("houses_night", "panic", "Toño tenía razón. Bailas peor que todos los vecinos juntos.", bubble="¡Auxilio!"),
+    _t("houses_night", "smile", "Pero ella dice que eres el mejor bailarín de todo el barrio. Y se ríe contigo, no de ti.", who="crush", speech="¡Eres el mejor!"),
+    _b("moving", "Al final de la noche, la acompañas hasta su puerta. Que está a once pasos de la tuya. Los contaste.", mode="doorstep"),
+    _b("moving", "Ella te dice: gracias por ser el mejor vecino del mundo. Y te da un beso en la mejilla.", mode="kiss"),
+    _b("moving", "Y entra corriendo a su casa, antes de que puedas decir nada.", mode="run_in"),
+    _t("houses_night", "dreamy", "Te quedas parado en la banqueta un buen rato. Tocándote la mejilla, como un tonto.", content="fireworks"),
+    # Final
+    _b("windows", "Subes a tu cuarto. Y en su ventana ya hay una hoja esperándote. Dice: ¿mañana caminamos juntos?",
+       mode="sign", her="¿Mañana|caminamos|juntos?"),
+    _b("windows", "Tú le respondes: mañana, y todos los días.", mode="sign", her="¿Mañana|caminamos|juntos?", me="Mañana y|todos los días"),
+    _b("windows", "Y en ese momento, en la ventana de tu cuarto, aparece Toño con una hoja que dice: yo también quiero una vecina.",
+       mode="tono", pad_after_extra=2.5),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "photos"
-BEATS = {"photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos") else \
+STORY = "neighbor"
+BEATS = {"neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos"):
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
