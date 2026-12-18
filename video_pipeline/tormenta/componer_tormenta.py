@@ -5,7 +5,8 @@ clip de video (trabajo/clip.mp4) + zoom lento, color, grano, lluvia extra,
 subtítulos palabra por palabra con recuadro azul marino en la palabra clave,
 narración + lluvia + viento + truenos (sincronizados con los destellos del clip).
 
-    python3 componer_tormenta.py      -> ../tormenta_gracias_10s.mp4
+    python3 componer_tormenta.py      -> ../tormenta_gracias_10s.mp4   (clip de IA)
+    python3 componer_tormenta.py 3d   -> ../tormenta_gracias_3d.mp4    (render propio en Blender)
 """
 import json
 import subprocess
@@ -25,7 +26,13 @@ W, H = 1080, 1920
 SR = 44100
 CLIP = AQUI / "trabajo" / "clip.mp4"
 VOZ = AQUI / "narracion.mp3"
-SALIDA = AQUI.parent / "tormenta_gracias_10s.mp4"
+MODO_3D = len(sys.argv) > 1 and sys.argv[1] == "3d"
+SALIDA = AQUI.parent / ("tormenta_gracias_3d.mp4" if MODO_3D else "tormenta_gracias_10s.mp4")
+RENDER = AQUI / "trabajo" / "render"
+# plano, frame de inicio, frames (los 8 primeros de cada uno se funden con el anterior)
+PLANOS3D = [("campo", 0, 68), ("casa", 60, 78), ("tomas", 130, 115), ("rodillas", 237, 111)]
+FUNDIDO = 8
+RAYOS_2D = {26: (0.62, 0.22), 180: (0.72, 0.3), 186: (0.3, 0.26)}   # frame -> posición del rayo dibujado
 DESFASE = 0.2          # la voz empieza a los 0.2 s
 TEMPO = 1.1            # narración un poco más ágil (estilo short)
 TOTAL_S = 11.6
@@ -68,6 +75,44 @@ def leer_clip():
         cuadros.append(np.frombuffer(b, np.uint8).reshape(H, W, 3))
     p.wait()
     return cuadros
+
+
+def leer_render():
+    """Fotogramas de los planos de Blender con fundidos y zoom lento por plano."""
+    cuadros = []
+    for f in range(TOTAL):
+        base = None
+        for nombre, f0, n in PLANOS3D:
+            if f0 <= f < f0 + n:
+                fl = f - f0
+                ruta = RENDER / nombre / ("f_%04d.png" % min(fl, n - 1))
+                im = Image.open(ruta).convert("RGB").resize((W, H), Image.LANCZOS)
+                im = zoom(im, 1.0 + 0.05 * fl / n)
+                if base is None:
+                    base = im
+                else:
+                    base = Image.blend(base, im, min(1.0, (fl + 1) / FUNDIDO))
+        cuadros.append(np.asarray(base))
+    return cuadros
+
+
+def rayo(capa, f):
+    """Rayo dibujado (quebrado, con resplandor) en los destellos de los planos 3D."""
+    for fr, (px, py) in RAYOS_2D.items():
+        if fr <= f < fr + 3:
+            r = np.random.default_rng(fr)
+            x, y = px * W, py * H
+            pts = [(x, y)]
+            while y < H * 0.52:
+                x += r.uniform(-45, 45)
+                y += r.uniform(25, 55)
+                pts.append((x, y))
+            glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            d = ImageDraw.Draw(glow)
+            d.line(pts, fill=(170, 190, 255, 200), width=18)
+            capa.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14)))
+            d2 = ImageDraw.Draw(capa)
+            d2.line(pts, fill=(245, 248, 255, 255 if f - fr != 1 else 150), width=4)
 
 
 def zoom(img, k):
@@ -232,7 +277,7 @@ def audio(picos):
 
 
 def main():
-    cuadros = leer_clip()
+    cuadros = leer_render() if MODO_3D else leer_clip()
     print("cuadros del clip:", len(cuadros))
     picos = destellos(cuadros)
     print("relámpagos en frames:", picos)
@@ -245,11 +290,14 @@ def main():
     for f in range(TOTAL):
         t = f / FPS
         src = Image.fromarray(cuadros[min(f, len(cuadros) - 1)])
-        src = zoom(src, 1.0 + 0.04 * f / TOTAL)
+        if not MODO_3D:
+            src = zoom(src, 1.0 + 0.04 * f / TOTAL)
         a = grado(np.asarray(src), f)
         a = np.clip(a + llu.capa(f) * 0.35, 0, 1)
         img = Image.fromarray((a * 255).astype(np.uint8)).convert("RGBA")
         capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        if MODO_3D:
+            rayo(capa, f)
         subtitulo(capa, t)
         img.alpha_composite(capa)
         if f < 6:

@@ -51,10 +51,10 @@ def cielo(N, fuerza=1.0):
             k.interpolation = "LINEAR"
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     e = ramp.color_ramp.elements
-    e[0].position, e[0].color = 0.38, (0.012, 0.016, 0.03, 1)
-    e[1].position, e[1].color = 0.68, (0.2, 0.25, 0.36, 1)
+    e[0].position, e[0].color = 0.36, (0.02, 0.03, 0.07, 1)
+    e[1].position, e[1].color = 0.66, (0.32, 0.4, 0.62, 1)
     mid = ramp.color_ramp.elements.new(0.52)
-    mid.color = (0.06, 0.08, 0.14, 1)
+    mid.color = (0.08, 0.12, 0.24, 1)
     nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = fuerza
@@ -83,13 +83,13 @@ def relampago(bg, sol, frames, base_bg=1.0, base_sol=0.35):
 
 
 def luz_tormenta(N, rayos=()):
-    bg = cielo(N, 1.0)
-    sol = K.luz("SUN", (0, 0, 20), 0.35, (0.62, 0.72, 1.0), rot=(math.radians(55), 0, math.radians(-25)),
+    bg = cielo(N, 1.5)
+    sol = K.luz("SUN", (0, 0, 20), 0.7, (0.62, 0.72, 1.0), rot=(math.radians(55), 0, math.radians(-25)),
                 angulo=math.radians(10))
-    K.luz("SUN", (0, 0, 20), 0.12, (0.5, 0.6, 0.9), rot=(math.radians(120), 0, math.radians(160)),
+    K.luz("SUN", (0, 0, 20), 0.3, (0.5, 0.6, 0.9), rot=(math.radians(120), 0, math.radians(160)),
           sombra=False)
-    K.niebla(0.022, (0.32, 0.38, 0.52), fin=80)
-    relampago(bg, sol, rayos)
+    K.niebla(0.018, (0.35, 0.45, 0.7), fin=80)
+    relampago(bg, sol, rayos, base_bg=1.5, base_sol=0.7)
     return sol
 
 
@@ -111,8 +111,8 @@ def mat_vcol(nombre, rough=0.65, brillo=0.35):
 
 
 def mat_lodo():
-    m = K.mat_textura("lodo", (0.035, 0.026, 0.018), (0.09, 0.068, 0.045), escala=0.8, bump=0.5,
-                      rough=0.55, detalle=10)
+    m = K.mat_textura("lodo", (0.06, 0.04, 0.025), (0.14, 0.1, 0.06), escala=0.8, bump=0.5,
+                      rough=0.45, detalle=10)
     return m
 
 
@@ -187,8 +187,8 @@ def milpa(zonas, semilla=3, paso_x=0.9, paso_y=0.42, alto=(1.7,2.5), N=300, fuer
                 h = random.uniform(*alto)
                 g = random.uniform(0.65, 1.0)
                 seca = random.random() < 0.15
-                cb = (0.05 * g, 0.09 * g, 0.03 * g, 1) if not seca else (0.12 * g, 0.1 * g, 0.05 * g, 1)
-                cp = (0.2 * g, 0.34 * g, 0.09 * g, 1) if not seca else (0.4 * g, 0.34 * g, 0.16 * g, 1)
+                cb = (0.04 * g, 0.12 * g, 0.03 * g, 1) if not seca else (0.12 * g, 0.1 * g, 0.05 * g, 1)
+                cp = (0.2 * g, 0.48 * g, 0.08 * g, 1) if not seca else (0.4 * g, 0.34 * g, 0.16 * g, 1)
                 inc = (random.uniform(-0.15, 0.15), random.uniform(-0.15, 0.15))
                 # tallo (prisma de 3 lados)
                 r = 0.022
@@ -230,6 +230,17 @@ def milpa(zonas, semilla=3, paso_x=0.9, paso_y=0.42, alto=(1.7,2.5), N=300, fuer
                         c1 = tuple(cb[i] + (cp[i] - cb[i]) * (0.4 + 0.6 * k1) for i in range(4))
                         for lp, c in zip(f.loops, (c0, c0, c1, c1)):
                             lp[col] = c
+                # espiga dorada en la punta
+                tx, ty = px + inc[0] * h, py + inc[1] * h
+                for j in range(5):
+                    a2 = random.uniform(0, 2 * math.pi)
+                    l2 = random.uniform(0.18, 0.3)
+                    v1 = vert((tx - 0.01, ty, h - 0.02), h)
+                    v2 = vert((tx + 0.01, ty, h - 0.02), h)
+                    v3 = vert((tx + math.cos(a2) * l2 * 0.5, ty + math.sin(a2) * l2 * 0.5, h + l2), h)
+                    f = bm.faces.new((v1, v2, v3))
+                    for lp in f.loops:
+                        lp[col] = (0.5 * g, 0.42 * g, 0.2 * g, 1)
                 # mazorca de vez en cuando
                 if random.random() < 0.35:
                     zc = h * 0.55
@@ -279,9 +290,9 @@ def casa(pos=(0, 0, 0), rot=0.0, rota=True, luz_ventana=True):
     """Casita de bloques encalados viejos con techo de tejas rojas; con un hueco en el techo si 'rota'."""
     raiz = K.vacio("casa", pos)
     raiz.rotation_euler = (0, 0, rot)
-    mp = K.mat_textura("pared", (0.22, 0.2, 0.17), (0.38, 0.35, 0.3), escala=1.2, bump=0.45, rough=0.9)
+    mp = K.mat_textura("pared", (0.5, 0.48, 0.44), (0.66, 0.64, 0.6), escala=1.2, bump=0.12, rough=0.9)
     mz = K.mat_textura("zocalo", (0.1, 0.08, 0.06), (0.2, 0.15, 0.1), escala=2, bump=0.5)
-    mt = K.mat_textura("tejas", (0.18, 0.05, 0.03), (0.34, 0.11, 0.06), escala=2.2, bump=0.4, rough=0.6)
+    mt = K.mat_textura("tejas", (0.28, 0.06, 0.04), (0.42, 0.12, 0.07), escala=2.2, bump=0.4, rough=0.5)
     # ondas de las tejas
     nt = mt.node_tree
     wv = nt.nodes.new("ShaderNodeTexWave")
@@ -470,7 +481,7 @@ def tomas(pos=(0, 0, 0), rot_z=0.0):
     bis.operation = "DIFFERENCE"
     for i in range(7):
         a = math.pi * (0.15 + 0.7 * i / 6)
-        K.esfera("onda", (0.095 * math.cos(a), 0.08 + 0.04 * math.sin(a), 0.02 + 0.02 * (i % 2)), 0.036, pelo,
+        K.esfera("onda", (0.095 * math.cos(a), 0.08 + 0.04 * math.sin(a), 0.02 + 0.02 * (i % 2)), 0.028, pelo,
                  padre=cab, escala=(1, 1, 1.4), borde=0, seg=14)
     # pose de reposo: brazos un poco separados
     P["hombro_i"].rotation_euler = (0, -0.08, 0)
@@ -549,8 +560,7 @@ def plano_casa(N):
     """La casita bajo la tormenta, con un pedazo de techo volando."""
     suelo()
     casa((0, 0, 0), rot=-0.35, rota=True)
-    milpa([(-12, -3.2, -12, 14), (3.4, 12, -12, 14)], semilla=7, N=N, fuerza=0.3, pasillo=0.0)
-    milpa([(-12, 12, 6, 16)], semilla=8, N=N, fuerza=0.3, pasillo=0.0)
+    milpa([(-14, -4.5, -3, 16), (6.5, 14, -3, 16), (-4.5, 6.5, 4, 16)], semilla=7, N=N, fuerza=0.3, pasillo=0.0)
     escombros((0.5, -3.5), 2.5, n=30)
     fondo_arboles(5)
     arbol((-6, 8, 0), alto=6, radio=3, semilla=31)
@@ -562,8 +572,8 @@ def plano_casa(N):
         k = f / N
         K.clave(lam, f, location=(-1.2 + 5.5 * k, -4.0 - 2.0 * k, 3.6 + 1.6 * k - 2.5 * (k - 0.5) ** 2),
                 rotation_euler=(0.6 + 3.5 * k, 1.2 * k, 0.4 + 2.0 * k))
-    cam = K.camara((3.8, -10.5, 1.5), (0, 0, 1.7), lente=30, fstop=5.6)
-    empuje(cam, 0, N - 1, (3.8, -10.5, 1.5), (3.0, -8.6, 1.4), (0, 0, 1.9), (0, 0, 1.8))
+    cam = K.camara((3.0, -9.0, 1.4), (0, 0, 1.7), lente=30, fstop=5.6)
+    empuje(cam, 0, N - 1, (3.0, -9.0, 1.4), (2.3, -7.2, 1.3), (0, 0, 2.0), (0, 0, 1.9))
     K.temblor_camara(cam, 0.01, 30)
 
 
@@ -601,7 +611,7 @@ def plano_rodillas(N):
     fondo_arboles(3)
     luz_tormenta(N, rayos=(92,))
     K.luz("AREA", (1.5, -2.5, 2.5), 25, (0.6, 0.7, 1.0), radio=2.0, rot=(math.radians(55), 0, math.radians(20)))
-    P = tomas((0, 0, 0), rot_z=0.55)
+    P = tomas((0, 0, 0), rot_z=0.85)
     parpadeos(P, (12, 54))
     respira(P, 0, N)
     pie = dict(cadera_z=0.92, muslo_i=(0, 0, 0), muslo_d=(0, 0, 0), rodilla_i=(0, 0, 0), rodilla_d=(0, 0, 0),
@@ -624,8 +634,8 @@ def plano_rodillas(N):
     pose(P, 74, cabeza=(0.2, 0, 0), mirada=(0, 0, -0.004))
     pose(P, 90, cabeza=(-0.42, 0, 0), mirada=(0, 0, 0.007))
     pose(P, N - 1, cabeza=(-0.48, 0, 0.03), mirada=(0, 0, 0.007))
-    cam = K.camara((0.7, -3.4, 1.0), (0, 0, 0.95), lente=32, fstop=2.8)
-    empuje(cam, 0, N - 1, (0.75, -3.6, 1.05), (0.45, -2.1, 0.92), (0, 0, 1.05), (0, 0, 1.05))
+    cam = K.camara((1.1, -3.4, 1.0), (0, 0, 0.95), lente=32, fstop=2.8)
+    empuje(cam, 0, N - 1, (1.15, -3.6, 1.05), (0.8, -2.2, 0.95), (0, 0, 1.0), (0, 0, 1.0))
     K.temblor_camara(cam, 0.006, 40)
 
 
