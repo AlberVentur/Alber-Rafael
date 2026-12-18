@@ -1,0 +1,106 @@
+{
+ "titulo": "¿Cuántas pelotas quedaron en la caja? 📦 El 90% falla",
+ "semilla": 4,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Puedes contar cuántas pelotas quedan dentro de la ^ycaja?",
+   "antes": 0.3
+  },
+  {
+   "id": "facil",
+   "texto": "Parece fácil... pero no lo ^bes.",
+   "antes": 0.2
+  },
+  {
+   "id": "reglas",
+   "texto": "La caja está ^bvacía. Cuenta cada pelota que ^gentra y cada una que ^rsale.",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "^g¡Empezamos!",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 3.2,
+   "antes": 0
+  },
+  {
+   "id": "dos",
+   "texto": "Ahora entran de ^ydos en dos.",
+   "antes": 0
+  },
+  {
+   "id": "r2",
+   "silencio": 2.8,
+   "antes": 0
+  },
+  {
+   "id": "rapido",
+   "texto": "Más ^yrápido...",
+   "antes": 0
+  },
+  {
+   "id": "r3",
+   "silencio": 2.4,
+   "antes": 0
+  },
+  {
+   "id": "arriba",
+   "texto": "¡Cuidado! También salen por ^yarriba.",
+   "antes": 0
+  },
+  {
+   "id": "r4",
+   "silencio": 2.4,
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "¡Último ^yesfuerzo!",
+   "antes": 0
+  },
+  {
+   "id": "r5",
+   "silencio": 1.8,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Cuántas pelotas quedaron dentro? {n1}^b¿Tres, {n2}^bcuatro... o {n3}^bcinco?",
+   "antes": 0.3
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Eran ^gcuatro!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si acertaste, tu cerebro es de otro ^ynivel.",
+   "antes": 0.35
+  },
+  {
+   "id": "cta",
+   "texto": "^yEnvíaselo a alguien, a ver si lo logra.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "Y ^rsígueme para más retos como este.",
+   "antes": 0.3
+  }
+ ]
+}

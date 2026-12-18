@@ -1,0 +1,62 @@
+{
+ "titulo": "¿Cuántas palabras están en su color? 🎨 No leas, mira",
+ "semilla": 21,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Cuántas palabras están escritas en su ^ypropio color?",
+   "antes": 0.3
+  },
+  {
+   "id": "mira",
+   "texto": "No leas... ^bmira el color.",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "Tienes cinco ^rsegundos.",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 5.0,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "{n1}^b¿Dos, {n2}^btres... o {n3}^bcuatro?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "^g¡Tres!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "{x}^bAzul, {y}^bverde y {z}^bmorado. Las demás te ^rengañan.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ],
+ "dur": 36
+}

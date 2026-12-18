@@ -1,0 +1,39 @@
+{
+  "titulo": "Turno de noche 3:33 (demo 10 s)",
+  "voz": "es-MX-JorgeNeural",
+  "velocidad": "+0%",
+  "tono": "-4Hz",
+  "reemplazos": [
+    [
+      "tres treinta y tres",
+      "3:33"
+    ]
+  ],
+  "escenas": [
+    {
+      "escena": "exterior",
+      "texto": "Imagina que trabajas de noche en un Oxxo.",
+      "pausa": 0.15
+    },
+    {
+      "escena": "reloj",
+      "texto": "Cada madrugada, a las tres treinta y tres...",
+      "pausa": 0.15
+    },
+    {
+      "escena": "cliente",
+      "texto": "entra un señor con abrigo gris y paraguas...",
+      "pausa": 0.1
+    },
+    {
+      "escena": "calle",
+      "texto": "aunque no llueva.",
+      "pausa": 0.2
+    },
+    {
+      "escena": "mostrador",
+      "texto": "Siempre compra agua... y un encendedor.",
+      "pausa": 0.4
+    }
+  ]
+}

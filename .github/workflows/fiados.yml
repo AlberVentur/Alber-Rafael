@@ -1,0 +1,91 @@
+# Compila Fiados para iPhone (en una Mac real de GitHub) y Android (en Ubuntu) al mismo tiempo.
+# - En cualquier rama: compila y comprueba; la APK de Android queda para descargar en "Artifacts".
+# - En main (o a mano con "Run workflow" → publicar): sube a TestFlight y Google Play, si están los secretos.
+name: Fiados iPhone y Android
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["fiados-app/**", ".github/workflows/fiados.yml"]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Subir a TestFlight y Google Play"
+        type: boolean
+        default: false
+
+concurrency:
+  group: fiados-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+  APP_VERSION: "1.0"
+  PUBLICAR: ${{ github.ref == 'refs/heads/main' || inputs.publicar == true }}
+
+defaults:
+  run:
+    working-directory: fiados-app/movil
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_STORE_JSON: ${{ secrets.PLAY_STORE_JSON }}
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: fiados-app/movil/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run web && npx cap sync android
+      - name: Llave de firma
+        if: env.ANDROID_KEYSTORE != ''
+        run: |
+          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/fiados.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/fiados.keystore" >> "$GITHUB_ENV"
+      - name: Compilar APK y AAB
+        working-directory: fiados-app/movil/android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiados-android
+          path: |
+            fiados-app/movil/android/app/build/outputs/apk/debug/app-debug.apk
+            fiados-app/movil/android/app/build/outputs/bundle/release/app-release.aab
+      - uses: ruby/setup-ruby@v1
+        if: env.PUBLICAR == 'true' && env.PLAY_STORE_JSON != '' && env.ANDROID_KEYSTORE != ''
+        with: { ruby-version: "3.3", bundler-cache: true, working-directory: fiados-app/movil }
+      - name: Subir a Google Play
+        if: env.PUBLICAR == 'true' && env.PLAY_STORE_JSON != '' && env.ANDROID_KEYSTORE != ''
+        run: bundle exec fastlane android deploy
+
+  ios:
+    runs-on: macos-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: fiados-app/movil/package-lock.json }
+      - run: npm ci
+      - run: npm run web && npx cap sync ios
+      - name: Comprobar que compila (simulador, sin firma)
+        if: env.PUBLICAR != 'true' || env.ASC_KEY_P8 == ''
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -25
+      - uses: ruby/setup-ruby@v1
+        if: env.PUBLICAR == 'true' && env.ASC_KEY_P8 != ''
+        with: { ruby-version: "3.3", bundler-cache: true, working-directory: fiados-app/movil }
+      - name: Firmar y subir a TestFlight
+        if: env.PUBLICAR == 'true' && env.ASC_KEY_P8 != ''
+        run: bundle exec fastlane ios beta

@@ -1,0 +1,38 @@
+Tres hombres.|0.35
+Una barra.|0.35
+Trescientos sesenta y cinco días.|0.6
+Motivación empezó con fuerza.|0.3
+Disciplina nunca faltó.|0.4
+Pero Obsesión...|0.4
+Obsesión no sabía parar.|1.65
+Día uno.|1.05
+Los tres llegaron con la misma ilusión.|1.45
+Día siete.|1.05
+A Motivación le dolían los brazos. Hacía frío.|1.05
+«Mañana sigo», pensó.|1.45
+Día quince.|1.05
+Motivación no volvió. Estaba esperando a tener ganas...|1.05
+y las ganas nunca llegaron.|1.55
+Disciplina no esperaba a tener ganas.|0.95
+Con lluvia, con frío o con calor, siempre estaba allí.|1.45
+Obsesión entrenaba de día...|1.05
+y también de noche.|1.55
+Día cien.|1.05
+Disciplina ya hacía veinte dominadas seguidas. Su cuerpo había cambiado.|1.25
+Obsesión hacía cincuenta... y aun así, no estaba satisfecho.|1.55
+Día doscientos.|1.05
+Motivación vio un vídeo motivador y volvió a la barra.|1.05
+Duró un día.|1.55
+Día trescientos.|1.05
+Las manos de Obsesión sangraban. Ya no veía a sus amigos.|1.05
+No entrenaba para mejorar... entrenaba porque no sabía parar.|1.65
+Día trescientos sesenta y cinco.|1.45
+Motivación seguía esperando el momento perfecto.|1.25
+Disciplina estaba más fuerte que nunca... y seguía disfrutando.|1.25
+Y Obsesión...|1.15
+rompió la barra.|1.55
+Pero también se rompió a sí mismo.|1.85
+La motivación te hace empezar.|1.05
+La disciplina te hace llegar.|1.15
+Y la obsesión puede llevarte muy lejos... o destruirte.|1.65
+¿Tú cuál eres?|0.0

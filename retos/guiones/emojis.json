@@ -1,0 +1,71 @@
+{
+ "titulo": "Solo genios resuelven esto 🍎🍌🥥 ¿Cuánto da?",
+ "semilla": 8,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "Solo el uno por ciento resuelve ^yesto.",
+   "antes": 0.3
+  },
+  {
+   "id": "ya",
+   "texto": "Tres manzanas son ^btreinta.",
+   "antes": 0.3
+  },
+  {
+   "id": "e2",
+   "texto": "Una manzana y dos plátanos son ^bdieciocho.",
+   "antes": 0.5
+  },
+  {
+   "id": "e3",
+   "texto": "Un plátano menos un coco es ^buno.",
+   "antes": 0.5
+  },
+  {
+   "id": "ultima",
+   "texto": "¿Y cuánto es coco, más manzana, ^rpor plátano?",
+   "antes": 0.5
+  },
+  {
+   "id": "r1",
+   "silencio": 3.2,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "{n1}^b¿Cincuenta y dos, {n2}^bcuarenta y tres... o {n3}^bdiecisiete?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Son ^gcuarenta y tres!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "Primero se ^ymultiplica: {x}diez por cuatro, cuarenta... {s}más tres.",
+   "antes": 0.2
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ]
+}

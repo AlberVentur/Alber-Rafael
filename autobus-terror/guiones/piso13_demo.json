@@ -1,0 +1,103 @@
+{
+ "titulo": "Piso 13 (demo 10 s)",
+ "lugar": "elevador",
+ "ambiente": "motor",
+ "chat": {
+  "nombre": "Don Beto (portero)",
+  "enviado": [
+   "Ya llegué, voy",
+   "subiendo 👍"
+  ]
+ },
+ "personajes": {
+  "vecino": {
+   "voz": "es-US-AlonsoNeural",
+   "velocidad": "-12%",
+   "tono": "-14Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    196,
+    140
+   ]
+  },
+  "joven": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+6%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "elevador": {
+   "voz": "es-CO-SalomeNeural",
+   "velocidad": "-18%",
+   "tono": "-4Hz",
+   "filtro": "telefono",
+   "color": [
+    140,
+    220,
+    255
+   ]
+  },
+  "portero": {
+   "voz": "es-CO-GonzaloNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "nota_de_voz",
+   "color": [
+    150,
+    240,
+    180
+   ],
+   "cursiva": true
+  }
+ },
+ "bloques": [
+  {
+   "camara": "puertas",
+   "piso": "3",
+   "boton": 12,
+   "vecino_mira": "hombro",
+   "giro_retraso": 0.3,
+   "personaje": "vecino",
+   "texto": "¿A qué piso va, joven?",
+   "pausa": 0.25
+  },
+  {
+   "camara": "vecino",
+   "piso": "4",
+   "personaje": "joven",
+   "texto": "Al doce, por favor.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "panel",
+   "piso": "6",
+   "boton": 13,
+   "vecino_mira": "frente",
+   "personaje": "vecino",
+   "texto": "Yo me bajo en el trece.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "panel",
+   "piso": "9",
+   "personaje": "joven",
+   "texto": "Pero... este edificio no tiene piso trece.",
+   "pausa": 0.25
+  },
+  {
+   "camara": "puertas",
+   "piso": "13",
+   "parpadeo": true,
+   "sfx": "ding",
+   "personaje": "elevador",
+   "texto": "Piso... trece.",
+   "pausa": 0.25
+  }
+ ]
+}

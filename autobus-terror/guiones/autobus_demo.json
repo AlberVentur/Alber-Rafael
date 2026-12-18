@@ -1,0 +1,78 @@
+{
+ "titulo": "El micro de las 11 (demo 10 s)",
+ "ambiente": "motor",
+ "personajes": {
+  "senora": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-6%",
+   "tono": "-6Hz",
+   "filtro": "ninguno",
+   "color": [
+    240,
+    190,
+    255
+   ]
+  },
+  "joven": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+6%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "chofer": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "-10%",
+   "tono": "-12Hz",
+   "filtro": "eco",
+   "color": [
+    255,
+    226,
+    120
+   ]
+  },
+  "mama": {
+   "voz": "es-US-PalomaNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "nota_de_voz",
+   "color": [
+    150,
+    240,
+    180
+   ],
+   "cursiva": true
+  }
+ },
+ "bloques": [
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "camara",
+   "personaje": "senora",
+   "texto": "Joven, ¿me avisa cuando pasemos el metro?",
+   "pausa": 0.25
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "frente",
+   "giro_retraso": 0.9,
+   "giro_dur": 1.1,
+   "personaje": "joven",
+   "texto": "Sí, seño. Ya casi llegamos.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "pasillo",
+   "camara": "pasillo",
+   "personaje": "chofer",
+   "texto": "Nadie se baja... hasta la última parada.",
+   "pausa": 0.45
+  }
+ ]
+}

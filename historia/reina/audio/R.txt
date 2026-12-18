@@ -1,0 +1,17 @@
+[angry] ¿Quién se atreve a detener mi carruaje?
+
+[firmly] Silencio, Malvar.
+
+Tu pan... fue el mejor que he probado en mi vida. Desde mañana, serás el panadero real.
+
+[laughing] No le cuentes esto a nadie, panadero.
+
+[softly] Todos se inclinan ante mí... pero nadie se sienta a mi lado. Tú eres el primero que me habla como a una persona.
+
+[whispers] Sé que no fuiste tú. Aguanta hasta mañana... y confía en mí.
+
+[calmly] Este pan no tiene estrella.
+
+[angry] Malvar. Fuera de mi reino. Hoy.
+
+[tenderly] En Valdoria, las reinas eligen. Y yo... te elijo a ti.

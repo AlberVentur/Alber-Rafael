@@ -1,0 +1,122 @@
+{
+ "titulo": "Calle Ocho",
+ "ambiente": "motor",
+ "personajes": {
+  "senora": {
+   "voz": "es-MX-DaliaNeural",
+   "velocidad": "-6%",
+   "tono": "-6Hz",
+   "filtro": "ninguno",
+   "color": [
+    240,
+    190,
+    255
+   ]
+  },
+  "joven": {
+   "voz": "es-MX-JorgeNeural",
+   "velocidad": "+6%",
+   "tono": "+0Hz",
+   "filtro": "ninguno",
+   "color": [
+    255,
+    255,
+    255
+   ]
+  },
+  "chofer": {
+   "voz": "es-AR-TomasNeural",
+   "velocidad": "-10%",
+   "tono": "-12Hz",
+   "filtro": "eco",
+   "color": [
+    255,
+    226,
+    120
+   ]
+  },
+  "mama": {
+   "voz": "es-US-PalomaNeural",
+   "velocidad": "+4%",
+   "tono": "+0Hz",
+   "filtro": "nota_de_voz",
+   "color": [
+    150,
+    240,
+    180
+   ],
+   "cursiva": true
+  }
+ },
+ "bloques": [
+  {
+   "escena": "pasillo",
+   "camara": "pasillo",
+   "senora_mira": "frente",
+   "giro_dur": 0.1,
+   "personaje": "chofer",
+   "texto": "Próxima parada... Calle Ocho.",
+   "pausa": 0.4
+  },
+  {
+   "escena": "pasillo",
+   "camara": "pasillo",
+   "personaje": "joven",
+   "texto": "¿Calle Ocho? Esa la cerraron cuando se inundó el barrio.",
+   "pausa": 0.35
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "senora_mira": "camara",
+   "giro_dur": 1.4,
+   "personaje": "senora",
+   "texto": "Ahí vivo yo, mijo. Ahí me bajo.",
+   "pausa": 0.35
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "personaje": "joven",
+   "texto": "Pero señora... ahí ya no vive nadie.",
+   "pausa": 0.4
+  },
+  {
+   "escena": "telefono",
+   "camara": "telefono",
+   "sfx": "notificacion",
+   "personaje": "mama",
+   "texto": "Mijo, ¿te acuerdas de doña Carmen, la vecina? Hoy la encontraron. Llevaba veinte años desaparecida... Se había subido al micro de la noche.",
+   "pausa": 0.45
+  },
+  {
+   "escena": "senora",
+   "camara": "senora",
+   "personaje": "joven",
+   "texto": "¿Usted... cómo se llama?",
+   "pausa": 0.4
+  },
+  {
+   "escena": "senora",
+   "rara": true,
+   "camara": "senora_cerca",
+   "transicion": 2.0,
+   "personaje": "senora",
+   "texto": "Carmen, mijo. Ya casi llegamos.",
+   "pausa": 0.4
+  },
+  {
+   "escena": "pasajeros",
+   "camara": "pasillo",
+   "pasajeros_miran": true,
+   "parpadeo": true,
+   "sfx": "frenazo",
+   "personaje": [
+    "senora",
+    "chofer"
+   ],
+   "texto": "Calle Ocho. Todos abajo.",
+   "pausa": 1.3
+  }
+ ]
+}

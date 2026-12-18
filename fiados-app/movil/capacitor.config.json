@@ -1,0 +1,19 @@
+{
+  "appId": "com.cuadernofiados.app",
+  "appName": "Fiados",
+  "webDir": "www",
+  "backgroundColor": "#F1F5F4",
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

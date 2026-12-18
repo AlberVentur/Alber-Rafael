@@ -1,0 +1,62 @@
+{
+ "titulo": "¿Qué vaso se llena primero? 💧 El 95% falla",
+ "semilla": 13,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Qué vaso se llena ^yprimero?",
+   "antes": 0.3
+  },
+  {
+   "id": "reglas",
+   "texto": "El agua baja por los tubos... pero cuidado con los ^rtapones.",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "Piénsalo ^gbien.",
+   "antes": 0.3
+  },
+  {
+   "id": "r1",
+   "silencio": 4.5,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿El {n1}^buno, el {n2}^bdos... o el {n3}^btres?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡El ^gdos!",
+   "antes": 0.35
+  },
+  {
+   "id": "explica",
+   "texto": "El tubo del uno está ^rtapado... y el tres se vacía en el ^gdos.",
+   "antes": 0.25
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ],
+ "dur": 40
+}

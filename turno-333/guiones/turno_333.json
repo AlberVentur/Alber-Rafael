@@ -1,0 +1,81 @@
+{
+  "titulo": "Turno de noche 3:33 (historia completa)",
+  "voz": "es-MX-JorgeNeural",
+  "velocidad": "+0%",
+  "tono": "-4Hz",
+  "reemplazos": [
+    [
+      "tres treinta y tres",
+      "3:33"
+    ],
+    [
+      "tres treinta y cuatro",
+      "3:34"
+    ]
+  ],
+  "escenas": [
+    {
+      "escena": "exterior",
+      "texto": "Imagina que trabajas el turno de noche en un Oxxo.",
+      "pausa": 0.3
+    },
+    {
+      "escena": "reloj",
+      "texto": "Cada madrugada, a las tres treinta y tres...",
+      "pausa": 0.3
+    },
+    {
+      "escena": "cliente",
+      "texto": "entra el mismo señor. Abrigo gris. Paraguas...",
+      "pausa": 0.25
+    },
+    {
+      "escena": "calle",
+      "texto": "aunque no esté lloviendo.",
+      "pausa": 0.4
+    },
+    {
+      "escena": "mostrador",
+      "texto": "Y siempre compra lo mismo: una botella de agua... y un encendedor.",
+      "pausa": 0.6
+    },
+    {
+      "escena": "cliente",
+      "texto": "Nunca habla. Nunca sonríe. Paga con monedas frías, como si vinieran de la nieve.",
+      "pausa": 0.6
+    },
+    {
+      "escena": "mostrador",
+      "texto": "Una noche, por fin, le pregunté para qué los quería.",
+      "pausa": 0.5
+    },
+    {
+      "escena": "cliente",
+      "texto": "Me miró fijamente... y susurró: «para cuando se vaya la luz».",
+      "pausa": 0.8
+    },
+    {
+      "escena": "reloj",
+      "hora": "3:34",
+      "texto": "Esa misma noche, a las tres treinta y cuatro...",
+      "pausa": 0.4
+    },
+    {
+      "escena": "exterior",
+      "apagon": true,
+      "texto": "se fue la luz en toda la colonia.",
+      "pausa": 0.7
+    },
+    {
+      "escena": "llama",
+      "texto": "Y en la oscuridad, junto a la puerta, se encendió una pequeña llama.",
+      "pausa": 0.6
+    },
+    {
+      "escena": "llama",
+      "cerca": true,
+      "texto": "Desde entonces... ya no le vendo encendedores.",
+      "pausa": 1.0
+    }
+  ]
+}

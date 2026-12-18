@@ -1,0 +1,81 @@
+{
+ "titulo": "¿Quién gana la carrera? 🏁 Elige antes de verlo",
+ "semilla": 12,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "Elige un corredor... ¿quién ^ygana?",
+   "antes": 0.3
+  },
+  {
+   "id": "presenta",
+   "texto": "La {k1}^btortuga, el {k2}^bconejo, el {k3}^bcaracol... o el {k4}^bpato.",
+   "antes": 0.25
+  },
+  {
+   "id": "ya",
+   "texto": "En sus marcas, listos... ^g¡fuera!",
+   "antes": 0.4
+  },
+  {
+   "id": "r1",
+   "silencio": 3.4,
+   "antes": 0
+  },
+  {
+   "id": "giro",
+   "texto": "¡El conejo se ^rduerme!",
+   "antes": 0
+  },
+  {
+   "id": "r2",
+   "silencio": 2.6,
+   "antes": 0
+  },
+  {
+   "id": "final",
+   "texto": "¡Llegan ^ytodos juntos!",
+   "antes": 0
+  },
+  {
+   "id": "r3",
+   "silencio": 1.4,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Quién ganó? ¿La {n1}^btortuga, el {n2}^bconejo, el {n3}^bcaracol... o el {n4}^bpato?",
+   "antes": 0.3
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Ganó el ^gpato!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "¡Nadie se lo ^yesperaba!",
+   "antes": 0.3
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ]
+}

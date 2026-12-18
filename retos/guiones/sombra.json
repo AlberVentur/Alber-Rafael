@@ -1,0 +1,86 @@
+{
+ "titulo": "¿Cuál es su sombra? 👀 Solo los más rápidos aciertan",
+ "semilla": 6,
+ "segmentos": [
+  {
+   "id": "hook",
+   "texto": "¿Puedes encontrar la sombra ^ycorrecta?",
+   "antes": 0.3
+  },
+  {
+   "id": "r1i",
+   "texto": "Empecemos ^gfácil.",
+   "antes": 0.2
+  },
+  {
+   "id": "r1",
+   "silencio": 2.8,
+   "antes": 0
+  },
+  {
+   "id": "a1",
+   "texto": "¡La ^gdos!",
+   "antes": 0
+  },
+  {
+   "id": "ya",
+   "texto": "Ahora más ^ydifícil.",
+   "antes": 0.4
+  },
+  {
+   "id": "r2",
+   "silencio": 3.0,
+   "antes": 0
+  },
+  {
+   "id": "a2",
+   "texto": "¡La ^gtres!",
+   "antes": 0
+  },
+  {
+   "id": "ultimo",
+   "texto": "Y esta es solo para ^rgenios.",
+   "antes": 0.4
+  },
+  {
+   "id": "r3",
+   "silencio": 3.4,
+   "antes": 0
+  },
+  {
+   "id": "pregunta",
+   "texto": "¿Cuál es su sombra? ¿La {n1}^buno, la {n2}^bdos... o la {n3}^btres?",
+   "antes": 0.2
+  },
+  {
+   "id": "comenta",
+   "texto": "Escríbelo en los ^ycomentarios antes de verlo.",
+   "antes": 0.25
+  },
+  {
+   "id": "cuenta",
+   "texto": "{c3}Tres... {c2}dos... {c1}uno...",
+   "antes": 0.3
+  },
+  {
+   "id": "revela",
+   "texto": "¡Era la ^gdos!",
+   "antes": 0.35
+  },
+  {
+   "id": "elogio",
+   "texto": "Si acertaste, tienes ojo de ^yhalcón.",
+   "antes": 0.3
+  },
+  {
+   "id": "seguir",
+   "texto": "^rSígueme para más retos como este.",
+   "antes": 0.35
+  },
+  {
+   "id": "apoyo",
+   "texto": "Y si quieren ^yapoyar el canal, se lo agradezco mucho... ¡y podrán ^gsalir en el próximo video!",
+   "antes": 0.3
+  }
+ ]
+}

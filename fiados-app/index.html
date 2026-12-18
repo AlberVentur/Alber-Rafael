@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiados: cuaderno de deudas gratis</title>
+<meta name="description" content="Anota quién te debe y cobra por WhatsApp. Gratis, sin internet, para iPhone y Android.">
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" href="assets/icono-192.png">
+<link rel="apple-touch-icon" href="assets/icono-180.png">
+<meta property="og:title" content="Fiados: cuaderno de deudas gratis">
+<meta property="og:description" content="Anota quién te debe y cobra por WhatsApp con un toque.">
+<meta property="og:image" content="assets/icono-512.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto, system-ui, -apple-system, sans-serif; background:#F1F5F4; color:#0F172A; }
+  .top { background:#0F766E; color:#fff; text-align:center; padding:calc(36px + env(safe-area-inset-top)) 22px 70px; }
+  .top img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  h1 { margin:14px 0 6px; font-size:30px; }
+  .top p { margin:0 auto; max-width:420px; opacity:.9; line-height:1.45; font-size:17px; }
+  .caja { background:#fff; max-width:460px; margin:-46px auto 18px; border-radius:18px; padding:22px; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+  .btn { display:block; text-align:center; text-decoration:none; font-weight:700; font-size:17px; padding:16px; border-radius:14px; margin:10px 0; }
+  .verde { background:#0F766E; color:#fff; }
+  .claro { background:#F1F5F4; color:#0F172A; border:1px solid #E2E8F0; }
+  h2 { font-size:17px; margin:18px 0 8px; }
+  ol { margin:0; padding-left:22px; line-height:1.6; color:#334155; }
+  .oculto { display:none; }
+  ul.f { list-style:none; padding:0; margin:0; max-width:460px; margin:0 auto 40px; }
+  ul.f li { background:#fff; margin:8px 16px; padding:14px 16px; border-radius:14px; line-height:1.4; }
+  ul.f b { display:block; }
+  small { color:#64748B; }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="assets/icono-512.png" alt="Ícono de Fiados">
+  <h1>Fiados</h1>
+  <p>El cuaderno de deudas de tu tienda en el celular. Anota quién te debe y cobra por WhatsApp con un toque.</p>
+</div>
+
+<div class="caja">
+  <a class="btn verde" href="assets/index.html">Abrir la app</a>
+
+  <div id="iphone">
+    <h2>📱 Instalar en iPhone</h2>
+    <ol>
+      <li>Abre esta página en <b>Safari</b>.</li>
+      <li>Toca <b>Abrir la app</b>.</li>
+      <li>Toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>"Agregar a inicio"</b>.</li>
+    </ol>
+  </div>
+
+  <div id="android">
+    <h2>🤖 Instalar en Android</h2>
+    <a class="btn claro" href="Fiados.apk" download>Descargar para Android (APK)</a>
+    <ol>
+      <li>Abre el archivo descargado.</li>
+      <li>Si te lo pide, permite <b>"instalar apps desconocidas"</b>.</li>
+      <li>Toca <b>Instalar</b>.</li>
+    </ol>
+    <small>También puedes abrir la app en Chrome y usar el menú ⋮ → "Instalar app".</small>
+  </div>
+</div>
+
+<ul class="f">
+  <li><b>💰 Total por cobrar</b>Ves de un vistazo cuánto te deben y quién lleva más de 30 días sin pagar.</li>
+  <li><b>✍️ Fió / Pagó en un toque</b>Con nota y montos rápidos. Cada cliente tiene su historial.</li>
+  <li><b>💬 Cobra por WhatsApp</b>Manda un recordatorio con el saldo exacto, sin escribirlo.</li>
+  <li><b>🔒 Tus datos en tu teléfono</b>Funciona sin internet y sin crear cuenta. 100 % gratis.</li>
+</ul>
+
+<script>
+  // muestra primero las instrucciones de tu tipo de celular
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) document.getElementById('android').classList.add('oculto');
+  else if (/Android/.test(ua)) document.getElementById('iphone').classList.add('oculto');
+</script>
+</body>
+</html>
