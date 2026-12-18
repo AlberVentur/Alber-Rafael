@@ -114,7 +114,12 @@ def _mat_pelo(nombre, color):
 def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), camisa=(0.62, 0.57, 0.46),
            pantalon=(0.05, 0.08, 0.18), botas=(0.07, 0.04, 0.025), cinto=(0.05, 0.03, 0.02),
            pelo=(0.015, 0.011, 0.009), barba=True, musculo=0.5, peso=0.0, alto=0.2, manga_larga=True,
-           tunica=None):
+           tunica=None, sandalias=False, pelo_largo=False, color_barba=None):
+    """tunica=(r,g,b) en sRGB: túnica hasta los tobillos (torso y mangas del mismo color si camisa=None)."""
+    if tunica and camisa is None:
+        camisa = tunica
+    if tunica and pantalon is None:
+        pantalon = tunica
     vs0, caras = _leer_obj()
     vs = [list(v) for v in vs0]
     for t, k in (("universal-male-young-maxmuscle-averageweight.target", musculo),
@@ -181,7 +186,9 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
             return (*piel, 0.55)
         if h.startswith(MANOS):
             return (*piel, 0.5)
-        if h.startswith(("foot", "toe")) or (h.startswith("lowerleg02") and v.z < 0.2):
+        if sandalias and h.startswith(("foot", "toe")):
+            return (*botas, 0.4) if v.z < 0.018 or (0.03 < v.z < 0.045) else (*piel, 0.5)
+        if h.startswith(("foot", "toe")) or (h.startswith("lowerleg02") and v.z < 0.2 and not sandalias):
             return (*botas, 0.5)
         if h.startswith(("lowerarm02",)) and not manga_larga:
             return (*piel, 0.5)
@@ -208,12 +215,12 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
     piezas = [cuerpo]
 
     # ----------------------------------------------------------------- pelo (helper-hair, abultado)
-    def sub_malla(grupos, nom, desplaza=0.0):
+    def sub_malla(grupos, nom, desplaza=0.0, filtro=None):
         me2 = bpy.data.meshes.new(nom)
         bm2 = bmesh.new()
         mapa = {}
         for g, idx in caras:
-            if g in grupos:
+            if g in grupos and (filtro is None or all(filtro(i) for i in idx)):
                 vv = []
                 for i in idx:
                     if i not in mapa:
@@ -273,6 +280,18 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
         return v.z > max(lim, ojos.z - 0.1 if atras > 0.0 else ojos.z - 0.02)
 
     cabello, mapa_pelo = cascara(en_pelo, nombre + "_cabello", 0.012)
+    melena = None
+    if pelo_largo:
+        def detras(i):   # quita los mechones que caen sobre la cara
+            v = V[i]
+            return v.y > cabeza_c.y - 0.03 or abs(v.x - cabeza_c.x) > 0.095
+        melena, mapa_melena = sub_malla({"helper-hair"}, nombre + "_melena", 0.006, filtro=detras)
+        melena.data.materials.append(mpelo)
+        sm2 = melena.modifiers.new("grosor", "SOLIDIFY")
+        sm2.thickness = 0.01
+        s2 = melena.modifiers.new("sub", "SUBSURF")
+        s2.levels = s2.render_levels = 1
+        piezas.append(melena)
     cabello.data.materials.append(mpelo)
     s = cabello.modifiers.new("sub", "SUBSURF")
     s.levels = s.render_levels = 1
@@ -331,7 +350,7 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
             p.use_smooth = True
         bar = bpy.data.objects.new(nombre + "_barba", me3)
         bpy.context.scene.collection.objects.link(bar)
-        bar.data.materials.append(mpelo)
+        bar.data.materials.append(_mat_pelo(nombre + "_barba", color_barba) if color_barba else mpelo)
         sol = bar.modifiers.new("grosor", "SOLIDIFY")
         sol.thickness = 0.004
         s = bar.modifiers.new("sub", "SUBSURF")
@@ -371,10 +390,22 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
     # ----------------------------------------------------------------- túnica opcional (helper-skirt)
     if tunica:
         tu, mpt = sub_malla({"helper-skirt"}, nombre + "_tunica", 0.006)
+        lin = tuple(c ** 2.2 for c in tunica)
         mt = bpy.data.materials.new("tunica")
         mt.use_nodes = True
-        mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*tunica, 1)
-        mt.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+        nt = mt.node_tree
+        bt = nt.nodes["Principled BSDF"]
+        bt.inputs["Base Color"].default_value = (*lin, 1)
+        bt.inputs["Roughness"].default_value = 0.9
+        wv = nt.nodes.new("ShaderNodeTexWave")      # pliegues verticales de la tela
+        wv.inputs["Scale"].default_value = 9
+        wv.inputs["Distortion"].default_value = 3
+        wv.bands_direction = "X"
+        bpt = nt.nodes.new("ShaderNodeBump")
+        bpt.inputs["Strength"].default_value = 0.35
+        nt.links.new(wv.outputs["Fac"], bpt.inputs["Height"])
+        nt.links.new(bpt.outputs["Normal"], bt.inputs["Normal"])
+        mt.use_backface_culling = False
         tu.data.materials.append(mt)
         sol = tu.modifiers.new("grosor", "SOLIDIFY")
         sol.thickness = 0.005
@@ -440,6 +471,8 @@ def humano(pos=(0, 0, 0), rot_z=0.0, nombre="humano", piel=(0.62, 0.42, 0.3), ca
         while cuerpo.modifiers.find(nom) > 1:
             bpy.ops.object.modifier_move_up(modifier=nom)
     enlazar(cabello, list(mapa_pelo))
+    if melena is not None:
+        enlazar(melena, list(mapa_melena))
     if barba:
         enlazar(bar, list(mapa_barba))
     for o in ojos_obj:
