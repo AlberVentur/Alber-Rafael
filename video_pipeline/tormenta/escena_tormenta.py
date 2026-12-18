@@ -14,11 +14,12 @@ import sys
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Euler, Matrix, Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "blender3d"))
 import kit3d as K  # noqa: E402
+import humano as Hm  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -491,8 +492,43 @@ def tomas(pos=(0, 0, 0), rot_z=0.0):
     return P
 
 
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+DE_PIE = dict(upperarm01_L=[(Y, 0.85)], upperarm01_R=[(Y, -0.85)], lowerarm01_L=[(X, -0.2)],
+              lowerarm01_R=[(X, -0.2)], head=[(X, 0.0)], neck02=[(X, 0.0)], spine03=[(X, 0.0)],
+              upperleg01_L=[(X, 0.0)], upperleg01_R=[(X, 0.0)], lowerleg01_L=[(X, 0.0)], lowerleg01_R=[(X, 0.0)],
+              foot_L=[(X, 0.0)], foot_R=[(X, 0.0)], eye_L=[(X, 0.0)], eye_R=[(X, 0.0)])
+
+
+def tomas_real(pos=(0, 0, 0), rot_z=0.0):
+    """Tomás con cuerpo humano realista (MakeHuman CC0): camisa crema, mezclilla, barba, pañuelo rojo."""
+    P = Hm.humano(pos, rot_z, nombre="tomas", piel=(0.6, 0.4, 0.27), camisa=(0.66, 0.6, 0.48),
+                  pantalon=(0.07, 0.11, 0.24), botas=(0.09, 0.05, 0.03), cinto=(0.06, 0.035, 0.02))
+    arm = P["arm"]
+    bpy.context.view_layer.update()
+    # pañuelo rojo al cuello, pegado al hueso del cuello
+    rojo = K.mat("panuelo", (0.45, 0.03, 0.025), rough=0.75, coat=0.0)
+    cuello = P["J"]["neck01"][0]
+    mw = arm.matrix_world
+    t = K.toro("panuelo", (0, 0, 0), 0.06, 0.012, rojo, escala=(1.05, 0.95, 1))
+    bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.05, depth=0.01)
+    pico = bpy.context.active_object
+    pico.data.materials.append(rojo)
+    for o, off, r in ((t, Vector((0, 0.005, 0.03)), (0.2, 0, 0)),
+                      (pico, Vector((0, -0.068, 0.005)), (math.pi / 2 + 0.3, math.pi / 2, 0))):
+        o.parent = arm
+        o.parent_type = "BONE"
+        o.parent_bone = "neck01"
+        bpy.context.view_layer.update()
+        o.matrix_world = mw @ Matrix.Translation(cuello + off) @ Euler(r).to_matrix().to_4x4()
+    pose(P, 0, **DE_PIE)
+    return P
+
+
 def pose(P, f, **piezas):
     """pose(P, f, hombro_i=(x,y,z), cadera_z=..., ...) — rotaciones en radianes."""
+    if "arm" in P:
+        Hm.pose(P, f, **piezas)
+        return
     for nombre, val in piezas.items():
         if nombre == "cadera_z":
             K.clave(P["cadera"], f, location=(0, 0, val))
@@ -584,16 +620,13 @@ def plano_tomas(N):
     casa((-6, 36, 0), rot=0.2, rota=False)
     fondo_arboles(9)
     luz_tormenta(N, rayos=(50, 56))
-    P = tomas((0, 6.0, 0), rot_z=math.pi)
-    # sube las manos a la cabeza (desesperado)
-    pose(P, 0, hombro_i=(0, -0.08, 0), hombro_d=(0, 0.08, 0), codo_i=(-0.15, 0, 0), codo_d=(-0.15, 0, 0),
-         cabeza=(0, 0, 0), torso=(0, 0, 0))
-    arriba = dict(hombro_i=(-0.5, -2.3, 0), hombro_d=(-0.5, 2.3, 0), codo_i=(0, -2.0, 0), codo_d=(0, 2.0, 0))
-    pose(P, 16, **arriba, cabeza=(0.12, 0, 0), torso=(0.08, 0, 0))
-    pose(P, 60, cabeza=(-0.15, 0, 0.1), torso=(0.0, 0, 0.05))
-    pose(P, N - 1, cabeza=(-0.05, 0, -0.15), torso=(0.04, 0, -0.06))
-    for f in range(16, N, 12):  # balanceo
-        K.clave(P["raiz"], f, location=(0.02 * math.sin(f * 0.3), 6.0 + 0.01 * f, 0))
+    P = tomas_real((0, 6.0, 0), rot_z=math.pi)
+    pose(P, 0, **DE_PIE)
+    manos = dict(upperarm01_L=[(Y, -2.0), (X, -0.25)], upperarm01_R=[(Y, 2.0), (X, -0.25)],
+                 lowerarm01_L=[(Y, -2.0)], lowerarm01_R=[(Y, 2.0)])
+    pose(P, 16, **manos, head=[(X, 0.2)], spine03=[(X, 0.1)])
+    pose(P, 60, **manos, head=[(X, -0.15), (Z, 0.15)], spine03=[(X, 0.0)])
+    pose(P, N - 1, **manos, head=[(X, -0.05), (Z, -0.2)], spine03=[(X, 0.05), (Z, -0.08)])
     cam = K.camara((0.45, 3.2, 1.35), (0, 9, 1.6), lente=30, fstop=4.0)
     empuje(cam, 0, N - 1, (0.45, 3.0, 1.3), (0.3, 4.0, 1.4), (0, 9, 1.7), (-0.1, 9, 1.8))
     K.temblor_camara(cam, 0.01, 30)
@@ -611,29 +644,24 @@ def plano_rodillas(N):
     fondo_arboles(3)
     luz_tormenta(N, rayos=(92,))
     K.luz("AREA", (1.5, -2.5, 2.5), 25, (0.6, 0.7, 1.0), radio=2.0, rot=(math.radians(55), 0, math.radians(20)))
-    P = tomas((0, 0, 0), rot_z=0.85)
-    parpadeos(P, (12, 54))
-    respira(P, 0, N)
-    pie = dict(cadera_z=0.92, muslo_i=(0, 0, 0), muslo_d=(0, 0, 0), rodilla_i=(0, 0, 0), rodilla_d=(0, 0, 0),
-               torso=(0.05, 0, 0), cabeza=(0.3, 0, 0), hombro_i=(0, -0.08, 0), hombro_d=(0, 0.08, 0),
-               codo_i=(-0.15, 0, 0), codo_d=(-0.15, 0, 0), mirada=(0, 0, -0.006))
-    pose(P, 0, **pie)
-    pose(P, 22, **pie)
+    P = tomas_real((0, 0, 0), rot_z=0.85)
+    abajo = dict(DE_PIE, head=[(X, 0.35)], neck02=[(X, 0.1)], spine03=[(X, 0.1)])
+    pose(P, 0, **abajo, baja=0.0)
+    pose(P, 22, **abajo, baja=0.0)
     # baja: primero una rodilla, luego la otra
-    pose(P, 34, cadera_z=0.68, muslo_i=(-0.9, 0, 0), rodilla_i=(1.4, 0, 0), muslo_d=(-0.2, 0, 0),
-         rodilla_d=(0.6, 0, 0), torso=(0.25, 0, 0))
-    rodillas = dict(cadera_z=0.52, muslo_i=(-0.05, 0, 0), muslo_d=(-0.05, 0, 0), rodilla_i=(1.55, 0, 0),
-                    rodilla_d=(1.55, 0, 0), torso=(0.12, 0, 0))
-    pose(P, 46, **rodillas)
-    # junta las manos frente al pecho
-    pose(P, 44, hombro_i=(0, -0.08, 0), hombro_d=(0, 0.08, 0), codo_i=(-0.15, 0, 0), codo_d=(-0.15, 0, 0))
-    rezo = dict(hombro_i=(-0.55, 0.32, 0.2), hombro_d=(-0.55, -0.32, -0.2), codo_i=(-1.75, 0, 0.55),
-                codo_d=(-1.75, 0, -0.55))
-    pose(P, 62, **rezo, cabeza=(0.25, 0, 0))
-    # mira al cielo al decir "Gracias, Señor"
-    pose(P, 74, cabeza=(0.2, 0, 0), mirada=(0, 0, -0.004))
-    pose(P, 90, cabeza=(-0.42, 0, 0), mirada=(0, 0, 0.007))
-    pose(P, N - 1, cabeza=(-0.48, 0, 0.03), mirada=(0, 0, 0.007))
+    pose(P, 34, **dict(abajo, upperleg01_L=[(X, -1.2)], lowerleg01_L=[(X, 1.25)], upperleg01_R=[(X, -0.1)],
+                       lowerleg01_R=[(X, 1.3)], foot_R=[(X, 0.4)], spine03=[(X, 0.3)]), baja=0.3)
+    rodillas = dict(abajo, upperleg01_L=[(X, -0.05)], upperleg01_R=[(X, -0.05)], lowerleg01_L=[(X, 1.55)],
+                    lowerleg01_R=[(X, 1.55)], foot_L=[(X, 0.5)], foot_R=[(X, 0.5)], spine03=[(X, 0.15)])
+    pose(P, 48, **rodillas, baja=0.45)
+    rezo = dict(upperarm01_L=[(Y, 0.85), (X, -0.35), (Z, -0.12)], upperarm01_R=[(Y, -0.85), (X, -0.35), (Z, 0.12)],
+                lowerarm01_L=[(X, -1.1), (Z, -0.5)], lowerarm01_R=[(X, -1.1), (Z, 0.5)])
+    pose(P, 64, **dict(rodillas, **rezo, head=[(X, 0.3)]), baja=0.45)
+    pose(P, 76, **dict(rodillas, **rezo, head=[(X, 0.25)]), baja=0.45)
+    arriba = dict(rodillas, **rezo, head=[(X, -0.45)], neck02=[(X, -0.15)], spine03=[(X, 0.05)],
+                  eye_L=[(X, -0.25)], eye_R=[(X, -0.25)])
+    pose(P, 92, **arriba, baja=0.45)
+    pose(P, N - 1, **dict(arriba, head=[(X, -0.5), (Z, 0.04)]), baja=0.45)
     cam = K.camara((1.1, -3.4, 1.0), (0, 0, 0.95), lente=32, fstop=2.8)
     empuje(cam, 0, N - 1, (1.15, -3.6, 1.05), (0.8, -2.2, 0.95), (0, 0, 1.0), (0, 0, 1.0))
     K.temblor_camara(cam, 0.006, 40)
@@ -644,7 +672,7 @@ def plano_retrato(N):
     suelo()
     luz_tormenta(N)
     K.luz("AREA", (1.5, -2.5, 2.5), 40, (0.8, 0.85, 1.0), radio=2.0, rot=(math.radians(55), 0, math.radians(20)))
-    tomas((0, 0, 0), rot_z=0.3)
+    tomas_real((0, 0, 0), rot_z=0.3)
     if os.environ.get("CERCA"):
         K.camara((0.15, -1.0, 1.62), (0, 0, 1.55), lente=50, fstop=8)
     else:
