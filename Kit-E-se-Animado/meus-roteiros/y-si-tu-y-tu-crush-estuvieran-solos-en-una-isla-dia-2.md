@@ -105,9 +105,9 @@ Pero cuando volvéis al refugio a por la mochila… alguien ha entrado.
 
 Capítulo tres. El ladrón.
 
-La mochila está abierta. Tirada en la arena. Y la bolsa de patatas… vacía.
+La mochila está abierta. Tirada en la arena. Y los cocos que guardasteis para hoy… abiertos. Vacíos.
 
-Las doce patatas. Las que contasteis dos veces.
+Los tres. Abiertos sin ninguna piedra.
 
 Ella se pone pálida. Tú coges un palo.
 
@@ -135,7 +135,7 @@ Tú, ayer, tardaste diez minutos en abrir un coco con una piedra.
 
 Él lo hace con una mano.
 
-"Vale", dice ella. "Las patatas son suyas. Que se las quede."
+"Vale", dice ella. "Los cocos son suyos. Que se los quede."
 
 "Totalmente de acuerdo."
 
