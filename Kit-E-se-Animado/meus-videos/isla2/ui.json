@@ -1,0 +1,37 @@
+{
+ "duracao": 858.7,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "socorro.",
+  "SOS.",
+  "cocos.",
+  "pinzas.",
+  "caimanes",
+  "preguntas.",
+  "estación.",
+  "Hugo.",
+  "vivos!!\"",
+  "emoji.\"",
+  "equipo.",
+  "mayday.\"",
+  "hoja.",
+  "apagadas."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 284.2,
+   "fim": 289.2,
+   "numero": "2016",
+   "rotulo": "OKA, TOMITA Y MIYAMOTO · LA PINZA DEL CANGREJO DE LOS COCOS"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 370.6,
+   "fim": 375.6,
+   "numero": "1997",
+   "rotulo": "ARTHUR ARON · LAS 36 PREGUNTAS"
+  }
+ ]
+}
