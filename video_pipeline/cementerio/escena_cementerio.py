@@ -23,7 +23,7 @@ TEX = os.path.join(AQUI, "tex")
 
 COL_X = [-10.3, -9.0, -6.9, -5.6, -3.5, -2.2, 2.2, 3.5, 5.6, 6.9, 9.0, 10.3]
 FILAS_Y = [2.9 * i for i in range(1, 14)]
-HUECO = {(5.6, 11.6), (6.9, 11.6)}           # claro donde está la tumba de tierra
+HUECO = {(5.6, 11.6), (6.9, 11.6), (-5.6, 26.1)}   # claro de la tumba de tierra y tumba olvidada
 ESCALA = 1.0
 
 
@@ -320,7 +320,7 @@ def ciudad_muertos(semilla=5, hierba_n=70000):
     plantas()
     for i, (x, y, a, inc) in enumerate([(-12, 6, 6.5, (1.2, 0)), (11.5, 3, 7.0, (-1.5, 0.3)),
                                         (-11.8, 20, 7.5, (1.0, 0.5)), (12, 24, 6.2, (-1.0, 0)),
-                                        (-4.3, 30, 6.8, (0.6, 0)), (7.8, 17.2, 6.0, (-0.8, 0.4)),
+                                        (-7.95, 30.4, 6.8, (0.6, 0)), (7.8, 17.2, 6.0, (-0.8, 0.4)),
                                         (-7.8, 9.6, 5.5, (0.5, -0.3)), (-12, 36, 7, (0.8, 0)),
                                         (11.2, 37, 6.6, (-0.7, 0)), (3.0, -6, 6.4, (0.5, 0))]):
         palma((x, y, 0), a, semilla=i + 1, inclina=inc)
@@ -328,7 +328,7 @@ def ciudad_muertos(semilla=5, hierba_n=70000):
     return mats, m_hierro
 
 
-def tierra_roja(pos):
+def tierra_roja(pos, velas=True):
     x, y, z = pos
     m = K.mat_textura("tierra_roja", (0.28, 0.08, 0.04), (0.45, 0.16, 0.07), escala=9, bump=0.9,
                       rough=0.95, detalle=14)
@@ -345,7 +345,7 @@ def tierra_roja(pos):
         px, py = x + math.cos(a) * 0.72, y + math.sin(a) * 1.25
         K.esfera("piedra", (px, py, 0.02), 0.06, mp, escala=(1, 1.2, 0.5), borde=0, seg=10)
     for dx, dy in ((-0.65, -1.0), (0.6, -1.15), (-0.75, 0.6)):
-        vela((x + dx, y + dy, 0.0), alto=0.12)
+        vela((x + dx, y + dy, 0.0), alto=0.12, encendida=velas)
 
 
 # ---------------------------------------------------------------------------
@@ -401,7 +401,8 @@ def nina(pos, rot_z=0.0, cara="normal"):
                  seg=12)
     # caras 2D (una por expresión, se alternan con hide_render)
     P["caras"] = {}
-    for nombre in ("normal", "parpadeo", "seria", "seria_parpadeo", "mira", "susurro"):
+    for nombre in ("normal", "parpadeo", "seria", "seria_parpadeo", "mira", "susurro", "miedo", "triste",
+                   "triste_parpadeo"):
         mc = K.mat_imagen(os.path.join(TEX, "cara_%s.png" % nombre), rough=0.7)
         o = K.plano("cara_" + nombre, (0, -0.212, -0.01), (0.42, 0.42), mc, rot=(math.pi / 2, 0, 0), padre=cab)
         # curvar el plano siguiendo la cabeza
@@ -432,7 +433,7 @@ def parpadeos(P, base, frames, N):
     poner_cara(P, base, 0)
     for f in frames:
         if f + 4 < N:
-            poner_cara(P, base + "_parpadeo" if base == "seria" else "parpadeo", f)
+            poner_cara(P, base + "_parpadeo" if base in ("seria", "triste") else "parpadeo", f)
             poner_cara(P, base, f + 4)
 
 

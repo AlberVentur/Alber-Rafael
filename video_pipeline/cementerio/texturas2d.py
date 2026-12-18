@@ -30,7 +30,7 @@ def cara(nombre, ojos="normal", boca="ondita", cejas="tristes", mira=0.0):
             d.ellipse([ex - 27, ey - 36, ex + 27, ey + 36], fill=TINTA)
         # cejas
         if cejas == "tristes":
-            d.line([(ex - sx * 80, ey - 100), (ex + sx * 45, ey - 135)], fill=TINTA, width=w)
+            d.line([(ex - sx * 80, ey - 135), (ex + sx * 45, ey - 100)], fill=TINTA, width=w)
         elif cejas == "serias":
             d.line([(ex - 65, ey - 115), (ex + 65, ey - 115)], fill=TINTA, width=w)
         elif cejas == "arriba":
@@ -128,6 +128,9 @@ def main():
     cara("seria_parpadeo", "cerrados", "recta", "serias")
     cara("mira", "grandes", "recta", "serias")
     cara("susurro", "normal", "o", "serias")
+    cara("miedo", "grandes", "o", "arriba")
+    cara("triste", "normal", "recta", "tristes")
+    cara("triste_parpadeo", "cerrados", "recta", "tristes")
     fronda("fronda_verde", (58, 84, 40), semilla=1)
     fronda("fronda_seca", (78, 90, 46), seca=True, semilla=2)
     arboleda("arboleda", 3)
