@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achicar audio</title>
+<meta name="claude:search" content="Página para achicar un audio largo en el teléfono: eliges el archivo, se convierte en el navegador a un MP3 mono más liviano y se descarga listo para enviar. Compresor de audio, reducir tamaño de un MP3, M4A o WAV de narración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#101a3a,#0b1230);--ink:#f2f4fb;--soft:#aab3d6;--azul:#4f6ef0;--luna:#f4efdc;--caja:rgba(255,255,255,.07)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:28px 18px 48px}
+.cielo{position:relative;height:170px;border-radius:18px;overflow:hidden;background:linear-gradient(#060b22,#1b2a66 70%,#2b3a6e);margin-bottom:22px}
+.cielo .luna{position:absolute;right:16%;top:28px;width:72px;height:72px;border-radius:50%;background:var(--luna);box-shadow:0 0 40px 10px rgba(244,239,220,.35)}
+.cielo svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+h1{font-size:34px;line-height:1.08;margin:0 0 6px;font-weight:700}
+p{margin:0 0 14px;color:var(--soft)}
+.paso{background:var(--caja);border-radius:16px;padding:18px;margin-top:16px}
+.paso b{color:var(--ink)}
+label.boton,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;border:2px solid var(--azul);background:var(--azul);color:#fff;font:700 18px Poppins,system-ui,sans-serif;cursor:pointer;padding:10px 16px;text-align:center}
+button.sec{background:transparent}
+button:disabled{opacity:.45;cursor:default}
+label.boton:focus-within,button:focus-visible{outline:3px solid var(--luna);outline-offset:3px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.barra{height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 6px}
+.barra i{display:block;height:100%;width:0;background:var(--azul);transition:width .2s}
+.dato{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.dato span:last-child{color:var(--ink);font-weight:700}
+#estado{min-height:24px;color:var(--ink)}
+#err{color:#ff9a9a}
+.oculto{display:none}
+audio{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="cielo" aria-hidden="true">
+    <div class="luna"></div>
+    <svg viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 50 Q60 38 120 48 T240 44 T400 46 V70 H0Z" fill="#070b1c"/><path d="M300 46 v-34" stroke="#070b1c" stroke-width="3"/><path d="M300 13 q-18 2 -30 14 M300 13 q18 2 30 14 M300 13 q-6 -10 -20 -12 M300 13 q8 -10 22 -10" stroke="#070b1c" stroke-width="3" fill="none"/></svg>
+  </div>
+  <h1>Achicar tu audio</h1>
+  <p>Elige el audio de la narración. Se convierte aquí mismo en tu teléfono (no se sube a ningún lado) a un archivo más liviano, que luego me mandas en el chat.</p>
+
+  <div class="paso">
+    <label class="boton" for="archivo">1. Elegir audio<input id="archivo" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4"></label>
+    <div id="info" class="oculto" style="margin-top:12px">
+      <div class="dato"><span>Archivo</span><span id="nombre"></span></div>
+      <div class="dato"><span>Tamaño original</span><span id="tam0"></span></div>
+      <div class="dato"><span>Duración</span><span id="dur"></span></div>
+    </div>
+  </div>
+
+  <div class="paso">
+    <button id="convertir" disabled>2. Achicar</button>
+    <div class="barra"><i id="prog"></i></div>
+    <div id="estado"></div>
+    <div id="err"></div>
+    <div id="listo" class="oculto">
+      <div class="dato"><span>Tamaño nuevo</span><span id="tam1"></span></div>
+      <audio id="escucha" controls></audio>
+    </div>
+  </div>
+
+  <div class="paso">
+    <button id="bajar" disabled>3. Descargar el audio</button>
+    <p style="margin:12px 0 0">Después, en el chat, toca <b>+</b> y adjunta el archivo <b>narracion_silbon.mp3</b> desde Archivos (Descargas).</p>
+  </div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const mb = n => (n / 1048576).toFixed(1) + ' MB';
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  let archivo = null, wav = null, descargas = null;
+
+  window.claude?.use?.('downloads').then(d => { descargas = d; if (wav) $('bajar').disabled = !d; }).catch(() => {});
+
+  $('archivo').addEventListener('change', e => {
+    archivo = e.target.files[0] || null;
+    wav = null;
+    $('bajar').disabled = true;
+    $('listo').classList.add('oculto');
+    $('err').textContent = '';
+    if (!archivo) return;
+    $('nombre').textContent = archivo.name;
+    $('tam0').textContent = mb(archivo.size);
+    $('dur').textContent = '…';
+    $('info').classList.remove('oculto');
+    $('convertir').disabled = false;
+    $('estado').textContent = 'Listo para achicar.';
+    const a = new Audio();
+    a.preload = 'metadata';
+    a.src = URL.createObjectURL(archivo);
+    a.onloadedmetadata = () => { if (isFinite(a.duration)) $('dur').textContent = mmss(a.duration); };
+  });
+
+  const pausa = () => new Promise(r => setTimeout(r, 0));
+
+  async function aMp3(buf, sr) {
+    // MP3 mono a 96 kbps, por pedazos para ir mostrando el avance
+    let pico = 0;
+    for (let i = 0; i < buf.length; i++) pico = Math.max(pico, Math.abs(buf[i]));
+    const g = pico > 0 ? Math.min(0.98 / pico, 4) : 1;
+    const enc = new lamejs.Mp3Encoder(1, sr, 96);
+    const partes = [], bloque = 1152 * 40, pcm = new Int16Array(bloque);
+    for (let i = 0; i < buf.length; i += bloque) {
+      const n = Math.min(bloque, buf.length - i);
+      for (let k = 0; k < n; k++) pcm[k] = Math.max(-1, Math.min(1, buf[i + k] * g)) * 32767;
+      const mp3 = enc.encodeBuffer(n === bloque ? pcm : pcm.subarray(0, n));
+      if (mp3.length) partes.push(new Uint8Array(mp3));
+      if ((i / bloque) % 20 === 0) {
+        $('prog').style.width = (60 + 38 * i / buf.length).toFixed(0) + '%';
+        $('estado').textContent = 'Comprimiendo… ' + Math.round(100 * i / buf.length) + '%';
+        await pausa();
+      }
+    }
+    const fin = enc.flush();
+    if (fin.length) partes.push(new Uint8Array(fin));
+    return new Blob(partes, { type: 'audio/mpeg' });
+  }
+
+  $('convertir').addEventListener('click', async () => {
+    if (!archivo) return;
+    $('convertir').disabled = true;
+    $('err').textContent = '';
+    $('prog').style.width = '15%';
+    $('estado').textContent = 'Leyendo el audio…';
+    try {
+      const bytes = await archivo.arrayBuffer();
+      $('prog').style.width = '35%';
+      $('estado').textContent = 'Decodificando…';
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const orig = await new Promise((ok, mal) => ctx.decodeAudioData(bytes, ok, mal));
+      ctx.close?.();
+      const dur = orig.duration;
+      $('dur').textContent = mmss(dur);
+      const sr = 44100;
+      $('prog').style.width = '60%';
+      $('estado').textContent = 'Pasando a mono…';
+      const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const off = new Off(1, Math.ceil(dur * sr), sr);
+      const fuente = off.createBufferSource();
+      fuente.buffer = orig;
+      fuente.connect(off.destination);
+      fuente.start();
+      const res = await off.startRendering();
+      $('prog').style.width = '90%';
+      if (!window.lamejs) throw new Error('sin lamejs');
+      wav = await aMp3(res.getChannelData(0), sr);
+      $('tam1').textContent = mb(wav.size);
+      $('escucha').src = URL.createObjectURL(wav);
+      $('listo').classList.remove('oculto');
+      $('prog').style.width = '100%';
+      $('estado').textContent = 'Listo: de ' + mb(archivo.size) + ' a ' + mb(wav.size) + '.';
+      $('bajar').disabled = !descargas;
+      if (!descargas) $('err').textContent = 'Este visor no permite descargar. Abre la página en claude.ai desde el navegador (Safari).';
+    } catch (e) {
+      $('prog').style.width = '0';
+      $('estado').textContent = '';
+      $('err').textContent = 'No se pudo leer ese audio. Prueba con el MP3 o M4A original.';
+    }
+    $('convertir').disabled = false;
+  });
+
+  $('bajar').addEventListener('click', async () => {
+    if (!wav || !descargas) return;
+    try {
+      await descargas.save({ filename: 'narracion_silbon.mp3', data: wav });
+      $('estado').textContent = 'Descargado. Ahora adjúntalo en el chat.';
+    } catch (e) {
+      $('err').textContent = 'La descarga no se completó. Toca de nuevo «Descargar el audio».';
+    }
+  });
+}
+</script>
+</body>
+</html>
