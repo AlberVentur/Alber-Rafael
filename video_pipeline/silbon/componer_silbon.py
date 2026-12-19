@@ -14,7 +14,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent))
@@ -67,6 +67,54 @@ CT.FRASES = [
 ]
 PLANOS = planos()
 T_TITULO = 48.9
+# mismo estilo de letra y recuadro que el corto del cementerio
+F_BOLD = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+F_MED = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+AZUL = (70, 110, 235, 255)
+
+
+def subtitulo(capa, t):
+    """Frase actual palabra por palabra: claves en negrita blanca, una dentro del recuadro azul con esquinas."""
+    actual = None
+    for idx, claves, caja in CT.FRASES:
+        if CT.PAL[idx[0]]["start"] - 0.05 <= t < CT.PAL[idx[-1]]["end"] + 0.35:
+            actual = (idx, claves, caja)
+    if actual is None:
+        return
+    idx, claves, caja = actual
+    pal = [CT.PAL[i] for i in idx]
+    d0 = ImageDraw.Draw(capa)
+    tam, esp = 50, 16
+    while True:
+        fb, fm = ImageFont.truetype(F_BOLD, tam), ImageFont.truetype(F_MED, tam)
+        anchos = [d0.textbbox((0, 0), p["text"], font=fb if p["text"] in claves else fm)[2] for p in pal]
+        if sum(anchos) + esp * (len(pal) - 1) < W * 0.9 or tam <= 34:
+            break
+        tam -= 2
+    x = (W - sum(anchos) - esp * (len(pal) - 1)) / 2
+    y = int(H * 0.2)
+    sombra = Image.new("RGBA", capa.size, (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sombra)
+    txt = Image.new("RGBA", capa.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(txt)
+    for p, w in zip(pal, anchos):
+        ini = p["start"]
+        if t < ini - 0.03:
+            break
+        clave = p["text"] in claves
+        f = fb if clave else fm
+        a = min(1.0, (t - ini + 0.03) / 0.1)
+        col = (255, 255, 255, int(255 * a)) if clave else (215, 218, 222, int(225 * a))
+        if p["text"] == caja and t >= ini:
+            r = [x - 10, y - 8, x + w + 10, y + int(tam * 1.28)]
+            d.rectangle(r, outline=AZUL, width=4)
+            for cx, cy in ((r[0], r[1]), (r[2], r[1]), (r[0], r[3]), (r[2], r[3])):
+                d.rectangle([cx - 6, cy - 6, cx + 6, cy + 6], fill=(255, 255, 255, 255), outline=AZUL, width=3)
+        ds.text((x + 2, y + 4), p["text"], font=f, fill=(0, 0, 0, int(170 * a)))
+        d.text((x, y), p["text"], font=f, fill=col)
+        x += w + esp
+    capa.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(5)))
+    capa.alpha_composite(txt)
 
 
 # ---------------------------------------------------------------------------
@@ -109,7 +157,7 @@ def etiqueta_lugar(capa, t):
         return
     a = min(1.0, (t - 0.3) / 0.3, (3.4 - t) / 0.3)
     d = ImageDraw.Draw(capa)
-    f1, f2 = ImageFont.truetype(CT.F_MED, 28), ImageFont.truetype(CT.F_BOLD, 60)
+    f1, f2 = ImageFont.truetype(F_MED, 26), ImageFont.truetype(F_BOLD, 58)
     w2 = d.textbbox((0, 0), "Venezuela", font=f2)[2]
     cx, cy = W / 2, H * 0.71
     d.rounded_rectangle([cx - w2 / 2 - 28, cy - 54, cx + w2 / 2 + 28, cy + 64], 14, fill=(20, 22, 26, int(205 * a)))
@@ -122,7 +170,7 @@ def titulo(capa, t):
         return
     a = min(1.0, (t - T_TITULO) / 0.5)
     d = ImageDraw.Draw(capa)
-    f1, f2 = ImageFont.truetype(CT.F_BOLD, 118), ImageFont.truetype(CT.F_MED, 36)
+    f1, f2 = ImageFont.truetype(F_BOLD, 112), ImageFont.truetype(F_MED, 34)
     _centrado(d, H * 0.44 + 4, "EL SILBÓN", f1, (0, 0, 0, int(160 * a)), espacio=10)
     _centrado(d, H * 0.44, "EL SILBÓN", f1, (255, 255, 255, int(255 * a)), espacio=10)
     _centrado(d, H * 0.44 + 150, "Leyenda de los llanos de Venezuela", f2, (215, 220, 235, int(235 * a)))
@@ -244,7 +292,7 @@ def main():
             img = Image.blend(img, negro, (f - (TOTAL - 20)) / 20 * 0.6 + 0.0)
         capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         etiqueta_lugar(capa, t)
-        CT.subtitulo(capa, t)
+        subtitulo(capa, t)
         titulo(capa, t)
         img.alpha_composite(capa)
         if f < 6:
