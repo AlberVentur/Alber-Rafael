@@ -61,6 +61,10 @@ def limpia(w):
     return "".join(c for c in w.lower() if c.isalnum() or c in "áéíóúñü")
 
 
+CORTAS = {"a", "al", "de", "del", "la", "las", "el", "los", "que", "y", "o", "en", "un", "una", "con", "por", "se",
+          "lo", "le", "su", "sus", "muy", "tan", "no", "si", "cuando", "como", "para", "mientras"}
+
+
 def frases():
     """Agrupa las palabras en frases cortas: corta en puntos, en comas largas, en pausas y a las 7 palabras."""
     out, cur = [], []
@@ -72,7 +76,8 @@ def frases():
         w = p["text"]
         fin = w[-1] in ".?!:…»" or w.endswith("».")
         coma = w[-1] in ",;—" and len(cur) >= 3
-        if fin or coma or len(cur) >= 7:
+        largo = (len(cur) >= 7 and limpia(w) not in CORTAS) or len(cur) >= 10
+        if fin or coma or largo:
             out.append(cur)
             cur = []
     if cur:
@@ -313,10 +318,17 @@ def punteo(sr, notas, dur=0.18, semilla=0):
     return np.concatenate(out)
 
 
+def suave(m, k):
+    """Media móvil centrada (rápida, con suma acumulada)."""
+    c = np.concatenate([[0.0], np.cumsum(m, dtype=np.float64)])
+    i = np.arange(len(m))
+    lo = np.clip(i - k // 2, 0, len(m))
+    hi = np.clip(i + k - k // 2, 0, len(m))
+    return ((c[hi] - c[lo]) / k).astype(np.float32)
+
+
 def tramo(t, a, b, sube=0.5):
-    m = ((t >= a) & (t < b)).astype(np.float32)
-    k = int(sube * SR)
-    return np.convolve(m, np.ones(k) / k, mode="same").astype(np.float32)
+    return suave(((t >= a) & (t < b)).astype(np.float32), int(sube * SR))
 
 
 def audio(picos):
