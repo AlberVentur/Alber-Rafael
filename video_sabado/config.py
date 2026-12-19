@@ -670,13 +670,58 @@ BEATS_NEIGHBOR = [
 ]
 
 
+BEATS_LASTMAN = [
+    _b("wake", "Imagina que un día te despiertas, y el mundo está demasiado silencioso. Ni un claxon, ni un grito, nada."),
+    _t("kitchen", "worried", "Vas a la cocina a buscar a Toño. Pero Toño no está. Solo su taza de café, todavía caliente.", bubble="¿Toño?"),
+    _b("tv_show", "Prendes la tele, y en las noticias dicen algo imposible.", mode="news", headline="¿Dónde están los hombres?"),
+    _b("tv_show", "Todos los hombres del planeta desaparecieron durante la noche. Todos, menos uno.", mode="news", headline="Solo queda UN hombre en la Tierra"),
+    _t("kitchen", "panic", "Y ese uno… eres tú.", bubble="¿¡YO!?"),
+    _b("crowd", "Sales a la calle. Y miles de mujeres voltean a verte, al mismo tiempo.", mode="stare"),
+    _b("crowd", "La calle entera se queda en silencio. Hasta los pájaros dejan de cantar.", mode="silence"),
+    _b("crowd", "Y de repente, todas sacan su teléfono para tomarte una foto, como si fueras un panda en el zoológico.", mode="photos"),
+    _b("crowd", "Tú corres. Y ellas corren detrás de ti. No para hacerte daño, sino porque nadie quiere quedarse sin su foto.", mode="chase"),
+    _b("crowd", "Te escondes detrás de un bote de basura, y piensas que esto no se parece en nada a lo que imaginabas.", mode="hide"),
+    _b("card", "Una semana después."),
+    _b("crowd", "Ahora hay una fila de tres cuadras enfrente de tu casa. Y todas dicen que necesitan un favor.", mode="line"),
+    _b("favors", "Una señora te pide que le abras un frasco de pepinillos. Lo intentas con todas tus fuerzas. Y al final, lo abre ella.", mode="jar"),
+    _b("favors", "Otra te pide que mates una araña. Pero tú le tienes más miedo que ella, y terminas gritando más fuerte.", mode="spider"),
+    _b("favors", "Y una abuelita te pide que la ayudes con las bolsas del súper. Tú cargas dos. Ella carga cinco.", mode="bags"),
+    _t("kitchen", "smile", "Y entonces lo entiendes. Ellas pueden hacer todo solas. Solo querían conocer al último hombre del mundo.", bubble="Ah, era eso."),
+    _b("tv_show", "Te invitan a todos los programas de la tele. Te preguntan tu color favorito, tu comida favorita, y si roncas.", mode="interview"),
+    _b("statue", "Hasta te hacen una estatua en el parque. Aunque el escultor te puso muchos más músculos de los que tienes.", mode="reveal"),
+    _b("statue", "La gente se toma fotos con la estatua. Y nadie te reconoce cuando pasas al lado.", mode="compare"),
+    _t("park", "dreamy", "Por un rato, te sientes como una estrella de cine.", content="fireworks"),
+    _b("card", "Pero después de un mes…"),
+    _b("crowd", "Te empiezas a sentir solo. Rodeado de gente, pero solo.", mode="sad"),
+    _t("living", "worried", "No tienes con quién ver el fútbol. Ni quién te robe la comida del refrigerador.", bubble="Qué silencio."),
+    _t("living", "worried", "Extrañas a Toño. Extrañas hasta sus ronquidos, y sus chistes malos.", bubble="Te extraño, Toño."),
+    _b("park", "Una tarde, te sientas solo en un banco del parque, sin ganas de nada.", mode="alone"),
+    _b("park", "Y alguien se sienta a tu lado. Es tu crush.", mode="sit"),
+    _t("park", "smile", "Ella es la única que no te pide una foto. Solo te pregunta: ¿y tú cómo estás?", who="crush", speech="¿Y tú cómo estás?"),
+    _t("park", "dreamy", "Es la primera vez en un mes que alguien te pregunta eso. Y casi te pones a llorar.", content="heart"),
+    _b("park", "Hablan de todo. De la escuela, de sus series, de lo raro que está el mundo.", mode="talk"),
+    _b("park", "Y ella te trata como a una persona normal. No como al último hombre de la Tierra.", mode="laugh"),
+    _b("sunset_duo", "Y te das cuenta de algo: no importa ser el único. Lo que importa es que alguien te vea de verdad."),
+    _t("park", "smile", "Ella te pregunta: si mañana vuelven todos los hombres, ¿me vas a seguir hablando?", who="crush", speech="¿Me seguirás hablando?"),
+    _t("park", "smile", "Y tú le dices: aunque vuelvan mil millones.", speech="Aunque vuelvan mil millones."),
+    _b("card", "A la mañana siguiente."),
+    _b("wake", "Te despiertas, y escuchas un ruido muy familiar en la cocina. Alguien está masticando cereal."),
+    _b("kitchen_tono", "Es Toño. Comiéndose tu cereal, como si nada hubiera pasado."),
+    _t("kitchen", "smile", "Y te cuenta que tuvo un sueño rarísimo: que todos los hombres desaparecían, menos tú.", who="tono", speech="¡Qué sueño tan raro!"),
+    _b("chat_crush", "En tu teléfono hay un mensaje de tu crush. Dice: ya volvieron todos. ¿Sigue en pie lo de aunque vuelvan mil millones?",
+       mode="read", lines=("Ya volvieron todos.", "¿Sigue en pie lo de", "mil millones? ❤")),
+    _t("kitchen", "smile", "Toño lee el mensaje por encima de tu hombro, y pregunta muy ofendido: ¿y a mí nadie me hizo una estatua?",
+       who="tono", speech="¿Y mi estatua?", pad_after_extra=2.5),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "neighbor"
-BEATS = {"neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "lastman"
+BEATS = {"lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
-    (296.0, 304.0) if STORY in ("long", "crush", "see") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor"):
+    (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman") else TARGET_SHORT
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
