@@ -95,7 +95,7 @@ def muneco(nombre, pos, rot_z=0.0, piel=(0.3, 0.13, 0.06), camisa=(0.66, 0.6, 0.
     if con_sombrero:
         P["sombrero"] = sombrero(cab, 0.17, ala=ala, color=color_sombrero, inclina=inclina, nombre="sb_" + nombre)
     P["caras"] = {}
-    for c in ("normal", "parpadeo", "enojado", "miedo", "grito"):
+    for c in ("normal", "parpadeo", "enojado", "miedo", "grito", "triste", "feliz"):
         ruta = os.path.join(TEX, "cara_%s_%s.png" % (caras, c))
         if not os.path.exists(ruta):
             continue

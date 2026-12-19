@@ -152,11 +152,15 @@ def rancho(pos=(0, 0, 0), rot=0.0, luz=True):
     c = T.casa(pos, rot=rot, rota=False, luz_ventana=luz)
     mt = K.mat_textura("palma_techo", (0.1, 0.075, 0.04), (0.24, 0.18, 0.1), escala=25, bump=0.9, rough=0.95,
                        detalle=3)
-    for o in c.children:
+    for o in list(c.children):
         if o.name.startswith("techo"):
             o.data.materials.clear()
             o.data.materials.append(mt)
             o.scale.z = 1.6
+            o.rotation_euler.y = -o.rotation_euler.y     # dos aguas hacia arriba (no en V)
+            o.location.z += 0.05
+        elif o.name.startswith("postigo"):
+            bpy.data.objects.remove(o, do_unlink=True)
     return c
 
 
