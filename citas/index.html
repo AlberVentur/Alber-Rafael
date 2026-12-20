@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserva tu cita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="aviso" id="demo" hidden>Modo demostración: las citas se guardan solo en este navegador</div>
+<header class="top">
+  <div class="wrap">
+    <div class="marca"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5" fill="#e8b23a"/><rect x="4" y="7" width="32" height="9" rx="4" fill="#fff"/><rect x="11" y="3" width="4" height="9" rx="2" fill="#fff"/><rect x="25" y="3" width="4" height="9" rx="2" fill="#fff"/><path d="M13 26l5 5 9-10" stroke="#151515" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span>Reserva en línea</span></div>
+    <h1 id="nombre">Cargando…</h1>
+    <p id="sub">Escoge el servicio, el día y la hora que te convenga.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="cargando" class="cargando">Cargando horarios…</div>
+  <div id="noexiste" class="card" hidden>
+    <h2>No encontramos este negocio</h2>
+    <p>Revisa que el enlace esté completo. Si eres el dueño, entra a tu panel para obtener tu enlace.</p>
+    <a class="btn" href="admin.html">Ir al panel del dueño</a>
+  </div>
+
+  <div id="listo" class="card ok" hidden></div>
+
+  <div id="form" hidden>
+    <section class="card"><h2><i>1</i>¿Para quién es la cita?</h2>
+      <div class="opts" id="tipo">
+        <button type="button" class="opt" data-tipo="adulto" aria-pressed="true"><b>Adulto</b><small>Precio de adulto</small></button>
+        <button type="button" class="opt" data-tipo="nino" aria-pressed="false"><b>Niño</b><small>Precio de niño</small></button>
+      </div>
+    </section>
+    <section class="card"><h2><i>2</i>Servicio</h2><div class="opts" id="servicios"></div></section>
+    <section class="card" id="bloqueEmp"><h2><i>3</i>¿Con quién?</h2><div class="opts" id="empleados"></div></section>
+    <section class="card"><h2><i id="nDia">4</i>Día y hora</h2>
+      <div class="dias" id="dias"></div>
+      <div class="horas" id="horas"></div>
+      <p class="nota" id="notaHoras"></p>
+    </section>
+    <section class="card"><h2><i id="nDatos">5</i>Tus datos</h2>
+      <div class="f2">
+        <div><label for="cNom">Nombre</label><input id="cNom" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
+        <div><label for="cTel">Teléfono (WhatsApp)</label><input id="cTel" type="tel" autocomplete="tel" maxlength="20" placeholder="Tu número"></div>
+      </div>
+      <div class="error" id="err" hidden></div>
+    </section>
+    <div class="barra"><p id="resumen">Elige servicio, día y hora.</p><button type="button" class="btn oro" id="reservar" disabled>Reservar cita</button></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span id="pie"></span><a href="admin.html">¿Eres el dueño? Entra aquí</a></div></footer>
+
+<script type="module">
+import { api, DEMO, esc, clave, hora, dinero, fechaLarga, DIAS, MESES, horarios, proximosDias, empleadoLibre, idsBloqueo } from "./datos.js";
+const $ = id => document.getElementById(id);
+const slug = new URLSearchParams(location.search).get("n");
+$("demo").hidden = !DEMO;
+
+let neg = null, ocupados = new Set();
+const st = { tipo: "adulto", srv: null, emp: "any", dia: null, hora: null };
+const dias = proximosDias(21);
+const servicio = () => neg.servicios.find(s => s.id === st.srv);
+const precio = s => st.tipo === "nino" ? s.pn : s.pa;
+const disponibles = () => neg.servicios.filter(s => st.tipo === "adulto" ? s.pa > 0 : s.pn > 0);
+
+async function iniciar() {
+  try { neg = slug ? await api.getNegocio(slug) : null; } catch (e) { neg = null; }
+  $("cargando").hidden = true;
+  if (!neg) { $("noexiste").hidden = false; $("nombre").textContent = "Reserva tu cita"; return; }
+  document.title = "Reserva en " + neg.nombre;
+  $("nombre").textContent = neg.nombre;
+  $("pie").textContent = neg.nombre + (neg.direccion ? " · " + neg.direccion : "");
+  const abiertos = [...neg.dias].sort().map(d => DIAS[d]).join(", ");
+  $("chips").innerHTML = [abiertos, hora(toMin(neg.abre)) + " a " + hora(toMin(neg.cierra)), neg.direccion].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+  const conNino = neg.servicios.some(s => s.pn > 0);
+  $("tipo").closest("section").hidden = !conNino;
+  const varios = (neg.empleados || []).length > 1;
+  $("bloqueEmp").hidden = !varios;
+  // numerar pasos según lo que se ve
+  let n = conNino ? 3 : 2; document.querySelector("#servicios").closest("section").querySelector("i").textContent = conNino ? 2 : 1;
+  if (varios) $("bloqueEmp").querySelector("i").textContent = n++;
+  $("nDia").textContent = n++; $("nDatos").textContent = n;
+  st.dia = clave(dias.find(d => neg.dias.includes(d.getDay())) || dias[0]);
+  st.srv = disponibles()[0]?.id || null;
+  $("form").hidden = false;
+  render(); await cargarDia();
+}
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+
+async function cargarDia() {
+  $("horas").innerHTML = ""; $("notaHoras").textContent = "Buscando horas libres…";
+  try { ocupados = new Set(await api.bloqueos(slug, st.dia)); } catch (e) { ocupados = new Set(); }
+  renderHoras();
+}
+
+function render() {
+  document.querySelectorAll("#tipo .opt").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === st.tipo));
+  const lista = disponibles();
+  if (!lista.some(s => s.id === st.srv)) st.srv = lista[0]?.id || null;
+  $("servicios").innerHTML = lista.length ? lista.map(s => `<button type="button" class="opt" data-srv="${esc(s.id)}" aria-pressed="${s.id === st.srv}"><b>${esc(s.n)}</b><small>${esc(s.min)} min · ${esc(dinero(neg.moneda, precio(s)))}</small></button>`).join("")
+    : `<p class="nota">No hay servicios disponibles para ${st.tipo === "nino" ? "niños" : "adultos"}.</p>`;
+  $("empleados").innerHTML = [{ id: "any", n: "Cualquiera", d: "El primero disponible" }, ...(neg.empleados || [])]
+    .map(e => `<button type="button" class="opt" data-emp="${esc(e.id)}" aria-pressed="${e.id === st.emp}"><b>${esc(e.n)}</b>${e.d ? `<small>${esc(e.d)}</small>` : ""}</button>`).join("");
+  $("dias").innerHTML = dias.map(d => { const k = clave(d), cerrado = !neg.dias.includes(d.getDay());
+    return `<button type="button" class="dia" data-dia="${k}" aria-pressed="${k === st.dia}" ${cerrado ? "disabled" : ""}><small>${k === clave(dias[0]) ? "Hoy" : DIAS[d.getDay()]}</small><b>${d.getDate()}</b><small>${cerrado ? "Cerrado" : MESES[d.getMonth()]}</small></button>`; }).join("");
+  renderHoras();
+}
+
+function renderHoras() {
+  const s = servicio();
+  if (!s) { $("horas").innerHTML = ""; $("notaHoras").textContent = ""; resumen(); return; }
+  let libres = 0;
+  $("horas").innerHTML = horarios(neg).map(m => {
+    const ok = empleadoLibre(neg, st.dia, m, Number(s.min), ocupados, st.emp); if (ok) libres++;
+    return `<button type="button" class="hora" data-hora="${m}" aria-pressed="${m === st.hora}" ${ok ? "" : "disabled"}>${hora(m)}</button>`;
+  }).join("");
+  if (st.hora != null && !empleadoLibre(neg, st.dia, st.hora, Number(s.min), ocupados, st.emp)) st.hora = null;
+  $("notaHoras").textContent = libres ? `${libres} horas libres. Las tachadas ya están ocupadas.` : "No quedan horas libres este día. Prueba otro día.";
+  resumen();
+}
+
+function resumen() {
+  const s = servicio(), listo = s && st.hora != null && $("cNom").value.trim() && $("cTel").value.trim().length >= 7;
+  $("resumen").innerHTML = !s ? "Elige un servicio." : st.hora == null ? `<b>${esc(s.n)}</b> · ${esc(dinero(neg.moneda, precio(s)))} — elige una hora`
+    : `<b>${esc(s.n)}</b> · ${esc(fechaLarga(st.dia))} · <b>${hora(st.hora)}</b>`;
+  $("reservar").disabled = !listo;
+}
+
+async function reservar() {
+  const s = servicio(), dur = Number(s.min);
+  const emp = empleadoLibre(neg, st.dia, st.hora, dur, ocupados, st.emp);
+  if (!emp) { await cargarDia(); return mostrarError("Esa hora ya no está libre. Elige otra."); }
+  const cita = { fecha: st.dia, min: st.hora, dur, emp, srv: s.id, servicio: s.n, tipo: st.tipo, precio: Number(precio(s)) || 0,
+    nombre: $("cNom").value.trim().slice(0, 60), tel: $("cTel").value.trim().slice(0, 20) };
+  $("reservar").disabled = true; $("reservar").textContent = "Reservando…"; $("err").hidden = true;
+  try {
+    await api.reservar(slug, cita, idsBloqueo(neg, st.dia, emp, st.hora, dur));
+    exito(cita);
+  } catch (e) {
+    $("reservar").textContent = "Reservar cita";
+    if (e.code === "hora-ocupada") { await cargarDia(); mostrarError("Alguien acaba de tomar esa hora. Elige otra."); }
+    else mostrarError("No se pudo reservar. Revisa tu conexión e inténtalo otra vez.");
+    resumen();
+  }
+}
+function mostrarError(t) { $("err").textContent = t; $("err").hidden = false; }
+
+function exito(c) {
+  const empN = (neg.empleados || []).find(e => e.id === c.emp)?.n;
+  const msg = `Hola ${neg.nombre}, acabo de reservar una cita:\n\n• ${c.servicio} (${c.tipo === "nino" ? "niño" : "adulto"}) — ${dinero(neg.moneda, c.precio)}\n• ${fechaLarga(c.fecha)} a las ${hora(c.min)}${empN && neg.empleados.length > 1 ? "\n• Con: " + empN : ""}\n\nNombre: ${c.nombre}\nTeléfono: ${c.tel}`;
+  const wa = neg.whatsapp ? `https://wa.me/${String(neg.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}` : "";
+  $("form").hidden = true; const L = $("listo"); L.hidden = false;
+  L.innerHTML = `<h2>¡Cita reservada!</h2><p id="lGr"></p><p id="lDet"></p>
+    <p class="nota">Tu cita ya está en la agenda del negocio. Si necesitas cancelar, escríbeles.</p>
+    <div class="fila">${wa ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(wa)}">Avisar por WhatsApp</a>` : ""}<button type="button" class="btn sec" id="otra">Reservar otra cita</button></div>`;
+  $("lGr").textContent = "Gracias, " + c.nombre + ".";
+  $("lDet").textContent = `${c.servicio} · ${fechaLarga(c.fecha)} a las ${hora(c.min)}` + (empN && neg.empleados.length > 1 ? ` · con ${empN}` : "");
+  L.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || t.disabled) return; const d = t.dataset;
+  if (d.tipo) { st.tipo = d.tipo; render(); }
+  else if (d.srv) { st.srv = d.srv; render(); }
+  else if (d.emp) { st.emp = d.emp; render(); }
+  else if (d.dia) { st.dia = d.dia; st.hora = null; render(); await cargarDia(); }
+  else if (d.hora) { st.hora = +d.hora; renderHoras(); }
+  else if (t.id === "reservar") reservar();
+  else if (t.id === "otra") { $("listo").hidden = true; $("form").hidden = false; st.hora = null; $("reservar").textContent = "Reservar cita"; await cargarDia(); }
+});
+["cNom", "cTel"].forEach(id => $(id).addEventListener("input", resumen));
+iniciar();
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del dueño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.topbar .btn{background:#ffffff1a;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{font-family:Oswald;font-size:clamp(24px,6vw,34px);display:block;line-height:1.1}.kpi small{color:var(--muted)}
+.agenda{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ci{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:14px 16px;border-top:1px solid var(--line)}
+.ci:first-child{border-top:0}
+.ci time{font-family:Oswald;font-size:21px;white-space:nowrap;min-width:78px}
+.ci .acc{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ci small{color:var(--muted)}
+.ci.cancelada{opacity:.5}.ci.cancelada b{text-decoration:line-through}
+.est{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--goldSoft);margin-inline-start:6px;white-space:nowrap}
+.est.completada{background:var(--wa);color:#fff}
+.vacio{padding:30px 16px;text-align:center;color:var(--muted)}
+.semana{display:flex;flex-wrap:wrap;gap:8px}
+.semana button{min-width:64px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}
+.semana button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#151515}
+.srv{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end;padding:10px 0;border-top:1px dashed var(--line)}
+.srv label{margin:0 0 4px;font-size:12px}
+.x{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+@media(max-width:620px){.srv{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.srv .nm{grid-column:1/-1}}
+.emp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}
+.guardar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+.enlace{display:flex;gap:8px;flex-wrap:wrap}
+.enlace input{flex:1 1 260px;font-family:ui-monospace,monospace;font-size:14px}
+#qr{background:#fff;padding:14px;border-radius:14px;display:inline-block;margin-top:14px}
+#qr img,#qr canvas{display:block;width:200px;height:200px}
+.login{max-width:440px;margin:30px auto}
+.cambiar{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:700;padding:12px 0;min-height:44px}
+.ayuda{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="aviso" id="demo" hidden>Modo demostración: los datos se guardan solo en este navegador</div>
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="marca"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5" fill="#e8b23a"/><rect x="4" y="7" width="32" height="9" rx="4" fill="#fff"/><rect x="11" y="3" width="4" height="9" rx="2" fill="#fff"/><rect x="25" y="3" width="4" height="9" rx="2" fill="#fff"/></svg><span>Panel del dueño</span></div>
+      <button type="button" class="btn peq" id="salir" hidden>Salir</button>
+    </div>
+    <h1 id="titulo">Tu sistema de citas</h1>
+    <p id="subt">Configura tu negocio y recibe citas con un solo enlace.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="cargando" class="cargando">Cargando…</div>
+
+  <!-- Entrar / crear cuenta -->
+  <section id="vLogin" class="card login" hidden>
+    <h2 id="lTitulo">Entrar</h2>
+    <form id="fLogin" novalidate>
+      <div id="campoNeg" hidden><label for="lNeg">Nombre de tu negocio</label><input id="lNeg" maxlength="60" placeholder="Ej. Barbería El Filo"></div>
+      <label for="lUsu">Usuario</label><input id="lUsu" autocomplete="username" autocapitalize="none" maxlength="60" placeholder="Ej. elfilo">
+      <p class="ayuda" id="ayudaUsu" hidden>Puede ser una palabra o tu correo. Con correo podrás recuperar la contraseña.</p>
+      <label for="lPas">Contraseña</label><input id="lPas" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+      <div class="error" id="lErr" hidden></div>
+      <div class="fila"><button class="btn oro" id="lBtn" type="submit">Entrar</button></div>
+    </form>
+    <button type="button" class="cambiar" id="lCambiar">¿No tienes cuenta? Crea tu negocio</button>
+  </section>
+
+  <!-- Panel -->
+  <div id="vPanel" hidden>
+    <div class="tabs" role="group" aria-label="Secciones">
+      <button type="button" data-tab="agenda" aria-pressed="true">Agenda</button>
+      <button type="button" data-tab="config" aria-pressed="false">Configuración</button>
+      <button type="button" data-tab="enlace" aria-pressed="false">Mi enlace</button>
+    </div>
+
+    <section id="tAgenda">
+      <div class="dias" id="aDias" style="margin:10px 0 14px"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="agenda" id="agenda"></div>
+    </section>
+
+    <section id="tConfig" hidden>
+      <div class="card"><h2>Datos del negocio</h2>
+        <div class="f2">
+          <div><label for="cNombre">Nombre</label><input id="cNombre" maxlength="60"></div>
+          <div><label for="cWa">WhatsApp (con código de país)</label><input id="cWa" type="tel" placeholder="Ej. 18095550123"></div>
+          <div><label for="cDir">Dirección (opcional)</label><input id="cDir" maxlength="90"></div>
+          <div><label for="cMon">Moneda</label><select id="cMon">
+            <option value="$">$ (peso o dólar)</option><option value="RD$">RD$</option><option value="US$">US$</option><option value="€">€</option>
+            <option value="S/">S/</option><option value="Q">Q</option><option value="L">L</option><option value="₡">₡</option><option value="Bs">Bs</option><option value="C$">C$</option><option value="B/.">B/.</option></select></div>
+        </div>
+      </div>
+      <div class="card"><h2>Días y horario</h2>
+        <label>Días que abres</label>
+        <div class="semana" id="cDias"></div>
+        <div class="f2">
+          <div><label for="cAbre">Abre a las</label><input id="cAbre" type="time"></div>
+          <div><label for="cCierra">Cierra a las</label><input id="cCierra" type="time"></div>
+          <div><label for="cInt">Citas cada</label><select id="cInt"><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option></select></div>
+        </div>
+      </div>
+      <div class="card"><h2>Servicios y precios</h2>
+        <p class="ayuda">Deja el precio de niño en 0 si ese servicio no es para niños.</p>
+        <div id="cSrv"></div>
+        <div class="fila"><button type="button" class="btn sec peq" id="addSrv">+ Agregar servicio</button></div>
+      </div>
+      <div class="card"><h2>Empleados</h2>
+        <p class="ayuda">Si eres tú solo, deja uno. Con dos o más, el cliente puede escoger con quién.</p>
+        <div id="cEmp"></div>
+        <div class="fila"><button type="button" class="btn sec peq" id="addEmp">+ Agregar empleado</button></div>
+      </div>
+      <div class="guardar"><button type="button" class="btn oro" id="guardar">Guardar cambios</button><span id="gMsg" class="nota" style="margin:0"></span></div>
+    </section>
+
+    <section id="tEnlace" hidden>
+      <div class="card"><h2>Tu enlace para clientes</h2>
+        <p>Comparte este enlace por WhatsApp, Instagram o Facebook. Tus clientes lo abren y agendan solos.</p>
+        <div class="enlace"><input id="url" readonly aria-label="Enlace para clientes"><button type="button" class="btn" id="copiar">Copiar</button></div>
+        <div class="fila"><a class="btn wa" id="compartir" target="_blank" rel="noopener">Compartir por WhatsApp</a><a class="btn sec" id="abrir" target="_blank" rel="noopener">Ver como cliente</a></div>
+        <div id="qr" aria-label="Código QR del enlace"></div>
+        <p class="ayuda">Imprime el código QR y ponlo en tu local: el cliente lo escanea con la cámara y reserva.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { api, DEMO, esc, clave, hora, dinero, fechaLarga, DIAS, MESES, slugDe, NEGOCIO_NUEVO, errorTexto, proximosDias, horarios } from "./datos.js";
+const $ = id => document.getElementById(id);
+$("demo").hidden = !DEMO;
+
+let usuario = null, slug = null, neg = null, modoRegistro = false, registrando = false, dejar = null;
+let diaAgenda = clave(new Date()), citasDia = [];
+
+// ---------- entrar / registrarse ----------
+function vistaLogin() {
+  $("cargando").hidden = true; $("vPanel").hidden = true; $("vLogin").hidden = false; $("salir").hidden = true;
+  $("titulo").textContent = "Tu sistema de citas"; $("subt").textContent = "Configura tu negocio y recibe citas con un solo enlace.";
+  $("lTitulo").textContent = modoRegistro ? "Crea tu negocio" : "Entrar";
+  $("lBtn").textContent = modoRegistro ? "Crear mi cuenta" : "Entrar";
+  $("campoNeg").hidden = $("ayudaUsu").hidden = !modoRegistro;
+  $("lPas").autocomplete = modoRegistro ? "new-password" : "current-password";
+  $("lCambiar").textContent = modoRegistro ? "¿Ya tienes cuenta? Entra" : "¿No tienes cuenta? Crea tu negocio";
+}
+$("lCambiar").onclick = () => { modoRegistro = !modoRegistro; $("lErr").hidden = true; vistaLogin(); };
+$("fLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const u = $("lUsu").value.trim(), p = $("lPas").value, n = $("lNeg").value.trim();
+  const err = t => { $("lErr").textContent = t; $("lErr").hidden = false; };
+  $("lErr").hidden = true;
+  if (!u || !p) return err("Escribe tu usuario y contraseña.");
+  if (modoRegistro && n.length < 3) return err("Escribe el nombre de tu negocio.");
+  $("lBtn").disabled = true;
+  try {
+    if (modoRegistro) {
+      const s = slugDe(n);
+      if (await api.getNegocio(s)) throw { code: "negocio-existe" };
+      registrando = true;
+      const uid = await api.registrar(u, p);
+      await api.crearNegocio(s, NEGOCIO_NUEVO(n, uid));
+      registrando = false; usuario = { uid }; await cargarNegocio(uid, "config");
+    } else await api.login(u, p);
+  } catch (x) { registrando = false; err(errorTexto(x)); }
+  $("lBtn").disabled = false;
+});
+$("salir").onclick = () => { dejar?.(); api.salir(); };
+
+api.onUser(async u => {
+  if (registrando) return;
+  usuario = u;
+  if (!u) { slug = neg = null; modoRegistro = false; $("lPas").value = ""; return vistaLogin(); }
+  await cargarNegocio(u.uid);
+});
+
+async function cargarNegocio(uid, tab = "agenda") {
+  $("cargando").hidden = false; $("vLogin").hidden = true;
+  try { slug = await api.miSlug(uid); neg = slug && await api.getNegocio(slug); } catch (e) { neg = null; }
+  $("cargando").hidden = true;
+  if (!neg) { modoRegistro = true; vistaLogin(); $("lErr").textContent = "Tu cuenta no tiene un negocio. Crea uno."; $("lErr").hidden = false; return; }
+  $("vPanel").hidden = false; $("salir").hidden = false;
+  $("titulo").textContent = neg.nombre; $("subt").textContent = "Desde aquí manejas tus citas, horarios y precios.";
+  llenarConfig(); llenarEnlace(); verDia(diaAgenda); tab_(tab);
+}
+
+// ---------- pestañas ----------
+function tab_(t) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
+  $("tAgenda").hidden = t !== "agenda"; $("tConfig").hidden = t !== "config"; $("tEnlace").hidden = t !== "enlace";
+}
+
+// ---------- agenda ----------
+function verDia(k) {
+  diaAgenda = k; dejar?.();
+  const dias = proximosDias(21);
+  $("aDias").innerHTML = dias.map(d => { const c = clave(d), cerrado = !neg.dias.includes(d.getDay());
+    return `<button type="button" class="dia" data-adia="${c}" aria-pressed="${c === k}"><small>${c === clave(dias[0]) ? "Hoy" : DIAS[d.getDay()]}</small><b>${d.getDate()}</b><small>${cerrado ? "Cerrado" : MESES[d.getMonth()]}</small></button>`; }).join("");
+  $("agenda").innerHTML = `<div class="vacio">Cargando citas…</div>`;
+  dejar = api.citas(slug, k, (lista, e) => { if (e) { $("agenda").innerHTML = `<div class="vacio">No se pudieron cargar las citas.</div>`; return; } citasDia = lista; pintarAgenda(); });
+}
+function pintarAgenda() {
+  const act = citasDia.filter(c => c.estado !== "cancelada").sort((a, b) => a.min - b.min);
+  const todas = [...citasDia].sort((a, b) => a.min - b.min || (a.estado === "cancelada") - (b.estado === "cancelada"));
+  const ingreso = act.reduce((t, c) => t + (Number(c.precio) || 0), 0);
+  const capacidad = horarios(neg).length * Math.max(1, (neg.empleados || []).length) * (Number(neg.intervalo) || 30);
+  const usado = act.reduce((t, c) => t + (Number(c.dur) || 0), 0);
+  $("kpis").innerHTML = `<div class="kpi"><b>${act.length}</b><small>citas · ${esc(fechaLarga(diaAgenda))}</small></div>
+    <div class="kpi"><b>${esc(dinero(neg.moneda, ingreso))}</b><small>ingreso esperado</small></div>
+    <div class="kpi"><b>${capacidad ? Math.min(100, Math.round(usado / capacidad * 100)) : 0}%</b><small>agenda llena</small></div>`;
+  if (!todas.length) { $("agenda").innerHTML = `<div class="vacio">No hay citas este día. Comparte tu enlace para recibir reservas.</div>`; return; }
+  const empN = id => (neg.empleados || []).find(e => e.id === id)?.n || "";
+  $("agenda").innerHTML = todas.map(c => {
+    const tel = String(c.tel || "").replace(/\D/g, "");
+    const msg = encodeURIComponent(`Hola ${c.nombre}, te escribimos de ${neg.nombre} para confirmar tu cita: ${c.servicio}, ${fechaLarga(c.fecha)} a las ${hora(c.min)}.`);
+    return `<div class="ci ${esc(c.estado)}"><time>${hora(c.min)}</time>
+      <div><b>${esc(c.nombre)}</b><span class="est ${esc(c.estado)}">${esc(c.estado)}</span><br>
+      <small>${esc(c.servicio)} · ${c.tipo === "nino" ? "niño" : "adulto"} · ${esc(c.dur)} min · ${esc(dinero(neg.moneda, c.precio))}${(neg.empleados || []).length > 1 ? " · " + esc(empN(c.emp)) : ""}<br>Tel: ${esc(c.tel)}</small></div>
+      <div class="acc">${tel ? `<a class="btn wa peq" target="_blank" rel="noopener" href="https://wa.me/${esc(tel)}?text=${msg}">WhatsApp</a>` : ""}
+      ${c.estado === "pendiente" ? `<button type="button" class="btn peq" data-hecha="${esc(c.id)}">Completada</button><button type="button" class="btn sec peq" data-cancel="${esc(c.id)}">Cancelar</button>` : ""}</div></div>`;
+  }).join("");
+}
+
+// ---------- configuración ----------
+let borrador = null;
+function llenarConfig() {
+  borrador = JSON.parse(JSON.stringify(neg));
+  $("cNombre").value = neg.nombre; $("cWa").value = neg.whatsapp || ""; $("cDir").value = neg.direccion || "";
+  $("cMon").value = neg.moneda || "$"; if ($("cMon").value !== (neg.moneda || "$")) { $("cMon").add(new Option(neg.moneda, neg.moneda)); $("cMon").value = neg.moneda; }
+  $("cAbre").value = neg.abre; $("cCierra").value = neg.cierra; $("cInt").value = String(neg.intervalo);
+  pintarDias(); pintarSrv(); pintarEmp(); $("gMsg").textContent = "";
+}
+function pintarDias() {
+  $("cDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-cdia="${d}" aria-pressed="${borrador.dias.includes(d)}">${DIAS[d]}</button>`).join("");
+}
+function pintarSrv() {
+  $("cSrv").innerHTML = borrador.servicios.map((s, i) => `<div class="srv" data-i="${i}">
+    <div class="nm"><label for="sn${i}">Servicio</label><input id="sn${i}" data-k="n" value="${esc(s.n)}" maxlength="50"></div>
+    <div><label for="sm${i}">Minutos</label><input id="sm${i}" data-k="min" type="number" min="5" step="5" value="${esc(s.min)}"></div>
+    <div><label for="sa${i}">Adulto</label><input id="sa${i}" data-k="pa" type="number" min="0" value="${esc(s.pa)}"></div>
+    <div><label for="sp${i}">Niño</label><input id="sp${i}" data-k="pn" type="number" min="0" value="${esc(s.pn)}"></div>
+    <button type="button" class="x" data-delsrv="${i}" aria-label="Quitar servicio">✕</button></div>`).join("") || `<p class="ayuda">No tienes servicios. Agrega uno.</p>`;
+}
+function pintarEmp() {
+  $("cEmp").innerHTML = borrador.empleados.map((e, i) => `<div class="emp" data-i="${i}">
+    <input data-ek="n" value="${esc(e.n)}" maxlength="30" aria-label="Nombre del empleado" placeholder="Nombre">
+    <input data-ek="d" value="${esc(e.d || "")}" maxlength="40" aria-label="Especialidad" placeholder="Especialidad (opcional)">
+    <button type="button" class="x" data-delemp="${i}" aria-label="Quitar empleado" ${borrador.empleados.length < 2 ? "disabled" : ""}>✕</button></div>`).join("");
+}
+$("cSrv").addEventListener("input", e => { const r = e.target.closest(".srv"), k = e.target.dataset.k; if (!r || !k) return;
+  borrador.servicios[r.dataset.i][k] = k === "n" ? e.target.value : Number(e.target.value); $("gMsg").textContent = "Tienes cambios sin guardar."; });
+$("cEmp").addEventListener("input", e => { const r = e.target.closest(".emp"), k = e.target.dataset.ek; if (!r || !k) return;
+  borrador.empleados[r.dataset.i][k] = e.target.value; $("gMsg").textContent = "Tienes cambios sin guardar."; });
+["cNombre", "cWa", "cDir", "cMon", "cAbre", "cCierra", "cInt"].forEach(id => $(id).addEventListener("input", () => $("gMsg").textContent = "Tienes cambios sin guardar."));
+$("addSrv").onclick = () => { borrador.servicios.push({ id: "s" + Date.now(), n: "", min: 30, pa: 0, pn: 0 }); pintarSrv(); $("sn" + (borrador.servicios.length - 1)).focus(); };
+$("addEmp").onclick = () => { borrador.empleados.push({ id: "e" + Date.now(), n: "" }); pintarEmp(); };
+
+$("guardar").onclick = async () => {
+  const b = borrador;
+  b.nombre = $("cNombre").value.trim(); b.whatsapp = $("cWa").value.replace(/\D/g, ""); b.direccion = $("cDir").value.trim();
+  b.moneda = $("cMon").value; b.abre = $("cAbre").value; b.cierra = $("cCierra").value; b.intervalo = Number($("cInt").value);
+  b.servicios = b.servicios.filter(s => s.n.trim()).map(s => ({ ...s, n: s.n.trim(), min: Math.max(5, Number(s.min) || 30), pa: Math.max(0, Number(s.pa) || 0), pn: Math.max(0, Number(s.pn) || 0) }));
+  b.empleados = b.empleados.filter(e => e.n.trim()); if (!b.empleados.length) b.empleados = [{ id: "e1", n: "Principal" }];
+  const fallo = !b.nombre ? "Escribe el nombre del negocio." : !b.dias.length ? "Elige al menos un día." : !b.abre || !b.cierra || b.abre >= b.cierra ? "La hora de cierre debe ser después de la de apertura." : !b.servicios.length ? "Agrega al menos un servicio." : "";
+  if (fallo) { $("gMsg").textContent = fallo; return; }
+  $("guardar").disabled = true; $("gMsg").textContent = "Guardando…";
+  try { await api.guardarNegocio(slug, b); neg = JSON.parse(JSON.stringify(b)); llenarConfig(); $("titulo").textContent = neg.nombre; $("gMsg").textContent = "¡Cambios guardados! Tus clientes ya ven lo nuevo."; verDia(diaAgenda); }
+  catch (e) { $("gMsg").textContent = errorTexto(e); }
+  $("guardar").disabled = false;
+};
+
+// ---------- enlace ----------
+function llenarEnlace() {
+  const url = new URL("./?n=" + encodeURIComponent(slug), location.href).href;
+  $("url").value = url; $("abrir").href = url;
+  $("compartir").href = "https://wa.me/?text=" + encodeURIComponent(`Reserva tu cita en ${neg.nombre} aquí: ${url}`);
+  $("qr").innerHTML = "";
+  if (window.QRCode) new QRCode($("qr"), { text: url, width: 400, height: 400 }); else $("qr").hidden = true;
+}
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText($("url").value); $("copiar").textContent = "¡Copiado!"; }
+  catch (e) { $("url").select(); $("copiar").textContent = "Selecciona y copia"; }
+  setTimeout(() => $("copiar").textContent = "Copiar", 1800);
+};
+
+// ---------- clics generales ----------
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || t.disabled) return; const d = t.dataset;
+  if (d.tab) tab_(d.tab);
+  else if (d.adia) verDia(d.adia);
+  else if (d.cdia) { const n = +d.cdia, i = borrador.dias.indexOf(n); i < 0 ? borrador.dias.push(n) : borrador.dias.splice(i, 1); pintarDias(); $("gMsg").textContent = "Tienes cambios sin guardar."; }
+  else if (d.delsrv) { borrador.servicios.splice(+d.delsrv, 1); pintarSrv(); $("gMsg").textContent = "Tienes cambios sin guardar."; }
+  else if (d.delemp) { borrador.empleados.splice(+d.delemp, 1); pintarEmp(); $("gMsg").textContent = "Tienes cambios sin guardar."; }
+  else if (d.hecha || d.cancel) {
+    const c = citasDia.find(x => x.id === (d.hecha || d.cancel)); if (!c) return;
+    t.disabled = true;
+    try { await api.estadoCita(slug, c, d.hecha ? "completada" : "cancelada"); } catch (x) { alertar(errorTexto(x)); t.disabled = false; }
+  }
+});
+function alertar(t) { $("agenda").insertAdjacentHTML("afterbegin", `<div class="error">${esc(t)}</div>`); }
+</script>
+</body>
+</html>
