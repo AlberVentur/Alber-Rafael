@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: P; font-weight: 600; src: url(poppins-latin-600-normal.woff2); }
+  @font-face { font-family: P; font-weight: 700; src: url(poppins-latin-700-normal.woff2); }
+  @font-face { font-family: P; font-weight: 800; src: url(poppins-latin-800-normal.woff2); }
+  html, body { margin: 0; background: #000; } canvas { display: block; }
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Día 1 creando un negocio: video vertical de ~20 s que pide ideas en los comentarios
+const W = 1080, H = 1920, c = document.getElementById('c'), x = c.getContext('2d');
+const ROJO = '#ff3b4f', VERDE = '#a6f03c', AMARILLO = '#ffc83d', CIAN = '#3fd4ff', MORADO = '#9d8cff', ROSA = '#ff5fd2';
+const EMO = '"Noto Color Emoji"';
+let P, M;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const suave = k => k * k * (3 - 2 * k);
+const salto = k => { const s = 1.70158; k -= 1; return k * k * ((s + 1) * k + s) + 1; };
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+const ventana = (t, a, b, ent = .35, sal = .3) => clamp((t - a) / ent) * clamp((b - t) / sal);
+function redondo(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
+function emoji(e, px, py, tam, a = 1) { x.save(); x.globalAlpha *= a; x.fillStyle = '#000'; x.font = `${tam}px ${EMO}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, px, py); x.restore(); }
+function etiqueta(txt, cx, cy, fondo, col, tam, rot = 0) {
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.font = `800 ${tam}px P`;
+  const w = x.measureText(txt).width + tam * 1.1, h = tam * 1.55;
+  x.fillStyle = fondo; x.shadowColor = fondo; x.shadowBlur = 25; redondo(-w / 2, -h / 2, w, h, h / 2); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 0, tam * .06); x.restore();
+}
+function texto(t, px, py, tam, col = '#fff', peso = 800, al = 'center') {
+  x.font = `${peso} ${tam}px P`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, px, py);
+}
+
+// ---------------- fondo: degradado, cuadrícula en perspectiva y estrellas
+const EST = Array.from({ length: 80 }, (_, i) => ({ x: (i * 397) % W, y: (i * 853) % 1300, r: 1 + (i % 3) * .6, f: i * .7 }));
+function fondo(t) {
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b0820'); g.addColorStop(.55, '#1d1150'); g.addColorStop(1, '#0a0618');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const h = x.createRadialGradient(W / 2, 900, 50, W / 2, 900, 800); h.addColorStop(0, 'rgba(157,140,255,.25)'); h.addColorStop(1, 'rgba(157,140,255,0)');
+  x.fillStyle = h; x.fillRect(0, 0, W, H);
+  for (const s of EST) { x.fillStyle = `rgba(255,255,255,${.25 + .35 * Math.sin(t * 2 + s.f) ** 2})`; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill(); }
+  // suelo de cuadrícula que avanza
+  x.save(); x.strokeStyle = 'rgba(157,140,255,.22)'; x.lineWidth = 2; const hz = 1480;
+  for (let i = -12; i <= 12; i++) { x.beginPath(); x.moveTo(W / 2 + i * 40, hz); x.lineTo(W / 2 + i * 260, H); x.stroke(); }
+  for (let k = 0; k < 10; k++) { const z = ((k + (t * .8) % 1) / 10) ** 2; const y = hz + z * (H - hz); x.globalAlpha = z; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+  x.restore();
+}
+
+// ---------------- encabezado fijo: DÍA 1 · CREANDO UN NEGOCIO
+function encabezado(t) {
+  const e = salto(clamp((t - M.pero + .2) / .4)); if (e <= 0) return;
+  x.save(); x.translate(W / 2, 170); x.scale(e, e);
+  etiqueta('DÍA 1', -265, 0, ROJO, '#fff', 54, -.04);
+  texto('CREANDO UN NEGOCIO', -140, 4, 44, '#fff', 800, 'left');
+  x.restore();
+}
+
+// ---------------- subtítulos palabra a palabra
+function subtitulo(t) {
+  const F = P.frases.find(([a, b]) => t >= P.palabras[a].a - .05 && t < Math.max(P.palabras[b].b + .35, (P.palabras[b + 1] || { a: 1e9 }).a - .05));
+  if (!F) return;
+  const [a, b] = F, tam = 64, y0 = 1580, maxW = 940, esp = 18, ws = [];
+  for (let i = a; i <= b; i++) {
+    const w = P.palabras[i]; if (t < w.a - .05) break;
+    x.font = `${w.e ? 800 : 700} ${tam}px P`;
+    ws.push({ ...w, w: x.measureText(w.t).width + (w.e && w.e !== 'b' ? 34 : 0) });
+  }
+  const lineas = [[]]; let ancho = 0;
+  for (const w of ws) { if (ancho + w.w > maxW && lineas.at(-1).length) { lineas.push([]); ancho = 0; } lineas.at(-1).push(w); ancho += w.w + esp; }
+  lineas.forEach((ln, li) => {
+    const tot = ln.reduce((s, w) => s + w.w, 0) + esp * (ln.length - 1);
+    let px = W / 2 - tot / 2; const py = y0 + li * tam * 1.35;
+    for (const w of ln) {
+      const k = clamp((t - w.a + .05) / .16), e = salto(k);
+      x.save(); x.translate(px + w.w / 2, py); x.scale(.6 + .4 * e, .6 + .4 * e); x.globalAlpha = clamp(k * 1.5);
+      if (w.e && w.e !== 'b') {
+        x.fillStyle = { y: AMARILLO, g: VERDE, r: ROJO }[w.e]; redondo(-w.w / 2, -tam * .66, w.w, tam * 1.3, 14); x.fill();
+        texto(w.t, 0, 4, tam, w.e === 'r' ? '#fff' : '#14112b', 800);
+      } else {
+        x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 12;
+        texto(w.t, 0, 4, tam, w.e === 'b' ? CIAN : '#fff', w.e ? 800 : 700);
+      }
+      x.restore(); px += w.w + esp;
+    }
+  });
+}
+
+// ---------------- escena 1: el calendario "DÍA 1" y el $0
+function escena1(t) {
+  const a = ventana(t, 0, M.pero + .1, .01, .35); if (a <= 0) return;
+  const e = salto(clamp((t - .1) / .5)), sal = suave(clamp((t - M.pero + .2) / .3));
+  x.save(); x.globalAlpha = a; x.translate(W / 2, 860 - sal * 200); x.scale(e * (1 - sal * .4), e * (1 - sal * .4)); x.rotate(-.04 + .02 * Math.sin(t * 2));
+  x.fillStyle = '#fff'; x.shadowColor = ROJO; x.shadowBlur = 50; redondo(-250, -290, 500, 560, 50); x.fill(); x.shadowBlur = 0;
+  x.fillStyle = ROJO; redondo(-250, -290, 500, 150, [50, 50, 0, 0]); x.fill();
+  for (const s of [-1, 1]) { x.fillStyle = '#3a3470'; redondo(s * 120 - 18, -320, 36, 80, 18); x.fill(); }
+  texto('DÍA', 0, -212, 74, '#fff');
+  const n = 1 + .06 * Math.sin(t * 6); x.save(); x.scale(n, n); texto('1', 0, 70, 330, '#14112b'); x.restore();
+  x.restore();
+  // "desde cero": $0 que cae y rebota
+  const k = salto(clamp((t - M.cero + .1) / .4));
+  if (k > 0) { x.save(); x.globalAlpha = a; x.translate(800, 1210); x.scale(k, k); x.rotate(.08); etiqueta('$0', 0, 0, VERDE, '#14112b', 90); x.restore(); }
+  emoji('🚀', 250 + Math.sin(t * 3) * 10, 1230 - (t % 3) * 8, 130 * e, a);
+}
+
+// ---------------- escena 2: "no sé qué crear... y ahí entras tú"
+function escena2(t) {
+  const a = ventana(t, M.pero, M.que + .15, .3, .3); if (a <= 0) return;
+  const e = salto(clamp((t - M.pero) / .45));
+  x.save(); x.globalAlpha = a;
+  // interrogaciones flotando alrededor
+  for (let i = 0; i < 7; i++) {
+    const an = i / 7 * Math.PI * 2 + t * .7, r = 330 + 30 * Math.sin(t * 2 + i);
+    texto('?', W / 2 + Math.cos(an) * r, 820 + Math.sin(an) * r * .8, 90 + (i % 3) * 30, hexA([AMARILLO, CIAN, ROSA][i % 3], .85));
+  }
+  const tu = clamp((t - M.tu + .1) / .3);
+  emoji(tu > 0 ? '😃' : '🤔', W / 2, 820, 300 * e);
+  x.restore();
+  if (tu > 0) {
+    const k = salto(tu);
+    x.save(); x.globalAlpha = a; x.translate(W / 2, 1200); x.scale(k, k); x.rotate(-.05); etiqueta('¡TÚ!', 0, 0, VERDE, '#14112b', 120); x.restore();
+    emoji('👉', 190 + Math.sin(t * 10) * 14, 1200, 150 * k, a); emoji('👈', 890 - Math.sin(t * 10) * 14, 1200, 150 * k, a);
+  }
+}
+
+// ---------------- escena 3: tarjetas de ideas
+const IDEAS = [
+  ['🌐', 'PÁGINA WEB', 'para tu negocio', CIAN, 'web'],
+  ['💰', 'MANEJAR TU DINERO', 'gastos · ahorro · cuentas', VERDE, 'app'],
+  ['👥', 'ORGANIZAR CLIENTES', 'citas · contactos · ventas', ROSA, 'organizar'],
+  ['💡', '¿TU IDEA?', 'escríbela abajo 👇', AMARILLO, 'clientes'],
+];
+function tarjeta(i, px, py, esc, a, t) {
+  const [ic, tit, sub, col] = IDEAS[i];
+  x.save(); x.globalAlpha *= a; x.translate(px, py); x.scale(esc, esc);
+  const w = 880, h = 190, ult = i === 3;
+  x.fillStyle = hexA(col, .13); x.strokeStyle = col; x.lineWidth = 6; x.shadowColor = col; x.shadowBlur = 25;
+  if (ult) x.setLineDash([18, 14]);
+  redondo(-w / 2, -h / 2, w, h, 40); x.fill(); x.stroke(); x.setLineDash([]); x.shadowBlur = 0;
+  x.fillStyle = hexA(col, .25); x.beginPath(); x.arc(-w / 2 + 110, 0, 70, 0, 7); x.fill();
+  emoji(ic, -w / 2 + 110, 4, 88);
+  texto(tit, -w / 2 + 210, -28, 56, '#fff', 800, 'left');
+  texto(sub, -w / 2 + 212, 40, 36, hexA('#ffffff', .75), 600, 'left');
+  x.restore();
+}
+function escena3(t) {
+  const a = ventana(t, M.que, M.escribe + .2, .3, .35); if (a <= 0) return;
+  // "¿Qué te gustaría que existiera?"
+  const kq = salto(clamp((t - M.que) / .4)), qs = suave(clamp((t - M.web + .9) / .4));
+  if (kq > 0) { x.save(); x.globalAlpha = a * (1 - qs); x.translate(W / 2, 800); x.scale(kq, kq); emoji('✨', -260, -40, 110); emoji('✨', 260, 40, 110);
+    texto('¿QUÉ TE', 0, -70, 110, '#fff'); texto('GUSTARÍA?', 0, 60, 110, AMARILLO); x.restore(); }
+  IDEAS.forEach((d, i) => {
+    const t0 = M[d[4]] - .15, k = salto(clamp((t - t0) / .4)); if (k <= 0) return;
+    const y = 470 + i * 235, desde = (1 - clamp((t - t0) / .4)) * 300;
+    const activa = i < 3 && t >= t0 && t < (i < 2 ? M[IDEAS[i + 1][4]] - .15 : M.clientes - .1);
+    tarjeta(i, W / 2 + desde, y, (activa ? 1.04 + .015 * Math.sin(t * 9) : .98) * k, a, t);
+  });
+}
+
+// ---------------- escena 4: los comentarios y los likes
+const COMS = [
+  ['ana_23', 'Una página para vender en mi tienda 🛍️', 1240, ROSA],
+  ['carlos.m', 'Una app que me diga en qué gasto 😅', 2870, VERDE],
+  ['luisa_nails', 'Agenda de citas para mi salón 💅', 980, CIAN],
+  ['jose_r', 'Control de inventario fácil 📦', 640, AMARILLO],
+];
+function escena4(t) {
+  const a = clamp((t - M.escribe) / .35); if (a <= 0) return;
+  const sube = suave(clamp((t - M.escribe) / .5));
+  // panel tipo celular
+  const px = 90, py = 380 + (1 - sube) * 900, w = 900, h = 1000;
+  x.save(); x.globalAlpha = a;
+  x.fillStyle = 'rgba(16,12,40,.94)'; x.strokeStyle = hexA(MORADO, .8); x.lineWidth = 4; x.shadowColor = MORADO; x.shadowBlur = 30;
+  redondo(px, py, w, h, 48); x.fill(); x.stroke(); x.shadowBlur = 0;
+  texto('💬  Comentarios', px + 50, py + 70, 44, '#fff', 800, 'left');
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(px + 40, py + 120, w - 80, 3);
+  const gana = 1, kc = clamp((t - M.construyo) / .4);
+  COMS.forEach(([u, msg, likes, col], i) => {
+    const t0 = M.comentarios + .2 + i * .35, k = salto(clamp((t - t0) / .35)); if (k <= 0) return;
+    const y = py + 200 + i * 195, esG = i === gana && kc > 0;
+    x.save(); x.translate(0, (1 - k) * 40); x.globalAlpha *= clamp(k) * (kc > 0 && !esG ? 1 - .55 * kc : 1);
+    if (esG) { x.fillStyle = hexA(AMARILLO, .14 * kc); x.strokeStyle = hexA(AMARILLO, kc); x.lineWidth = 5; redondo(px + 25, y - 75, w - 50, 165, 30); x.fill(); x.stroke(); }
+    x.fillStyle = col; x.beginPath(); x.arc(px + 95, y, 44, 0, 7); x.fill();
+    texto(u[0].toUpperCase(), px + 95, y + 3, 44, '#14112b');
+    texto('@' + u, px + 165, y - 30, 32, hexA('#ffffff', .6), 600, 'left');
+    // el mensaje se "escribe" letra a letra
+    const nch = Math.floor(clamp((t - t0) / .5) * [...msg].length);
+    texto([...msg].slice(0, nch).join(''), px + 165, y + 18, 36, '#fff', 700, 'left');
+    // likes que suben
+    const kl = clamp((t - M.idea) / (M.construyo - M.idea + .3));
+    const nl = Math.round(likes * (.08 + .92 * suave(kl)));
+    emoji('❤️', px + w - 150, y + 60, 32); texto(nl.toLocaleString('es'), px + w - 125, y + 62, 30, '#fff', 700, 'left');
+    if (esG) { const kk = salto(kc); emoji('👑', px + 95, y - 62, 70 * kk); }
+    x.restore();
+  });
+  x.restore();
+  // "COMENTA 👇" pulsante
+  if (t < M.idea + .1) {
+    const k = salto(clamp((t - M.comentarios) / .35)) * clamp((M.idea + .1 - t) / .25), p = 1 + .06 * Math.sin(t * 10);
+    if (k > 0) { x.save(); x.translate(W / 2, 1450); x.scale(k * p, k * p); etiqueta('COMENTA 👇', 0, 0, ROJO, '#fff', 70, -.03); x.restore(); }
+  }
+  // "LA CONSTRUYO 🔨"
+  const kb = salto(clamp((t - M.construyo + .1) / .4)) * clamp((M.nos + .1 - t) / .25);
+  if (kb > 0) { x.save(); x.translate(W / 2, 1450); x.scale(kb, kb); etiqueta('¡LA CONSTRUYO! 🔨', 0, 0, AMARILLO, '#14112b', 64, .03); x.restore(); }
+}
+
+// ---------------- escena 5: nos vemos en el día 2
+function escena5(t) {
+  const k = salto(clamp((t - M.nos) / .45)); if (k <= 0) return;
+  x.save(); x.fillStyle = `rgba(8,5,24,${.92 * clamp((t - M.nos) / .3)})`; x.fillRect(0, 0, W, H); x.restore();
+  x.save(); x.translate(W / 2, 820); x.scale(k, k);
+  etiqueta('DÍA 1  ✓', 0, -190, hexA('#ffffff', .18), hexA('#ffffff', .8), 52);
+  const kd = salto(clamp((t - M.dos + .1) / .4)), p = 1 + .04 * Math.sin(t * 8);
+  x.scale(.6 + .4 * kd * p, .6 + .4 * kd * p);
+  etiqueta('DÍA 2  ➜', 0, 40, ROJO, '#fff', 120, -.03);
+  x.restore();
+  const ks = salto(clamp((t - M.dos - .1) / .4));
+  if (ks > 0) { x.save(); x.translate(W / 2, 1150); x.scale(ks, ks); texto('Sígueme para verlo 🔔', 0, 0, 52, '#fff'); x.restore(); }
+  for (let i = 0; i < 14; i++) {
+    const q = clamp((t - M.dos) / 1.6 - i * .04); if (q <= 0 || q >= 1) continue;
+    emoji(['🎉', '✨', '🚀'][i % 3], 80 + (i * 137) % 920, 1500 - q * 900 + Math.sin(i) * 60, 60, 1 - q);
+  }
+}
+
+window.renderAt = t => {
+  fondo(t);
+  escena1(t); escena2(t); escena3(t); escena4(t); escena5(t);
+  encabezado(t);
+  subtitulo(t);
+  const v = x.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  const f = clamp(t / .25) * clamp((P.dur - t) / .4);
+  if (f < 1) { x.fillStyle = `rgba(0,0,0,${1 - f})`; x.fillRect(0, 0, W, H); }
+};
+window.cargar = async plan => {
+  P = plan; M = plan.M;
+  for (const p of ['600', '700', '800']) await document.fonts.load(`${p} 40px P`);
+  await document.fonts.load(`40px ${EMO}`, '🚀🤔😃👉👈🌐💰👥💡👇🛍️😅💅📦❤️👑🔨🎉✨💬🔔');
+  return true;
+};
+</script></body></html>
