@@ -3,123 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mapa de negocios cerca de ti</title>
+<meta name="theme-color" content="#0f1222">
+<title>Cerca · Mapa de negocios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
-:root{--ink:#15192b;--muted:#5d6480;--panel:#ffffff;--soft:#f2f4fa;--line:#e3e6f0;--acc:#2f5bff;--sombra:0 10px 30px rgba(20,25,60,.18)}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#e9edf5}
-button,input{font:inherit}button{cursor:pointer}
+:root{
+  --ink:#121629;--muted:#5f6684;--panel:rgba(255,255,255,.92);--solido:#fff;--soft:#f1f3fa;--line:#e4e7f1;
+  --acc:#3d5afe;--acc2:#7c4dff;--ok:#12b76a;--no:#e5484d;--sombra:0 12px 34px rgba(18,22,41,.18);--blur:saturate(1.6) blur(18px)
+}
+.noche{--ink:#eef0fb;--muted:#9aa1c3;--panel:rgba(22,26,46,.88);--solido:#171b30;--soft:#232843;--line:#2d3354;--sombra:0 12px 34px rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#0f1222}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 #mapa{position:fixed;inset:0}
-/* barra superior */
-.arriba{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.vidrio{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--sombra)}
+
+/* ---------- barra superior ---------- */
+.arriba{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
 .arriba>*{pointer-events:auto}
-.buscador{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:16px;box-shadow:var(--sombra);padding:6px 6px 6px 14px;max-width:560px;position:relative}
-.buscador input{flex:1;border:0;outline:0;font-size:16px;min-height:44px;background:none;color:var(--ink)}
-.buscador .ic{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
-.sugerencias{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border-radius:14px;box-shadow:var(--sombra);overflow:hidden}
-.sugerencias button{display:block;width:100%;text-align:start;border:0;background:none;padding:12px 14px;border-top:1px solid var(--line);color:var(--ink)}
-.sugerencias button:first-child{border-top:0}
-.sugerencias small{display:block;color:var(--muted);font-size:12px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none;max-width:100%}
+.fila1{display:flex;gap:8px;max-width:620px}
+.buscador{flex:1;display:flex;gap:6px;align-items:center;border-radius:18px;padding:5px 5px 5px 8px;position:relative}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.buscador input{flex:1;border:0;outline:0;font-size:16px;min-height:44px;background:none;padding:0 4px}
+.buscador input::placeholder{color:var(--muted)}
+.buscador input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ib{width:44px;height:44px;border-radius:13px;border:0;background:var(--soft);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;border-radius:18px;overflow:hidden;max-height:60vh;overflow-y:auto}
+.sug h4{margin:0;padding:10px 14px 4px;font-size:12px;color:var(--muted);font-weight:700}
+.sug button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:10px 14px;min-height:52px}
+.sug button:hover,.sug button:focus-visible{background:var(--soft)}
+.sug .mini{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--soft)}
+.sug .mini svg{width:18px;height:18px}
+.sug small{display:block;color:var(--muted);font-size:12px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
-.cat{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 8px;border-radius:99px;border:0;background:var(--panel);box-shadow:0 3px 10px rgba(20,25,60,.14);font-weight:700;color:var(--ink);font-size:14px}
-.cat i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal}
-.cat i svg{width:14px;height:14px}
-.cat[aria-pressed=false]{opacity:.62}
-.cat[aria-pressed=false] i{background:#9aa1b9!important}
-/* botones del mapa */
-.ctrl{position:fixed;right:12px;z-index:5;display:grid;gap:8px;bottom:calc(46vh + 14px)}
-.ctrl button{width:48px;height:48px;border-radius:14px;border:0;background:var(--panel);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--ink);font-weight:800;font-size:13px}
-.ctrl button[aria-pressed=true]{background:var(--ink);color:#fff}
-/* panel de resultados */
-.panel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,25,60,.18);height:46vh;display:flex;flex-direction:column;transition:height .25s;padding-bottom:env(safe-area-inset-bottom)}
-.panel.min{height:118px}
-.panel.min~.ctrl{bottom:132px}
-.asa{border:0;background:none;padding:8px 0 2px;display:grid;place-items:center;width:100%;min-height:24px}
-.asa span{width:42px;height:5px;border-radius:9px;background:#cfd4e3}
-.cab{padding:4px 18px 10px;border-bottom:1px solid var(--line)}
-.cab h1{font-size:20px;margin:0;line-height:1.15}
-.cab p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.ruta{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#eef2ff;border-radius:12px;padding:8px 10px;margin-top:8px}
-.ruta b{font-size:14px}
-.ruta button{border:0;background:#fff;border-radius:10px;min-height:36px;padding:0 12px;font-weight:700;color:var(--ink)}
-.lista{overflow-y:auto;flex:1;padding:4px 10px 12px}
-.lug{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 8px;border-radius:14px;border:0;background:none;width:100%;text-align:start;color:var(--ink)}
+.cat{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px 0 6px;border-radius:99px;border:0;font-weight:700;font-size:14px;transition:transform .15s}
+.cat i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.cat i svg{width:16px;height:16px}
+.cat .n{font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.cat[aria-pressed=false]{opacity:.7}
+.cat[aria-pressed=false] i{background:var(--soft)!important}
+.cat[aria-pressed=false] i svg{stroke:var(--muted)}
+.cat:active{transform:scale(.95)}
+
+/* ---------- botones flotantes ---------- */
+.ctrl{position:fixed;right:12px;z-index:15;display:grid;gap:10px;transition:bottom .3s}
+.ctrl button{width:48px;height:48px;border-radius:16px;border:0;display:grid;place-items:center;font-weight:800;font-size:13px}
+.ctrl button svg{width:22px;height:22px}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--solido)}
+
+/* ---------- hoja inferior ---------- */
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:18;border-radius:26px 26px 0 0;display:flex;flex-direction:column;height:92vh;transform:translateY(calc(92vh - var(--alto,46vh)));transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom);touch-action:none}
+.hoja.arrastrando{transition:none}
+.asa{border:0;background:none;padding:10px 0 4px;display:grid;place-items:center;width:100%;cursor:grab}
+.asa span{width:44px;height:5px;border-radius:9px;background:var(--line)}
+.cab{padding:2px 18px 10px}
+.cab h1{font-size:22px;margin:0;line-height:1.1;letter-spacing:-.01em}
+.cab .sub{margin:3px 0 0;color:var(--muted);font-size:13px}
+.resumen{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.dato{flex:1 0 auto;background:var(--soft);border-radius:14px;padding:8px 12px}
+.dato b{display:block;font-size:18px;line-height:1.1}.dato small{color:var(--muted);font-size:12px}
+.barras{display:flex;height:8px;border-radius:9px;overflow:hidden;margin-top:12px;background:var(--soft)}
+.barras i{display:block;height:100%}
+.pestanas{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.pestanas button{flex:1;min-height:40px;border:0;border-radius:12px;background:none;font-weight:700;color:var(--muted);font-size:14px}
+.pestanas button[aria-selected=true]{background:var(--soft);color:var(--ink)}
+.opciones{display:flex;gap:8px;padding:10px 16px 2px;align-items:center;flex-wrap:wrap}
+.toggle{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:99px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px}
+.toggle[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.ruta{display:flex;gap:12px;align-items:center;margin:12px 0 0;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.ruta .t{flex:1}.ruta b{display:block;font-size:16px}.ruta small{opacity:.85}
+.ruta button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:12px;min-height:38px;padding:0 12px;font-weight:700}
+.lista{overflow-y:auto;flex:1;padding:6px 10px 20px;touch-action:pan-y;overscroll-behavior:contain}
+.lug{display:grid;grid-template-columns:48px minmax(0,1fr) auto 36px;gap:12px;align-items:center;padding:10px 8px;border-radius:16px}
 .lug:hover,.lug[aria-current=true]{background:var(--soft)}
-.lug .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff}
-.lug .av svg{width:20px;height:20px}
+.lug .ab{all:unset;display:contents;cursor:pointer}
+.tile{width:48px;height:48px;border-radius:15px;display:grid;place-items:center}
+.tile svg{width:24px;height:24px}
 .lug b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lug small{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lug .dist{font-weight:800;font-size:13px;white-space:nowrap}
-.vacio{color:var(--muted);text-align:center;padding:26px 16px}
-.aviso{position:fixed;left:50%;transform:translateX(-50%);top:calc(120px + env(safe-area-inset-top));z-index:7;background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-size:13px;font-weight:700;box-shadow:var(--sombra);max-width:calc(100% - 24px);text-align:center}
-/* ficha del lugar */
-.ficha{padding:0 18px 16px;overflow-y:auto;flex:1}
-.ficha h2{font-size:22px;margin:8px 0 2px;line-height:1.15}
-.ficha .tipo{color:var(--muted);font-weight:700;font-size:14px}
-.ficha dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:14px 0;font-size:14px}
-.ficha dt{color:var(--muted)}.ficha dd{margin:0;overflow-wrap:anywhere}
-.acciones{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;text-decoration:none}
-.btn.sec{background:var(--soft);color:var(--ink)}
-/* marcador de mi ubicación */
-.yo{width:22px;height:22px;border-radius:50%;background:var(--acc);border:4px solid #fff;box-shadow:0 0 0 8px rgba(47,91,255,.25),0 2px 8px rgba(0,0,0,.3)}
-.destino{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e5243b;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.lado{display:grid;justify-items:end;gap:4px}
+.dist{font-weight:800;font-size:13px;white-space:nowrap}
+.est{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.est.si{background:rgba(18,183,106,.15);color:var(--ok)}.est.no{background:rgba(229,72,77,.14);color:var(--no)}
+.estrella{width:36px;height:36px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.estrella[aria-pressed=true]{color:#f5a524}
+.estrella svg{width:20px;height:20px}
+.vacio{color:var(--muted);text-align:center;padding:30px 20px}
+.vacio .btn{margin-top:12px}
+.skel{height:64px;border-radius:16px;margin:6px 0;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:brillo 1.2s infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+
+/* ---------- ficha ---------- */
+.ficha{overflow-y:auto;flex:1;touch-action:pan-y;overscroll-behavior:contain}
+.heroe{margin:0 12px;border-radius:22px;padding:18px;color:#fff;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
+.heroe .grande{position:absolute;right:-12px;top:-12px;width:150px;height:150px;opacity:.22}
+.heroe .volver{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center}
+.heroe h2{font-size:26px;margin:0;line-height:1.1;letter-spacing:-.01em;max-width:85%}
+.heroe .tipo{opacity:.9;font-weight:700;font-size:14px;margin-top:4px}
+.rapidas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 12px 4px}
+.rapidas a,.rapidas button{display:grid;justify-items:center;gap:4px;border:0;background:var(--soft);border-radius:16px;padding:12px 4px;text-decoration:none;color:var(--ink);font-weight:700;font-size:12px;min-height:68px}
+.rapidas svg{width:22px;height:22px}
+.rapidas .prim{background:var(--acc);color:#fff}
+.info{margin:10px 12px;border-radius:18px;background:var(--soft);padding:4px 14px}
+.info div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:start;font-size:14px}
+.info div:first-child{border-top:0}
+.info svg{width:20px;height:20px;color:var(--muted);margin-top:1px}
+.info small{display:block;color:var(--muted);font-size:12px}
+.otros h3{font-size:15px;margin:16px 18px 4px}
+.nota{color:var(--muted);font-size:12px;padding:8px 18px 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:13px;border:0;background:var(--acc);color:#fff;font-weight:800;text-decoration:none}
+
+/* ---------- marcadores ---------- */
+.yo{width:24px;height:24px;border-radius:50%;background:var(--acc);border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.35);position:relative}
+.yo::after{content:"";position:absolute;inset:-14px;border-radius:50%;background:rgba(61,90,254,.28);animation:pulso 2s infinite;z-index:-1}
+@keyframes pulso{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
+.pin{width:44px;height:44px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin svg{transform:rotate(45deg);width:20px;height:20px}
+.chipRuta{padding:6px 12px;border-radius:99px;background:var(--ink);color:var(--solido);font-weight:800;font-size:13px;box-shadow:var(--sombra);white-space:nowrap}
+.aviso{position:fixed;left:50%;transform:translateX(-50%);top:calc(128px + env(safe-area-inset-top));z-index:25;background:var(--ink);color:var(--solido);border-radius:99px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:var(--sombra);max-width:calc(100% - 24px);text-align:center}
 .maplibregl-ctrl-attrib{font-size:11px}
+.maplibregl-ctrl-bottom-right{bottom:auto;top:calc(112px + env(safe-area-inset-top))}
 @media(min-width:900px){
-  .panel,.panel.min{left:12px;right:auto;top:calc(150px + env(safe-area-inset-top));bottom:12px;width:380px;height:auto;border-radius:20px}
+  .hoja{left:14px;right:auto;top:calc(128px + env(safe-area-inset-top));bottom:14px;width:400px;height:auto;border-radius:24px;transform:none!important}
   .asa{display:none}
-  .ctrl,.panel.min~.ctrl{bottom:24px}
-  .aviso{top:130px}
+  .ctrl{bottom:24px!important}
+  .maplibregl-ctrl-bottom-right{top:auto;bottom:0}
 }
-@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="mapa" aria-label="Mapa"></div>
+<div id="mapa" aria-label="Mapa en 3D"></div>
 
 <div class="arriba">
-  <form class="buscador" id="fBuscar" role="search" autocomplete="off">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5d6480" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="q" type="search" placeholder="¿A dónde vas? Ej. Ágora Mall, Santiago…" aria-label="Buscar destino">
-    <button class="ic" id="limpiar" type="button" aria-label="Borrar búsqueda" hidden>✕</button>
-    <div class="sugerencias" id="sug" hidden></div>
-  </form>
+  <div class="fila1">
+    <form class="buscador vidrio" id="fBuscar" role="search" autocomplete="off">
+      <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <input id="q" type="search" placeholder="Buscar lugar, dirección o categoría" aria-label="Buscar">
+      <button class="ib" id="limpiar" type="button" aria-label="Borrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="sug vidrio" id="sug" hidden></div>
+    </form>
+    <button class="ib vidrio" id="bTema" type="button" aria-label="Cambiar a modo noche" style="width:54px;height:54px;border-radius:18px"></button>
+  </div>
   <div class="cats" id="cats" role="group" aria-label="Qué quieres ver"></div>
 </div>
 
-<section class="panel" id="panel" aria-label="Resultados">
-  <button class="asa" id="asa" type="button" aria-label="Agrandar o achicar la lista"><span></span></button>
+<section class="hoja vidrio" id="hoja" aria-label="Lugares">
+  <button class="asa" id="asa" type="button" aria-label="Mover el panel"><span></span></button>
   <div id="vLista" style="display:flex;flex-direction:column;flex:1;min-height:0">
-    <div class="cab"><h1 id="titulo">Cerca de ti</h1><p id="sub">Buscando tu ubicación…</p><div class="ruta" id="rutaBox" hidden><b id="rutaTxt"></b><button type="button" id="quitarRuta">Quitar ruta</button></div></div>
-    <div class="lista" id="lista"><p class="vacio">Cargando…</p></div>
+    <div class="cab">
+      <h1 id="titulo">Cerca de ti</h1><p class="sub" id="sub">Buscando tu ubicación…</p>
+      <div id="rutaBox" hidden></div>
+      <div class="resumen" id="resumen"></div>
+      <div class="barras" id="barras" aria-hidden="true"></div>
+    </div>
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" data-p="cerca" aria-selected="true" id="pCerca">Cerca</button>
+      <button type="button" role="tab" data-p="guardados" aria-selected="false">Guardados</button>
+    </div>
+    <div class="opciones">
+      <button type="button" class="toggle" id="fAbierto" aria-pressed="false">Abierto ahora</button>
+      <button type="button" class="toggle" id="fNombre" aria-pressed="false">Solo con nombre</button>
+    </div>
+    <div class="lista" id="lista"></div>
   </div>
   <div id="vFicha" class="ficha" hidden></div>
 </section>
 
 <div class="ctrl" id="ctrl">
-  <button type="button" id="b3d" aria-pressed="true" aria-label="Vista 3D">3D</button>
-  <button type="button" id="bNorte" aria-label="Apuntar al norte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l5 12h-10z" fill="#e5243b"/><path d="M12 22l-5-8h10z" fill="#9aa1b9"/></svg></button>
-  <button type="button" id="bYo" aria-label="Mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button type="button" class="vidrio" id="b3d" aria-pressed="true" aria-label="Vista 3D">3D</button>
+  <button type="button" class="vidrio" id="bGirar" aria-label="Girar la vista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
+  <button type="button" class="vidrio" id="bYo" aria-label="Mi ubicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
 </div>
 <div class="aviso" id="aviso" role="status" hidden></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script>
 {
-// ================== CATEGORÍAS ==================
-// Cada una con sus etiquetas de OpenStreetMap, su color y su ícono.
-const ICON = {
+// ================== ÍCONOS Y CATEGORÍAS ==================
+const I = {
   carrito:'<path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
   tienda:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>',
-  plaza:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7M9 10h.01M15 10h.01"/>',
+  plaza:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7"/>',
   edificio:'<path d="M6 21V4h12v17M3 21h18M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2"/>',
-  cama:'<path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1M7 11.5a1.5 1.5 0 1 0 0-.01"/>',
+  cama:'<path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10.5" r="1.5"/>',
   plato:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
   cruz:'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
   banco:'<path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3l9 5H3z"/>',
@@ -127,271 +200,431 @@ const ICON = {
   corazon:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
   martillo:'<path d="M14 6l4 4M3 21l9-9M12 4l5-1 4 4-1 5-4-4-3 3-4-4z"/>',
   tijera:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',
-  arbol:'<path d="M12 22v-6M7 16h10l-3-4h2l-4-6-4 6h2z"/>'
+  arbol:'<path d="M12 22v-6M7 16h10l-3-4h2l-4-6-4 6h2z"/>',
+  estrella:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  flecha:'<path d="M3 11l18-8-8 18-2-8z"/>', tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  compartir:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', regla:'<path d="M3 17l14-14 4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>',
+  atras:'<path d="M15 18l-6-6 6-6"/>', luna:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>', sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lupa:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'
 };
 const CATS = [
-  { id:"super", n:"Supermercados", c:"#e8590c", i:"carrito", f:['["shop"="supermarket"]','["shop"="wholesale"]'] },
-  { id:"colmado", n:"Colmados", c:"#f59f00", i:"tienda", f:['["shop"="convenience"]','["shop"="general"]'] },
-  { id:"plaza", n:"Plazas", c:"#7048e8", i:"plaza", f:['["shop"="mall"]','["shop"="department_store"]','["amenity"="marketplace"]'] },
-  { id:"apto", n:"Apartamentos", c:"#1c7ed6", i:"edificio", f:['["tourism"="apartment"]','["building"="apartments"]["name"]','["residential"="apartments"]["name"]'] },
-  { id:"hotel", n:"Hoteles", c:"#0c8599", i:"cama", f:['["tourism"~"^(hotel|guest_house|motel|hostel)$"]'] },
-  { id:"comida", n:"Restaurantes", c:"#d6336c", i:"plato", f:['["amenity"~"^(restaurant|fast_food|cafe)$"]'] },
-  { id:"farmacia", n:"Farmacias", c:"#2b8a3e", i:"cruz", f:['["amenity"="pharmacy"]','["shop"="chemist"]'] },
-  { id:"banco", n:"Bancos y cajeros", c:"#364fc7", i:"banco", f:['["amenity"~"^(bank|atm|bureau_de_change)$"]'] },
-  { id:"gas", n:"Gasolineras", c:"#c92a2a", i:"bomba", f:['["amenity"="fuel"]'] },
-  { id:"salud", n:"Salud", c:"#e03131", i:"corazon", f:['["amenity"~"^(hospital|clinic|doctors|dentist)$"]'] },
-  { id:"ferre", n:"Ferreterías", c:"#5c677d", i:"martillo", f:['["shop"~"^(hardware|doityourself)$"]'] },
-  { id:"belleza", n:"Belleza", c:"#ae3ec9", i:"tijera", f:['["shop"~"^(hairdresser|beauty)$"]'] },
-  { id:"parque", n:"Parques", c:"#5c940d", i:"arbol", f:['["leisure"="park"]["name"]'] }
+  { id:"super", n:"Supermercados", u:"Supermercado", c:"#f76707", i:"carrito", f:['["shop"="supermarket"]','["shop"="wholesale"]'], k:"supermercado super mercado compras" },
+  { id:"colmado", n:"Colmados", u:"Colmado", c:"#f59f00", i:"tienda", f:['["shop"="convenience"]','["shop"="general"]'], k:"colmado tienda bodega" },
+  { id:"plaza", n:"Plazas", u:"Plaza comercial", c:"#7048e8", i:"plaza", f:['["shop"="mall"]','["shop"="department_store"]','["amenity"="marketplace"]'], k:"plaza mall centro comercial tienda por departamento mercado" },
+  { id:"apto", n:"Apartamentos", u:"Apartamentos", c:"#1c7ed6", i:"edificio", f:['["tourism"="apartment"]','["building"="apartments"]["name"]','["residential"="apartments"]["name"]'], k:"apartamento apartamentos residencial torre edificio" },
+  { id:"hotel", n:"Hoteles", u:"Hotel", c:"#0c8599", i:"cama", f:['["tourism"~"^(hotel|guest_house|motel|hostel)$"]'], k:"hotel motel hostal" },
+  { id:"comida", n:"Restaurantes", u:"Restaurante", c:"#e64980", i:"plato", f:['["amenity"~"^(restaurant|fast_food|cafe)$"]'], k:"restaurante comida cafeteria cafe pizza pollo" },
+  { id:"farmacia", n:"Farmacias", u:"Farmacia", c:"#2f9e44", i:"cruz", f:['["amenity"="pharmacy"]','["shop"="chemist"]'], k:"farmacia medicina botica" },
+  { id:"banco", n:"Bancos", u:"Banco o cajero", c:"#3b5bdb", i:"banco", f:['["amenity"~"^(bank|atm|bureau_de_change)$"]'], k:"banco cajero atm dinero remesas" },
+  { id:"gas", n:"Gasolineras", u:"Gasolinera", c:"#e03131", i:"bomba", f:['["amenity"="fuel"]'], k:"gasolinera bomba combustible gas" },
+  { id:"salud", n:"Salud", u:"Centro de salud", c:"#c2255c", i:"corazon", f:['["amenity"~"^(hospital|clinic|doctors|dentist)$"]'], k:"hospital clinica medico doctor dentista salud" },
+  { id:"ferre", n:"Ferreterías", u:"Ferretería", c:"#495057", i:"martillo", f:['["shop"~"^(hardware|doityourself)$"]'], k:"ferreteria herramientas materiales" },
+  { id:"belleza", n:"Belleza", u:"Salón de belleza", c:"#ae3ec9", i:"tijera", f:['["shop"~"^(hairdresser|beauty)$"]'], k:"salon belleza barberia peluqueria unas" },
+  { id:"parque", n:"Parques", u:"Parque", c:"#5c940d", i:"arbol", f:['["leisure"="park"]["name"]'], k:"parque plaza verde" }
 ];
-const svg = (k, c = "#fff") => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const svg = (k, col = "#fff", w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const catDe = id => CATS.find(c => c.id === id);
-
-// Servidores de datos (gratis). Si uno falla, se usa el siguiente.
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-const INICIO = [-69.9312, 18.4861]; // Santo Domingo, si no hay ubicación
+const ESTILO = { dia: "https://tiles.openfreemap.org/styles/liberty", noche: "https://tiles.openfreemap.org/styles/dark" };
+const INICIO = [-69.9312, 18.4861];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sinAc = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const guardar = (k, v) => { try { localStorage.setItem("mapa:" + k, JSON.stringify(v)); } catch (e) { } };
 const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem("mapa:" + k)); return v ?? d; } catch (e) { return d; } };
 
 let activas = new Set(leer("cats", ["super", "colmado", "plaza", "apto", "comida", "farmacia"]));
-let yo = null, lugares = [], ruta = null, destino = null, seleccion = null, pedido = 0;
+let guardados = leer("guardados", {});
+let tema = leer("tema", (new Date().getHours() >= 19 || new Date().getHours() < 6) ? "noche" : "dia");
+let yo = null, lugares = [], ruta = null, destino = null, sel = null, pedido = 0, pestana = "cerca";
+let soloAbierto = false, soloNombre = leer("soloNombre", false);
+
+// ================== HORARIOS: "¿abierto ahora?" ==================
+// Entiende los formatos más comunes de OpenStreetMap: 24/7, "Mo-Fr 08:00-18:00; Sa 09:00-13:00", etc.
+const DIA = { mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6, su: 0 };
+function abierto(h, ahora = new Date()) {
+  if (!h) return null; h = h.trim();
+  if (/^24\/7$/.test(h)) return true;
+  const d = ahora.getDay(), m = ahora.getHours() * 60 + ahora.getMinutes();
+  let decidido = null;
+  for (const regla of h.split(";")) {
+    const r = regla.trim(); if (!r) continue;
+    const mt = r.match(/^((?:[A-Za-z]{2}(?:-[A-Za-z]{2})?,?)+)?\s*(off|closed|(?:\d{1,2}:\d{2}-\d{1,2}:\d{2},?\s*)+)$/i);
+    if (!mt) return null;
+    let dias = [0, 1, 2, 3, 4, 5, 6];
+    if (mt[1]) { dias = []; for (const p of mt[1].split(",").filter(Boolean)) { const [a, b] = p.toLowerCase().split("-"); if (!(a in DIA)) return null;
+      if (b) { if (!(b in DIA)) return null; let i = DIA[a]; for (let k = 0; k < 7; k++) { dias.push(i); if (i === DIA[b]) break; i = (i + 1) % 7; } } else dias.push(DIA[a]); } }
+    if (!dias.includes(d)) continue;
+    if (/off|closed/i.test(mt[2])) { decidido = false; continue; }
+    decidido = mt[2].split(",").some(t => { const [i, f] = t.trim().split("-").map(x => { const [hh, mm] = x.split(":").map(Number); return hh * 60 + mm; }); return f > i ? m >= i && m < f : m >= i || m < f; });
+  }
+  return decidido ?? false;
+}
 
 // ================== MAPA ==================
 const mapa = new maplibregl.Map({
-  container: "mapa", style: "https://tiles.openfreemap.org/styles/liberty",
-  center: leer("centro", INICIO), zoom: 15.5, pitch: 58, bearing: -18, maxPitch: 75, attributionControl: { compact: true }
+  container: "mapa", style: ESTILO[tema], center: [-70.3, 18.9], zoom: 7.2, pitch: 30, bearing: 0, maxPitch: 78,
+  attributionControl: { compact: true }
 });
 const marcaYo = new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { className: "yo" }) });
-const marcaDestino = new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { className: "destino" }), anchor: "bottom-left" });
+let marcaSel = null, marcaDest = null, chipRuta = null;
+let primeraCarga = true;
 
-mapa.on("load", () => {
-  // Edificios en 3D más vistosos
-  if (mapa.getLayer("building-3d")) {
-    mapa.setPaintProperty("building-3d", "fill-extrusion-color", ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#dfe3ee", 30, "#c9d0e6", 80, "#aeb8dc"]);
-    mapa.setPaintProperty("building-3d", "fill-extrusion-opacity", 0.92);
+function prepararEstilo() {
+  const noche = tema === "noche";
+  // edificios en 3D (iguales en día y noche)
+  if (mapa.getLayer("building-3d")) mapa.removeLayer("building-3d");
+  const antes = mapa.getStyle().layers.find(l => l.type === "symbol")?.id;
+  if (!mapa.getLayer("edif3d")) mapa.addLayer({
+    id: "edif3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13.5,
+    filter: ["!", ["has", "hide_3d"]],
+    paint: {
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 13.5, 0, 14.5, ["coalesce", ["get", "render_height"], 6]],
+      "fill-extrusion-color": noche
+        ? ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#2a3052", 25, "#3b4377", 70, "#5c63b8", 140, "#8f7cff"]
+        : ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#e7e9f2", 25, "#d3d8ec", 70, "#b4bde6", 140, "#9aa6f0"],
+      "fill-extrusion-opacity": noche ? 0.95 : 0.9, "fill-extrusion-vertical-gradient": true
+    }
+  }, antes);
+  try { mapa.setSky(noche
+    ? { "sky-color": "#0b0e22", "horizon-color": "#2b2f63", "fog-color": "#14183a", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.4 }
+    : { "sky-color": "#7fb4ff", "horizon-color": "#e7f0ff", "fog-color": "#f3f6ff", "sky-horizon-blend": 0.5, "horizon-fog-blend": 0.5, "fog-ground-blend": 0.35 }); } catch (e) { }
+  try { mapa.setLight({ anchor: "viewport", color: noche ? "#c7c9ff" : "#ffffff", intensity: noche ? 0.35 : 0.3, position: [1.4, 210, 35] }); } catch (e) { }
+  // íconos de categorías
+  CATS.forEach(c => { if (mapa.hasImage("cat-" + c.id)) return; dibujarIcono(c, 64, "cat-" + c.id); dibujarIcono(c, 96, "catg-" + c.id); });
+  // capas propias
+  if (!mapa.getSource("ruta")) mapa.addSource("ruta", { type: "geojson", data: vacio(), lineMetrics: true });
+  if (!mapa.getLayer("ruta-sombra")) {
+    mapa.addLayer({ id: "ruta-sombra", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": .18, "line-width": 14, "line-blur": 6 } });
+    mapa.addLayer({ id: "ruta-borde", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 10 } });
+    mapa.addLayer({ id: "ruta", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 6, "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#3d5afe", 1, "#b14dff"] } });
   }
-  // Íconos de las categorías dibujados como imágenes del mapa
-  CATS.forEach(c => {
-    const s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s; const x = cv.getContext("2d");
-    x.fillStyle = "#fff"; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill();
-    x.fillStyle = c.c; x.beginPath(); x.arc(32, 32, 25, 0, 7); x.fill();
-    const img = new Image(); img.onload = () => { x.drawImage(img, 17, 17, 30, 30); if (!mapa.hasImage("cat-" + c.id)) mapa.addImage("cat-" + c.id, x.getImageData(0, 0, s, s), { pixelRatio: 2 }); };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[c.i]}</svg>`);
-  });
-  mapa.addSource("ruta", { type: "geojson", data: vacio() });
-  mapa.addLayer({ id: "ruta-borde", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 11 } });
-  mapa.addLayer({ id: "ruta", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#2f5bff", "line-width": 6 } });
-  mapa.addSource("lugares", { type: "geojson", data: vacio() });
-  mapa.addLayer({ id: "lugares", type: "symbol", source: "lugares", layout: {
-    "icon-image": ["concat", "cat-", ["get", "cat"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.55, 16, 0.85, 18, 1],
-    "icon-allow-overlap": true, "text-field": ["step", ["zoom"], "", 15.5, ["get", "nombre"]], "text-font": ["Noto Sans Bold"],
-    "text-size": 12, "text-offset": [0, 1.5], "text-anchor": "top", "text-optional": true, "text-max-width": 9 },
-    paint: { "text-color": "#15192b", "text-halo-color": "#fff", "text-halo-width": 1.6 } });
-  mapa.on("click", "lugares", e => { const id = e.features[0].properties.id; abrirFicha(lugares.find(l => l.id === id)); });
-  mapa.on("mouseenter", "lugares", () => mapa.getCanvas().style.cursor = "pointer");
-  mapa.on("mouseleave", "lugares", () => mapa.getCanvas().style.cursor = "");
-  ubicarme(true);
-  cargarZona();
-});
-mapa.on("moveend", () => { guardar("centro", mapa.getCenter().toArray()); if (!ruta) programar(); });
+  if (!mapa.getSource("lugares")) mapa.addSource("lugares", { type: "geojson", data: vacio(), cluster: true, clusterRadius: 38, clusterMaxZoom: 15 });
+  if (!mapa.getLayer("grupos")) {
+    mapa.addLayer({ id: "grupos", type: "circle", source: "lugares", filter: ["has", "point_count"], paint: { "circle-color": noche ? "#3d5afe" : "#121629", "circle-radius": ["step", ["get", "point_count"], 17, 10, 21, 40, 26], "circle-stroke-width": 4, "circle-stroke-color": "rgba(255,255,255,.85)" } });
+    mapa.addLayer({ id: "grupos-n", type: "symbol", source: "lugares", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13 }, paint: { "text-color": "#fff" } });
+    mapa.addLayer({ id: "lugares", type: "symbol", source: "lugares", filter: ["!", ["has", "point_count"]], layout: {
+      "icon-image": ["concat", "cat-", ["get", "cat"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 17, 0.9],
+      "icon-allow-overlap": true, "text-field": ["step", ["zoom"], "", 16, ["get", "nombre"]], "text-font": ["Noto Sans Bold"],
+      "text-size": 12, "text-offset": [0, 1.6], "text-anchor": "top", "text-optional": true, "text-max-width": 9 },
+      paint: { "text-color": noche ? "#eef0fb" : "#121629", "text-halo-color": noche ? "#0f1222" : "#fff", "text-halo-width": 1.6 } });
+  }
+  pintarMapa(); pintarRuta();
+}
+function dibujarIcono(c, s, nombre) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = s; const x = cv.getContext("2d"), r = s / 2;
+  x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = s * .08; x.shadowOffsetY = s * .03;
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(r, r, r * .86, 0, 7); x.fill(); x.shadowColor = "transparent";
+  const g = x.createLinearGradient(0, 0, s, s); g.addColorStop(0, c.c); g.addColorStop(1, ajustar(c.c, -30));
+  x.fillStyle = g; x.beginPath(); x.arc(r, r, r * .72, 0, 7); x.fill();
+  const img = new Image(); img.onload = () => { x.drawImage(img, r * .52, r * .52, r * .96, r * .96); if (!mapa.hasImage(nombre)) mapa.addImage(nombre, x.getImageData(0, 0, s, s), { pixelRatio: 2 }); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${I[c.i]}</svg>`);
+}
+function ajustar(hex, n) { const v = parseInt(hex.slice(1), 16), f = k => Math.max(0, Math.min(255, ((v >> k) & 255) + n)); return "#" + ((f(16) << 16) | (f(8) << 8) | f(0)).toString(16).padStart(6, "0"); }
 const vacio = () => ({ type: "FeatureCollection", features: [] });
 
-// ================== MI UBICACIÓN ==================
-let vigilando = null;
+mapa.once("load", () => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
+mapa.on("style.load", () => {
+  prepararEstilo();
+  if (primeraCarga) { primeraCarga = false; ubicarme(true); }
+});
+mapa.on("click", "lugares", e => abrirFicha(lugares.find(l => l.id === e.features[0].properties.id)));
+mapa.on("click", "grupos", async e => { const f = e.features[0]; const z = await mapa.getSource("lugares").getClusterExpansionZoom(f.properties.cluster_id); mapa.easeTo({ center: f.geometry.coordinates, zoom: z + .3 }); });
+["lugares", "grupos"].forEach(l => { mapa.on("mouseenter", l, () => mapa.getCanvas().style.cursor = "pointer"); mapa.on("mouseleave", l, () => mapa.getCanvas().style.cursor = ""); });
+mapa.on("moveend", () => { if (mapa.getZoom() > 12) guardar("centro", mapa.getCenter().toArray()); if (!ruta && !intro) programar(); });
+
+// ================== TEMA ==================
+function pintarTema() {
+  document.documentElement.classList.toggle("noche", tema === "noche");
+  $("bTema").innerHTML = svg(tema === "noche" ? "sol" : "luna", "currentColor", 2.2);
+  $("bTema").setAttribute("aria-label", tema === "noche" ? "Cambiar a modo día" : "Cambiar a modo noche");
+  document.querySelector('meta[name="theme-color"]').content = tema === "noche" ? "#0f1222" : "#f1f3fa";
+}
+$("bTema").onclick = () => { tema = tema === "noche" ? "dia" : "noche"; guardar("tema", tema); pintarTema(); mapa.setStyle(ESTILO[tema]); };
+pintarTema();
+
+// ================== UBICACIÓN E INTRO ==================
+let intro = true, vigilando = null;
 function ubicarme(primera) {
-  if (!navigator.geolocation) { aviso("Tu navegador no comparte la ubicación."); return; }
+  const llegar = (c, z = 16.2) => mapa.flyTo({ center: c, zoom: z, pitch: 62, bearing: -25, duration: primera ? 3200 : 1200, essential: true, curve: 1.6 });
+  if (!navigator.geolocation) { if (primera) { llegar(leer("centro", INICIO)); terminarIntro(); } return; }
   if (!primera) aviso("Buscando tu ubicación…");
   navigator.geolocation.getCurrentPosition(p => {
-    yo = [p.coords.longitude, p.coords.latitude];
-    marcaYo.setLngLat(yo).addTo(mapa);
-    if (!ruta) mapa.flyTo({ center: yo, zoom: 16, pitch: mapa.getPitch(), duration: primera ? 1200 : 900 });
-    ocultarAviso();
-    if (vigilando == null) vigilando = navigator.geolocation.watchPosition(q => { yo = [q.coords.longitude, q.coords.latitude]; marcaYo.setLngLat(yo); pintarLista(); }, () => { }, { enableHighAccuracy: true, maximumAge: 10000 });
+    yo = [p.coords.longitude, p.coords.latitude]; marcaYo.setLngLat(yo).addTo(mapa); ocultarAviso();
+    if (!ruta) llegar(yo); if (primera) terminarIntro();
+    if (vigilando == null) vigilando = navigator.geolocation.watchPosition(q => { yo = [q.coords.longitude, q.coords.latitude]; marcaYo.setLngLat(yo); }, () => { }, { enableHighAccuracy: true, maximumAge: 15000 });
   }, () => {
-    if (!primera) aviso("No pudimos ver tu ubicación. Activa el GPS y dale permiso a esta página.", 4000);
-    $("sub").textContent = "Sin tu ubicación: mostrando la zona del mapa.";
-    pintarLista();
-  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    if (primera) { llegar(leer("centro", INICIO)); terminarIntro(); $("sub").textContent = "Sin tu ubicación: mostrando la zona del mapa"; }
+    else aviso("No pudimos ver tu ubicación. Activa el GPS y dale permiso a esta página.", 4500);
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
+function terminarIntro() { mapa.once("moveend", () => { intro = false; cargarZona(); }); }
 
-// ================== DATOS DE NEGOCIOS ==================
+// ================== DATOS ==================
 let espera = null;
 function programar() { clearTimeout(espera); espera = setTimeout(cargarZona, 450); }
-
 async function consultar(q) {
   let ultimo;
   for (const url of OVERPASS) {
     try {
       const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
       if (!r.ok) { ultimo = new Error("HTTP " + r.status); continue; }
-      const j = await r.json(); return j.elements || [];
+      return (await r.json()).elements || [];
     } catch (e) { ultimo = e; }
   }
   throw ultimo || new Error("sin datos");
 }
-
-function filtros(area) {
-  return [...activas].flatMap(id => catDe(id).f.map(f => `nwr${f}${area};`)).join("");
-}
-
+const filtros = area => [...activas].flatMap(id => catDe(id).f.map(f => `nwr${f}${area};`)).join("");
+function cumple(t, f) { return [...f.matchAll(/\["([^"]+)"(?:(=|~)"([^"]+)")?\]/g)].every(([, k, op, v]) => !op ? k in t : op === "=" ? t[k] === v : new RegExp(v).test(t[k] || "")); }
 function aLugar(e) {
-  const t = e.tags || {}, lon = e.lon ?? e.center?.lon, lat = e.lat ?? e.center?.lat;
-  if (lon == null) return null;
-  const cat = CATS.find(c => activas.has(c.id) && c.f.some(f => cumple(t, f)));
-  if (!cat) return null;
+  const t = e.tags || {}, lon = e.lon ?? e.center?.lon, lat = e.lat ?? e.center?.lat; if (lon == null) return null;
+  const cat = CATS.find(c => c.f.some(f => cumple(t, f))); if (!cat) return null;
   const calle = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
-  return { id: e.type + e.id, cat: cat.id, nombre: t.name || t.brand || cat.n.replace(/s$/, "").replace(/es$/, ""), sinNombre: !t.name && !t.brand,
-    lon, lat, dir: [calle, t["addr:city"]].filter(Boolean).join(", "), tel: t.phone || t["contact:phone"] || "",
-    horario: t.opening_hours || "", web: t.website || t["contact:website"] || "", pisos: t["building:levels"] || "", marca: t.brand || "" };
+  return { id: e.type + e.id, cat: cat.id, nombre: t.name || t.brand || cat.u, sinNombre: !t.name && !t.brand, lon, lat,
+    dir: [calle, t["addr:city"] || t["addr:suburb"]].filter(Boolean).join(", "), tel: t.phone || t["contact:phone"] || "",
+    horario: t.opening_hours || "", web: t.website || t["contact:website"] || "", pisos: t["building:levels"] || "",
+    tipo: t.cuisine ? "Cocina: " + t.cuisine.replace(/_/g, " ").replace(/;/g, ", ") : t.amenity === "atm" ? "Cajero automático" : "" };
 }
-// Revisa si las etiquetas cumplen un filtro como ["shop"~"^(a|b)$"]["name"]
-function cumple(t, f) {
-  return [...f.matchAll(/\["([^"]+)"(?:(=|~)"([^"]+)")?\]/g)].every(([, k, op, v]) =>
-    !op ? k in t : op === "=" ? t[k] === v : new RegExp(v).test(t[k] || ""));
-}
-
 async function cargarZona() {
-  if (ruta) return;
+  if (ruta || intro) return;
   if (!activas.size) { lugares = []; pintarMapa(); pintarLista(); return; }
-  if (mapa.getZoom() < 13) { lugares = []; pintarMapa(); $("lista").innerHTML = `<p class="vacio">Acércate más al mapa para ver los negocios.</p>`; $("sub").textContent = ""; return; }
+  if (mapa.getZoom() < 13) { lugares = []; pintarMapa(); $("lista").innerHTML = `<p class="vacio">Acércate un poco más al mapa para ver los negocios.</p>`; $("sub").textContent = "Vista muy lejana"; $("resumen").innerHTML = $("barras").innerHTML = ""; return; }
   const b = mapa.getBounds(), n = ++pedido;
   const area = `(${b.getSouth().toFixed(5)},${b.getWest().toFixed(5)},${b.getNorth().toFixed(5)},${b.getEast().toFixed(5)})`;
   $("sub").textContent = "Buscando negocios en esta zona…";
+  if (!lugares.length) $("lista").innerHTML = '<div class="skel"></div>'.repeat(5);
   try {
-    const els = await consultar(`[out:json][timeout:25];(${filtros(area)});out center tags 700;`);
+    const els = await consultar(`[out:json][timeout:25];(${filtros(area)});out center tags 800;`);
     if (n !== pedido) return;
-    lugares = els.map(aLugar).filter(Boolean);
+    const vistos = new Set(); lugares = els.map(aLugar).filter(l => l && !vistos.has(l.id) && vistos.add(l.id));
     pintarMapa(); pintarLista();
   } catch (e) {
     if (n !== pedido) return;
-    $("sub").textContent = "No se pudieron cargar los negocios. Revisa tu internet.";
-    $("lista").innerHTML = `<p class="vacio">Los servidores de mapas no respondieron. <button class="btn sec" type="button" id="reintentar">Reintentar</button></p>`;
+    $("sub").textContent = "Sin conexión con el servidor de lugares";
+    $("lista").innerHTML = `<div class="vacio">Los servidores de mapas no respondieron.<br><button class="btn" type="button" id="reintentar">Reintentar</button></div>`;
     $("reintentar").onclick = cargarZona;
   }
 }
-
+function visibles() {
+  return lugares.filter(l => activas.has(l.cat) && (!soloNombre || !l.sinNombre) && (!soloAbierto || abierto(l.horario) === true));
+}
 function pintarMapa() {
-  mapa.getSource("lugares")?.setData({ type: "FeatureCollection", features: lugares.map(l => ({ type: "Feature", geometry: { type: "Point", coordinates: [l.lon, l.lat] }, properties: { id: l.id, cat: l.cat, nombre: l.sinNombre ? "" : l.nombre } })) });
+  const s = mapa.getSource("lugares"); if (!s) return;
+  s.setData({ type: "FeatureCollection", features: visibles().map(l => ({ type: "Feature", geometry: { type: "Point", coordinates: [l.lon, l.lat] }, properties: { id: l.id, cat: l.cat, nombre: l.sinNombre ? "" : l.nombre } })) });
 }
 
 // ================== LISTA ==================
 const rad = x => x * Math.PI / 180;
-function metros(a, b) { const R = 6371000, dLa = rad(b[1] - a[1]), dLo = rad(b[0] - a[0]);
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function metros(a, b) { const R = 6371000, dLa = rad(b[1] - a[1]), dLo = rad(b[0] - a[0]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 const fmtD = m => m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(m < 10000 ? 1 : 0) + " km";
-
+const aPie = m => Math.max(1, Math.round(m / 80)) + " min a pie";
+function fila(l) {
+  const c = catDe(l.cat), ab = abierto(l.horario), g = !!guardados[l.id];
+  return `<div class="lug" aria-current="${sel === l.id}"><button type="button" class="ab" data-id="${esc(l.id)}" aria-label="Ver ${esc(l.nombre)}">
+    <span class="tile" style="background:linear-gradient(135deg,${c.c},${ajustar(c.c, -35)})">${svg(c.i)}</span>
+    <span><b>${esc(l.nombre)}</b><small>${esc(l.tipo || c.u)}${l.dir ? " · " + esc(l.dir) : ""}</small></span>
+    <span class="lado"><span class="dist">${l.d != null ? (ruta && pestana === "cerca" ? (l.d < 60 ? "al salir" : "a " + fmtD(l.d)) : fmtD(l.d)) : ""}</span>${ab === true ? '<span class="est si">Abierto</span>' : ab === false ? '<span class="est no">Cerrado</span>' : ""}</span></button>
+    <button type="button" class="estrella" data-guardar="${esc(l.id)}" aria-pressed="${g}" aria-label="${g ? "Quitar de guardados" : "Guardar"}">${svg("estrella", "currentColor", 2)}</button></div>`;
+}
 function pintarLista() {
   if (!$("vFicha").hidden) return;
   const ref = yo || mapa.getCenter().toArray();
-  const lista = lugares.map(l => ({ ...l, d: ruta ? l.enRuta : metros(ref, [l.lon, l.lat]) }))
-    .sort((a, b) => (a.sinNombre - b.sinNombre) || a.d - b.d).slice(0, 150);
-  if (ruta) { $("titulo").textContent = "En tu camino"; $("sub").textContent = `${lugares.length} lugares a menos de 250 m de tu ruta`; }
-  else { $("titulo").textContent = yo ? "Cerca de ti" : "En esta zona"; $("sub").textContent = lugares.length ? `${lugares.length} lugares${yo ? ", ordenados por distancia" : ""}` : "No hay lugares de estas categorías aquí."; }
-  $("lista").innerHTML = lista.length ? lista.map(l => { const c = catDe(l.cat);
-    return `<button type="button" class="lug" data-id="${esc(l.id)}" aria-current="${seleccion === l.id}"><span class="av" style="background:${c.c}">${svg(c.i)}</span>
-      <span><b>${esc(l.nombre)}</b><small>${esc(c.n)}${l.dir ? " · " + esc(l.dir) : ""}</small></span><span class="dist">${ruta ? (l.d < 50 ? "al salir" : "a " + fmtD(l.d)) : fmtD(l.d)}</span></button>`; }).join("")
-    : `<p class="vacio">${activas.size ? "No encontramos lugares de esas categorías aquí. Mueve el mapa o activa más categorías arriba." : "Activa una categoría arriba para ver lugares."}</p>`;
+  if (pestana === "guardados") {
+    const gs = Object.values(guardados).map(l => ({ ...l, d: metros(ref, [l.lon, l.lat]) })).sort((a, b) => a.d - b.d);
+    $("titulo").textContent = "Guardados"; $("sub").textContent = gs.length ? `${gs.length} lugares guardados` : "Toca la estrella de un lugar para guardarlo aquí";
+    $("resumen").innerHTML = $("barras").innerHTML = "";
+    $("lista").innerHTML = gs.map(fila).join("") || `<p class="vacio">Todavía no has guardado lugares.</p>`; return;
+  }
+  const vis = visibles().map(l => ({ ...l, d: ruta ? l.enRuta : metros(ref, [l.lon, l.lat]) })).sort((a, b) => a.d - b.d);
+  $("titulo").textContent = ruta ? "En tu camino" : yo ? "Cerca de ti" : "En esta zona";
+  $("sub").textContent = ruta ? "Lugares a menos de 250 m de tu ruta, en orden de llegada" : vis.length ? (yo ? "Ordenados del más cercano al más lejano" : "En el área que ves en el mapa") : "No hay lugares de estas categorías aquí";
+  // resumen
+  const ab = vis.filter(l => abierto(l.horario) === true).length, cerca = vis[0];
+  $("resumen").innerHTML = vis.length ? `<div class="dato"><b>${vis.length}</b><small>lugares</small></div>
+    ${cerca && !ruta ? `<div class="dato"><b>${fmtD(cerca.d)}</b><small>el más cercano</small></div>` : ""}<div class="dato"><b>${ab}</b><small>abiertos ahora</small></div>` : "";
+  const cuenta = CATS.map(c => [c, vis.filter(l => l.cat === c.id).length]).filter(x => x[1]);
+  $("barras").innerHTML = cuenta.map(([c, n]) => `<i style="width:${n / vis.length * 100}%;background:${c.c}" title="${esc(c.n)}: ${n}"></i>`).join("");
+  pintarCats();
+  $("lista").innerHTML = vis.slice(0, 160).map(fila).join("") || `<p class="vacio">${activas.size ? (soloAbierto ? "Ninguno marca su horario como abierto ahora. Quita el filtro “Abierto ahora”." : "Mueve el mapa o activa más categorías arriba.") : "Activa una categoría arriba para ver lugares."}</p>`;
 }
-$("lista").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) abrirFicha(lugares.find(l => l.id === b.dataset.id)); });
+$("lista").addEventListener("click", e => {
+  const g = e.target.closest("[data-guardar]"); if (g) { alternarGuardado(g.dataset.guardar); return; }
+  const b = e.target.closest("[data-id]"); if (b) abrirFicha(lugares.find(l => l.id === b.dataset.id) || guardados[b.dataset.id]);
+});
+function alternarGuardado(id) {
+  if (guardados[id]) delete guardados[id]; else { const l = lugares.find(x => x.id === id); if (!l) return; const { d, enRuta, ...resto } = l; guardados[id] = resto; }
+  guardar("guardados", guardados); if ($("vFicha").hidden) pintarLista(); else abrirFicha(lugares.find(l => l.id === id) || guardados[id] || null, true);
+}
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { pestana = b.dataset.p; document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-selected", x === b)); $("pCerca").textContent = ruta ? "En tu camino" : "Cerca"; pintarLista(); });
+$("fAbierto").onclick = () => { soloAbierto = !soloAbierto; $("fAbierto").setAttribute("aria-pressed", soloAbierto); pintarMapa(); pintarLista(); };
+$("fNombre").onclick = () => { soloNombre = !soloNombre; guardar("soloNombre", soloNombre); $("fNombre").setAttribute("aria-pressed", soloNombre); pintarMapa(); pintarLista(); };
+$("fNombre").setAttribute("aria-pressed", soloNombre);
 
-// ================== FICHA DEL LUGAR ==================
-function abrirFicha(l) {
-  if (!l) return; seleccion = l.id; const c = catDe(l.cat), ref = yo || mapa.getCenter().toArray();
-  mapa.flyTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), 17), duration: 800, offset: [0, innerWidth < 900 ? -innerHeight * 0.18 : 0] });
-  const tel = l.tel.replace(/[^\d+]/g, "");
-  const datos = [["Distancia", fmtD(metros(ref, [l.lon, l.lat])) + (yo ? " de ti" : " del centro del mapa")], ["Dirección", l.dir], ["Teléfono", l.tel], ["Horario", l.horario], ["Pisos", l.pisos]].filter(x => x[1]);
-  const web = /^https?:\/\//.test(l.web) ? l.web : "";
-  $("vFicha").innerHTML = `<button type="button" class="btn sec" id="volver" style="margin-top:6px">← Volver a la lista</button>
-    <h2></h2><div class="tipo" style="color:${c.c}">${esc(c.n)}</div>
-    <dl>${datos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    <div class="acciones">
-      <button type="button" class="btn" id="irAqui">Cómo llegar</button>
-      <a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}">Google Maps</a>
-      <a class="btn sec" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${l.lat},${l.lon}&navigate=yes">Waze</a>
-      ${tel ? `<a class="btn sec" href="tel:${esc(tel)}">Llamar</a>` : ""}${web ? `<a class="btn sec" target="_blank" rel="noopener" href="${esc(web)}">Sitio web</a>` : ""}
+// ================== FICHA ==================
+function abrirFicha(l, sinMover) {
+  if (!l) return; sel = l.id; const c = catDe(l.cat), ref = yo || mapa.getCenter().toArray(), d = metros(ref, [l.lon, l.lat]);
+  if (!sinMover) mapa.flyTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), 17.2), pitch: 60, duration: 900, offset: [0, innerWidth < 900 ? -innerHeight * .2 : 0] });
+  marcaSel?.remove(); const el = document.createElement("div"); el.className = "pin"; el.style.background = c.c; el.innerHTML = svg(c.i);
+  marcaSel = new maplibregl.Marker({ element: el, anchor: "bottom-left", offset: [-4, 4] }).setLngLat([l.lon, l.lat]).addTo(mapa);
+  const tel = l.tel.split(";")[0].replace(/[^\d+]/g, ""), web = /^https?:\/\//.test(l.web) ? l.web : "", ab = abierto(l.horario), g = !!guardados[l.id];
+  const info = [
+    ["regla", fmtD(d) + (yo ? " de ti" : " del centro del mapa"), yo ? aPie(d) : ""],
+    l.dir && ["pin", l.dir, "Dirección"],
+    l.horario && ["reloj", ab === true ? "Abierto ahora" : ab === false ? "Cerrado ahora" : "Ver horario", l.horario],
+    l.tel && ["tel", l.tel, "Teléfono"], web && ["web", web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), "Sitio web"],
+    l.pisos && ["edificio", l.pisos + " pisos", "Edificio"], l.tipo && ["plato", l.tipo, ""]
+  ].filter(Boolean);
+  const parecidos = lugares.filter(x => x.cat === l.cat && x.id !== l.id && !x.sinNombre).map(x => ({ ...x, d: metros([l.lon, l.lat], [x.lon, x.lat]) })).sort((a, b) => a.d - b.d).slice(0, 4);
+  $("vFicha").innerHTML = `<div class="heroe" style="background:linear-gradient(140deg,${c.c},${ajustar(c.c, -55)})">
+      <span class="grande">${svg(c.i, "#fff", 1.6)}</span><button type="button" class="volver" id="volver" aria-label="Volver">${svg("atras", "#fff", 2.6)}</button>
+      <h2 id="fNom"></h2><div class="tipo">${esc(c.u)}${ab === true ? " · Abierto ahora" : ab === false ? " · Cerrado ahora" : ""}</div></div>
+    <div class="rapidas">
+      <button type="button" class="prim" id="irAqui">${svg("flecha", "#fff")}Ir</button>
+      ${tel ? `<a href="tel:${esc(tel)}">${svg("tel", "currentColor")}Llamar</a>` : `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}">${svg("mapa", "currentColor")}Google</a>`}
+      <button type="button" id="fGuardar" aria-pressed="${g}">${svg("estrella", g ? "#f5a524" : "currentColor")}${g ? "Guardado" : "Guardar"}</button>
+      <button type="button" id="fCompartir">${svg("compartir", "currentColor")}Compartir</button>
     </div>
-    <p style="color:var(--muted);font-size:12px;margin-top:14px">Datos de OpenStreetMap. ¿Algo está mal o falta tu negocio? Se puede agregar gratis en openstreetmap.org.</p>`;
-  $("vFicha").querySelector("h2").textContent = l.nombre;
-  $("vLista").hidden = true; $("vFicha").hidden = false; $("panel").classList.remove("min");
-  $("volver").onclick = cerrarFicha;
-  $("irAqui").onclick = () => trazarRuta([l.lon, l.lat], l.nombre);
-  pintarListaSel();
+    <div class="info">${info.map(([ic, t, s]) => `<div>${svg(ic, "currentColor")}<span>${ic === "web" ? `<a href="${esc(web)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">${esc(t)}</a>` : `<b>${esc(t)}</b>`}${s ? `<small>${esc(s)}</small>` : ""}</span></div>`).join("")}</div>
+    <div class="rapidas" style="grid-template-columns:repeat(2,minmax(0,1fr));padding-top:0">
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}">${svg("mapa", "currentColor")}Abrir en Google Maps</a>
+      <a target="_blank" rel="noopener" href="https://waze.com/ul?ll=${l.lat},${l.lon}&navigate=yes">${svg("flecha", "currentColor")}Abrir en Waze</a>
+    </div>
+    ${parecidos.length ? `<div class="otros"><h3>Más ${esc(c.n.toLowerCase())} cerca de aquí</h3><div class="lista" style="overflow:visible;padding-top:0">${parecidos.map(fila).join("")}</div></div>` : ""}
+    <p class="nota">Datos de OpenStreetMap, hechos por voluntarios. ¿Falta tu negocio o algo está mal? Se corrige gratis en openstreetmap.org.</p>`;
+  $("fNom").textContent = l.nombre;
+  $("vLista").hidden = true; $("vFicha").hidden = false; $("vFicha").scrollTop = 0; altura("media");
+  $("volver").onclick = cerrarFicha; $("irAqui").onclick = () => trazarRuta([l.lon, l.lat], l.nombre);
+  $("fGuardar").onclick = () => alternarGuardado(l.id);
+  $("fCompartir").onclick = async () => { const url = `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`, txt = `${l.nombre} (${c.u})${l.dir ? " – " + l.dir : ""}`;
+    try { if (navigator.share) await navigator.share({ title: l.nombre, text: txt, url }); else { await navigator.clipboard.writeText(txt + " " + url); aviso("Enlace copiado", 2000); } } catch (e) { } };
+  $("vFicha").querySelectorAll("[data-id]").forEach(b => b.onclick = () => abrirFicha(lugares.find(x => x.id === b.dataset.id)));
+  $("vFicha").querySelectorAll("[data-guardar]").forEach(b => b.onclick = () => alternarGuardado(b.dataset.guardar));
 }
-function cerrarFicha() { seleccion = null; $("vFicha").hidden = true; $("vLista").hidden = false; pintarLista(); }
-function pintarListaSel() { document.querySelectorAll(".lug").forEach(b => b.setAttribute("aria-current", b.dataset.id === seleccion)); }
+function cerrarFicha() { sel = null; marcaSel?.remove(); marcaSel = null; $("vFicha").hidden = true; $("vLista").hidden = false; pintarLista(); }
 
-// ================== A DÓNDE VAS: búsqueda y ruta ==================
+// ================== BÚSQUEDA ==================
 let tBus = null, resultados = [];
-$("q").addEventListener("input", () => { $("limpiar").hidden = !$("q").value; clearTimeout(tBus); const v = $("q").value.trim(); if (v.length < 3) { $("sug").hidden = true; return; } tBus = setTimeout(() => buscar(v), 450); });
+$("q").addEventListener("input", () => { $("limpiar").hidden = !$("q").value; clearTimeout(tBus); const v = $("q").value.trim(); if (!v) { $("sug").hidden = true; return; } sugerirCats(v); if (v.length >= 3) tBus = setTimeout(() => buscar(v), 450); });
+$("q").addEventListener("focus", () => { if ($("q").value.trim()) $("sug").hidden = false; });
 $("limpiar").onclick = () => { $("q").value = ""; $("limpiar").hidden = true; $("sug").hidden = true; $("q").focus(); };
 $("fBuscar").addEventListener("submit", e => { e.preventDefault(); const v = $("q").value.trim(); if (v.length >= 2) buscar(v, true); });
+let catsSug = [];
+function sugerirCats(v) {
+  const q = sinAc(v); catsSug = CATS.filter(c => sinAc(c.n + " " + c.k).includes(q) || q.split(/\s+/).some(p => p.length > 2 && sinAc(c.k).includes(p))).slice(0, 3);
+  const enMapa = lugares.filter(l => !l.sinNombre && sinAc(l.nombre).includes(q)).slice(0, 4);
+  pintarSug(enMapa);
+}
+function pintarSug(enMapa = []) {
+  const partes = [];
+  if (catsSug.length) partes.push(`<h4>Categorías</h4>` + catsSug.map(c => `<button type="button" data-scat="${c.id}"><span class="mini" style="background:${c.c}">${svg(c.i)}</span><span><b>Ver ${esc(c.n.toLowerCase())}</b><small>${activas.has(c.id) ? "Ya se muestran en el mapa" : "Mostrar en el mapa"}</small></span></button>`).join(""));
+  if (enMapa.length) partes.push(`<h4>En el mapa</h4>` + enMapa.map(l => { const c = catDe(l.cat); return `<button type="button" data-sid="${esc(l.id)}"><span class="mini" style="background:${c.c}">${svg(c.i)}</span><span><b>${esc(l.nombre)}</b><small>${esc(c.u)}</small></span></button>`; }).join(""));
+  if (resultados.length) partes.push(`<h4>Lugares y direcciones</h4>` + resultados.map((r, i) => { const p = r.display_name.split(", "); return `<button type="button" data-r="${i}"><span class="mini">${svg("pin", "currentColor")}</span><span><b>${esc(r.name || p[0])}</b><small>${esc(p.slice(1, 4).join(", "))}</small></span></button>`; }).join(""));
+  $("sug").innerHTML = partes.join("") || `<h4>Escribe al menos 3 letras…</h4>`; $("sug").hidden = false;
+}
 async function buscar(v, elegirPrimero) {
   const c = mapa.getCenter(), vb = [c.lng - 1.5, c.lat + 1.5, c.lng + 1.5, c.lat - 1.5].map(n => n.toFixed(3)).join(",");
-  try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=es&viewbox=${vb}&q=${encodeURIComponent(v)}`);
-    resultados = await r.json();
-  } catch (e) { resultados = []; }
-  if (elegirPrimero && resultados[0]) return elegir(0);
-  $("sug").innerHTML = resultados.length ? resultados.map((r, i) => { const p = r.display_name.split(", ");
-    return `<button type="button" data-r="${i}"><b>${esc(r.name || p[0])}</b><small>${esc(p.slice(1, 4).join(", "))}</small></button>`; }).join("")
-    : `<button type="button" disabled>No encontramos ese lugar</button>`;
-  $("sug").hidden = false;
+  // Primero busca cerca de la zona del mapa; si no hay nada, en todas partes.
+  const url = acotado => `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=es&viewbox=${vb}&bounded=${acotado}&q=${encodeURIComponent(v)}`;
+  try { resultados = await (await fetch(url(1))).json(); if (!resultados.length) resultados = await (await fetch(url(0))).json(); }
+  catch (e) { resultados = []; }
+  if ($("q").value.trim() !== v) return;
+  if (elegirPrimero) { if (catsSug[0] && !resultados.length) return activarCat(catsSug[0].id); if (resultados[0]) return elegir(0); }
+  pintarSug(lugares.filter(l => !l.sinNombre && sinAc(l.nombre).includes(sinAc(v))).slice(0, 4));
 }
-$("sug").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) elegir(+b.dataset.r); });
+$("sug").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.scat) activarCat(b.dataset.scat);
+  else if (b.dataset.sid) { $("sug").hidden = true; abrirFicha(lugares.find(l => l.id === b.dataset.sid)); }
+  else if (b.dataset.r) elegir(+b.dataset.r);
+});
+function activarCat(id) { activas.add(id); guardar("cats", [...activas]); $("q").value = ""; $("limpiar").hidden = true; $("sug").hidden = true; pintarCats(); ruta && destino ? rutaYLugares() : cargarZona();
+  document.querySelector(`[data-cat="${id}"]`)?.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" }); }
 function elegir(i) { const r = resultados[i]; $("sug").hidden = true; $("q").value = r.name || r.display_name.split(",")[0]; $("q").blur(); trazarRuta([+r.lon, +r.lat], $("q").value); }
+document.addEventListener("click", e => { if (!e.target.closest("#fBuscar")) $("sug").hidden = true; });
 
+// ================== RUTA ==================
+let destNombre = "";
 async function trazarRuta(fin, nombre) {
-  const inicio = yo || mapa.getCenter().toArray();
-  destino = fin; marcaDestino.setLngLat(fin).addTo(mapa); cerrarFicha();
-  aviso("Calculando la ruta…");
+  const inicio = yo || mapa.getCenter().toArray(); destino = fin; destNombre = nombre;
+  cerrarFicha(); aviso("Calculando la ruta…");
   try {
     const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${inicio[0]},${inicio[1]};${fin[0]},${fin[1]}?overview=full&geometries=geojson`);
-    const j = await r.json(); if (!j.routes?.length) throw 0;
-    ruta = j.routes[0];
+    const j = await r.json(); if (!j.routes?.length) throw 0; ruta = j.routes[0];
   } catch (e) { ruta = null; aviso("No encontramos una ruta en carro hasta ahí.", 3500); mapa.flyTo({ center: fin, zoom: 16 }); return; }
-  const coords = ruta.geometry.coordinates;
-  mapa.getSource("ruta").setData({ type: "Feature", geometry: ruta.geometry, properties: {} });
-  const bb = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
-  mapa.fitBounds(bb, { padding: innerWidth < 900 ? { top: 150, bottom: innerHeight * 0.48, left: 40, right: 70 } : { top: 170, bottom: 60, left: 420, right: 80 }, pitch: 45, duration: 1200 });
-  $("rutaTxt").textContent = `${nombre}: ${fmtD(ruta.distance)} · ${Math.max(1, Math.round(ruta.duration / 60))} min en carro`;
-  $("rutaBox").hidden = false;
-  // lugares a lo largo del camino
-  const paso = Math.max(1, Math.ceil(coords.length / 60)), puntos = coords.filter((_, i) => i % paso === 0 || i === coords.length - 1);
-  const linea = puntos.map(([lo, la]) => `${la.toFixed(5)},${lo.toFixed(5)}`).join(",");
-  $("sub").textContent = "Buscando lugares en tu camino…"; const n = ++pedido;
-  try {
-    const els = await consultar(`[out:json][timeout:30];(${filtros(`(around:250,${linea})`)});out center tags 700;`);
-    if (n !== pedido) return;
-    // distancia a lo largo de la ruta
-    const acum = [0]; for (let i = 1; i < puntos.length; i++) acum.push(acum[i - 1] + metros(puntos[i - 1], puntos[i]));
-    lugares = els.map(aLugar).filter(Boolean).map(l => { let mejor = 0, md = Infinity; puntos.forEach((p, i) => { const d = metros(p, [l.lon, l.lat]); if (d < md) { md = d; mejor = i; } }); return { ...l, enRuta: acum[mejor] }; });
-    ocultarAviso(); pintarMapa(); pintarLista();
-  } catch (e) { ocultarAviso(); $("sub").textContent = "No se pudieron cargar los lugares del camino."; }
+  pintarRuta();
+  const co = ruta.geometry.coordinates, bb = co.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(co[0], co[0]));
+  mapa.fitBounds(bb, { padding: innerWidth < 900 ? { top: 170, bottom: innerHeight * .5, left: 40, right: 80 } : { top: 170, bottom: 70, left: 450, right: 90 }, pitch: 50, bearing: -15, duration: 1400 });
+  $("pCerca").textContent = "En tu camino"; pestana = "cerca"; document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-selected", x.dataset.p === "cerca"));
+  await rutaYLugares();
 }
-$("quitarRuta").onclick = () => { ruta = null; destino = null; marcaDestino.remove(); mapa.getSource("ruta").setData(vacio()); $("rutaBox").hidden = true; $("q").value = ""; $("limpiar").hidden = true;
-  if (yo) mapa.flyTo({ center: yo, zoom: 16 }); cargarZona(); };
+function pintarRuta() {
+  const s = mapa.getSource("ruta"); if (!s) return;
+  marcaDest?.remove(); chipRuta?.remove();
+  if (!ruta) { s.setData(vacio()); $("rutaBox").hidden = true; return; }
+  s.setData({ type: "Feature", geometry: ruta.geometry, properties: {} });
+  const el = document.createElement("div"); el.className = "pin"; el.style.background = "#e5484d"; el.innerHTML = svg("pin");
+  marcaDest = new maplibregl.Marker({ element: el, anchor: "bottom-left", offset: [-4, 4] }).setLngLat(destino).addTo(mapa);
+  const co = ruta.geometry.coordinates, mid = co[Math.floor(co.length / 2)], min = Math.max(1, Math.round(ruta.duration / 60));
+  chipRuta = new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { className: "chipRuta", textContent: `${min} min · ${fmtD(ruta.distance)}` }) }).setLngLat(mid).addTo(mapa);
+  $("rutaBox").hidden = false;
+  $("rutaBox").innerHTML = `<div class="ruta"><span class="t"><b></b><small>${fmtD(ruta.distance)} · ${min} min en carro</small></span><button type="button" id="quitarRuta">Quitar</button></div>`;
+  $("rutaBox").querySelector("b").textContent = destNombre;
+  $("quitarRuta").onclick = quitarRuta;
+}
+async function rutaYLugares() {
+  if (!ruta) return;
+  const co = ruta.geometry.coordinates, paso = Math.max(1, Math.ceil(co.length / 60)), pts = co.filter((_, i) => i % paso === 0 || i === co.length - 1);
+  const linea = pts.map(([lo, la]) => `${la.toFixed(5)},${lo.toFixed(5)}`).join(",");
+  $("sub").textContent = "Buscando lugares en tu camino…"; $("lista").innerHTML = '<div class="skel"></div>'.repeat(4); const n = ++pedido;
+  try {
+    const els = activas.size ? await consultar(`[out:json][timeout:30];(${filtros(`(around:250,${linea})`)});out center tags 800;`) : [];
+    if (n !== pedido) return;
+    const ac = [0]; for (let i = 1; i < pts.length; i++) ac.push(ac[i - 1] + metros(pts[i - 1], pts[i]));
+    const vistos = new Set();
+    lugares = els.map(aLugar).filter(l => l && !vistos.has(l.id) && vistos.add(l.id)).map(l => { let k = 0, md = Infinity; pts.forEach((p, i) => { const d = metros(p, [l.lon, l.lat]); if (d < md) { md = d; k = i; } }); return { ...l, enRuta: ac[k] }; });
+    ocultarAviso(); pintarMapa(); pintarLista();
+  } catch (e) { ocultarAviso(); $("sub").textContent = "No se pudieron cargar los lugares del camino"; $("lista").innerHTML = ""; }
+}
+function quitarRuta() { ruta = null; destino = null; pintarRuta(); $("q").value = ""; $("limpiar").hidden = true; $("pCerca").textContent = "Cerca"; if (yo) mapa.flyTo({ center: yo, zoom: 16.2, pitch: 62 }); else cargarZona(); }
 
-// ================== CATEGORÍAS (chips) ==================
+// ================== CATEGORÍAS ==================
 function pintarCats() {
-  $("cats").innerHTML = CATS.map(c => `<button type="button" class="cat" data-cat="${c.id}" aria-pressed="${activas.has(c.id)}"><i style="background:${c.c}">${svg(c.i)}</i>${c.n}</button>`).join("");
+  const n = id => lugares.filter(l => l.cat === id && (!soloNombre || !l.sinNombre)).length;
+  $("cats").innerHTML = CATS.map(c => `<button type="button" class="cat vidrio" data-cat="${c.id}" aria-pressed="${activas.has(c.id)}"><i style="background:${c.c}">${svg(c.i)}</i>${c.n}${activas.has(c.id) && n(c.id) ? `<span class="n">${n(c.id)}</span>` : ""}</button>`).join("");
 }
 $("cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; const id = b.dataset.cat;
-  activas.has(id) ? activas.delete(id) : activas.add(id); guardar("cats", [...activas]); pintarCats();
-  if (ruta && destino) trazarRuta(destino, $("rutaTxt").textContent.split(":")[0]); else cargarZona(); });
+  if (activas.has(id)) { activas.delete(id); guardar("cats", [...activas]); pintarCats(); pintarMapa(); pintarLista(); }
+  else { activas.add(id); guardar("cats", [...activas]); pintarCats(); ruta ? rutaYLugares() : cargarZona(); } });
 pintarCats();
 
+// ================== HOJA INFERIOR (arrastrable) ==================
+const ALTOS = { baja: 168, media: () => innerHeight * .46, alta: () => innerHeight * .9 };
+let estadoHoja = "media";
+function altura(e) { estadoHoja = e; const h = typeof ALTOS[e] === "function" ? ALTOS[e]() : ALTOS[e]; $("hoja").style.setProperty("--alto", h + "px"); $("ctrl").style.bottom = (innerWidth < 900 ? Math.min(h, innerHeight * .5) + 14 : 24) + "px"; }
+altura("media"); addEventListener("resize", () => altura(estadoHoja));
+{
+  let y0 = null, h0 = 0, t0 = 0;
+  const inicio = e => { if (innerWidth >= 900) return; const enLista = e.target.closest(".lista,.ficha"); if (enLista && enLista.scrollTop > 0) return; if (e.target.closest("button,a,input") && !e.target.closest(".asa")) return;
+    y0 = e.clientY; t0 = Date.now(); h0 = parseFloat(getComputedStyle($("hoja")).getPropertyValue("--alto")); $("hoja").classList.add("arrastrando"); };
+  const mover = e => { if (y0 == null) return; const h = Math.max(120, Math.min(innerHeight * .92, h0 + (y0 - e.clientY))); $("hoja").style.setProperty("--alto", h + "px"); };
+  const fin = e => { if (y0 == null) return; $("hoja").classList.remove("arrastrando"); const dy = y0 - e.clientY, v = dy / Math.max(1, Date.now() - t0); y0 = null;
+    if (Math.abs(dy) < 6) return altura(estadoHoja); const orden = ["baja", "media", "alta"], i = orden.indexOf(estadoHoja);
+    altura(v > .4 || dy > 80 ? orden[Math.min(2, i + 1)] : v < -.4 || dy < -80 ? orden[Math.max(0, i - 1)] : estadoHoja); };
+  $("hoja").addEventListener("pointerdown", inicio); addEventListener("pointermove", mover); addEventListener("pointerup", fin); addEventListener("pointercancel", fin);
+  $("asa").onclick = () => altura(estadoHoja === "baja" ? "media" : estadoHoja === "media" ? "alta" : "baja");
+}
+
 // ================== CONTROLES ==================
-$("b3d").onclick = () => { const en3d = mapa.getPitch() > 10; mapa.easeTo({ pitch: en3d ? 0 : 58, bearing: en3d ? 0 : -18, duration: 700 }); $("b3d").setAttribute("aria-pressed", !en3d); $("b3d").textContent = en3d ? "2D" : "3D"; };
-$("bNorte").onclick = () => mapa.easeTo({ bearing: 0, duration: 600 });
+$("b3d").onclick = () => { const en3d = mapa.getPitch() > 10; mapa.easeTo({ pitch: en3d ? 0 : 62, bearing: en3d ? 0 : -25, duration: 800 }); $("b3d").setAttribute("aria-pressed", !en3d); $("b3d").textContent = en3d ? "2D" : "3D"; };
+$("bGirar").onclick = () => mapa.easeTo({ bearing: mapa.getBearing() + 90, duration: 1200 });
 $("bYo").onclick = () => ubicarme(false);
-$("asa").onclick = () => $("panel").classList.toggle("min");
 let tAviso = null;
 function aviso(t, ms) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); if (ms) tAviso = setTimeout(ocultarAviso, ms); }
 function ocultarAviso() { $("aviso").hidden = true; }
-document.addEventListener("click", e => { if (!e.target.closest("#fBuscar")) $("sug").hidden = true; });
 }
 </script>
 </body>
