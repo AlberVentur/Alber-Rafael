@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio de voz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f1a;--panel:#171a2b;--panel2:#1f2338;--ink:#f1f2f8;--muted:#a3a7c2;--line:#2c3150;--acc:#ff6b4a;--acc2:#ffb199;--ok:#2fbf71;--err:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.aviso{background:#ffcf4a;color:#1b1400;text-align:center;font-size:13px;font-weight:800;padding:6px 12px}
+header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a1d33,#0e0f1a)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.marca{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:20px}
+.quien{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#1a0b06;font-weight:800;text-decoration:none}
+.btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.peq{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.ok{background:var(--ok);color:#04140b}
+.btn.rojo{background:#5a1d24;color:#ffd0d0;border:1px solid #7a2a33}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--panel2);color:var(--ink);min-height:46px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+.error{background:#3a1218;color:var(--err);border-radius:12px;padding:10px 14px;font-weight:600;margin-top:12px}
+.nota{font-size:13px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+/* entrada */
+.entrada{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:40px}
+.entrada h1{font-size:clamp(32px,5.5vw,50px)}
+.entrada p.lead{color:var(--muted);font-size:17px;max-width:46ch}
+.onda{width:100%;height:auto;margin-top:18px}
+@media(max-width:800px){.entrada{grid-template-columns:1fr;padding-block:24px}}
+/* pestañas */
+.tabs{display:flex;gap:8px;padding:16px 0 6px;overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* estudio */
+.estudio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:16px;padding-block:10px 40px;align-items:start}
+@media(max-width:900px){.estudio{grid-template-columns:1fr}}
+.filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#1a0b06;border-color:var(--acc)}
+.lista{display:grid;gap:8px;max-height:560px;overflow-y:auto;padding-right:4px}
+.voz{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:start;color:var(--ink);width:100%}
+.voz[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Sora;font-weight:800}
+.av.mujer{background:#ff6b8f;color:#2a0711}.av.hombre{background:#5aa9ff;color:#04172b}.av.otro{background:#b8a6ff;color:#150b33}
+.voz small{color:var(--muted);display:block;font-size:13px}
+.play{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+.texto textarea{min-height:240px;resize:vertical;line-height:1.6}
+.cuenta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.ajustes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+@media(max-width:560px){.ajustes{grid-template-columns:1fr}}
+.ajustes label{display:flex;justify-content:space-between;font-size:13px}
+input[type=range]{padding:0;min-height:36px;accent-color:var(--acc);background:none;border:0}
+.generar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.barra{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:12px}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.estado{font-size:14px;color:var(--muted);margin-top:6px;min-height:22px}
+audio{width:100%;margin-top:12px}
+.hist{display:grid;gap:8px;margin-top:12px}
+.clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.clip b{display:block;font-size:14px}.clip small{color:var(--muted)}
+.clip .acc{display:flex;gap:6px}
+/* usuarios */
+.usu{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:16px;padding-block:10px 40px;align-items:start}
+@media(max-width:900px){.usu{grid-template-columns:1fr}}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.clave{display:flex;gap:8px}.clave input{font-family:ui-monospace,monospace}
+.envio{background:#11261a;border:1px solid #1f5a37;border-radius:14px;padding:14px;margin-top:14px}
+.envio pre{white-space:pre-wrap;margin:8px 0 10px;font:14px/1.5 ui-monospace,monospace}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--panel2);border-radius:14px;padding:12px}.kpi b{font-family:Sora;font-size:26px;display:block}.kpi small{color:var(--muted)}
+.u{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.u:first-child{border-top:0}
+.u .acc{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.activo{background:#173d27;color:#8ff0b6}.pill.suspendido{background:#3d3317;color:#ffd77a}.pill.vencido{background:#3a1218;color:var(--err)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-block:16px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.barra i{transition:none}}
+</style>
+</head>
+<body>
+<div class="aviso" id="demo" hidden>Modo demostración: usuarios y claves se guardan solo en este navegador</div>
+<header class="top"><div class="wrap">
+  <div class="marca"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ff6b4a"/><path d="M8 20h3M13 13v14M18 9v22M23 14v12M28 11v18M33 18v4" stroke="#1a0b06" stroke-width="3" stroke-linecap="round"/></svg>Estudio de voz</div>
+  <div class="quien" id="quien" hidden><span id="quienTxt"></span><button class="btn sec peq" id="salir" type="button">Salir</button></div>
+</div></header>
+
+<!-- ============ ENTRADA ============ -->
+<main id="vEntrada" class="wrap" hidden>
+  <div class="entrada">
+    <div>
+      <h1>Voces realistas para tus videos</h1>
+      <p class="lead">Escribe tu guion, escoge una voz de hombre o de mujer y descarga el audio listo para tu video. Sin créditos y sin límite.</p>
+      <svg class="onda" viewBox="0 0 600 120" aria-hidden="true"><g stroke="#ff6b4a" stroke-width="7" stroke-linecap="round" id="ondaG"></g></svg>
+    </div>
+    <div class="card">
+      <h2 id="eTitulo" style="font-size:26px">Entrar</h2>
+      <p class="nota" id="eSub">Escribe el usuario y la clave que te dieron.</p>
+      <form id="fEntrar" novalidate>
+        <label for="eUsu">Usuario</label><input id="eUsu" autocomplete="username" autocapitalize="none" maxlength="40">
+        <label for="eCla">Clave</label><input id="eCla" type="password" autocomplete="current-password">
+        <div class="error" id="eErr" hidden></div>
+        <div class="fila" style="margin-top:14px"><button class="btn" id="eBtn" type="submit">Entrar</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="vApp" hidden>
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="Secciones">
+      <button type="button" data-tab="estudio" aria-pressed="true">Crear voz</button>
+      <button type="button" data-tab="usuarios" aria-pressed="false" id="tabUsu" hidden>Usuarios</button>
+    </div>
+  </div>
+
+  <!-- Estudio -->
+  <main id="tEstudio" class="wrap estudio">
+    <section class="card">
+      <h2 style="font-size:22px">Voces</h2>
+      <div class="filtros">
+        <input id="buscar" type="search" placeholder="Buscar: español, mujer, México…" aria-label="Buscar voz">
+        <select id="idioma" aria-label="Idioma"></select>
+      </div>
+      <div class="chips" id="genero" role="group" aria-label="Género">
+        <button type="button" data-g="" aria-pressed="true">Todas</button>
+        <button type="button" data-g="mujer" aria-pressed="false">Mujer</button>
+        <button type="button" data-g="hombre" aria-pressed="false">Hombre</button>
+      </div>
+      <div class="lista" id="lista"></div>
+      <p class="nota" id="nVoces"></p>
+    </section>
+
+    <section class="card texto">
+      <h2 style="font-size:22px">Tu guion</h2>
+      <p class="nota" id="vozSel" style="margin:6px 0 0"></p>
+      <label for="guion">Texto a narrar</label>
+      <textarea id="guion" maxlength="20000" placeholder="Pega aquí el guion de tu video. Deja una línea en blanco entre párrafos para una pausa más larga.">Había una vez un pequeño pueblo junto al mar, donde cada mañana el sol pintaba de oro las casas de los pescadores.
+
+Allí vivía Mateo, un niño que soñaba con cruzar el océano. Y un día, sin decirle a nadie, construyó su propio barco.</textarea>
+      <div class="cuenta"><span id="cuenta"></span><span>Línea en blanco = pausa larga</span></div>
+      <div class="ajustes">
+        <div><label for="vel">Velocidad <span id="velV"></span></label><input id="vel" type="range" min="0.7" max="1.4" step="0.05" value="1"></div>
+        <div><label for="exp">Expresión <span id="expV"></span></label><input id="exp" type="range" min="0.4" max="1.4" step="0.05" value="1"></div>
+        <div><label for="pau">Pausas <span id="pauV"></span></label><input id="pau" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
+      </div>
+      <div class="generar">
+        <button class="btn" id="generar" type="button">Generar voz</button>
+        <button class="btn sec" id="detener" type="button" hidden>Detener</button>
+      </div>
+      <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+      <div class="estado" id="estado" role="status"></div>
+      <audio id="audio" controls hidden></audio>
+      <div class="hist" id="hist"></div>
+    </section>
+  </main>
+
+  <!-- Usuarios (solo dueño) -->
+  <main id="tUsuarios" class="wrap usu" hidden>
+    <section class="card">
+      <h2 style="font-size:22px">Crear usuario</h2>
+      <p class="nota">Crea un usuario y una clave, y mándaselos a tu cliente.</p>
+      <form id="fUsu" novalidate>
+        <label for="uNom">Nombre del cliente</label><input id="uNom" maxlength="50" placeholder="Ej. Juan Pérez">
+        <div class="f2">
+          <div><label for="uUsu">Usuario</label><input id="uUsu" maxlength="30" autocapitalize="none" placeholder="Ej. juanperez"></div>
+          <div><label for="uVen">Vence (opcional)</label><input id="uVen" type="date"></div>
+        </div>
+        <label for="uCla">Clave</label>
+        <div class="clave"><input id="uCla" maxlength="40" autocomplete="new-password"><button class="btn sec peq" type="button" id="uGen">Generar</button></div>
+        <div class="error" id="uErr" hidden></div>
+        <div class="fila" style="margin-top:14px"><button class="btn" id="uBtn" type="submit">Crear usuario</button></div>
+      </form>
+      <div class="envio" id="envio" hidden>
+        <b>Usuario creado. Mándale esto a tu cliente:</b>
+        <pre id="envTxt"></pre>
+        <div class="fila"><button class="btn ok peq" type="button" id="envCop">Copiar</button><a class="btn sec peq" id="envWa" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2 style="font-size:22px;margin-bottom:12px">Tus usuarios</h2>
+      <div class="kpis" id="kpis"></div>
+      <input id="uBus" type="search" placeholder="Buscar usuario o cliente…" aria-label="Buscar usuario" style="margin-bottom:6px">
+      <div id="usuarios"></div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">Voces de código abierto (Piper). Se generan en tu dispositivo: la primera vez que usas una voz se descarga y queda guardada. Algunas voces piden mencionar al autor; mira su licencia en el botón ⓘ.</div></footer>
+
+<script type="module">
+import { acceso, DEMO, errorTexto, limpiarUsuario, vencido } from "./acceso.js";
+import { VOCES } from "./catalogo.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+$("demo").hidden = !DEMO;
+
+// Ondas decorativas de la entrada
+$("ondaG").innerHTML = Array.from({ length: 50 }, (_, i) => { const h = 10 + Math.abs(Math.sin(i * .55) * Math.cos(i * .21)) * 90; return `<line x1="${6 + i * 12}" x2="${6 + i * 12}" y1="${60 - h / 2}" y2="${60 + h / 2}" opacity="${.35 + h / 160}"/>`; }).join("");
+
+// ============ SESIÓN ============
+let yo = null, modoDueno = false;
+acceso.onUser(async (u, e) => {
+  yo = u;
+  if (!u) {
+    $("vApp").hidden = true; $("quien").hidden = true; $("vEntrada").hidden = false;
+    modoDueno = !(await acceso.hayDueno());
+    $("eTitulo").textContent = modoDueno ? "Configura tu sistema" : "Entrar";
+    $("eSub").textContent = modoDueno ? "Eres el primero: crea tu usuario de dueño. Con él podrás crear usuarios para tus clientes." : "Escribe el usuario y la clave que te dieron.";
+    $("eBtn").textContent = modoDueno ? "Crear mi usuario de dueño" : "Entrar";
+    $("eCla").autocomplete = modoDueno ? "new-password" : "current-password";
+    if (e) { $("eErr").textContent = errorTexto(e); $("eErr").hidden = false; }
+    return;
+  }
+  $("vEntrada").hidden = true; $("vApp").hidden = false; $("quien").hidden = false; $("eErr").hidden = true; $("eCla").value = "";
+  $("quienTxt").textContent = (u.admin ? "Dueño · " : "") + (u.nombre || u.usuario);
+  $("tabUsu").hidden = !u.admin; $("tabs").hidden = !u.admin;
+  if (u.admin) iniciarUsuarios(); else verTab("estudio");
+});
+$("fEntrar").addEventListener("submit", async e => {
+  e.preventDefault(); $("eErr").hidden = true;
+  const u = $("eUsu").value, c = $("eCla").value;
+  if (!u.trim() || !c) { $("eErr").textContent = "Escribe tu usuario y clave."; $("eErr").hidden = false; return; }
+  $("eBtn").disabled = true;
+  try { modoDueno ? await acceso.crearDueno(u, c) : await acceso.entrar(u, c); }
+  catch (x) { $("eErr").textContent = errorTexto(x); $("eErr").hidden = false; }
+  $("eBtn").disabled = false;
+});
+$("salir").onclick = () => { motor?.terminate(); motor = null; acceso.salir(); };
+
+function verTab(t) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
+  $("tEstudio").hidden = t !== "estudio"; $("tUsuarios").hidden = t !== "usuarios";
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) verTab(b.dataset.tab); });
+
+// ============ BUSCADOR DE VOCES ============
+const f = { q: "", idioma: "", g: "" };
+let vozId = VOCES[0].id;
+const idiomas = [...new Set(VOCES.map(v => v.idioma))];
+$("idioma").innerHTML = `<option value="">Todos los idiomas</option>` + idiomas.map(i => `<option>${esc(i)}</option>`).join("");
+const sinAcento = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function pintarVoces() {
+  const palabras = sinAcento(f.q).split(/\s+/).filter(Boolean);
+  const lista = VOCES.filter(v => (!f.idioma || v.idioma === f.idioma) && (!f.g || v.genero === f.g) &&
+    palabras.every(p => sinAcento([v.nombre, v.genero, v.idioma, v.pais, v.calidad, v.nota].join(" ")).includes(p)));
+  $("lista").innerHTML = lista.map(v => `<div class="voz" role="button" tabindex="0" data-voz="${esc(v.id)}" aria-pressed="${v.id === vozId}">
+    <span class="av ${v.genero === "mujer" ? "mujer" : v.genero === "hombre" ? "hombre" : "otro"}">${esc(v.nombre[0])}</span>
+    <span><b>${esc(v.nombre)}</b><small>${esc(v.genero === "por confirmar" ? "Voz por confirmar" : v.genero === "mujer" ? "Mujer" : "Hombre")} · ${esc(v.idioma)} (${esc(v.pais)})</small><small>Calidad ${esc(v.calidad)} · ${esc(v.mb)} MB${v.nota ? " · " + esc(v.nota) : ""}</small></span>
+    <span style="display:flex;gap:6px"><button type="button" class="play" data-muestra="${esc(v.id)}" aria-label="Escuchar muestra de ${esc(v.nombre)}">▶</button><a class="play" style="display:grid;place-items:center;text-decoration:none" href="${esc(v.licencia)}" target="_blank" rel="noopener" aria-label="Licencia de ${esc(v.nombre)}">ⓘ</a></span></div>`).join("")
+    || `<p class="nota">No hay voces con esa búsqueda.</p>`;
+  $("nVoces").textContent = `${lista.length} de ${VOCES.length} voces`;
+  const v = VOCES.find(x => x.id === vozId);
+  $("vozSel").textContent = `Voz elegida: ${v.nombre} · ${v.idioma} (${v.pais})`;
+}
+$("buscar").addEventListener("input", e => { f.q = e.target.value; pintarVoces(); });
+$("idioma").addEventListener("change", e => { f.idioma = e.target.value; pintarVoces(); });
+$("genero").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; f.g = b.dataset.g;
+  document.querySelectorAll("#genero button").forEach(x => x.setAttribute("aria-pressed", x === b)); pintarVoces(); });
+$("lista").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const m = e.target.closest("[data-muestra]"); if (m) { vozId = m.dataset.muestra; pintarVoces(); generar(true); return; }
+  const c = e.target.closest("[data-voz]"); if (c) { vozId = c.dataset.voz; pintarVoces(); }
+});
+$("lista").addEventListener("keydown", e => { const c = e.target.closest("[data-voz]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); vozId = c.dataset.voz; pintarVoces(); } });
+pintarVoces();
+
+// ============ AJUSTES Y TEXTO ============
+const ajus = [["vel", "velV", x => x + "×"], ["exp", "expV", x => Math.round(x * 100) + "%"], ["pau", "pauV", x => x + "×"]];
+ajus.forEach(([i, o, fm]) => { const r = () => $(o).textContent = fm(Number($(i).value)); $(i).addEventListener("input", r); r(); });
+function contar() { const t = $("guion").value.trim(), pal = t ? t.split(/\s+/).length : 0;
+  $("cuenta").textContent = `${t.length} caracteres · ${pal} palabras · ≈ ${Math.max(0, Math.round(pal / 150 / Number($("vel").value) * 60))} s de audio`; }
+$("guion").addEventListener("input", contar); $("vel").addEventListener("input", contar); contar();
+
+// ============ MOTOR ============
+let motor = null, trabajando = false, piezas = [], sr = 22050, enCurso = null;
+function nuevoMotor() {
+  motor = new Worker("./motor/worker.js", { type: "module" });
+  motor.onmessage = ({ data: d }) => {
+    if (d.tipo === "descarga") { const p = d.total ? d.recibido / d.total : 0; barra(p * 100); estado(`Descargando la voz por primera vez: ${(d.recibido / 1e6).toFixed(0)} de ${(d.total / 1e6).toFixed(0)} MB. Después queda guardada.`); }
+    else if (d.tipo === "preparando") estado("Preparando la voz…");
+    else if (d.tipo === "trozo") { piezas.push(d); sr = d.sr; barra((d.i + 1) / d.total * 100); estado(`Generando: frase ${d.i + 1} de ${d.total}…`); }
+    else if (d.tipo === "listo") terminar();
+    else if (d.tipo === "error") { fin(); estado("Error: " + d.mensaje); }
+  };
+  motor.onerror = () => { fin(); estado("Tu navegador no pudo iniciar el motor de voz. Prueba con Chrome, Edge o Safari actualizado."); };
+}
+const barra = p => $("barra").style.width = Math.max(0, Math.min(100, p)) + "%";
+const estado = t => $("estado").textContent = t;
+function fin() { trabajando = false; $("generar").disabled = false; $("detener").hidden = true; }
+
+async function generar(muestra = false) {
+  if (trabajando) return;
+  if (!yo) return;
+  if (!yo.admin) { try { await acceso.revisarAcceso(yo.uid); } catch (e) { estado(errorTexto(e)); setTimeout(() => acceso.salir(), 1500); return; } }
+  const v = VOCES.find(x => x.id === vozId);
+  const texto = muestra ? v.ejemplo : $("guion").value.trim();
+  if (!texto) return estado("Escribe tu guion primero.");
+  if (!motor) nuevoMotor();
+  trabajando = true; piezas = []; barra(0); $("generar").disabled = true; $("detener").hidden = false;
+  enCurso = { v, texto, muestra, t0: performance.now() };
+  estado("Iniciando…");
+  motor.postMessage({ tipo: "hablar", voz: { archivo: v.archivo, mb: v.mb }, texto, hablante: v.hablante,
+    velocidad: Number($("vel").value), expresion: Number($("exp").value), pausa: Number($("pau").value) });
+}
+$("generar").onclick = () => generar(false);
+$("detener").onclick = () => { motor?.terminate(); motor = null; fin(); barra(0); estado("Detenido."); };
+
+function terminar() {
+  fin(); barra(100);
+  const total = piezas.reduce((t, p) => t + p.pcm.length + Math.round(p.pausa * sr), 0);
+  const x = new Float32Array(total); let o = 0;
+  for (const p of piezas) { x.set(p.pcm, o); o += p.pcm.length + Math.round(p.pausa * sr); }
+  // normalizar volumen a -1 dB
+  let pico = 0; for (let i = 0; i < x.length; i++) pico = Math.max(pico, Math.abs(x[i]));
+  if (pico > 0) { const g = 0.89 / pico; for (let i = 0; i < x.length; i++) x[i] *= g; }
+  const blob = wav(x, sr), url = URL.createObjectURL(blob), seg = x.length / sr;
+  const a = $("audio"); a.hidden = false; a.src = url; a.play().catch(() => { });
+  const { v, texto, muestra, t0 } = enCurso;
+  estado(`Listo: ${fmtSeg(seg)} de audio en ${((performance.now() - t0) / 1000).toFixed(0)} s.`);
+  if (muestra) return;
+  const nombre = `voz-${limpiarUsuario(v.nombre)}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.wav`;
+  const el = document.createElement("div"); el.className = "clip";
+  el.innerHTML = `<div><b></b><small></small></div><div class="acc"><button type="button" class="btn sec peq">▶</button><a class="btn peq" download>Descargar</a></div>`;
+  el.querySelector("b").textContent = texto.slice(0, 60) + (texto.length > 60 ? "…" : "");
+  el.querySelector("small").textContent = `${v.nombre} · ${fmtSeg(seg)} · WAV`;
+  el.querySelector("a").href = url; el.querySelector("a").download = nombre;
+  el.querySelector("button").onclick = () => { a.src = url; a.play().catch(() => { }); };
+  $("hist").prepend(el);
+}
+const fmtSeg = s => s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${s.toFixed(1)} s`;
+function wav(x, sr) {
+  const b = new ArrayBuffer(44 + x.length * 2), d = new DataView(b), w = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); d.setUint32(4, 36 + x.length * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, x.length * 2, true);
+  for (let i = 0, o = 44; i < x.length; i++, o += 2) { const s = Math.max(-1, Math.min(1, x[i])); d.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([b], { type: "audio/wav" });
+}
+
+// ============ USUARIOS (dueño) ============
+let dejarUsu = null, usuarios = [];
+function iniciarUsuarios() {
+  dejarUsu?.(); $("uCla").value = claveNueva();
+  dejarUsu = acceso.usuarios((lista, e) => { if (e) { $("usuarios").innerHTML = `<p class="error">No se pudieron cargar los usuarios.</p>`; return; } usuarios = lista; pintarUsuarios(); });
+}
+function claveNueva() { const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(n => a[n % a.length]).join(""); }
+$("uGen").onclick = () => { $("uCla").value = claveNueva(); };
+$("uNom").addEventListener("input", () => { if (!$("uUsu").dataset.tocado) $("uUsu").value = limpiarUsuario($("uNom").value.replace(/\s+/g, "")).slice(0, 20); });
+$("uUsu").addEventListener("input", () => $("uUsu").dataset.tocado = 1);
+$("fUsu").addEventListener("submit", async e => {
+  e.preventDefault(); $("uErr").hidden = true;
+  const datos = { usuario: $("uUsu").value, clave: $("uCla").value.trim(), nombre: $("uNom").value.trim(), vence: $("uVen").value };
+  if (!datos.usuario || !datos.clave) { $("uErr").textContent = "Escribe usuario y clave."; $("uErr").hidden = false; return; }
+  $("uBtn").disabled = true;
+  try {
+    await acceso.crearUsuario(datos);
+    const url = location.href.split("#")[0].split("?")[0];
+    const txt = `Hola${datos.nombre ? " " + datos.nombre : ""}, aquí está tu acceso al Estudio de voz:\n\nEnlace: ${url}\nUsuario: ${limpiarUsuario(datos.usuario)}\nClave: ${datos.clave}${datos.vence ? "\nVálido hasta: " + datos.vence : ""}`;
+    $("envTxt").textContent = txt; $("envio").hidden = false;
+    $("envWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    $("fUsu").reset(); delete $("uUsu").dataset.tocado; $("uCla").value = claveNueva();
+  } catch (x) { $("uErr").textContent = errorTexto(x); $("uErr").hidden = false; }
+  $("uBtn").disabled = false;
+});
+$("envCop").onclick = async () => { try { await navigator.clipboard.writeText($("envTxt").textContent); $("envCop").textContent = "¡Copiado!"; } catch (e) { $("envCop").textContent = "Selecciona y copia"; } setTimeout(() => $("envCop").textContent = "Copiar", 1800); };
+$("uBus").addEventListener("input", pintarUsuarios);
+
+const estadoU = u => u.activo === false ? "suspendido" : vencido(u) ? "vencido" : "activo";
+let confirmando = null;
+function pintarUsuarios() {
+  const q = sinAcento($("uBus").value.trim());
+  const lista = usuarios.filter(u => !q || sinAcento(u.usuario + " " + (u.nombre || "")).includes(q)).sort((a, b) => (b.creado || 0) - (a.creado || 0));
+  const n = s => usuarios.filter(u => estadoU(u) === s).length;
+  $("kpis").innerHTML = `<div class="kpi"><b>${usuarios.length}</b><small>usuarios</small></div><div class="kpi"><b>${n("activo")}</b><small>activos</small></div><div class="kpi"><b>${n("suspendido") + n("vencido")}</b><small>sin acceso</small></div>`;
+  $("usuarios").innerHTML = lista.map(u => { const s = estadoU(u);
+    return `<div class="u"><div><b>${esc(u.nombre || u.usuario)}</b><br><span class="nota">Usuario: ${esc(u.usuario)}${u.vence ? " · vence " + esc(u.vence) : " · sin vencimiento"}</span></div>
+      <span class="pill ${s}">${s}</span>
+      <div class="acc">${confirmando === u.uid
+        ? `<span class="nota" style="align-self:center">¿Eliminar a ${esc(u.usuario)}? Ya no podrá entrar.</span><button type="button" class="btn rojo peq" data-borrar="${esc(u.uid)}">Sí, eliminar</button><button type="button" class="btn sec peq" data-nobor="1">No</button>`
+        : `<button type="button" class="btn sec peq" data-act="${esc(u.uid)}">${u.activo === false ? "Activar" : "Suspender"}</button>
+           <button type="button" class="btn sec peq" data-ren="${esc(u.uid)}">+30 días</button>
+           <button type="button" class="btn rojo peq" data-conf="${esc(u.uid)}">Eliminar</button>`}</div></div>`; }).join("")
+    || `<p class="nota">${usuarios.length ? "Nadie coincide con la búsqueda." : "Todavía no has creado usuarios."}</p>`;
+}
+$("usuarios").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  const u = usuarios.find(x => x.uid === (d.act || d.ren || d.borrar || d.conf));
+  if (d.conf) { confirmando = d.conf; pintarUsuarios(); return; }
+  if (d.nobor) { confirmando = null; pintarUsuarios(); return; }
+  if (!u) return; b.disabled = true;
+  try {
+    if (d.act) await acceso.cambiarUsuario(u.uid, { activo: u.activo === false });
+    else if (d.ren) { const base = u.vence && !vencido(u) ? new Date(u.vence + "T12:00") : new Date(); base.setDate(base.getDate() + 30);
+      await acceso.cambiarUsuario(u.uid, { vence: `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`, activo: true }); }
+    else if (d.borrar) { confirmando = null; await acceso.eliminarUsuario(u.uid); }
+  } catch (x) { b.disabled = false; $("usuarios").insertAdjacentHTML("afterbegin", `<p class="error">${esc(errorTexto(x))}</p>`); }
+});
+</script>
+</body>
+</html>

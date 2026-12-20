@@ -1,0 +1,13 @@
+Componentes de terceros incluidos en esta carpeta:
+
+- ort.wasm.min.js, ort-wasm-simd.wasm, ort-wasm.wasm
+  ONNX Runtime Web 1.18.0 — Copyright (c) Microsoft Corporation. Licencia MIT.
+  https://github.com/microsoft/onnxruntime
+
+- piper_phonemize.js, piper_phonemize.wasm, piper_phonemize.data
+  piper-phonemize compilado a WebAssembly (paquete @diffusionstudio/piper-wasm 1.0.0).
+  Incluye eSpeak NG y sus datos de idiomas, con licencia GPL-3.0.
+  https://github.com/rhasspy/piper-phonemize — https://github.com/espeak-ng/espeak-ng
+
+- Las voces (modelos .onnx) no están en esta carpeta: se descargan de
+  https://huggingface.co/rhasspy/piper-voices y cada una tiene su propia licencia (ver su MODEL_CARD).
