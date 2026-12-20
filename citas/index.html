@@ -46,7 +46,7 @@
     <section class="card"><h2><i id="nDatos">5</i>Tus datos</h2>
       <div class="f2">
         <div><label for="cNom">Nombre</label><input id="cNom" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
-        <div><label for="cTel">Teléfono (WhatsApp)</label><input id="cTel" type="tel" autocomplete="tel" maxlength="20" placeholder="Tu número"></div>
+        <div><label for="cTel">Teléfono (WhatsApp)</label><input id="cTel" type="tel" autocomplete="tel" maxlength="20" placeholder="Ej. 809 555 0199"></div>
       </div>
       <div class="error" id="err" hidden></div>
     </section>
@@ -57,7 +57,7 @@
 <footer><div class="wrap"><span id="pie"></span><a href="admin.html">¿Eres el dueño? Entra aquí</a></div></footer>
 
 <script type="module">
-import { api, DEMO, esc, clave, hora, dinero, fechaLarga, DIAS, MESES, horarios, proximosDias, empleadoLibre, idsBloqueo } from "./datos.js";
+import { api, DEMO, esc, clave, hora, dinero, fechaLarga, DIAS, MESES, horarios, proximosDias, empleadoLibre, idsBloqueo, telWa } from "./datos.js";
 const $ = id => document.getElementById(id);
 const slug = new URLSearchParams(location.search).get("n");
 $("demo").hidden = !DEMO;
@@ -154,7 +154,7 @@ function mostrarError(t) { $("err").textContent = t; $("err").hidden = false; }
 function exito(c) {
   const empN = (neg.empleados || []).find(e => e.id === c.emp)?.n;
   const msg = `Hola ${neg.nombre}, acabo de reservar una cita:\n\n• ${c.servicio} (${c.tipo === "nino" ? "niño" : "adulto"}) — ${dinero(neg.moneda, c.precio)}\n• ${fechaLarga(c.fecha)} a las ${hora(c.min)}${empN && neg.empleados.length > 1 ? "\n• Con: " + empN : ""}\n\nNombre: ${c.nombre}\nTeléfono: ${c.tel}`;
-  const wa = neg.whatsapp ? `https://wa.me/${String(neg.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}` : "";
+  const wa = neg.whatsapp ? `https://wa.me/${telWa(neg.whatsapp)}?text=${encodeURIComponent(msg)}` : "";
   $("form").hidden = true; const L = $("listo"); L.hidden = false;
   L.innerHTML = `<h2>¡Cita reservada!</h2><p id="lGr"></p><p id="lDet"></p>
     <p class="nota">Tu cita ya está en la agenda del negocio. Si necesitas cancelar, escríbeles.</p>

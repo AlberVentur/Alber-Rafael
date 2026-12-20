@@ -21,10 +21,13 @@ export const slugDe = s => String(s).toLowerCase().normalize("NFD").replace(/[\u
   .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "negocio";
 // El dueño entra con un "usuario". Si no escribe un correo, se convierte en uno interno.
 export const correoDe = u => { u = String(u).trim().toLowerCase(); return u.includes("@") ? u : `${slugDe(u)}@usuarios-citas.app`; };
+// Número para WhatsApp: quita espacios y guiones; si tiene 10 dígitos
+// (809, 829, 849 en República Dominicana), le agrega el código de país 1.
+export const telWa = t => { const d = String(t || "").replace(/\D/g, ""); return d.length === 10 ? "1" + d : d; };
 export const idBloqueo = (fecha, emp, min) => `${fecha}_${emp}_${min}`;
 
 export const NEGOCIO_NUEVO = (nombre, owner) => ({
-  owner, nombre, whatsapp: "", moneda: "$", direccion: "",
+  owner, nombre, whatsapp: "", moneda: "RD$", direccion: "",
   dias: [1, 2, 3, 4, 5, 6], abre: "09:00", cierra: "19:00", intervalo: 30,
   servicios: [
     { id: "s1", n: "Corte de pelo", min: 30, pa: 400, pn: 300 },
