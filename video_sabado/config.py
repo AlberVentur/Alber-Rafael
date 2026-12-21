@@ -795,3 +795,7 @@ MUSIC_LEVEL_DB = -13.0     # música respecto a la voz (RMS)
 MUSIC_DUCK_DB = -6.0       # reducción extra mientras hay voz
 SFX_LEVEL_DB = -4.0
 LOUDNESS_LUFS = -16.0      # normalización final con ffmpeg loudnorm
+
+# Edición extra para el teaser: barridos (whip) entre escenas y subtítulos animados.
+WHIP = 0.12 if STORY == "teaser" else 0.0
+CAPTIONS = "pop" if STORY == "teaser" else None

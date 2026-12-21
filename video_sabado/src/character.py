@@ -79,9 +79,9 @@ def draw_hair_short(p, cx, cy, r, color="#1e1a17"):
     p.rect(cx - r * 1.0, cy - r * 0.45, cx + r * 1.0, cy - r * 0.3, color)
 
 
-def draw_eyes(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, brows=False, mouth=None):
+def draw_eyes(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, brows=False, mouth=None, eye_scale=1.0):
     ex, ey = r * 0.36, cy + r * 0.08
-    rx, ry = r * 0.2, r * 0.27
+    rx, ry = r * 0.2 * eye_scale, r * 0.27 * eye_scale
     lw = r * 0.07
     for side in (-1, 1):
         x = cx + side * ex
@@ -147,7 +147,7 @@ def draw_hair_long_front(p, cx, cy, r, back=False):
 
 
 def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
-              brows=False, mouth=None, back=False, headband=None):
+              brows=False, mouth=None, back=False, headband=None, eye_scale=1.0, hair_dy=0.0):
     if hair == "long":
         draw_hair_long_back(p, cx, cy, r)
     p.circle(cx, cy, r * 1.0, RIM)
@@ -157,7 +157,7 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
         for side in (-1, 1):                                     # rubor sutil
             p.ellipse(cx + side * r * 0.56, cy + r * 0.36, r * 0.15, r * 0.08, BLUSH)
     if hair == "curly":
-        draw_hair_curly(p, cx, cy, r, back=back)
+        draw_hair_curly(p, cx, cy + hair_dy, r, back=back)
     elif hair == "short":
         draw_hair_short(p, cx, cy, r)
     elif hair == "long":
@@ -165,7 +165,7 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
     if headband:
         p.rect(cx - r * 0.98, cy - r * 0.5, cx + r * 0.98, cy - r * 0.32, headband, radius=r * 0.05)
     if not back:
-        draw_eyes(p, cx, cy, r, eyes, look, blink, brows, mouth)
+        draw_eyes(p, cx, cy, r, eyes, look, blink, brows, mouth, eye_scale)
         if hair == "long" and eyes not in ("closed", "happy") and blink < 0.85:
             ex, ey, rx, ry = r * 0.36, cy + r * 0.08, r * 0.2, r * 0.27
             for side in (-1, 1):
@@ -175,7 +175,8 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
 
 
 def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=None,
-                   pants=None, sit=False, arms=None, jitter=0.0, **head_kw):
+                   pants=None, sit=False, arms=None, jitter=0.0, breath=0.0, head_off=(0.0, 0.0),
+                   **head_kw):
     """
     Dibuja el personaje completo con los pies en (x, y).
     phase: fase del ciclo de caminar/correr (radianes) o None si está quieto.
@@ -191,7 +192,7 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
     amp = (0.75 if run else 0.45)
     bob = abs(math.sin(phase)) * (8 if run else 3) * s if phase is not None else 0
     hip_y -= bob
-    sh_y -= bob
+    sh_y -= bob + breath * s
     leg_c = pants or "#0d0d0d"
     leg_w = limb * (1.7 if pants else 1)
     # piernas
@@ -264,7 +265,7 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
         hands["L" if side < 0 else "R"] = (hx_, hy_)
     # cabeza
     r = 46 * s
-    draw_head(p, x, sh_y - r * 0.85, r, **head_kw)
+    draw_head(p, x + head_off[0] * s, sh_y - r * 0.85 + head_off[1] * s, r, **head_kw)
     if arms == "mouth":
         hx_, hy_ = hands["R"]
         p.line([(x + 50 * s, sh_y + 36 * s), (hx_, hy_)], "#0d0d0d", limb * 0.9)

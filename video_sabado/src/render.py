@@ -1,4 +1,6 @@
 """Composición de fotogramas (escenas + fundidos + subtítulos) y exportación con moviepy."""
+import math
+
 import numpy as np
 from PIL import Image
 
@@ -53,6 +55,8 @@ class Compositor:
             prev = self.timeline[i - 1]
             a = (t - b.start) / config.CROSSFADE
             img = Image.blend(self.scenes[i - 1].render(prev.duration - 1e-3), img, a)
+        if getattr(config, "WHIP", 0):
+            img = self._whip(img, t, i, b)
         # fundido a negro al final
         tail = self.timeline[-1].end - t
         if tail < 0.8:
@@ -60,6 +64,66 @@ class Compositor:
         img = grade(img, t)
         if config.SHOW_SUBTITLES:
             img = self._subtitle(img, t)
+        if getattr(config, "CAPTIONS", None) == "pop":
+            img = self._captions(img, t)
+        return img
+
+    def _whip(self, img, t, i, b):
+        """Barrido rápido con desenfoque de movimiento alrededor de cada corte."""
+        w = config.WHIP
+        x = None
+        if i > 0 and t - b.start < w:
+            x = -(1 - (t - b.start) / w)            # entra desde la derecha
+        elif i < len(self.timeline) - 1 and b.end - t < w:
+            x = (1 - (b.end - t) / w)               # sale hacia la izquierda
+        if x is None:
+            return img
+        k = abs(x) ** 2
+        a = np.asarray(img, np.float32)
+        shift = int(-math.copysign(1, x) * k * config.WIDTH * 0.35)
+        n = 9
+        span = int(10 + 160 * k)
+        acc = np.zeros_like(a)
+        for j in range(n):
+            acc += np.roll(a, shift + int((j / (n - 1) - 0.5) * span), axis=1)
+        return Image.fromarray(np.clip(acc / n, 0, 255).astype(np.uint8))
+
+    def _captions(self, img, t):
+        """Subtítulos animados palabra por palabra (estilo Shorts/TikTok)."""
+        for b in self.timeline:
+            if not (b.text and b.voice_start is not None):
+                continue
+            v0, vd = b.voice_start, b.voice_duration
+            if not (v0 - 0.05 <= t <= v0 + vd + 0.35):
+                continue
+            words = b.text.split()
+            lens = [len(w) + 2 for w in words]
+            tot = sum(lens)
+            starts, acc = [], 0
+            for L in lens:
+                starts.append(v0 + vd * acc / tot)
+                acc += L
+            cur = max([j for j, s0 in enumerate(starts) if s0 <= t] or [0])
+            c0 = (cur // 3) * 3
+            chunk = list(range(c0, min(len(words), c0 + 3)))
+            p = Painter(img, k=1)
+            size = 46
+            from src.painter import font
+            f = font(size)
+            gap = 18
+            ws = [p.d.textlength(words[j].upper(), font=f) for j in chunk]
+            x = config.WIDTH / 2 - (sum(ws) + gap * (len(ws) - 1)) / 2
+            for j, wd in zip(chunk, ws):
+                if starts[j] > t:
+                    x += wd + gap
+                    continue
+                age = t - starts[j]
+                sc = 1 + 0.18 * math.exp(-12 * age) * math.cos(10 * age) if age < 0.5 else 1
+                col = "#ffe14d" if j == cur else "#ffffff"
+                p.text(x + wd / 2, config.HEIGHT - 120 - 10 * math.exp(-14 * age), words[j].upper(),
+                       int(size * sc), fill=col, stroke=6, stroke_fill="#000000")
+                x += wd + gap
+            break
         return img
 
     def _subtitle(self, img, t):

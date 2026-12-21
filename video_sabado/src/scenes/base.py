@@ -14,6 +14,19 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
+def spring(x, freq=11.0, damp=5.5):
+    """0 -> 1 con rebote amortiguado (efecto resorte)."""
+    if x <= 0:
+        return 0.0
+    return 1 - math.exp(-damp * x) * math.cos(freq * x)
+
+
+def back_out(x, k=1.7):
+    """Ease con pequeño pase de largo (overshoot)."""
+    x = clamp(x) - 1
+    return 1 + (k + 1) * x ** 3 + k * x ** 2
+
+
 def lerp(a, b, x):
     return a + (b - a) * x
 
@@ -63,6 +76,9 @@ class Scene:
         txt = (o.get("bubble") or "") + (o.get("speech") or "")
         return "¡" in txt or self.mode in self.PUNCH_MODES
 
+    def punch_time(self):
+        return max(0.15, self.vt + 0.05)
+
     def focus(self):
         """Punto (x, y) hacia el que va el snap zoom; None = centro de la cámara."""
         return None
@@ -79,7 +95,7 @@ class Scene:
         if rem < 0.18:                                   # salida: empuje rápido hacia el corte
             e *= 1 + 0.12 * ease((0.18 - rem) / 0.18)
         if self.punch():
-            tp = max(0.15, self.vt + 0.05)
+            tp = self.punch_time()
             k = ease(clamp((t - tp) / 0.12))
             if k > 0:
                 e *= 1 + 0.18 * k
@@ -123,7 +139,16 @@ class Scene:
             from PIL import Image
             a = np.asarray(img, np.float32) * np.array(self.TINTS[tint], np.float32)
             img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        for ft in self.flashes():
+            d = t - ft
+            if 0 <= d < 0.18:
+                from PIL import Image as _I
+                img = _I.blend(img, _I.new("RGB", img.size, (255, 255, 255)), 0.75 * (1 - d / 0.18))
         return img
+
+    def flashes(self):
+        """Instantes (tiempo local) con destello blanco."""
+        return []
 
     @staticmethod
     def blink_at(t, period=3.1, offset=0.0):
