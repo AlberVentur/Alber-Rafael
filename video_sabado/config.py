@@ -732,7 +732,7 @@ BEATS_ALONE = [
     _t("bedroom", "wide", "Ah. Era eso. Ella no necesita a alguien elegante. Necesita un héroe.", bubble="¡Voy para allá!"),
     _t("kitchen", "smile", "Agarras una linterna. Y Toño te da su arma más poderosa: su sartén favorita.", who="tono", speech="Llévate la sartén."),
     _b("night_street", "Corres a su casa en la oscuridad, con una linterna en una mano, y una sartén en la otra.", mode="walk", tint="night"),
-    _b("house_front", "Ella abre la puerta, toda despeinada, y te abraza del susto.", mode="door", tint="night"),
+    _b("house_front", "Ella abre la puerta toda despeinada, con los ojos enormes, y te abraza del puro susto que tiene.", mode="door", tint="night"),
     # Acto 2: la casa oscura
     _b("dark_house", "Entran juntos a la casa. Está todo oscuro. Ella camina detrás de ti, agarrada de tu camisa.", mode="enter"),
     _b("dark_house", "Revisas la sala con la linterna. El sofá, la ventana, las cortinas. Nada.", mode="search"),
