@@ -715,13 +715,65 @@ BEATS_LASTMAN = [
 ]
 
 
+BEATS_ALONE = [
+    _t("bedroom", "plain", "Es sábado por la tarde. Estás acostado, viendo videos de gatos, sin hacer nada importante.", bubble="Qué aburrido."),
+    _b("night_chat", "Y de repente, tu teléfono vibra. Es un mensaje de tu crush.", mode="lock", time="7:42", day="sábado",
+       preview="Estoy sola en casa…"),
+    _b("night_chat", "Dice, así nada más: estoy sola en casa.", msgs=[("her", "Estoy sola en casa…")], time="7:42"),
+    _t("bedroom", "panic", "Tu cerebro se apaga. Se reinicia. Y se vuelve a apagar.", bubble="¿¡QUÉ!?"),
+    _t("bedroom", "worried", "¿Por qué te lo dice a ti? ¿Qué se supone que respondas? ¿Existe una respuesta correcta para eso?", bubble="¿Y ahora qué?"),
+    _t("kitchen", "smile", "Corres a preguntarle a Toño. Él te dice muy serio que respondas algo tranquilo, misterioso, elegante.", who="tono", speech="Sé elegante."),
+    _b("night_chat", "Escribes: ah, qué bien. Lo borras. Escribes: ¿y? Lo borras otra vez, con vergüenza.", mode="typing",
+       msgs=[("her", "Estoy sola en casa…")], time="7:43", drafts=["Ah, qué bien", "¿Y?", "Ok…"]),
+    _b("night_chat", "Pero antes de que mandes nada, ella escribe otra vez: se fue la luz, y escucho ruidos en la cocina.",
+       msgs=[("her", "Estoy sola en casa…"), ("her", "Se fue la luz y escucho ruidos")], time="7:44"),
+    _b("night_chat", "Y luego: ¿puedes venir? Tengo mucho miedo.",
+       msgs=[("her", "Se fue la luz y escucho ruidos"), ("her", "¿Puedes venir? Tengo miedo")], time="7:44"),
+    _t("bedroom", "wide", "Ah. Era eso. Ella no necesita a alguien elegante. Necesita un héroe.", bubble="¡Voy para allá!"),
+    _t("kitchen", "smile", "Agarras una linterna. Y Toño te da su arma más poderosa: su sartén favorita.", who="tono", speech="Llévate la sartén."),
+    _b("night_street", "Corres a su casa en la oscuridad, con una linterna en una mano, y una sartén en la otra.", mode="walk", tint="night"),
+    _b("house_front", "Ella abre la puerta, toda despeinada, y te abraza del susto.", mode="door", tint="night"),
+    # Acto 2: la casa oscura
+    _b("dark_house", "Entran juntos a la casa. Está todo oscuro. Ella camina detrás de ti, agarrada de tu camisa.", mode="enter"),
+    _b("dark_house", "Revisas la sala con la linterna. El sofá, la ventana, las cortinas. Nada.", mode="search"),
+    _b("dark_house", "Y entonces, se escucha otra vez. Un crac muy fuerte, que viene de la cocina.", mode="noise"),
+    _t("bedroom", "panic", "Tú también tienes miedo. Muchísimo miedo. Pero no se lo puedes decir. Eres el héroe.", bubble="Soy el héroe…", tint="night"),
+    _b("dark_house", "El ruido viene de un mueble de la cocina. Que se mueve solo.", mode="cabinet"),
+    _b("dark_house", "Levantas la sartén, cuentas hasta tres, y abres la puerta de golpe.", mode="cabinet"),
+    _b("dark_house", "Y de adentro sale… su gato, Michi. Con una bolsa de papas en la boca.", mode="reveal"),
+    _t("kitchen", "laugh", "Ella se ríe tanto que se le salen las lágrimas. Y tú también, de puros nervios.", who="crush", speech="¡Era Michi!"),
+    _b("dark_house", "Y justo en ese momento, regresa la luz.", mode="lights"),
+    # Acto 3: la tarde juntos
+    _t("living", "smile", "Ella te pide que te quedes hasta que lleguen sus papás. Por si Michi ataca otra vez.", who="crush", speech="¿Te quedas un rato?"),
+    _b("cook_mess", "Deciden cocinar espagueti. Ninguno de los dos sabe cocinar. Y eso se nota muy rápido.", mode="cook"),
+    _b("cook_mess", "El agua hierve demasiado, la salsa explota, y los fideos terminan pegados en el techo.", mode="fly"),
+    _b("cook_mess", "Y tú terminas con salsa en la cara, en el pelo, y en lugares que no sabías que tenías.", mode="sauce"),
+    _b("cook_mess", "Pero al final se sientan a comer. Está horrible. Y es la mejor cena de tu vida.", mode="eat"),
+    _b("board_game", "Después juegan un juego de mesa en el piso de la sala.", mode="play"),
+    _b("board_game", "Ella te gana cinco veces seguidas. Y celebra cada victoria como si fuera un mundial.", mode="win"),
+    _t("living", "dreamy", "Y en algún momento te das cuenta de que ya no tienes nada de miedo. Ni ella tampoco.", content="heart"),
+    # Acto 4: los papás
+    _b("dad_door", "Y entonces, se abre la puerta. Son sus papás. Y su papá es enorme.", mode="arrive"),
+    _b("dad_door", "Te mira de arriba a abajo. Y después mira la sartén que todavía tienes en la mano.", mode="arrive"),
+    _t("living", "panic", "Le explicas todo muy rápido: la luz, los ruidos, el mueble, el gato y las papas.", bubble="¡Fue el gato!"),
+    _b("dad_door", "Su papá se queda callado. Y luego se ríe tan fuerte que tiemblan las ventanas.", mode="laugh"),
+    _b("dad_door", "Te da las gracias por cuidar a su hija. Y te invita a cenar el domingo. Él va a cocinar, por suerte.", mode="invite"),
+    # Final
+    _b("night_street", "Caminas a casa con salsa en el pelo, la sartén en la mano, y una sonrisa enorme.", mode="walk", tint="night"),
+    _b("night_chat", "Te llega un mensaje de ella: gracias por ser mi héroe. Y por la peor cena del mundo.",
+       msgs=[("her", "Gracias por ser mi héroe ❤"), ("her", "Y por la peor cena del mundo jaja")], time="10:15"),
+    _t("kitchen", "smile", "Y cuando llegas, Toño te está esperando en la puerta. Pero no pregunta por ella.", who="tono", speech="¿Y mi sartén?"),
+    _t("kitchen", "laugh", "Pregunta por su sartén. Y le dices que ahora es la sartén de un héroe.", speech="Es la sartén de un héroe.", pad_after_extra=2.5),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "lastman"
-BEATS = {"lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "alone"
+BEATS = {"alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
-    (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman"):
+    (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone") else TARGET_SHORT
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)

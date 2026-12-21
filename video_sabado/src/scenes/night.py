@@ -224,7 +224,7 @@ class NightChat(Scene):
                     p.text(bx0 + 18, y + 26 + j * 28, ln, 18, fill=tc, anchor="lm")
             y += h + 16
         if self.mode == "typing":
-            drafts = ["Sí", "Un poco", "Sí, ¿qué pasó?"]
+            drafts = list(self.opts.get("drafts", ["Sí", "Un poco", "Sí, ¿qué pasó?"]))
             ph = u * 3
             idx = min(2, int(ph))
             frac = ph - idx
