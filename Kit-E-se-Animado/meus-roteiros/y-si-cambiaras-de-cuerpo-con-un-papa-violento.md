@@ -153,7 +153,7 @@ Fin.
 
 Esta historia es inventada. Nadie cambia de cuerpo de verdad. Y en la vida real, la mayoría de los padres violentos no cambian en una noche. A veces no cambian nunca. Por eso no tienes que esperar a que pase un milagro.
 
-Si en tu casa hay gritos que te dan miedo, golpes, o te sientes en peligro, cuéntaselo a un adulto de confianza: un profesor, un familiar, el orientador del instituto. Y si estás en España, puedes llamar gratis y sin que nadie lo sepa a la Fundación ANAR: 900 20 20 10. Contestan niños y adolescentes las veinticuatro horas. En otros países, busca el teléfono de ayuda a la infancia de tu país. Si hay peligro ahora mismo, llama al 112.
+Si en tu casa hay gritos que te dan miedo, golpes, o te sientes en peligro, cuéntaselo a un adulto de confianza: un profesor, un familiar, el orientador del instituto. Y si estás en España, puedes llamar gratis y sin que nadie lo sepa a la Fundación ANAR: 900 20 20 10. Atienden a niños y adolescentes las veinticuatro horas. En otros países, busca el teléfono de ayuda a la infancia de tu país. Si hay peligro ahora mismo, llama al 112.
 
 Pedir ayuda no es traicionar a tu familia. Es protegerla.
 
