@@ -767,13 +767,21 @@ BEATS_ALONE = [
 ]
 
 
+BEATS_TEASER = [
+    _b("cozy_room", "Es sábado por la noche, y estás en tu cuarto sin nada que hacer.", pad_before=0.2, pad_after=0.3),
+    _b("cozy_phone", "Y de repente, tu crush te escribe un mensaje.", pad_before=0.2, pad_after=0.5),
+    _b("cozy_face", "Tu cerebro deja de funcionar por completo.", pad_before=0.15, pad_after=0.9),
+]
+
+
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "alone"
-BEATS = {"alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
+STORY = "teaser"
+BEATS = {"teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (9.8, 10.4) if STORY == "teaser" else \
+    (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone"):
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
