@@ -1,0 +1,36 @@
+{
+ "duracao": 508.4,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "padre.",
+  "voz.",
+  "enfado.",
+  "tensión.",
+  "justifica.",
+  "apaga.",
+  "gritar.",
+  "abuelo.",
+  "violencia:",
+  "diez.",
+  "Nunca.",
+  "ayuda.\"",
+  "protegerla."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 202.0,
+   "fim": 206.2,
+   "numero": "2002",
+   "rotulo": "POLLAK Y SINHA · UNIVERSIDAD DE WISCONSIN-MADISON"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 350.9,
+   "fim": 353.1,
+   "numero": "2024",
+   "rotulo": "UNICEF · DISCIPLINA VIOLENTA EN CASA"
+  }
+ ]
+}
