@@ -40,6 +40,10 @@ def dark_room(p):
 
 class DarkHouse(Scene):
     """mode: enter, noise, search, cabinet, reveal, lights."""
+    PUNCH_MODES = ("noise", "reveal")
+
+    def focus(self):
+        return (680, 430)
     bg_color = "#1c2030"
 
     def background(self, p):
@@ -88,18 +92,18 @@ class DarkHouse(Scene):
             if m == "cabinet" and (t * 2) % 1 < 0.4:
                 p.text(760, 270, "CRAC", 30, fill="#c9c4a0")
         if m == "noise" and u > 0.15:
-            p.text(760 + math.sin(t * 40) * 3, 260, "¡CRAC!", 44, fill="#c9c4a0")
+            p.text(760 + math.sin(t * 40) * 3, 300, "¡CRAC!", 44, fill="#c9c4a0")
         scared = m in ("noise", "cabinet")
         h = you(p, x, 680, 1.0, phase=t * 4 if walking else None, eyes="wide" if scared or m == "enter" else "open",
                 brows=True, mouth="o" if scared else None, look=(1 if tx > x else -1, -0.2), arms="hold",
                 jitter=t if scared else 0)
-        p.circle(h["R"][0], h["R"][1], 6, "#c9c4a0")                       # linterna
-        pan(p, h["L"][0], h["L"][1], ang=-1.9)
+        p.circle(h["L"][0], h["L"][1], 6, "#c9c4a0")                       # linterna
+        pan(p, h["R"][0], h["R"][1], ang=-0.7)
         bx = x - 110
         crush(p, bx, 680, 0.9, phase=t * 4 if walking else None, eyes="wide" if scared else "open",
               brows=scared, look=(1, -0.2), arms="hold")
         if m == "reveal" and u > 0.55:
-            p.text(640, 200, "¿¡MICHI!?", 40, fill="#e8e8e4")
+            p.text(640, 300, "¿¡MICHI!?", 40, fill="#e8e8e4")
 
     def camera(self, t, u):
         if self.mode in ("noise", "cabinet", "reveal"):
@@ -124,6 +128,7 @@ class DarkHouse(Scene):
 
 class CookMess(Scene):
     """Su cocina. mode: cook (la olla hierve), fly (el espagueti sale volando), sauce (salsa en tu cara), eat."""
+    PUNCH_MODES = ("fly",)
 
     def background(self, p):
         props.kitchen(p)
@@ -231,6 +236,10 @@ def dad(p, x, y, s=1.35, **kw):
 
 class DadDoor(Scene):
     """La puerta se abre: sus papás. mode: arrive (te ve con la sartén), laugh, invite."""
+    PUNCH_MODES = ("arrive",)
+
+    def focus(self):
+        return (1000, 330)
 
     def background(self, p):
         props.living_room(p)
@@ -253,7 +262,7 @@ class DadDoor(Scene):
         h = you(p, 560, 690, 1.0, eyes="wide" if scared else "happy", brows=scared, mouth=None if scared else "smile",
                 look=(1, -0.2), arms="hold" if scared else None)
         if scared:
-            pan(p, h["L"][0], h["L"][1], ang=-1.9)
+            pan(p, h["R"][0], h["R"][1], ang=-0.6)
         crush(p, 760, 690, 0.95, eyes="happy", mouth="smile", look=(1, -0.2))
         if m == "arrive" and u > 0.5:
             bubble(p, 1000, 140, "¿Y tú quién eres?", 24, tail=(40, 40))

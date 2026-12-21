@@ -13,6 +13,21 @@ HEAD = "#111111"
 HAIR = "#b07f52"
 HAIR_DARK = "#7d5534"
 WHITE = "#ffffff"
+RIM = "#3a3d44"
+BLUSH = "#5e2f3a"
+SOLE = "#e9e6df"
+SHOE = "#2b2b30"
+
+
+def shade(c, f):
+    """Oscurece (f<1) o aclara (f>1) un color hex."""
+    c = c.lstrip("#")
+    rgb = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+    if f <= 1:
+        rgb = [int(v * f) for v in rgb]
+    else:
+        rgb = [int(v + (255 - v) * (f - 1)) for v in rgb]
+    return "#" + "".join(f"{max(0, min(255, v)):02x}" for v in rgb)
 
 
 def _sheen(p, cx, cy, r):
@@ -83,10 +98,14 @@ def draw_eyes(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, brows=False, mo
             sc = 1.2 if kind == "wide" else 1.0
             h = ry * sc * (1 - blink)
             p.ellipse(x, ey, rx * sc, max(h, r * 0.02), WHITE)
+            if h > ry * 0.5:
+                p.ellipse(x, ey + h * 0.55, rx * sc * 0.8, h * 0.35, "#e3e6ec")       # sombra inferior
+                p.ellipse(x, ey + h * 0.2, rx * sc * 0.95, h * 0.6, WHITE)
             pr = r * (0.08 if kind == "wide" else 0.11)
             px, py = x + look[0] * rx * 0.45, ey + look[1] * h * 0.45
             p.circle(px, py, pr, "#000000")
-            p.circle(px - pr * 0.35, py - pr * 0.35, pr * 0.35, WHITE)
+            p.circle(px - pr * 0.38, py - pr * 0.38, pr * 0.38, WHITE)
+            p.circle(px + pr * 0.4, py + pr * 0.35, pr * 0.16, WHITE)
             if kind in ("sleepy", "smirk"):
                 p.rect(x - rx * 1.2, ey - ry * 1.3, x + rx * 1.2, ey - ry * 0.05, HEAD)
                 p.line([(x - rx * 1.05, ey - ry * 0.05), (x + rx * 1.05, ey - ry * 0.05)], WHITE, lw * 0.6)
@@ -131,9 +150,12 @@ def draw_head(p, cx, cy, r, eyes="open", look=(0, 0), blink=0.0, hair="curly",
               brows=False, mouth=None, back=False, headband=None):
     if hair == "long":
         draw_hair_long_back(p, cx, cy, r)
-    p.circle(cx, cy, r, HEAD)
+    p.circle(cx, cy, r * 1.0, RIM)
+    p.circle(cx - r * 0.035, cy - r * 0.035, r * 0.975, HEAD)
     if not back:
         _sheen(p, cx, cy, r)
+        for side in (-1, 1):                                     # rubor sutil
+            p.ellipse(cx + side * r * 0.56, cy + r * 0.36, r * 0.15, r * 0.08, BLUSH)
     if hair == "curly":
         draw_hair_curly(p, cx, cy, r, back=back)
     elif hair == "short":
@@ -186,15 +208,26 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
             fx = kx + math.sin(ang - bend) * 52 * s
             fy = min(y, ky + math.cos(ang - bend) * 52 * s)
         p.line([(hx, hip_y), (kx, ky), (fx, fy)], leg_c, leg_w)
-        p.ellipse(fx + 7 * s * (1 if not sit else side), fy, 13 * s, 6 * s,
-                  "#f2f2f2" if run else "#0d0d0d")
+        if pants:                                                   # costura
+            p.line([(hx + side * 3 * s, hip_y + 6 * s), (kx + side * 3 * s, ky)], shade(leg_c, 0.82), 1.6 * s)
+        sx_ = fx + 7 * s * (1 if not sit else side)
+        p.ellipse(sx_, fy + 1.5 * s, 14.5 * s, 6.5 * s, SOLE)
+        p.ellipse(sx_, fy - 1.5 * s, 13 * s, 6.5 * s, "#f2f2f2" if run else SHOE)
+        p.ellipse(sx_ - 3 * s, fy - 4 * s, 5 * s, 2 * s, "#4a4a52" if not run else "#ffffff")
     # torso
+    p.rect(x - 9 * s, sh_y - 24 * s, x + 9 * s, sh_y, HEAD)                       # cuello
     p.rect(x - 28 * s, sh_y - 8 * s, x + 28 * s, hip_y + 8 * s, HEAD, radius=20 * s)
     p.rect(x - 18 * s, sh_y, x - 8 * s, hip_y - 12 * s, "#262626", radius=5 * s)
-    if shirt:
-        p.rect(x - 30 * s, sh_y - 10 * s, x + 30 * s, hip_y - 8 * s, shirt, radius=18 * s)
     if pants:
         p.rect(x - 28 * s, hip_y - 14 * s, x + 28 * s, hip_y + 14 * s, pants, radius=8 * s)
+        p.rect(x - 28 * s, hip_y - 14 * s, x + 28 * s, hip_y - 8 * s, shade(pants, 0.75), radius=3 * s)  # cinturón
+    if shirt:
+        p.rect(x - 30 * s, sh_y - 10 * s, x + 30 * s, hip_y - 8 * s, shirt, radius=18 * s)
+        p.rect(x + 12 * s, sh_y - 4 * s, x + 30 * s, hip_y - 8 * s, shade(shirt, 0.84), radius=14 * s)   # sombra
+        p.rect(x - 24 * s, sh_y - 2 * s, x - 14 * s, hip_y - 20 * s, shade(shirt, 1.12), radius=5 * s)   # brillo
+        p.rect(x - 30 * s, hip_y - 14 * s, x + 30 * s, hip_y - 8 * s, shade(shirt, 0.8), radius=4 * s)   # dobladillo
+        p.ellipse(x, sh_y - 9 * s, 13 * s, 7 * s, shade(shirt, 0.72))                                   # cuello de la camiseta
+        p.ellipse(x, sh_y - 10 * s, 9.5 * s, 4.8 * s, HEAD)
     if shorts:
         p.rect(x - 29 * s, hip_y - 14 * s, x + 29 * s, hip_y + 18 * s, shorts, radius=8 * s)
     # brazos
@@ -219,11 +252,15 @@ def draw_character(p, x, y, s=1.0, phase=None, run=False, shirt=None, shorts=Non
                 hx_, hy_ = ex + math.sin(ang + 1.6) * 34 * s, ey - 12 * s
             else:
                 hx_, hy_ = ex + math.sin(ang) * 38 * s, ey + 36 * s
-        p.line([(sx, sh_y + 6 * s), (ex, ey), (hx_, hy_)], "#0d0d0d", limb * 0.9)
-        p.circle(hx_, hy_, 7 * s, "#0d0d0d")
+        p.line([(sx, sh_y + 6 * s), (ex, ey), (hx_, hy_)], "#0d0d0d", limb * 0.95)
+        p.circle(hx_, hy_, 8 * s, "#0d0d0d")
+        p.circle(hx_ - side * 6 * s, hy_ - 4 * s, 3.6 * s, "#0d0d0d")                # pulgar
+        p.circle(hx_ - 2 * s, hy_ - 3 * s, 2.2 * s, "#2c2c2c")                         # brillo
         if shirt:  # manga corta
             mx, my = sx + (ex - sx) * 0.35, sh_y + 6 * s + (ey - sh_y - 6 * s) * 0.35
             p.line([(sx - side * 4 * s, sh_y + 2 * s), (mx, my)], shirt, 20 * s)
+            p.circle(mx, my, 10 * s, shade(shirt, 0.8))
+            p.circle(mx - (mx - sx) * 0.12, my - (my - sh_y) * 0.12, 9.5 * s, shirt)
         hands["L" if side < 0 else "R"] = (hx_, hy_)
     # cabeza
     r = 46 * s

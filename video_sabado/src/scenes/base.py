@@ -49,6 +49,51 @@ class Scene:
         """Inicio de la voz en tiempo local de la escena."""
         return (self.beat.voice_start - self.beat.start) if self.beat.voice_start is not None else 0.0
 
+    # ---- edición: zooms automáticos ------------------------------------
+    EDIT = True                 # False en tarjetas de texto
+    PUNCH_MODES = ()            # modos de la escena que llevan «snap zoom»
+
+    def punch(self):
+        """¿Lleva acercamiento brusco al empezar la voz? (sorpresa, pánico, gritos)."""
+        o = self.opts
+        if "punch" in o:
+            return bool(o["punch"])
+        if o.get("expr") in ("panic", "wide"):
+            return True
+        txt = (o.get("bubble") or "") + (o.get("speech") or "")
+        return "¡" in txt or self.mode in self.PUNCH_MODES
+
+    def focus(self):
+        """Punto (x, y) hacia el que va el snap zoom; None = centro de la cámara."""
+        return None
+
+    def _edit(self, cam, t, u):
+        W, H = 1280, 720
+        z = cam.get("zoom", 1.0)
+        cx, cy = cam.get("cx", W / 2), cam.get("cy", H / 2)
+        sh = list(cam.get("shake", (0, 0)))
+        k_in = 1 - clamp(t / 0.45)
+        e = 1 + 0.09 * k_in * k_in                       # entrada: llega con zoom y se asienta
+        e *= 1 + 0.04 * u                                # empuje lento durante la escena
+        rem = self.dur - t
+        if rem < 0.18:                                   # salida: empuje rápido hacia el corte
+            e *= 1 + 0.12 * ease((0.18 - rem) / 0.18)
+        if self.punch():
+            tp = max(0.15, self.vt + 0.05)
+            k = ease(clamp((t - tp) / 0.12))
+            if k > 0:
+                e *= 1 + 0.18 * k
+                fp = self.focus()
+                if fp:
+                    cx, cy = lerp(cx, fp[0], 0.75 * k), lerp(cy, fp[1], 0.75 * k)
+                d = t - tp
+                if 0 < d < 0.22:
+                    a = 1 - d / 0.22
+                    sh[0] += math.sin(t * 95) * 5 * a
+                    sh[1] += math.cos(t * 83) * 4 * a
+        cam.update(zoom=z * e, cx=cx, cy=cy, shake=tuple(sh))
+        return cam
+
     def background(self, p):
         pass
 
@@ -68,7 +113,10 @@ class Scene:
         p = self._bg.copy()
         u = clamp(t / self.dur)
         self.draw(p, t, u)
-        img = p.camera(**self.camera(t, u))
+        cam = dict(self.camera(t, u))
+        if self.EDIT:
+            cam = self._edit(cam, t, u)
+        img = p.camera(**cam)
         tint = self.opts.get("tint")
         if tint:
             import numpy as np

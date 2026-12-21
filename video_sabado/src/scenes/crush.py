@@ -220,6 +220,9 @@ class Think(Scene):
     opts: who (you/crush/tono), bg, expr, content, bubble (texto), speech (texto).
     """
 
+    def focus(self):
+        return (660, 340)
+
     EXPR = {
         "laugh": dict(eyes="happy", mouth="smile"),
         "wide": dict(eyes="wide", brows=True, mouth="o"),

@@ -332,6 +332,7 @@ class Face(Scene):
 
 
 class Card(Scene):
+    EDIT = False
     """Rótulo de transición (p. ej. «Una hora después.»)."""
     bg_color = "#2f3b52"
 
