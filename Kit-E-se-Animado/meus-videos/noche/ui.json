@@ -1,0 +1,50 @@
+{
+ "duracao": 565.6,
+ "palavrasPorLegenda": 3,
+ "destaques": [
+  "Nochebuena?",
+  "perro.",
+  "también.\"",
+  "abuela.",
+  "caro.",
+  "pensado",
+  "patata",
+  "lazo.",
+  "caos.\"",
+  "croquetas",
+  "navideño\".",
+  "calentitas.",
+  "cenar."
+ ],
+ "trocas": {},
+ "elementos": [
+  {
+   "tipo": "placa",
+   "inicio": 119.4,
+   "fim": 124.6,
+   "numero": "2009",
+   "rotulo": "FLYNN Y ADAMS · UNIVERSIDAD DE STANFORD"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 211.9,
+   "fim": 217.0,
+   "numero": "2019",
+   "rotulo": "RIXOM Y SU EQUIPO · JOURNAL OF CONSUMER PSYCHOLOGY"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 335.6,
+   "fim": 340.8,
+   "numero": "2017",
+   "rotulo": "ROBIN DUNBAR · UNIVERSIDAD DE OXFORD"
+  },
+  {
+   "tipo": "placa",
+   "inicio": 406.4,
+   "fim": 411.4,
+   "numero": "2015",
+   "rotulo": "UNIVERSIDAD DE COPENHAGUE · REVISTA BMJ"
+  }
+ ]
+}
