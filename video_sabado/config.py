@@ -767,6 +767,76 @@ BEATS_ALONE = [
 ]
 
 
+BEATS_STUDY = [
+    # Acto 1: el mensaje
+    _t("bedroom", "plain", "Es viernes por la tarde. Estás en tu cuarto, en pijama, comiendo cereal directo de la caja.", bubble="Qué vida."),
+    _b("night_chat", "Y de repente, tu teléfono vibra. Es un mensaje de tu crush.", mode="lock", time="4:12", day="viernes",
+       preview="¿Vienes a mi casa?"),
+    _b("night_chat", "Te escribe: ¿quieres venir a mi casa?", msgs=[("her", "¿Quieres venir a mi casa?")], time="4:12"),
+    _t("bedroom", "panic", "Tu corazón se detiene. Y tu cerebro empieza a imaginar cosas. Cosas que no debería imaginar.", bubble="¿¡A SU CASA!?"),
+    _b("night_chat", "Y luego manda otro mensaje: a estudiar. Con una carita guiñando el ojo.",
+       msgs=[("her", "¿Quieres venir a mi casa?"), ("her", "A estudiar ;)")], time="4:13"),
+    _t("bedroom", "worried", "Estudiar. ¿Estudiar de verdad? ¿O estudiar… entre comillas?", bubble="¿Estudiar o «estudiar»?"),
+    _t("bedroom", "worried", "Lo analizas como un detective. El guiño. El punto. La hora exacta en que lo mandó.", bubble="Analizando…"),
+    _b("night_chat", "Escribes: claro, mi amor. Lo borras de inmediato. Escribes: ok. Demasiado frío. También lo borras.", mode="typing",
+       msgs=[("her", "A estudiar ;)")], time="4:14", drafts=["Claro mi amor", "Ok", "Va"]),
+    _b("night_chat", "Al final mandas: va, voy para allá. Y te arrepientes de la coma durante diez minutos.",
+       msgs=[("her", "A estudiar ;)"), ("me", "Va, voy para allá")], time="4:20"),
+    # Acto 2: la preparación
+    _t("kitchen", "smile", "Corres a pedirle consejo a Toño. Él te mira muy serio, y te dice que nadie estudia un viernes.", who="tono", speech="Nadie estudia un viernes."),
+    _t("kitchen", "smile", "Que eso es una cita disfrazada. Y que tienes que ir preparado.", who="tono", speech="Es una cita disfrazada."),
+    _b("outfit", "Te pruebas cinco camisas. Todas te quedan mal. O eso crees tú.", tint="afternoon"),
+    _t("bedroom", "wide", "Te echas tanto perfume, que el perro de la vecina estornuda desde la otra calle.", bubble="¿Es mucho perfume?"),
+    _t("bedroom", "smile", "Y por si acaso, también te lavas los dientes. Tres veces.", bubble="Por si acaso."),
+    _t("street", "smile", "Caminas a su casa practicando frases, como si fueras el protagonista de una película.", bubble="Hola… ¿estudiamos?"),
+    _b("study_door", "Llegas. Tocas el timbre. Y el corazón te late en las orejas.", mode="ring"),
+    _b("study_door", "Pero no abre ella. Abre su mamá. Que te mira de arriba a abajo, huele el perfume, y levanta una ceja.", mode="mom"),
+    _b("study_door", "Entonces aparece ella, con el pelo recogido y una sonrisa, y te jala de la mano hacia adentro.", mode="her"),
+    # Acto 3: estudiando
+    _b("study_room", "Te lleva a su cuarto. El corazón te late tan fuerte que seguro ella lo puede escuchar.", mode="arrive"),
+    _b("study_room", "Y entonces lo ves. En el escritorio hay una montaña de libros. Matemáticas. Química. Historia.", mode="books"),
+    _t("bedroom", "laugh", "Ella sonríe y te dice: mañana es el examen final, y no entiendo nada.", who="crush", speech="¡Mañana es el examen!"),
+    _t("bedroom", "wide", "Ah. Era eso. Era estudiar. Estudiar estudiar. Sin comillas.", bubble="Sin comillas…"),
+    _b("study_room", "Se sientan juntos en el escritorio. Ella abre el libro de matemáticas. Tú no ves los números. La ves a ella.", mode="sit"),
+    _b("notebook", "Primera pregunta: un tren sale a las tres de la tarde. ¿A qué hora llega? Tú ni sabes a qué hora llegaste tú.", mode="math",
+       lines=["1) Un tren sale a las 3:00…", "   ¿a qué hora llega?", "   x = ???"]),
+    _b("study_room", "Ella se acerca para ver tu cuaderno. Mucho. Demasiado. Puedes oler su champú de fresa.", mode="close"),
+    _t("bedroom", "panic", "Tu cerebro entra en pantalla azul. Error del sistema. Reinicio necesario.", bubble="Respira…"),
+    _b("study_room", "Y justo en ese momento se abre la puerta. Es su mamá, con galletas. Y con cara de detective.", mode="door"),
+    _b("study_room", "Deja las galletas. Deja la puerta abierta. Bien abierta. Y se va diciendo: la puerta se queda así.", mode="door"),
+    _b("study_room", "Tú intentas concentrarte. Le explicas las fracciones con una pizza. Y ella, por fin, entiende.", mode="explain"),
+    _b("study_room", "Ella grita: ¡lo entendí! Y te abraza tan rápido, que se te cae el lápiz.", mode="cheer"),
+    _b("study_room", "Los dos se agachan a recoger el borrador al mismo tiempo. Y sus manos se tocan.", mode="eraser"),
+    _t("bedroom", "dreamy", "Por un segundo, todo se queda en silencio. Como en las películas.", content="heart"),
+    _b("study_room", "Hasta que escuchas una risita. Su hermanito está debajo de la cama, grabándolo todo con su tablet.", mode="brother"),
+    _t("living", "wide", "Ella lo saca del cuarto gritando. Y él amenaza con enseñarle el video a toda la familia.", who="crush", speech="¡Fuera, Mateo!"),
+    _b("study_room", "Y su mamá pasa por el pasillo otra vez. Y otra vez. Y otra vez. Cada cinco minutos exactos.", mode="door", tray=False),
+    _b("notebook", "Siguen con química. Ella pregunta: ¿qué pasa cuando dos elementos se juntan?", mode="chem",
+       lines=["Química:", "¿Qué pasa cuando dos", "elementos se juntan?"]),
+    _b("study_room", "Y tú te pones rojo como un tomate. Sale humo de tu cabeza.", mode="chem"),
+    _t("bedroom", "panic", "Le contestas gritando: ¡se forma un compuesto! ¡Eso pasa! ¡Solo eso!", bubble="¡UN COMPUESTO!"),
+    _t("bedroom", "laugh", "Ella se ríe de ti. Sabe perfectamente lo que estabas pensando. Pero no dice nada.", who="crush", speech="Ajá… un compuesto."),
+    # Acto 4: el atardecer
+    _b("study_room", "Pasan las horas. Afuera se pone el sol. Y ella, de tanto estudiar, se queda dormida en tu hombro.", mode="sleep"),
+    _t("bedroom", "panic", "Tú te conviertes en estatua. No respiras. No parpadeas. Se te duerme el brazo, y no te importa.", bubble="No te muevas.", tint="sunset"),
+    _b("study_room", "Y claro, justo en ese momento pasa su mamá. Tú le pones cara de: yo no hice nada.", mode="mom2"),
+    _b("study_room", "Ella se despierta, se limpia la baba, y se ríe con muchísima vergüenza.", mode="wake"),
+    _b("study_room", "Antes de que te vayas, escribe algo en la última hoja de tu cuaderno. Y lo cierra rapidísimo.", mode="write"),
+    _b("study_door", "Te despide en la puerta y te dice: no lo leas hasta que llegues a tu casa.", mode="bye", say="¡No lo leas todavía!"),
+    _t("street", "smile", "Y obviamente, lo lees en la primera esquina que encuentras.", bubble="No aguanto.", tint="sunset"),
+    _b("notebook", "Dice: gracias por ayudarme. La próxima vez… sin libros. Y un guiño.", mode="note",
+       lines=["Gracias por ayudarme :)", "La próxima vez…", "sin libros ;)"]),
+    _t("street", "panic", "Te quedas congelado en medio de la calle. ¿Sin libros? ¿Qué significa sin libros?", bubble="¿¡SIN LIBROS!?", tint="sunset"),
+    _t("kitchen", "smile", "Llegas a tu casa. Toño lee la nota y te dice: significa que es una cita, genio.", who="tono", speech="Es una cita, genio."),
+    # Final
+    _t("class", "laugh", "El lunes, ella sale del examen corriendo hacia ti. Sacó un diez.", who="crush", speech="¡Saqué un 10!"),
+    _t("class", "dreamy", "Y te abraza delante de todo el salón. Y esta vez, no se te cae nada.", content="heart"),
+    _b("night_chat", "Esa noche te escribe: ¿el viernes vamos al cine? Esta vez sin estudiar.",
+       msgs=[("her", "¿El viernes vamos al cine?"), ("her", "Esta vez sin estudiar ;)")], time="9:30", day="lunes"),
+    _t("bedroom", "laugh", "Y tú le respondes en cero coma un segundo. Sin borrar nada. Y sin miedo a la coma.", bubble="¡Sí, claro!", pad_after_extra=2.5),
+]
+
+
 BEATS_TEASER = [
     _b("cozy_room", "Es sábado por la noche, y estás en tu cuarto sin nada que hacer.", pad_before=0.2, pad_after=0.3),
     _b("cozy_phone", "Y de repente, tu crush te escribe un mensaje.", pad_before=0.2, pad_after=0.5),
@@ -775,13 +845,13 @@ BEATS_TEASER = [
 
 
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "teaser"
-BEATS = {"teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "study"
+BEATS = {"study": BEATS_STUDY, "teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (9.8, 10.4) if STORY == "teaser" else \
     (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
-    (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser"):
+    (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone", "study") else TARGET_SHORT
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser", "study"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
@@ -797,5 +867,5 @@ SFX_LEVEL_DB = -4.0
 LOUDNESS_LUFS = -16.0      # normalización final con ffmpeg loudnorm
 
 # Edición extra para el teaser: barridos (whip) entre escenas y subtítulos animados.
-WHIP = 0.12 if STORY == "teaser" else 0.0
-CAPTIONS = "pop" if STORY == "teaser" else None
+WHIP = {"teaser": 0.12, "study": 0.09}.get(STORY, 0.0)
+CAPTIONS = None          # sin subtítulos abajo (antes: "pop" en el teaser)

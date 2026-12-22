@@ -21,6 +21,7 @@ from src.scenes.neighbor import Moving, Windows, Fence  # noqa: E402
 from src.scenes.lastman import Crowd, Favors, TVShow, Statue, Park  # noqa: E402
 from src.scenes.alone import DarkHouse, CookMess, BoardGame, DadDoor  # noqa: E402
 from src.scenes.cozy import CozyRoom, CozyPhone, CozyFace  # noqa: E402
+from src.scenes.study import StudyDoor, StudyRoom, Notebook  # noqa: E402
 
 REGISTRY = {
     "bedroom_wide": BedroomWide,
@@ -49,6 +50,7 @@ REGISTRY = {
     # «¿Y si tu crush te invitara a su casa a las 3 de la madrugada?»
     "night_chat": NightChat, "outfit": Outfit, "sneak": Sneak, "night_street": NightStreet,
     "party": PartyRoom, "sign": Sign, "sign_making": SignMaking,
+    "study_door": StudyDoor, "study_room": StudyRoom, "notebook": Notebook,
     "cozy_room": CozyRoom, "cozy_phone": CozyPhone, "cozy_face": CozyFace,
     "dark_house": DarkHouse, "cook_mess": CookMess, "board_game": BoardGame, "dad_door": DadDoor,
     "crowd": Crowd, "favors": Favors, "tv_show": TVShow, "statue": Statue, "park": Park,
