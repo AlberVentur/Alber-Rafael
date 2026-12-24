@@ -23,6 +23,7 @@ from src.scenes.alone import DarkHouse, CookMess, BoardGame, DadDoor  # noqa: E4
 from src.scenes.cozy import CozyRoom, CozyPhone, CozyFace  # noqa: E402
 from src.scenes.study import StudyDoor, StudyRoom, Notebook  # noqa: E402
 from src.scenes.tall import TallRoom, TallDoor, TallClose  # noqa: E402
+from src.scenes.camp import TentIn, CampNight, CampDay, BusIn, TallTalk  # noqa: E402
 
 REGISTRY = {
     "bedroom_wide": BedroomWide,
@@ -51,6 +52,7 @@ REGISTRY = {
     # «¿Y si tu crush te invitara a su casa a las 3 de la madrugada?»
     "night_chat": NightChat, "outfit": Outfit, "sneak": Sneak, "night_street": NightStreet,
     "party": PartyRoom, "sign": Sign, "sign_making": SignMaking,
+    "tent_in": TentIn, "camp_night": CampNight, "camp_day": CampDay, "bus_in": BusIn, "talk": TallTalk,
     "tall_room": TallRoom, "tall_door": TallDoor, "tall_close": TallClose,
     "study_door": StudyDoor, "study_room": StudyRoom, "notebook": Notebook,
     "cozy_room": CozyRoom, "cozy_phone": CozyPhone, "cozy_face": CozyFace,

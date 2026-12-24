@@ -74,6 +74,10 @@ def hair_front(p, hx, hy, kind, col, k=1.0):
     elif kind in ("pigtails", "bun"):
         p.ellipse(hx, hy - 36 * k, 52 * k, 28 * k, col)
         p.line([(hx - 26 * k, hy - 52 * k), (hx + 8 * k, hy - 58 * k)], shade(col, 1.25), 4 * k)
+    elif kind == "short":
+        p.ellipse(hx, hy - 40 * k, 52 * k, 24 * k, col)
+        p.rect(hx - 50 * k, hy - 44 * k, hx - 38 * k, hy - 6 * k, col, radius=5 * k)
+        p.rect(hx + 38 * k, hy - 44 * k, hx + 50 * k, hy - 6 * k, col, radius=5 * k)
     elif kind == "curly":                                    # el chico (rizos castaños claros)
         for i in range(11):
             a = math.pi * 0.95 + i / 10 * math.pi * 1.1
@@ -142,12 +146,12 @@ def _arm(p, sx, sy, sd, pose, s, top, t=0.0, phase=0.0):
 def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="#18161a",
               eyes="happy", look=(0, 0), blink=0.0, mouth=None, glasses=False, earrings=False,
               arms=("down", "down"), t=0.0, phase=0.0, breath=0.0, bounce=0.0, head_off=(0, 0),
-              eye_scale=1.0, hoodie=False, lean=0.0):
-    """Personaje alto (~400 px con s=1). y = suelo."""
+              eye_scale=1.0, hoodie=False, lean=0.0, sit=False, mustache=False, legs=True):
+    """Personaje alto (~400 px con s=1). y = suelo. sit=True: sentado con las piernas cruzadas."""
     pants = pants or top
     y = y - bounce
-    hip_y = y - 150 * s
-    sh_y = y - 290 * s - breath * s
+    hip_y = y - (40 if sit else 150) * s
+    sh_y = hip_y - 140 * s - breath * s
     cx = x + lean * s
     hx, hy = cx + head_off[0] * s, sh_y - 78 * s + head_off[1] * s
     hk = s * 1.0
@@ -158,7 +162,11 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
         o = 4 * s if pass_out else 0
         fill = (lambda c: OUT) if pass_out else (lambda c: c)
         # piernas y pantuflas
-        for sd in (-1, 1):
+        if sit and legs:
+            p.rect(x - 78 * s - o, y - 58 * s - o, x + 78 * s + o, y - 6 * s + o, fill(pants), radius=26 * s)
+            for sd in (-1, 1):
+                p.ellipse(x + sd * 70 * s, y - 14 * s, 20 * s + o, 12 * s + o, fill("#e4e2e8"))
+        for sd in ((-1, 1) if not sit and legs else ()):
             p.line([(x + sd * 20 * s, y - 34 * s), (x + sd * 20 * s, y - 10 * s)], fill(SKIN), 8 * s + o)
             p.ellipse(x + sd * 24 * s, y - 6 * s, 24 * s + o, 11 * s + o, fill("#e4e2e8"))
             p.rect(x + sd * 20 * s - 17 * s - o, hip_y - o, x + sd * 20 * s + 17 * s + o, y - 30 * s + o,
@@ -178,7 +186,7 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
         if pass_out:
             p.rect(hx - 50 * hk - o, hy - 56 * hk - o, hx + 50 * hk + o, hy + 52 * hk + o, OUT, radius=44 * hk)
 
-    hair_back(p, hx, hy, hair, OUT, hk * 1.06) if hair not in ("curly",) else None
+    hair_back(p, hx, hy, hair, OUT, hk * 1.06) if hair not in ("curly", "short") else None
     body(True)
     hair_back(p, hx, hy, hair, hair_col, hk)
     body(False)
@@ -192,7 +200,8 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
             p.line([(cx + sd * 10 * s, sh_y + 8 * s), (cx + sd * 12 * s, sh_y + 48 * s)], "#e8e8e4", 3 * s)
         p.rect(cx - 30 * s, hip_y - 70 * s, cx + 30 * s, hip_y - 30 * s, shade(top, 0.9), radius=10 * s)
     for sd in (-1, 1):
-        p.rect(x + sd * 20 * s - 17 * s, y - 52 * s, x + sd * 20 * s + 17 * s, y - 30 * s, shade(pants, 0.88), radius=8 * s)
+        if not sit and legs:
+                p.rect(x + sd * 20 * s - 17 * s, y - 52 * s, x + sd * 20 * s + 17 * s, y - 30 * s, shade(pants, 0.88), radius=8 * s)
         (ex, ey), (hx2, hy2) = arm_pts[sd]
         p.circle(ex, ey, 13 * s, top)                        # puño de la manga
         p.circle(hx2 - 3 * s, hy2 - 4 * s, 4 * s, "#3a3a40")
@@ -201,6 +210,9 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
     p.ellipse(hx - 26 * hk, hy - 34 * hk, 12 * hk, 7 * hk, "#2c2c32")         # brillo
     hair_front(p, hx, hy, hair, hair_col, hk)
     face(p, hx, hy, hk, eyes, look, blink, mouth, glasses, eye_scale)
+    if mustache:
+        p.ellipse(hx - 9 * hk, hy + 22 * hk, 12 * hk, 5 * hk, "#9a9a9a")
+        p.ellipse(hx + 9 * hk, hy + 22 * hk, 12 * hk, 5 * hk, "#9a9a9a")
     if earrings:
         for sd in (-1, 1):
             p.circle(hx + sd * 52 * hk, hy + 26 * hk, 5 * hk, "#e0b040")

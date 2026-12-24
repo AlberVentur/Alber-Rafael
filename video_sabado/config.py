@@ -832,6 +832,91 @@ BEATS_STUDY = [
 ]
 
 
+def _k(who, expr, text, bg="night", **kw):
+    """Primer plano con los personajes altos (TallTalk)."""
+    return _b("talk", text, who=who, expr=expr, bg=bg, **kw)
+
+
+BEATS_TENT = [
+    # Gancho: empieza en el peor momento
+    _b("tent_in", "Son las dos de la mañana. Y estás atrapado en la tienda de campaña de tu crush.", mode="hook", pad_before=0.2),
+    _b("camp_night", "Afuera hay una tormenta horrible. Y el cierre de la tienda está completamente trabado.", mode="storm"),
+    _b("tent_in", "Y de repente, una luz. Es la linterna del profesor, revisando tienda por tienda.", mode="flash"),
+    _k("her", "wide", "Ella te mira a diez centímetros de tu cara, y te susurra: si te encuentra aquí, nos matan a los dos.", bg="tent", speech="Si te ve, nos matan…"),
+    _k("you", "panic", "Tienes tres segundos para esconderte. Y solo hay un lugar posible.", bg="tent", bubble="¡¿DÓNDE?!"),
+    _k("you", "worried", "Pero espera. ¿Cómo llegaste hasta aquí? Quédate hasta el final, porque lo que descubres al final, nadie se lo esperaba.", bg="tent", bubble="¿Cómo pasó esto?"),
+    # Acto 1: el viaje
+    _b("bus_in", "Todo empezó el viernes. Viaje de campamento con toda la escuela. Tres días en el bosque.", mode="seat"),
+    _b("bus_in", "En el autobús, el único asiento libre es junto a ella. Y te sientas tan rígido que pareces un robot.", mode="seat"),
+    _k("her", "smile", "Ella te ofrece un audífono para escuchar su música. Y es una canción de amor. Obviamente.", bg="bus", speech="¿Quieres escuchar?"),
+    _k("you", "dreamy", "Pasas las tres horas del viaje sin mover la cabeza. Para no despeinarte.", bg="bus", bubble="No te muevas."),
+    _b("camp_day", "Llegan al bosque. Hay un lago, árboles enormes, y cero señal en el teléfono.", mode="arrive"),
+    _k("profe", "smile", "El profesor Ramírez reúne a todos y grita las reglas. Regla número uno: los chicos no entran a las tiendas de las chicas.", bg="day", speech="¡Regla número uno!"),
+    _k("profe", "smirk", "Y avisa que va a revisar las tiendas cada noche. Personalmente. Con su linterna.", bg="day", speech="Yo reviso. Con linterna."),
+    _b("camp_day", "Toño y tú arman su tienda. Bueno, Toño la arma. Tú lees las instrucciones al revés.", mode="tents"),
+    _b("camp_day", "La tienda se cae tres veces. Y a la cuarta, se cae encima del profesor.", mode="collapse"),
+    _b("camp_day", "Mientras tanto, ella y sus amigas arman la suya en diez minutos, con foquitos de colores y todo.", mode="girls"),
+    _k("her", "smirk", "Ella pasa a tu lado, se ríe, y te dice que si quieres, te enseña a armar una tienda de verdad.", bg="day", speech="¿Quieres que te enseñe?"),
+    _k("tono", "wide", "Toño te mira con los ojos enormes. Eso, según Toño, es una invitación.", bg="day", speech="¡Es una invitación!"),
+    # Acto 2: la fogata
+    _b("camp_night", "En la noche hacen una fogata. Todos cantan, asan bombones, y cuentan historias de terror.", mode="fire"),
+    _b("camp_night", "Ella se sienta junto a ti. Tan cerca, que sus hombros se tocan cada vez que se ríe.", mode="fire"),
+    _b("camp_night", "Tú intentas asar un bombón para ella, como todo un caballero. Y se te prende fuego.", mode="mallow"),
+    _k("her", "laugh", "Ella se ríe tanto, que se le sale un ronquido. Y es lo más bonito que has escuchado en tu vida.", speech="¡Jajaja!"),
+    _b("camp_night", "Entonces Toño cuenta una historia de terror. Sobre un oso que entra a las tiendas en la noche.", mode="story"),
+    _k("you", "dreamy", "Ella te agarra del brazo. Fuerte. Y no te suelta en toda la historia. Tú solo piensas: sigue, Toño. No pares.", bubble="No pares, Toño."),
+    _b("camp_night", "A las diez, el profesor apaga la fogata, y manda a todos a dormir. Cada uno a su tienda.", mode="patrol"),
+    # Acto 3: el error
+    _b("tent_in", "Pero a la una de la mañana te despiertas. Tomaste demasiado chocolate caliente. Necesitas ir al baño.", mode="boys"),
+    _b("camp_night", "Sales de la tienda. Está oscurísimo. Y Toño ronca tan fuerte, que espanta a los grillos.", mode="walk"),
+    _b("camp_night", "Caminas al baño con la linterna del celular. Cada ruido del bosque te parece un oso.", mode="walk"),
+    _b("camp_night", "Y de regreso, empieza a llover. Fuerte. Muy fuerte. Corres hacia tu tienda sin ver nada.", mode="rain"),
+    _b("camp_night", "Abres el cierre, entras de un salto, y lo cierras rápido. Estás empapado. Pero a salvo.", mode="wrong"),
+    _b("tent_in", "Hasta que prendes la linterna. Y ves foquitos de colores. Un peluche gigante. Y a ella, mirándote con los ojos enormes.", mode="reveal"),
+    _k("you", "panic", "Esta no es tu tienda. Esta definitivamente no es tu tienda.", bg="tent", bubble="¡NO ES MI TIENDA!"),
+    _k("her", "wide", "Ella te susurra: ¿qué haces aquí? Y tú solo dices: me equivoqué de tienda. Lo juro.", bg="tent", speech="¿¡Qué haces aquí!?"),
+    _b("tent_in", "Intentas salir. Pero el cierre se traba. Tú jalas. Ella jala. Nada. Está completamente atascado.", mode="zip"),
+    _b("camp_night", "Y afuera la tormenta empeora. Truenos, relámpagos, y un viento que sacude toda la tienda.", mode="storm"),
+    # De vuelta al gancho
+    _b("tent_in", "Y entonces, la linterna del profesor. Exactamente como al principio. Tienda por tienda.", mode="flash"),
+    _b("tent_in", "Ella te tira encima todas sus cobijas, sus almohadas, y su peluche gigante.", mode="hide"),
+    _b("tent_in", "El profesor pregunta: ¿todo bien ahí adentro? Y ella contesta: ¡sí, profe! ¡Solo estamos yo y mi peluche!", mode="voice"),
+    _k("you", "panic", "Tú no respiras. Tienes una pantufla en la cara, y un calcetín en la oreja. Pero no te mueves.", bg="tent", bubble="No respires…"),
+    _b("tent_in", "La luz se queda quieta tres segundos eternos. Y luego, por fin, se aleja.", mode="hide"),
+    _k("her", "laugh", "Ella levanta las cobijas, te ve todo despeinado, y se tapa la boca para no reírse.", bg="tent", speech="Jijiji…"),
+    # Acto 4: la noche
+    _b("tent_in", "Así que no hay opción. Te quedas ahí hasta que pare la lluvia. Ella en su lado, tú en el tuyo, con una mochila en medio como frontera.", mode="talk"),
+    _b("tent_in", "Pero cada vez que cae un trueno, la frontera se mueve un poquito. Hacia ti.", mode="thunder"),
+    _k("her", "worried", "Ella te confiesa que le tiene pánico a los truenos, desde que era chiquita.", bg="tent", speech="Odio los truenos…"),
+    _b("tent_in", "Así que, para distraerla, le propones un juego. Verdad o reto. En susurros.", mode="talk"),
+    _k("her", "smirk", "Ella elige verdad. Y te pregunta, muy despacio: ¿quién te gusta de la escuela?", bg="tent", speech="¿Quién te gusta?"),
+    _k("you", "panic", "Tu cerebro explota. Dices: nadie. Muy rápido. Demasiado rápido.", bg="tent", bubble="¡NADIE!"),
+    _k("her", "smirk", "Ella sonríe, como si ya supiera exactamente la respuesta.", bg="tent", speech="Ajá… nadie."),
+    _b("tent_in", "Ahora te toca a ti. Eliges reto. Y ella te reta a decir algo que nunca le has dicho a nadie.", mode="talk"),
+    _k("you", "dreamy", "Y le dices la verdad: que te inscribiste en el campamento, solo porque ella venía.", bg="tent", content="heart"),
+    _b("tent_in", "Ella se queda callada. Afuera cae otro trueno. Y esta vez, ella te toma de la mano.", mode="hand"),
+    _k("you", "dreamy", "Y por primera vez en toda la noche, ninguno de los dos tiene miedo.", bg="tent", content="heart"),
+    _b("tent_in", "Hablan durante horas. Hasta que ella se queda dormida, todavía agarrada de tu mano.", mode="sleep"),
+    _k("you", "smile", "Y tú te quedas despierto toda la noche. Por si vuelve el oso de Toño.", bg="tent", bubble="Yo vigilo."),
+    # Acto 5: la mañana
+    _b("tent_in", "En la mañana sale el sol. La lluvia paró. Y el cierre, misteriosamente, se abre al primer intento.", mode="morning"),
+    _b("camp_day", "Sales de la tienda despacito. Y te encuentras de frente con toda la escuela. Desayunando. Mirándote.", mode="caught"),
+    _k("profe", "plain", "Y delante de todos, el profesor Ramírez, te pregunta muy despacio: ¿y usted qué hacía en esa tienda?", bg="day", speech="¿Y usted qué hacía ahí?"),
+    _k("you", "panic", "Le explicas todo. El baño, la lluvia, el cierre trabado. Nadie te cree. Nadie.", bg="day", bubble="¡Fue el cierre!"),
+    _b("camp_day", "Hasta que Toño sale de tu tienda, todo despeinado, y grita: ¡profe! ¡El oso se llevó a mi compañero!", mode="tono"),
+    _b("camp_day", "Toda la escuela se ríe. Hasta el profesor. Y como castigo, te toca lavar los platos los tres días.", mode="dishes"),
+    _k("you", "laugh", "Pero no te importa. Porque ella se ofrece a lavarlos contigo. Los tres días.", bg="day", bubble="El mejor castigo."),
+    # Final con giro
+    _b("bus_in", "En el autobús de regreso, se sienta junto a ti otra vez. Y se queda dormida en tu hombro.", mode="sleep"),
+    _b("night_chat", "Esa noche te llega un mensaje de ella: ¿sabes qué? El cierre de mi tienda nunca estuvo trabado.",
+       msgs=[("her", "¿Sabes qué?"), ("her", "El cierre nunca estuvo trabado")], time="11:48", day="domingo"),
+    _k("you", "panic", "Te quedas helado. ¿Nunca estuvo trabado? ¿Toda la noche?", bg="tent", bubble="¿¡QUÉ!?"),
+    _b("night_chat", "Y luego otro mensaje: la próxima vez, equivócate de tienda otra vez.",
+       msgs=[("her", "El cierre nunca estuvo trabado"), ("her", "La próxima vez, equivócate otra vez ;)")], time="11:49"),
+    _k("you", "dreamy", "Y tú sonríes como un tonto. Porque ese fue el mejor error de toda tu vida.", bg="tent", content="heart", pad_after_extra=2.5),
+]
+
+
 BEATS_TALL = [
     _b("tall_room", "Te invitan a una pijamada con cinco chicas.", pad_before=0.2, pad_after=0.3),
     _b("tall_door", "Y cuando llegas, te das cuenta de que eres el único chico.", pad_before=0.15, pad_after=0.3),
@@ -847,13 +932,14 @@ BEATS_TEASER = [
 
 
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "tall10"
-BEATS = {"tall10": BEATS_TALL, "study": BEATS_STUDY, "teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+STORY = "tent"
+BEATS = {"tent": BEATS_TENT, "tall10": BEATS_TALL, "study": BEATS_STUDY, "teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
 TARGET_MIN, TARGET_MAX = (9.8, 10.4) if STORY in ("teaser", "tall10") else \
+    (416.0, 424.0) if STORY == "tent" else \
     (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone", "study") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser", "study", "tall10"):
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser", "study", "tall10", "tent"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
@@ -869,5 +955,10 @@ SFX_LEVEL_DB = -4.0
 LOUDNESS_LUFS = -16.0      # normalización final con ffmpeg loudnorm
 
 # Edición extra para el teaser: barridos (whip) entre escenas y subtítulos animados.
-WHIP = {"teaser": 0.12, "study": 0.09, "tall10": 0.12}.get(STORY, 0.0)
+WHIP = {"teaser": 0.12, "study": 0.09, "tall10": 0.12, "tent": 0.09}.get(STORY, 0.0)
 CAPTIONS = None          # sin subtítulos abajo (antes: "pop" en el teaser)
+
+# Look más vivo y colorido (como el ejemplo de la pijamada) para la historia de la tienda.
+if STORY in ("tent",):
+    GRADE_SATURATION, GRADE_CONTRAST, GRADE_EXPOSURE, GRADE_GAMMA = 1.08, 1.04, 1.0, 0.95
+    VIGNETTE, GRAIN = 0.14, 1.5
