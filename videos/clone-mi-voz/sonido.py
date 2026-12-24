@@ -60,7 +60,7 @@ for l in S['compara']['lines']:
     if L[l]['key']=='R' or L[l]['text'].startswith('Hola, hoy'): real[int((L[l]['start']-.2)*SR):int((L[l]['end']+.1)*SR)]=.12
 real=np.convolve(real[::480],np.ones(25)/25,'same');real=np.interp(np.arange(N),np.arange(len(real))*480,real)
 fade=np.minimum(1,np.arange(N)/SR/1.5)*np.minimum(1,(N-np.arange(N))/SR/2.5)
-M=mus*duck*real*fade*.62; out=np.stack([v+M,v+M],1)+fx[:N]*.42*(.5+.5*duck[:,None])
+M=mus*duck*real*fade*.48; out=np.stack([v+M,v+M],1)+fx[:N]*.42*(.5+.5*duck[:,None])
 out/=max(1,np.abs(out).max()/.98)
 w=wave.open(D+'/mezcla.wav','w');w.setparams((2,2,SR,0,'NONE',''));w.writeframes((out*32767).astype('<i2').tobytes());w.close()
 db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9);print('voz',db(v),'musica',db(M),'fx',db(fx[:N]*.42),'pico',np.abs(out).max())
