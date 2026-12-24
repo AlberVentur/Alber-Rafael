@@ -19,7 +19,7 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+'/guion.txt'):
         if l[2:]=='titulo': pos+=2.6
         continue
     real=l=='@REAL'; rep=l=='@CLON'; t=l[6:] if l.startswith('@CLON ') else l; key=None
-    if real: t='Hola, hoy te voy a enseñar algo que casi nadie sabe.'; a=leer(REAL); key='R'
+    if real: t='Oye, tienes que ver esto. Hoy te voy a enseñar algo que me dejó con la boca abierta.'; a=leer(REAL); key='R'
     elif rep: t,key=clon; a=leer(f'{V}/{key}.wav') if os.path.exists(f'{V}/{key}.wav') else np.zeros(int(SR*4.4),'f4')
     else:
         key=f'{idx:03}'; idx+=1

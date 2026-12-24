@@ -2,7 +2,7 @@
 Esta voz que estás escuchando ahora mismo... no soy yo.
 Es una copia de mi voz, hecha con inteligencia artificial.
 Y el programa que la hizo es completamente gratis.
-Lo más loco es que solo necesité treinta y cinco segundos de audio, grabados con mi celular.
+Lo más loco es que solo necesité dieciséis segundos de audio, grabados con mi celular.
 En este video te voy a enseñar cómo lo hice, paso a paso, desde cero.
 También te voy a mostrar los errores que me salieron, para que no te pasen a ti.
 Y quédate hasta el final, porque te voy a poner mi voz real al lado del clon, para ver si notas la diferencia.
@@ -49,16 +49,16 @@ Le puedes decir algo así.
 Esta es mi voz. Clónala con Chatterbox, en español, y hazme una prueba de veinte segundos.
 Pausa el video y copia ese mensaje, porque con eso puedes empezar.
 Claude instala el programa, limpia tu audio, y escoge el mejor pedazo de la grabación.
-En mi caso, escogió solamente nueve segundos.
-Sí, con nueve segundos de mi voz, se hizo toda la narración de este video.
+En mi caso, escogió solamente once segundos.
+Sí, con once segundos de mi voz, se hizo toda la narración de este video.
 # paso3
 Paso tres: haz una prueba corta.
 No hagas un video completo de una vez. Primero, prueba con veinte segundos.
 Crear esos veinte segundos tomó unos dos minutos y medio.
 Luego, Claude comparó mi voz real con el clon, usando un programa que mide el parecido.
-El resultado fue de cero punto ochenta y siete, sobre uno.
-Para que compares, otra voz de hombre, que no es la mía, sacó cero punto sesenta y siete.
-O sea, el clon se parece a mí mucho más que las otras voces que probamos.
+El resultado fue de cero punto ochenta y nueve, sobre uno.
+Para que compares, otra voz de hombre, que no es la mía, sacó cero punto setenta y tres.
+O sea, el clon se parece a mí más que las otras voces que probamos.
 # errores
 Pero no todo salió bien a la primera. Aquí vienen los errores.
 Error número uno: decía mal algunas palabras.
@@ -67,9 +67,9 @@ La solución es escribir la palabra de otra forma, y probar varias veces.
 Error número dos: una frase se quedó alargada al final, como si se trabara.
 La solución fue fácil. Repetir solo esa frase, no todo el audio.
 Por eso te recomiendo crear la voz frase por frase.
-Error número tres: sonaba un poco plano.
+Error número tres: al principio, sonaba un poco plano.
 Eso fue culpa mía, porque grabé muy tranquilo.
-Así que ya sabes: graba con ganas.
+Así que grabé otra vez, con más ganas, y el clon mejoró muchísimo.
 # paso4
 Paso cuatro: dale el acabado profesional.
 Esto es lo que hace que una voz suene a estudio, y no a nota de voz.
@@ -93,7 +93,7 @@ Llegó el momento que te prometí.
 Primero vas a escuchar mi voz real, grabada con mi celular.
 @REAL
 Y ahora, el clon, diciendo la misma frase.
-@CLON Hola, hoy te voy a enseñar algo que casi nadie sabe.
+@CLON Oye, tienes que ver esto. Hoy te voy a enseñar algo que me dejó con la boca abierta.
 ¿Notaste la diferencia? Te lo pongo otra vez, uno detrás del otro.
 @REAL
 @CLON

@@ -57,7 +57,7 @@ v=np.pad(v,(0,max(0,N-len(v))))[:N]
 h=2400;e=np.sqrt(np.add.reduceat(v**2,np.arange(0,N,h))/h);e=np.convolve(np.minimum(1,e/.05),np.ones(9)/9,'same');duck=np.interp(np.arange(N),np.arange(len(e))*h,1-.5*e)
 real=np.ones(N)
 for l in S['compara']['lines']:
-    if L[l]['key']=='R' or L[l]['text'].startswith('Hola, hoy'): real[int((L[l]['start']-.2)*SR):int((L[l]['end']+.1)*SR)]=.12
+    if L[l]['key']=='R' or L[l]['text'].startswith('Oye, tienes'): real[int((L[l]['start']-.2)*SR):int((L[l]['end']+.1)*SR)]=.12
 real=np.convolve(real[::480],np.ones(25)/25,'same');real=np.interp(np.arange(N),np.arange(len(real))*480,real)
 fade=np.minimum(1,np.arange(N)/SR/1.5)*np.minimum(1,(N-np.arange(N))/SR/2.5)
 M=mus*duck*real*fade*.48; out=np.stack([v+M,v+M],1)+fx[:N]*.42*(.5+.5*duck[:,None])
