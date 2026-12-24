@@ -1,0 +1,112 @@
+# gancho
+Esta voz que estás escuchando ahora mismo... no soy yo.
+Es una copia de mi voz, hecha con inteligencia artificial.
+Y el programa que la hizo es completamente gratis.
+Lo más loco es que solo necesité treinta y cinco segundos de audio, grabados con mi celular.
+En este video te voy a enseñar cómo lo hice, paso a paso, desde cero.
+También te voy a mostrar los errores que me salieron, para que no te pasen a ti.
+Y quédate hasta el final, porque te voy a poner mi voz real al lado del clon, para ver si notas la diferencia.
+# titulo
+# que
+Primero, vamos a entender qué es clonar una voz.
+Tu voz es como una huella. Nadie suena exactamente igual que tú.
+Tiene un tono, más grave o más agudo.
+Tiene un ritmo, más rápido o más lento.
+Y tiene un color, eso que hace que tu mamá te reconozca por teléfono con solo decir hola.
+La inteligencia artificial escucha tu audio, y convierte todo eso en números.
+Con esos números, puede leer cualquier texto, sonando como tú.
+No está pegando pedazos de tu grabación. Está creando audio nuevo, desde cero.
+Por eso puede decir frases que tú nunca has dicho.
+# sirve
+¿Y para qué sirve esto?
+Imagínate que quieres hacer videos, pero no te gusta grabarte.
+O te equivocas mucho, y tienes que repetir la misma frase diez veces.
+Con tu voz clonada, escribes el guion, y listo.
+Si te equivocas en una palabra, la corriges en el texto, y la vuelves a crear.
+Sirve para videos, para cursos, para audiolibros, y hasta para anuncios.
+Y tiene una ventaja enorme: tu canal suena a ti, no a la misma voz robótica que usa todo el mundo.
+# necesitas
+Vamos con lo que necesitas. Son solo tres cosas.
+Número uno: un celular para grabarte.
+Número dos: Claude Code, que es el que hace todo el trabajo técnico por mí.
+Ojo, el programa de voz es gratis, pero Claude Code viene con los planes de pago de Claude.
+Y número tres: un programa llamado Chatterbox.
+Es de código abierto, habla español, y su licencia permite usarlo en videos con los que ganes dinero.
+Si no tienes Claude, tranquilo. Chatterbox también tiene una demostración gratis en internet, donde subes tu audio y lo pruebas.
+# paso1
+Paso uno: graba tu voz.
+Este es el paso más importante de todos, y casi nadie le pone atención.
+El clon copia lo que escucha. Si tu audio tiene ruido, el clon puede sonar con ruido.
+Así que busca un cuarto callado. Apaga el abanico, la música y la televisión.
+Pon el celular a una cuarta de tu boca.
+Y habla normal, como si le explicaras algo a un amigo.
+Si hablas aburrido, el clon va a sonar aburrido. Si hablas con energía, el clon tendrá energía.
+Con treinta segundos limpios es suficiente para empezar.
+# paso2
+Paso dos: mándale el audio a Claude.
+Yo lo hice desde el celular, sin escribir ni una línea de código.
+Le puedes decir algo así.
+Esta es mi voz. Clónala con Chatterbox, en español, y hazme una prueba de veinte segundos.
+Pausa el video y copia ese mensaje, porque con eso puedes empezar.
+Claude instala el programa, limpia tu audio, y escoge el mejor pedazo de la grabación.
+En mi caso, escogió solamente nueve segundos.
+Sí, con nueve segundos de mi voz, se hizo toda la narración de este video.
+# paso3
+Paso tres: haz una prueba corta.
+No hagas un video completo de una vez. Primero, prueba con veinte segundos.
+Crear esos veinte segundos tomó unos dos minutos y medio.
+Luego, Claude comparó mi voz real con el clon, usando un programa que mide el parecido.
+El resultado fue de cero punto ochenta y siete, sobre uno.
+Para que compares, otra voz de hombre, que no es la mía, sacó cero punto sesenta y siete.
+O sea, el clon se parece a mí mucho más que las otras voces que probamos.
+# errores
+Pero no todo salió bien a la primera. Aquí vienen los errores.
+Error número uno: decía mal algunas palabras.
+La palabra Claude, por ejemplo, la decía mal. Suena chistoso, pero daña el video.
+La solución es escribir la palabra de otra forma, y probar varias veces.
+Error número dos: una frase se quedó alargada al final, como si se trabara.
+La solución fue fácil. Repetir solo esa frase, no todo el audio.
+Por eso te recomiendo crear la voz frase por frase.
+Error número tres: sonaba un poco plano.
+Eso fue culpa mía, porque grabé muy tranquilo.
+Así que ya sabes: graba con ganas.
+# paso4
+Paso cuatro: dale el acabado profesional.
+Esto es lo que hace que una voz suene a estudio, y no a nota de voz.
+Primero, se quita el retumbe, esos sonidos graves que ensucian.
+Después, se sube un poco la claridad, para que se entienda cada palabra.
+Luego, se empareja el volumen, para que nada suene muy bajito ni muy duro.
+Y por último, se deja al volumen que usa YouTube.
+Tú no tienes que saber hacer nada de eso. Se lo pides a Claude, y él lo hace.
+# reglas
+Ahora, hablemos en serio un momento.
+Esta tecnología es poderosa, y también se puede usar para hacer daño.
+Hay personas que clonan voces para estafar a familias por teléfono.
+Por eso, hay tres reglas que no se rompen.
+Regla uno: clona solo tu voz, o la de alguien que te dio permiso.
+Regla dos: nunca la uses para engañar a nadie.
+Regla tres: di que usaste inteligencia artificial. YouTube te da una opción para marcarlo cuando subes el video.
+Y un consejo para tu familia: pónganse una palabra secreta. Si alguien llama pidiendo dinero con tu voz, que pregunten la palabra.
+Además, revisa siempre la licencia. Hay programas gratis que no te dejan ganar dinero con la voz.
+# compara
+Llegó el momento que te prometí.
+Primero vas a escuchar mi voz real, grabada con mi celular.
+@REAL
+Y ahora, el clon, diciendo la misma frase.
+@CLON Hola, hoy te voy a enseñar algo que casi nadie sabe.
+¿Notaste la diferencia? Te lo pongo otra vez, uno detrás del otro.
+@REAL
+@CLON
+Dime en los comentarios, del uno al diez, cuánto se parece.
+# resumen
+Vamos a repasar todo rapidito.
+Uno: graba treinta segundos de tu voz, en un lugar callado y con energía.
+Dos: mándale el audio a Claude, y pídele que lo clone con Chatterbox.
+Tres: haz una prueba corta, y corrige las palabras que salgan mal.
+Cuatro: dale el acabado, y úsala en tus videos.
+# final
+Todo lo que escuchaste en este video lo dijo mi clon, menos el pedacito donde salió mi voz real.
+El guion también lo hice con ayuda de Claude.
+Si te sirvió, suscríbete, porque aquí te voy a enseñar a crear videos con inteligencia artificial, paso a paso.
+Y dime la verdad en los comentarios: ¿a ti te engañó?
+Nos vemos en el próximo.
