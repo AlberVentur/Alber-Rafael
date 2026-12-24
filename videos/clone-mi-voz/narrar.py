@@ -6,15 +6,16 @@ mod,ref,out,k,n=sys.argv[1:6]; k,n=int(k),int(n)
 solo=[int(x) for x in sys.argv[6].split(',')] if len(sys.argv)>6 else None
 sem=int(sys.argv[7]) if len(sys.argv)>7 else 7
 L=[]
-for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guion.txt')):
+for l in open((os.environ.get('GUION') or os.path.dirname(os.path.abspath(__file__))+'/guion.txt')):
     l=l.strip()
     if not l or l[0]=='#': continue
+    if l.startswith('@PAUSA'): continue
     if l[0]=='@':
         l=l.split(' ',1)[1] if ' ' in l else None
         if not l: continue
     L.append(l)
 def dicho(t):
-    for a,b in [('Claude Code','Claude Coud'),('Chatterbox','Cháterbox'),('YouTube','Yutub'),('...',',')]: t=t.replace(a,b)
+    for a,b in [('Claude Code','Claude Coud'),('Chatterbox','Cháterbox'),('YouTube','Yutub'),('Three.js','Tri punto yei es'),('3D','tres de'),('...',',')]: t=t.replace(a,b)
     return t
 m=M.from_local(mod,'cpu'); m.prepare_conditionals(ref,exaggeration=.55); t0=time.time()
 for i,t in enumerate(L):

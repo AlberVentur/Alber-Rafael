@@ -9,7 +9,7 @@ def trim(a):
 norm=lambda s:re.sub(r'\W','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode())
 al=json.load(open(OUT+'/palabras.json')) if os.path.exists(OUT+'/palabras.json') else {}
 scenes=[];lines=[];pos=.35;idx=0;clon=None;chunks=[]
-for l in open(os.path.dirname(os.path.abspath(__file__))+'/guion.txt'):
+for l in open((os.environ.get('GUION') or os.path.dirname(os.path.abspath(__file__))+'/guion.txt')):
     l=l.strip()
     if not l: continue
     if l[0]=='#':
@@ -18,6 +18,8 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+'/guion.txt'):
         pos+= .75 if len(scenes)>1 else 0
         if l[2:]=='titulo': pos+=2.6
         continue
+    if l.startswith('@PAUSA'):
+        d=float(l.split()[1]); lines.append(dict(start=pos,end=pos+d,text='',key=l.split()[2],words=[])); scenes[-1]['lines'].append(len(lines)-1); pos+=d+.2; continue
     real=l=='@REAL'; rep=l=='@CLON'; t=l[6:] if l.startswith('@CLON ') else l; key=None
     if real: t='Oye, tienes que ver esto. Hoy te voy a enseñar algo que me dejó con la boca abierta.'; a=leer(REAL); key='R'
     elif rep: t,key=clon; a=leer(f'{V}/{key}.wav') if os.path.exists(f'{V}/{key}.wav') else np.zeros(int(SR*4.4),'f4')
@@ -47,4 +49,4 @@ if falso: env=.1+.1*np.abs(np.sin(np.arange(len(env))*.5))
 env=np.clip(env/.2,0,1)
 json.dump(dict(total=round(pos,3),scenes=scenes,lines=lines,env=[round(float(e),3) for e in env]),open(OUT+'/timeline.json','w'),ensure_ascii=False)
 w=wave.open(OUT+'/voz.wav','w'); w.setparams((1,2,SR,0,'NONE','')); w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); w.close()
-print('total',round(pos,1),'frases',idx,'faltan',[l['key'] for l in lines if l['key']!='R' and not os.path.exists(f"{V}/{l['key']}.wav")][:5])
+print('total',round(pos,1),'frases',idx,'faltan',[l['key'] for l in lines if l['key']!='R' and l['text'] and not os.path.exists(f"{V}/{l['key']}.wav")][:5])

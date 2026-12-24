@@ -1,0 +1,12 @@
+// Fotos 3D de la cocina: node cocina.js NODE_MODULES SALIDA modo [parte total]
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [,,NM,OUT,modo,P=0,N=1]=process.argv;
+const srv=http.createServer((q,r)=>{const u=decodeURI(q.url.split('?')[0]);const f=u.startsWith('/n/')?path.join(NM,path.normalize(u.slice(3))):__dirname+'/cocina.html';fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('.js')?'text/javascript':'text/html'});r.end(b)})});
+const V={ancha:{pos:[.35,1.35,5.6],mira:[.1,1.02,-1],fov:36},piso:{pos:[.35,.24,3.0],mira:[-.35,.38,-.4],fov:36},mesa:{pos:[-.75,1.12,2.15],mira:[-.95,.86,-.5],fov:34},puerta:{pos:[-1.6,1.2,3.6],mira:[2.6,.8,-.1],fov:42},cara:{pos:[1.2,1.05,2.4],mira:[.6,1.15,-2],fov:36}};
+(async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
+ await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction('window.listo',{timeout:20000});
+ const foto=async(o,f)=>{const t=Date.now();const r=await p.evaluate(o=>{const pr=foto(o);return[pr,document.querySelector('canvas').toDataURL('image/jpeg',.95)]},o);fs.writeFileSync(`${OUT}/${f}.jpg`,Buffer.from(r[1].split(',')[1],'base64'));console.log(f,Date.now()-t,JSON.stringify(r[0].map(q=>q.map(Math.round))));return r[0]};
+ const PT=[[.35,0,.75],[-1.15,.7,.75],[.9,0,.75]];
+ if(modo=='prueba')for(const k in V)await foto({w:960,h:540,n:10,...V[k],pts:PT},k);
+ if(modo=='final'){const L=[];for(const k in V)L.push([{...V[k]},k]);L.push([{...V.ancha,muebles:false,luz:false},'a_paredes'],[{...V.ancha,luz:false},'a_muebles']);for(let i=1;i<=6;i++)L.push([{...V.ancha,luz:false,solo:i/7},'a_m'+i]);for(let i=P;i<L.length;i+=+N)await foto({w:2560,h:1440,n:90,...L[i][0],pts:PT},L[i][1])}
+ if(modo=='orbita'){const T=165;for(let i=+P;i<T;i+=+N){const u=i/(T-1),a=-.5+1.0*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2),r=5.2-u*.7;const pr=await foto({w:1280,h:720,n:14,pos:[.2+Math.sin(a)*r,1.5-.35*u,.2+Math.cos(a)*r],mira:[-.1,.85,-.1],fov:36,pts:[[.35,0,.75],[-.75,.7,.75]]},'orb'+String(i).padStart(3,'0'));fs.writeFileSync(`${OUT}/orb${String(i).padStart(3,'0')}.json`,JSON.stringify(pr))}}
+ await b.close();srv.close()})();

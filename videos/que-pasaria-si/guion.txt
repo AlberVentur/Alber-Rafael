@@ -1,0 +1,66 @@
+# gancho
+¿Qué pasaría si todo pesara cien veces más?
+Te levantas, vas por tu café, y la taza no se mueve ni un centímetro.
+Quince minutos después, ya perdiste las dos pantuflas.
+Y es que esa taza, que pesaba cuatrocientos gramos, ahora pesa cuarenta kilos.
+Lo peor es que tu perro... también viene a saludarte.
+¿Te gustó? Pues nadie dibujó esto a mano. Lo hizo Claude, con código.
+Hoy te enseño cómo hacer estos videos del muñeco blanco, paso a paso, aunque no sepas dibujar.
+Y quédate, porque al final te doy el mensaje exacto para copiar y pegar.
+# titulo
+# secreto
+¿Por qué estos videos enganchan tanto? Por tres cosas.
+Uno: te hablan a ti. No dicen, el muñeco se levanta. Dicen, tú te levantas, tú vas por tu café.
+Dos: ponen algo imposible en un lugar normal, como una cocina.
+Y tres: cambian de toma todo el tiempo. De lejos, de cerca, y hasta por dentro de las cosas.
+# p1
+Paso uno: la idea y el guion.
+Abre Claude Code, que viene con los planes de pago de Claude, y escríbele esto.
+Dame diez ideas que empiecen con: qué pasaría si. Algo imposible, en la vida diaria, y con humor.
+Escoge una, y pídele el guion en escenas. Una frase corta, y una toma, para cada escena.
+# p2
+Paso dos: el muñeco.
+El truco es no pedirle un dibujo. Pídele que lo construya por piezas, con código.
+Una cabeza blanca y redonda. Dos ojos grandes. Un suéter, pantalones, y unos tenis.
+Cada pieza se mueve sola. Por eso puede caminar, saltar, o asustarse, y siempre es el mismo muñeco.
+Y con cambiar las cejas y la boca, ya tienes todas las emociones.
+Eso sí: ponle tu propio color y tu propio estilo. No copies el de otro canal, porque te pueden reclamar.
+# p3
+Paso tres: el lugar. Aquí está el verdadero secreto.
+El muñeco es plano, pero el cuarto es en 3D. Por eso se ve como una película.
+Claude lo arma con un programa gratis, que se llama Three.js.
+Primero, las paredes y el piso. Después, los muebles. Y al final, la luz.
+Mira la diferencia. Sin luz, parece un juego viejo. Con el sol entrando por la ventana, parece cine.
+# p4
+Paso cuatro: la animación.
+Tú le dices la pose del principio, y la pose del final. Claude calcula todo lo del medio.
+Y para que se sienta vivo, pídele tres cosas.
+Que se estire y se aplaste. Que parpadee. Y que la cámara nunca esté quieta.
+# p5
+Paso cinco: las tomas.
+No dejes la misma toma más de cuatro segundos.
+Toma abierta, para ver el lugar. Toma de cerca, para ver la cara.
+Y la toma estrella: el corte por dentro, con los números en grande.
+# p6
+Paso seis: la voz y el sonido.
+Puedes grabar tu propia voz, o clonarla, como hice yo para este video.
+Ahora mira esta escena sin sonido.
+@PAUSA 3 muda
+Y ahora, con sonido.
+@PAUSA 3 sonido
+¿Viste? Los efectos son la mitad de la risa.
+# errores
+Tres errores que te van a hacer perder tiempo.
+Uno: pedir el video completo de una vez. Ve escena por escena, y revisa cada una.
+Dos: no decirle a Claude lo que está mal. Mándale una foto de la pantalla, y dile qué cambiar.
+Y tres: hacer todos los videos iguales. YouTube puede quitarte los anuncios por contenido repetitivo.
+# mensaje
+Y ahora, lo prometido. Este es el mensaje para empezar. Pausa el video, y cópialo.
+@PAUSA 6 mensaje
+También te lo dejo completo en la descripción.
+# final
+¿Y qué pasó con Nico y su perro?
+@PAUSA 3.5 perro
+Bueno... digamos que ya no va a tomar café.
+Escribe en los comentarios tu idea. La más loca puede ser el próximo video.
+Suscríbete, y nos vemos en el próximo.
