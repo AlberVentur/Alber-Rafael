@@ -9,18 +9,19 @@ DESCRIPCIÓN
 ¿Quieres hacer esos videos animados de "¿Qué pasaría si…?" con el muñeco blanco? Hoy te enseño, dentro de Claude, qué tocar y qué escribir para hacerlos, paso a paso y sin saber dibujar.
 
 ⏱️ CAPÍTULOS
-0:00 ¿Qué pasaría si todo pesara 100 veces más?
-0:00 El truco de estos videos
-0:00 Cómo entrar a Claude Code
-0:00 Paso 1: la idea y el guion
-0:00 Paso 2: el muñeco
-0:00 Paso 3: el lugar en 3D
-0:00 Paso 4: la animación
-0:00 Paso 5: las tomas
-0:00 Paso 6: la voz y el sonido
-0:00 3 errores que debes evitar
-0:00 El mensaje para copiar y pegar
-0:00 ¿Qué pasó con Nico?
+0:00 Lo que vas a aprender
+0:25 El ejemplo: ¿y si todo pesara 100 veces más?
+0:51 El truco de estos videos
+0:59 Cómo entrar a Claude Code
+1:24 Paso 1: la idea y el guion
+1:44 Paso 2: el muñeco
+2:21 Paso 3: el lugar en 3D
+2:53 Paso 4: la animación
+3:17 Paso 5: las tomas
+3:39 Paso 6: la voz y el sonido
+4:10 3 errores que debes evitar
+4:36 El mensaje para copiar y pegar
+4:54 ¿Qué pasó con Nico?
 
 📋 EL MENSAJE PARA COPIAR Y PEGAR
 Hazme un video animado de «¿Qué pasaría si…?», de 30 segundos, horizontal, en 1920x1080.
