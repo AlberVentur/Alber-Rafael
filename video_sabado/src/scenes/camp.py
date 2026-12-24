@@ -12,7 +12,8 @@ import math
 from src.scenes.base import Scene, back_out, clamp, ease, lerp, seg, spring
 from src.scenes.crush import think
 from src.scenes.day import bubble
-from src.scenes.tall import GIRLS, draw_tall, shade, you_tall
+from src.scenes.tall import GIRLS, draw_tall, shade
+from src.scenes.tall import you_uni as you_tall
 
 HER = dict(top="#c98aa8", pants="#8a6a9a", hair="long", hair_col="#2a1e1a", earrings=True)
 TONO = dict(top="#d08a3a", pants="#4f5f7a", hair="short", hair_col="#5a3a26")
@@ -572,9 +573,12 @@ class TallTalk(Scene):
 
     def background(self, p):
         BGS_TALL[self.opts.get("bg", "night")](p)
+        if self.opts.get("blur"):
+            from src.scenes.cozy import blurred
+            blurred(p, 10)
 
     def draw(self, p, t, u):
-        if self.opts.get("bg") == "tent":
+        if self.opts.get("bg") == "tent" and not self.opts.get("blur"):
             lantern(p, 900, 420, t, 0.8)
         if self.opts.get("rain"):
             rain(p, t, 60)
@@ -582,7 +586,8 @@ class TallTalk(Scene):
         e = dict(self.EXPR[self.opts.get("expr", "plain")])
         if e.get("eyes") == "open":
             e["blink"] = self.blink_at(t, 2.6)
-        x = 430 + (math.sin(t * 40) * 3 if self.opts.get("expr") == "panic" else 0)
+        solo = not (self.opts.get("speech") or self.opts.get("bubble") or self.opts.get("content"))
+        x = (640 if solo else 430) + (math.sin(t * 40) * 3 if self.opts.get("expr") == "panic" else 0)
         if self.opts.get("expr") == "panic":
             e["eye_scale"] = 1 + 0.2 * spring(t - 0.2)
         e.setdefault("look", (1, 0))
