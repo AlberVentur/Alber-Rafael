@@ -6,11 +6,12 @@ OTROS TÍTULOS
 - Hice una caricatura en 3D con Claude, SIN saber dibujar
 
 DESCRIPCIÓN
-¿Quieres hacer esos videos animados de "¿Qué pasaría si…?" con el muñeco blanco? Hoy te enseño cómo hacerlos con Claude, paso a paso y sin saber dibujar.
+¿Quieres hacer esos videos animados de "¿Qué pasaría si…?" con el muñeco blanco? Hoy te enseño, dentro de Claude, qué tocar y qué escribir para hacerlos, paso a paso y sin saber dibujar.
 
 ⏱️ CAPÍTULOS
 0:00 ¿Qué pasaría si todo pesara 100 veces más?
-0:00 Por qué enganchan tanto
+0:00 El truco de estos videos
+0:00 Cómo entrar a Claude Code
 0:00 Paso 1: la idea y el guion
 0:00 Paso 2: el muñeco
 0:00 Paso 3: el lugar en 3D
@@ -32,7 +33,7 @@ Hazme un video animado de «¿Qué pasaría si…?», de 30 segundos, horizontal
 Primero enséñame el guion. Luego haz una escena a la vez y mándame una foto para revisarla.
 
 🛠️ LO QUE USÉ
-- Claude Code (viene con los planes de pago de Claude)
+- Claude Code: en la app de Claude, la pestaña Code (planes de pago: Pro, Max o Team)
 - Three.js (gratis), para el cuarto en 3D
 - Mi voz clonada con IA
 

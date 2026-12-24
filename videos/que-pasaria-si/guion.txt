@@ -5,50 +5,53 @@ Quince minutos después, ya perdiste las dos pantuflas.
 Y es que esa taza, que pesaba cuatrocientos gramos, ahora pesa cuarenta kilos.
 Lo peor es que tu perro... también viene a saludarte.
 ¿Te gustó? Pues nadie dibujó esto a mano. Lo hizo Claude, con código.
-Hoy te enseño cómo hacer estos videos del muñeco blanco, paso a paso, aunque no sepas dibujar.
+Hoy te enseño, dentro de Claude, cómo hacer estos videos animados, paso a paso, aunque no sepas dibujar.
 Y quédate, porque al final te doy el mensaje exacto para copiar y pegar.
 # titulo
 # secreto
-¿Por qué estos videos enganchan tanto? Por tres cosas.
-Uno: te hablan a ti. No dicen, el muñeco se levanta. Dicen, tú te levantas, tú vas por tu café.
-Dos: ponen algo imposible en un lugar normal, como una cocina.
-Y tres: cambian de toma todo el tiempo. De lejos, de cerca, y hasta por dentro de las cosas.
+El truco de estos videos es poner algo imposible en un lugar normal, y cambiar de toma todo el tiempo.
+# entrar
+Vamos a hacerlo dentro de Claude. Abre la aplicación, y toca donde dice Code.
+Es el cuadrito con estos dos símbolos. Funciona con los planes de pago, como el Pro.
+Te va a pedir un proyecto. Puedes conectar GitHub, que es gratis, o escoger, sin repositorio.
+Y aquí abajo está la cajita para escribir. Todo el video se hace desde ahí, hablando normal.
 # p1
 Paso uno: la idea y el guion.
-Abre Claude Code, que viene con los planes de pago de Claude, y escríbele esto.
-Dame diez ideas que empiecen con: qué pasaría si. Algo imposible, en la vida diaria, y con humor.
-Escoge una, y pídele el guion en escenas. Una frase corta, y una toma, para cada escena.
+Escribe esto: dame diez ideas que empiecen con, qué pasaría si. Algo imposible, en la vida diaria, y con humor.
+Claude te contesta con la lista. Escoge una, y dile: hazme el guion, en escenas cortas.
 # p2
 Paso dos: el muñeco.
-El truco es no pedirle un dibujo. Pídele que lo construya por piezas, con código.
-Una cabeza blanca y redonda. Dos ojos grandes. Un suéter, pantalones, y unos tenis.
+Ahora escribe: crea un muñeco original, de cabeza blanca y redonda, hecho por piezas, con código. Y mándame una foto.
+Claude lo va armando. La cabeza. Los ojos. El suéter, los pantalones, y los tenis.
+Si algo no te gusta, se lo dices, como a una persona: hazle los ojos más grandes.
 Cada pieza se mueve sola. Por eso puede caminar, saltar, o asustarse, y siempre es el mismo muñeco.
-Y con cambiar las cejas y la boca, ya tienes todas las emociones.
 Eso sí: ponle tu propio color y tu propio estilo. No copies el de otro canal, porque te pueden reclamar.
 # p3
 Paso tres: el lugar. Aquí está el verdadero secreto.
 El muñeco es plano, pero el cuarto es en 3D. Por eso se ve como una película.
-Claude lo arma con un programa gratis, que se llama Three.js.
+Escribe esto: haz una cocina en 3D con Three.js, con el sol entrando por la ventana.
 Primero, las paredes y el piso. Después, los muebles. Y al final, la luz.
 Mira la diferencia. Sin luz, parece un juego viejo. Con el sol entrando por la ventana, parece cine.
 # p4
 Paso cuatro: la animación.
+Escribe esto: anima al muñeco tratando de levantar la taza, pero que no pueda.
 Tú le dices la pose del principio, y la pose del final. Claude calcula todo lo del medio.
 Y para que se sienta vivo, pídele tres cosas.
 Que se estire y se aplaste. Que parpadee. Y que la cámara nunca esté quieta.
 # p5
 Paso cinco: las tomas.
-No dejes la misma toma más de cuatro segundos.
+Escribe esto: haz tres tomas. Una abierta, una de cerca, y un corte por dentro, con los kilos en grande.
 Toma abierta, para ver el lugar. Toma de cerca, para ver la cara.
 Y la toma estrella: el corte por dentro, con los números en grande.
 # p6
 Paso seis: la voz y el sonido.
-Puedes grabar tu propia voz, o clonarla, como hice yo para este video.
+Súbele tu voz grabada, y escribe esto: ponle mi voz, efectos de sonido, y subtítulos grandes.
 Ahora mira esta escena sin sonido.
 @PAUSA 3 muda
 Y ahora, con sonido.
 @PAUSA 3 sonido
-¿Viste? Los efectos son la mitad de la risa.
+Y el último mensaje: une todas las escenas, y mándame el video.
+Claude te lo manda ahí mismo, listo para descargar.
 # errores
 Tres errores que te van a hacer perder tiempo.
 Uno: pedir el video completo de una vez. Ve escena por escena, y revisa cada una.
