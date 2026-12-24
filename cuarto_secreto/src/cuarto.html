@@ -1,0 +1,1236 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { drawToto, drawMom, drawMomHand, drawPOV, clamp01, lerp } from './chars.js';
+import * as OV from './overlays.js';
+const c01 = clamp01;
+
+const W = innerWidth, H = innerHeight;
+const ease = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+const eo = t => 1 - Math.pow(1 - clamp01(t), 3);
+const ei = t => Math.pow(clamp01(t), 3);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a1d16);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.03, 40);
+
+// ---------- textures ----------
+function canvasTex(w, h, fn, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+const tileTex = canvasTex(512, 512, (c, w, h) => {
+  c.fillStyle = '#8a6a52'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const v = 0.93 + rnd() * 0.12; c.fillStyle = `rgb(${236 * v | 0},${214 * v | 0},${190 * v | 0})`;
+    c.fillRect(i * 256 + 5, j * 256 + 5, 246, 246);
+    for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(150,110,80,${rnd() * 0.06})`; c.beginPath(); c.arc(i * 256 + rnd() * 256, j * 256 + rnd() * 256, rnd() * 30, 0, 7); c.fill(); }
+  }
+}, [7, 7]);
+const wallTex = canvasTex(512, 512, (c, w, h) => {
+  c.fillStyle = '#e9b98f'; c.fillRect(0, 0, w, h);
+  for (let k = 0; k < 400; k++) { c.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 160},${rnd() > 0.5 ? 220 : 120},150,0.035)`; c.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 30, 2 + rnd() * 30); }
+}, [3, 2]);
+const woodTex = canvasTex(256, 256, (c, w, h) => {
+  c.fillStyle = '#b8562c'; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { c.fillStyle = `rgba(90,30,10,${0.05 + rnd() * 0.08})`; c.fillRect(0, y + rnd() * 2, w, 1 + rnd() * 2); }
+});
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o });
+const mWall = M(0xffffff, { map: wallTex, roughness: 0.9 });
+const mFloor = M(0xffffff, { map: tileTex, roughness: 0.32, metalness: 0.0, envMap: envTex, envMapIntensity: 0.25 });
+const mWood = M(0xffffff, { map: woodTex, roughness: 0.55 });
+const mTop = M(0xe9e2d6, { roughness: 0.4 });
+const mWhite = M(0xf4f1ea, { roughness: 0.35 });
+const mTrim = M(0xf1e6d6, { roughness: 0.5 });
+const mDark = M(0x1d1a1c, { roughness: 0.2, metalness: 0.3 });
+const mSteel = M(0xc9c9c9, { roughness: 0.25, metalness: 0.9, envMap: envTex, envMapIntensity: 0.6 });
+
+function box(w, h, d, mat, x, y, z, parent = scene, round = 0) {
+  const g = round ? new RoundedBoxGeometry(w, h, d, 3, round) : new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+
+// ---------- room ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), mFloor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+box(8, 3, 0.15, mWall, 0, 1.5, -3.08);                 // back wall
+box(14, 0.1, 14, M(0xf3e3cf, { emissive: 0x6a4a35 }), 0, 2.85, 0).castShadow = false; // ceiling
+// left wall with window (z from -3 to 4), window z∈[-1.2,0.2], y∈[1.0,2.1]
+box(0.15, 3, 2.1, mWall, -3.08, 1.5, -2.25 + 0.3);
+box(0.15, 3, 4.0, mWall, -3.08, 1.5, 2.2);
+box(0.15, 1.0, 1.4, mWall, -3.08, 0.5, -0.5);
+box(0.15, 0.75, 1.4, mWall, -3.08, 2.48, -0.5);
+box(0.06, 0.06, 1.4, mTrim, -3.0, 1.55, -0.5); box(0.06, 1.1, 0.05, mTrim, -3.0, 1.55, -0.5);
+box(0.2, 0.06, 1.55, mTrim, -2.98, 1.0, -0.5);
+// right wall with doorway z∈[-0.5,0.5], h 2.15
+box(0.15, 3, 2.5, mWall, 3.08, 1.5, -1.75);
+box(0.15, 3, 4.0, mWall, 3.08, 1.5, 2.5);
+box(0.15, 0.85, 1.0, mWall, 3.08, 2.575, 0);
+box(0.2, 2.2, 0.08, mTrim, 3.0, 1.1, -0.54); box(0.2, 2.2, 0.08, mTrim, 3.0, 1.1, 0.54); box(0.2, 0.08, 1.16, mTrim, 3.0, 2.19, 0);
+// hallway behind door
+box(0.1, 3, 3, M(0xb98d6a, { roughness: 0.9 }), 4.6, 1.5, 0);
+box(1.6, 3, 0.1, M(0xb98d6a, { roughness: 0.9 }), 3.8, 1.5, -1.4);
+box(1.6, 3, 0.1, M(0xb98d6a, { roughness: 0.9 }), 3.8, 1.5, 1.4);
+const hallLamp = new THREE.PointLight(0xffd2a0, 3.5, 4, 1.5); hallLamp.position.set(3.9, 2.3, 0.6); scene.add(hallLamp);
+// baseboards
+box(8, 0.12, 0.03, mTrim, 0, 0.06, -2.99);
+// counter along back wall x∈[-2.95,1.2]
+const cx0 = -2.95, cx1 = 1.2;
+box(cx1 - cx0, 0.82, 0.62, mWood, (cx0 + cx1) / 2, 0.47, -2.69);
+box(cx1 - cx0, 0.1, 0.06, M(0x2a1a12), (cx0 + cx1) / 2, 0.05, -2.37);
+box(cx1 - cx0 + 0.04, 0.05, 0.68, mTop, (cx0 + cx1) / 2, 0.905, -2.68);
+for (let x = cx0 + 0.25; x < cx1; x += 0.5) {
+  box(0.004, 0.74, 0.004, M(0x5a240f), x + 0.25, 0.47, -2.375);
+  box(0.12, 0.018, 0.02, mSteel, x, 0.78, -2.36);
+}
+// oven
+box(0.62, 0.62, 0.02, mDark, -0.6, 0.44, -2.37);
+box(0.5, 0.02, 0.03, mSteel, -0.6, 0.79, -2.35);
+// backsplash tiles
+box(cx1 - cx0, 0.55, 0.02, M(0xf2ebe1, { roughness: 0.3 }), (cx0 + cx1) / 2, 1.2, -2.995);
+// shelf + jars
+box(2.2, 0.04, 0.25, mWood, -1.6, 1.78, -2.88);
+const jarCols = [0xd9472b, 0xf0b23a, 0x6aa84f, 0x3d85c6, 0xe8e0d0, 0xc27ba0];
+for (let i = 0; i < 8; i++) {
+  const h = 0.12 + rnd() * 0.12, r = 0.04 + rnd() * 0.03;
+  const j = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), M(jarCols[i % 6], { roughness: 0.3 }));
+  j.position.set(-2.55 + i * 0.27, 1.8 + h / 2, -2.86); j.castShadow = true; scene.add(j);
+}
+// plant
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.15, 16), M(0xd6774a)); pot.position.set(-2.6, 0.98, -2.7); scene.add(pot);
+for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0x4f9a3a)); l.scale.set(0.6, 1.4, 0.3); l.position.set(-2.6 + (rnd() - 0.5) * 0.16, 1.12 + rnd() * 0.1, -2.7 + (rnd() - 0.5) * 0.12); l.rotation.set(rnd(), rnd() * 3, rnd() - 0.5); l.castShadow = true; scene.add(l); }
+// kettle / toaster
+box(0.26, 0.18, 0.15, M(0xd94f3d, { roughness: 0.3, metalness: 0.2 }), 0.6, 1.02, -2.72, scene, 0.04);
+const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), mSteel); kettle.scale.y = 0.9; kettle.position.set(-1.2, 1.03, -2.7); scene.add(kettle);
+// clock
+const clk = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 32), M(0xffffff)); clk.rotation.x = Math.PI / 2; clk.position.set(-0.5, 2.25, -2.98); scene.add(clk);
+const clkR = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 32), M(0x2a2a2a)); clkR.position.set(-0.5, 2.25, -2.965); scene.add(clkR);
+box(0.012, 0.11, 0.01, M(0x111111), -0.5, 2.29, -2.955); box(0.08, 0.012, 0.01, M(0x111111), -0.47, 2.25, -2.955);
+// table + chairs (foreground mid)
+box(1.1, 0.05, 0.7, mWood, -1.6, 0.74, 1.3);
+for (const [dx, dz] of [[-0.5, -0.3], [0.5, -0.3], [-0.5, 0.3], [0.5, 0.3]]) box(0.05, 0.72, 0.05, mWood, -1.6 + dx, 0.36, 1.3 + dz);
+const fruitBowl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 10, 0, 7, Math.PI / 2, Math.PI / 2), M(0x4a7fb5, { side: THREE.DoubleSide })); fruitBowl.position.set(-1.6, 0.92, 1.3); scene.add(fruitBowl);
+for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), M([0xe8a33a, 0xd23b2a, 0x8bc34a, 0xe8a33a][i])); f.position.set(-1.6 + Math.cos(i * 1.6) * 0.07, 0.83, 1.3 + Math.sin(i * 1.6) * 0.07); scene.add(f); }
+// rug near right
+const rug = new THREE.Mesh(new THREE.CircleGeometry(0.7, 40), M(0x7a5aa0, { roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(1.8, 0.004, 1.6); rug.scale.y = 0.6; rug.receiveShadow = true; scene.add(rug);
+// picture frame back wall right
+box(0.45, 0.35, 0.03, M(0x6b3e22), 2.4, 1.7, -2.99); box(0.37, 0.27, 0.01, M(0x89b6d8), 2.4, 1.7, -2.97);
+
+// ---------- fridge ----------
+const FX = 1.85, FZ = -2.62, FW = 0.92, FH = 1.86, FD = 0.72;
+const fridge = new THREE.Group(); fridge.position.set(FX, 0, FZ); scene.add(fridge);
+const mFr = M(0xf3f6f7, { roughness: 0.22, metalness: 0.05 });
+box(FW, 0.04, FD, mFr, 0, 0.02, 0, fridge); box(FW, 0.04, FD, mFr, 0, FH - 0.02, 0, fridge);
+box(0.04, FH, FD, mFr, -FW / 2 + 0.02, FH / 2, 0, fridge); box(0.04, FH, FD, mFr, FW / 2 - 0.02, FH / 2, 0, fridge);
+box(FW, FH, 0.04, M(0xe6eef2, { roughness: 0.5 }), 0, FH / 2, -FD / 2 + 0.02, fridge);
+const mGlass = new THREE.MeshStandardMaterial({ color: 0xdff3ff, roughness: 0.05, transparent: true, opacity: 0.35 });
+for (const y of [0.5, 0.95, 1.4]) box(FW - 0.1, 0.015, FD - 0.1, mGlass, 0, y, 0.0, fridge).castShadow = false;
+// interior light panel
+const lightPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+lightPanel.rotation.x = Math.PI / 2; lightPanel.position.set(0, FH - 0.045, 0.05); fridge.add(lightPanel);
+const fLight = new THREE.PointLight(0xdff2ff, 0, 3.0, 1.2); fLight.position.set(0, 1.55, 0.1); fridge.add(fLight);
+// contents
+const milk = box(0.12, 0.26, 0.12, M(0xffffff), 0.3, 1.54, -0.12, fridge); box(0.121, 0.07, 0.121, M(0x2f7ad6), 0.3, 1.55, -0.12, fridge);
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 14), new THREE.MeshStandardMaterial({ color: [0x3fae4a, 0xe5532c, 0x4c86c6][i], roughness: 0.1, transparent: true, opacity: 0.85 })); b.position.set(-0.25 + i * 0.1, 1.55, -0.2); fridge.add(b); }
+for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 16), M([0xf2c94c, 0xd94f7a, 0x9ccc65][i], { roughness: 0.3 })); j.position.set(-0.3 + i * 0.16, 0.58, -0.05); fridge.add(j); }
+box(0.3, 0.12, 0.2, M(0xd9e8c0), 0.2, 0.58, 0.02, fridge, 0.02);
+// cake
+const cake = new THREE.Group(); cake.position.set(0, 0.96, 0.04); fridge.add(cake);
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.02, 32), M(0xffffff, { roughness: 0.2 })); plate.position.y = 0.01; cake.add(plate);
+const sponge = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 40), M(0xffc3d0, { roughness: 0.5 })); sponge.position.y = 0.1; cake.add(sponge);
+const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.025, 40), M(0xfff6ee)); stripe.position.y = 0.1; cake.add(stripe);
+const top = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.152, 0.035, 40), M(0xfff8f2, { roughness: 0.35 })); top.position.y = 0.195; cake.add(top);
+for (let i = 0; i < 10; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), M(0xfff8f2, { roughness: 0.35 })); d.position.set(Math.cos(i * 0.628) * 0.13, 0.215, Math.sin(i * 0.628) * 0.13); cake.add(d); }
+for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 12), M(0xe02f45, { roughness: 0.25 })); s.scale.y = 1.25; s.position.set(Math.cos(i * 1.256 + 0.3) * 0.065, 0.24, Math.sin(i * 1.256 + 0.3) * 0.065); cake.add(s); }
+const bite = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), M(0xffc3d0)); bite.visible = false; cake.add(bite);
+// door (hinged at right edge)
+const doorPivot = new THREE.Group(); doorPivot.position.set(FW / 2, 0, FD / 2); fridge.add(doorPivot);
+const door = box(FW, FH, 0.07, mFr, -FW / 2, FH / 2, 0.035, doorPivot, 0.03);
+box(0.035, 0.75, 0.05, mSteel, -FW + 0.09, 1.0, 0.1, doorPivot, 0.012);
+box(FW - 0.12, 0.012, 0.01, M(0xd5dde0), -FW / 2, 1.3, 0.071, doorPivot);
+// door inner shelves
+for (const y of [0.45, 0.9, 1.35]) box(FW - 0.14, 0.08, 0.1, M(0xe8f4f8, { roughness: 0.3 }), -FW / 2, y, -0.06, doorPivot);
+// magnets
+box(0.08, 0.08, 0.01, M(0xe94b3c), -0.25, 1.55, 0.075, doorPivot); box(0.1, 0.13, 0.005, M(0xfff3a0), -0.6, 1.45, 0.075, doorPivot);
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xffe6cc, 0x8a5a3e, 1.15); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffb878, 5.2); sun.position.set(-7.5, 4.6, -1.8); sun.target.position.set(0.5, 0, 0.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 5; sc.bottom = -5; sc.near = 1; sc.far = 20; sun.shadow.bias = -0.0006; sun.shadow.radius = 4;
+scene.add(sun, sun.target);
+const fill = new THREE.PointLight(0xffd7b0, 2.2, 9, 1.6); fill.position.set(0.5, 2.5, 2.2); scene.add(fill);
+// sunbeam volume (faint)
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xffc58a, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 1.1, 1.4), beamMat);
+beam.position.set(-0.3, 1.0, -0.4); beam.lookAt(sun.position.clone().multiplyScalar(-1)); beam.rotation.set(0, 0, 0);
+{ const dir = sun.position.clone().sub(sun.target.position).normalize(); beam.quaternion.setFromUnitVectors(V(1, 0, 0), dir.negate()); beam.position.set(-1.3, 0.95, -0.25); }
+scene.add(beam);
+// dust motes
+const dustG = new THREE.BufferGeometry(); const dp = [];
+for (let i = 0; i < 160; i++) dp.push(-2.8 + rnd() * 3, 0.3 + rnd() * 1.8, -1.4 + rnd() * 2);
+dustG.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ color: 0xffe0b0, size: 0.012, transparent: true, opacity: 0.6, depthWrite: false }));
+scene.add(dust);
+
+// ---------- character billboards ----------
+const charMeshes = [];
+function makeSprite(cw, ch, worldH, pivotY = 0) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const worldW = worldH * cw / ch;
+  const g = new THREE.PlaneGeometry(worldW, worldH); g.translate(0, worldH / 2 - pivotY, 0);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, toneMapped: false, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 5;
+  m.userData.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.userData.ctx = c.getContext('2d'); m.userData.tex = tex;
+  scene.add(m); charMeshes.push(m); return m;
+}
+// Toto: canvas 1024x1536, char px height ~1400 => world 1.12
+const TOTO_H = 1.12 * 1536 / 1400;
+const toto = makeSprite(1024, 1536, TOTO_H, TOTO_H * 46 / 1536);
+const mom = makeSprite(1024, 1536, 1.75, 0);
+const momHand = makeSprite(256, 256, 0.22, 0.11);
+// blob shadow
+const blobTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(40,20,10,0.55)'); g.addColorStop(1, 'rgba(40,20,10,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.42), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.006; scene.add(blob);
+// POV hands attached to camera
+const povC = document.createElement('canvas'); povC.width = 1024; povC.height = 1024;
+const povTex = new THREE.CanvasTexture(povC); povTex.colorSpace = THREE.SRGBColorSpace;
+const pov = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ map: povTex, transparent: true, toneMapped: false, depthTest: false }));
+pov.renderOrder = 10; pov.position.set(0, -0.08, -0.4); camera.add(pov); scene.add(camera);
+pov.userData.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: povTex, alphaTest: 0.5 });
+charMeshes.push(pov);
+// dust puffs (sprites)
+const puffTex = canvasTex(128, 128, (c) => { c.fillStyle = '#f3e6d6'; c.strokeStyle = '#1d1630'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 52, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fffaf2'; c.beginPath(); c.arc(50, 48, 18, 0, 7); c.fill(); });
+const puffs = []; for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, toneMapped: false })); s.visible = false; scene.add(s); puffs.push(s); }
+// speed lines overlay plane (camera)
+const slC = document.createElement('canvas'); slC.width = 512; slC.height = 1024; const slTex = new THREE.CanvasTexture(slC);
+const speed = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.75), new THREE.MeshBasicMaterial({ map: slTex, transparent: true, toneMapped: false, depthTest: false }));
+speed.renderOrder = 11; speed.position.set(0, 0, -0.4); camera.add(speed); speed.visible = false;
+function drawSpeed(t, amt) {
+  const c = slC.getContext('2d'); c.clearRect(0, 0, 512, 1024); let s = 3 + Math.floor(t * 30) * 13;
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  c.strokeStyle = `rgba(255,255,255,${0.75 * amt})`; c.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, r0 = 260 + r() * 120; c.lineWidth = 2 + r() * 6; c.beginPath(); c.moveTo(256 + Math.cos(a) * r0, 512 + Math.sin(a) * r0 * 1.9); c.lineTo(256 + Math.cos(a) * 900, 512 + Math.sin(a) * 1800); c.stroke(); }
+  slTex.needsUpdate = true;
+}
+
+function billboard(m) { const p = camera.position; m.rotation.set(0, Math.atan2(p.x - m.position.x, p.z - m.position.z), 0); }
+
+// ---------- post ----------
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.012 });
+bokeh.materialDepth = null;
+const _bokehRender = bokeh.render.bind(bokeh);
+const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depthMat.blending = THREE.NoBlending;
+bokeh.render = function (r, wb, rb, dt, mask) {
+  const saved = []; const bg = scene.background; scene.background = null;
+  scene.traverse(o => {
+    if (o.isMesh || o.isPoints || o.isSprite) {
+      saved.push([o, o.material, o.visible]);
+      if (o.userData.depthMat) o.material = o.userData.depthMat;
+      else if (o.isPoints || o.isSprite || (o.material.transparent && o.material.opacity < 0.5) || o === blob) o.visible = false;
+      else o.material = depthMat;
+    }
+  });
+  _bokehRender(r, wb, rb, dt, mask);
+  for (const [o, m, v] of saved) { o.material = m; o.visible = v; }
+  scene.background = bg;
+};
+composer.addPass(bokeh);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.35, 0.6, 0.86); composer.addPass(bloom);
+const fx = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 }, uAng: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uRes: { value: new THREE.Vector2(W, H) }, uZoomBlur: { value: 0 }, uNV: { value: 0 }, uGray: { value: 0 }, uCold: { value: 0 }, uDark: { value: 0 }, uVig: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur,uAng,uTime,uFlash,uZoomBlur,uNV,uGray,uCold,uDark,uVig; uniform vec2 uRes; varying vec2 vUv;
+  float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+  void main(){
+    vec2 dir = vec2(cos(uAng), sin(uAng)) * uBlur / uRes;
+    vec2 zc = (vUv-0.5) * uZoomBlur;
+    vec3 col = vec3(0.); float tw = 0.;
+    for(int i=-12;i<=12;i++){ float f=float(i)/12.; float w=1.-abs(f)*0.5;
+      vec2 uv = vUv + dir*f + zc*f;
+      float ca = 0.0015*length(vUv-0.5);
+      col += w*vec3(texture2D(tDiffuse, uv+vec2(ca,0.)).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv-vec2(ca,0.)).b); tw+=w; }
+    col/=tw;
+    // warm grade + slight contrast
+    col = pow(col, vec3(0.97,1.0,1.04));
+    col = mix(col, col*col*(3.-2.*col), 0.18);
+    float v = smoothstep(0.95, 0.25, length((vUv-0.5)*vec2(1.0,0.85)));
+    float lum = dot(col, vec3(0.299,0.587,0.114));
+    col = mix(col, vec3(lum), uGray);
+    col = mix(col, vec3(lum*0.75, lum*0.9, lum*1.25), uCold*0.6);
+    vec3 nv = vec3(0.3,1.0,0.4) * clamp(pow(lum*1.25, 1.1), 0.0, 1.0) * (0.88 + 0.12*sin(vUv.y*uRes.y*1.6));
+    col = mix(col, nv, uNV);
+    col *= mix(1.0 - 0.38*uVig, 1.0, v);
+    col *= 1.0 - uDark;
+    col += (h(vUv*uRes + uTime*61.) - 0.5) * (0.035 + 0.12*uNV);
+    col = mix(col, vec3(1.0), uFlash);
+    gl_FragColor = vec4(col,1.);
+  }`
+});
+composer.addPass(new OutputPass());
+composer.addPass(fx);
+// ---------- trash bin ----------
+const BX = -1.05, BZ = -1.8;
+const bin = new THREE.Group(); bin.position.set(BX, 0, BZ); scene.add(bin);
+const mBin = M(0x2a2d38, { roughness: 0.45 });
+{ const b = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.55, 32), mBin); b.position.y = 0.275; b.castShadow = b.receiveShadow = true; bin.add(b);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.02, 10, 32), mBin); rim.rotation.x = Math.PI / 2; rim.position.y = 0.55; bin.add(rim);
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 16, Math.PI), mBin); h.position.set(s * 0.255, 0.45, 0); h.rotation.set(0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0); bin.add(h); }
+  const bag = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 16), M(0x15161c, { roughness: 0.25, metalness: 0.1, envMap: envTex, envMapIntensity: 0.5 })); bag.scale.set(1, 0.55, 1); bag.position.y = 0.6; bag.castShadow = true; bin.add(bag);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 12), bag.material); knot.position.y = 0.8; bin.add(knot);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), bag.material); e.position.set(s * 0.05, 0.86, 0); e.rotation.z = -s * 0.7; bin.add(e); }
+  const banana = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 12, Math.PI), M(0xf2c230)); banana.position.set(0.12, 0.72, 0.12); banana.rotation.set(0.6, 0.3, 0.4); bin.add(banana);
+  const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 10), new THREE.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.1, transparent: true, opacity: 0.8 })); bottle.position.set(-0.1, 0.74, 0.08); bottle.rotation.z = 0.5; bin.add(bottle);
+}
+// =====================================================================
+//  EL CUARTO SECRETO — mundo extra + tomas
+// =====================================================================
+const TL = await (await fetch('./timeline.json')).json();
+const WORDS = TL.words.map(w => ({ ...w, n: w.w }));
+const nrm = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, '');
+function idx(p, ph, nth = 0) {
+  const q = nrm(ph).split(' '); const ws = WORDS.filter(w => w.p === p); let hits = 0;
+  for (let i = 0; i + q.length <= ws.length; i++) { if (q.every((x, j) => ws[i + j].n === x)) { if (hits++ === nth) return [ws, i, q.length]; } }
+  throw new Error('frase no encontrada: ' + p + ' ' + ph);
+}
+const A = (p, ph, nth = 0) => { const [ws, i] = idx(p, ph, nth); return ws[i].s; };
+const E = (p, ph, nth = 0) => { const [ws, i, n] = idx(p, ph, nth); return ws[i + n - 1].e; };
+const TOTAL = TL.total;
+// subtítulos: grupos de hasta 4 palabras, cortando en pausas o puntuación
+const CHUNKS = []; { let cur = [];
+  const push = () => { if (cur.length) CHUNKS.push({ s: cur[0].s, e: cur[cur.length - 1].e, words: cur.map(w => ({ txt: w.raw.replace(/["“”]/g, ''), s: w.s })) }); cur = []; };
+  WORDS.forEach((w, i) => { const nx = WORDS[i + 1]; cur.push(w); if (cur.length >= 4 || !nx || nx.s - w.e > 0.32 || /[.,?!…:]$/.test(w.raw)) push(); });
+  CHUNKS.forEach((c, i) => { const nx = CHUNKS[i + 1]; c.until = Math.min(c.e + 0.35, nx ? nx.s - 0.02 : c.e + 0.35); }); }
+const chunkAt = t => CHUNKS.find(c => t >= c.s - 0.04 && t < c.until);
+// boca: abierta mientras suena una palabra dentro de [a,b]
+function mouth(t, a, b) { if (t < a || t > b) return 0; const w = WORDS.find(w => t >= w.s && t <= w.e && w.s >= a - 0.01 && w.e <= b + 0.01); return w ? 0.25 + 0.75 * Math.abs(Math.sin((t - w.s) * 16)) : 0; }
+
+// ---------- texturas y sprites nuevos ----------
+const softTex = canvasTex(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const mist = []; for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, transparent: true, depthWrite: false, opacity: 0.4, color: 0xcfe6ff })); s.visible = false; scene.add(s); mist.push(s); }
+function mistAt(origin, dir, t, n = 18, spread = 0.12, alpha = 0.35, life = 2.2, size = 1) {
+  for (let i = 0; i < n; i++) { const s = mist[i]; const ph = ((t / life) + i / n) % 1; s.visible = true;
+    s.position.set(origin.x + dir.x * ph * 0.6 + Math.sin(i * 3.1 + t) * spread * ph, origin.y + dir.y * ph * 0.6 + Math.sin(i * 1.7 + t * 0.7) * spread * ph + ph * 0.08, origin.z + dir.z * ph * 0.6 + Math.cos(i * 2.3) * spread * ph);
+    const sc = (0.05 + ph * 0.35) * size; s.scale.set(sc, sc, sc); s.material.opacity = alpha * Math.sin(ph * Math.PI); }
+}
+// gemelo
+const twin = makeSprite(1024, 1536, TOTO_H, TOTO_H * 46 / 1536);
+const PAJ = ['#8fa6c4', '#6a7f9e', '#b8c9de'];
+// mano pequeña (asomando)
+const handSp = makeSprite(256, 256, 0.16, 0.08);
+{ const c = handSp.userData.ctx; c.save(); c.translate(128, 150); c.rotate(-Math.PI / 2);
+  for (let i = 0; i < 4; i++) { const a = -0.8 + i * 0.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - Math.PI / 2) * 85, Math.sin(a - Math.PI / 2) * 85); c.lineCap = 'round'; c.lineWidth = 46; c.strokeStyle = '#1d1630'; c.stroke(); c.lineWidth = 30; c.strokeStyle = '#261611'; c.stroke(); }
+  c.beginPath(); c.ellipse(0, 0, 50, 46, 0, 0, 7); c.fillStyle = '#261611'; c.fill(); c.lineWidth = 9; c.strokeStyle = '#1d1630'; c.stroke(); c.restore(); handSp.userData.tex.needsUpdate = true; }
+
+// ---------- capa 2D a pantalla completa ----------
+const ovC = document.createElement('canvas'); ovC.width = 1280; ovC.height = 720; const ovX = ovC.getContext('2d');
+const ovTex = new THREE.CanvasTexture(ovC); ovTex.colorSpace = THREE.SRGBColorSpace;
+const ovMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ovTex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
+ovMesh.renderOrder = 20; camera.add(ovMesh); ovMesh.userData.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: ovTex, alphaTest: 2 }); charMeshes.push(ovMesh);
+// los subtítulos y títulos van en una segunda pasada SIN post-proceso (ver render)
+
+// ---------- cocina: puertita secreta, objetos ----------
+const DXc = 1.75, DW = 0.5, DH = 0.8, DZ = -2.968;
+const doorTex = canvasTex(256, 410, (c, w, h) => {
+  c.fillStyle = '#e4b088'; c.fillRect(0, 0, w, h);
+  for (let k = 0; k < 220; k++) { c.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 150},${rnd() > 0.5 ? 210 : 120},150,0.05)`; c.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 20, 2 + rnd() * 20); }
+  c.strokeStyle = 'rgba(70,35,20,0.75)'; c.lineWidth = 5; c.strokeRect(3, 3, w - 6, h - 6);
+  c.strokeStyle = 'rgba(255,230,200,0.35)'; c.lineWidth = 2; c.strokeRect(9, 9, w - 18, h - 18);
+  c.fillStyle = '#120a06'; c.beginPath(); c.arc(w - 46, h * 0.5, 9, 0, 7); c.fill(); c.beginPath(); c.moveTo(w - 50, h * 0.5); c.lineTo(w - 54, h * 0.5 + 26); c.lineTo(w - 38, h * 0.5 + 26); c.lineTo(w - 42, h * 0.5); c.fill();
+});
+const dHole = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), new THREE.MeshBasicMaterial({ color: 0x020203 })); dHole.position.set(DXc, DH / 2, DZ - 0.004); scene.add(dHole);
+const dPivot = new THREE.Group(); dPivot.position.set(DXc - DW / 2, 0, DZ); scene.add(dPivot);
+const sDoor = new THREE.Mesh(new THREE.BoxGeometry(DW, DH, 0.025), [mWall, mWall, mWall, mWall, M(0xffffff, { map: doorTex, roughness: 0.85 }), M(0x8a6a50)]);
+sDoor.position.set(DW / 2, DH / 2, 0.0125); sDoor.castShadow = sDoor.receiveShadow = true; dPivot.add(sDoor);
+// línea de luz bajo la nevera
+const stripMat = new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.16), stripMat); strip.rotation.x = -Math.PI / 2; scene.add(strip);
+const stripLight = new THREE.PointLight(0xffb040, 0, 2.2, 1.6); scene.add(stripLight);
+// pelota
+const ballTex = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#e8402f'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.fillRect(0, h * 0.42, w, h * 0.16); c.fillStyle = '#ffd23a'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(32 + i * 64, 28, 12, 0, 7); c.fill(); } });
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 16), M(0xffffff, { map: ballTex, roughness: 0.35 })); ball.castShadow = true; scene.add(ball);
+// escoba
+const broom = new THREE.Group(); scene.add(broom);
+{ const st = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.2, 10), M(0xc8843a)); st.position.y = 0.6; broom.add(st);
+  const br = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.06), M(0xe9c25a, { roughness: 0.9 })); br.position.y = -0.05; broom.add(br); broom.children.forEach(m => m.castShadow = true); }
+// cafetera + teléfono
+box(0.2, 0.3, 0.2, M(0x2a2a2e, { roughness: 0.3 }), 0.92, 1.08, -2.8, scene, 0.03);
+const pot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x9fd0ff, roughness: 0.1, transparent: true, opacity: 0.6 })); pot2.position.set(0.92, 0.99, -2.68); scene.add(pot2);
+const phone = new THREE.Group(); phone.position.set(1.08, 0.93, -2.62); phone.rotation.set(-0.2, -1.0, 0); scene.add(phone);
+{ box(0.075, 0.15, 0.012, M(0x111114, { roughness: 0.2 }), 0, 0.075, 0, phone, 0.006);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.064, 0.135), new THREE.MeshBasicMaterial({ color: 0x40ff70, toneMapped: false })); scr.position.set(0, 0.075, -0.0065); scr.rotation.y = Math.PI; phone.add(scr); phone.userData.scr = scr;
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), new THREE.MeshBasicMaterial({ color: 0xff2020, toneMapped: false })); dot.position.set(0.02, 0.14, 0.0065); phone.add(dot); }
+// plato con papel aluminio
+const PLX = -1.75, PLZ = -2.6;
+const dish = new THREE.Group(); dish.position.set(PLX, 0.93, PLZ); scene.add(dish);
+{ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.02, 32), M(0xffffff, { roughness: 0.2 })); p.position.y = 0.01; dish.add(p); }
+const food = new THREE.Group(); dish.add(food);
+{ const r = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 10), M(0xf6f0e0)); r.scale.set(1, 0.5, 1); r.position.set(-0.04, 0.03, 0); food.add(r);
+  const ch = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), M(0xb5622a, { roughness: 0.5 })); ch.scale.set(1.2, 0.6, 1); ch.position.set(0.05, 0.035, 0.02); food.add(ch);
+  const pl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), M(0xe8c040)); pl.scale.set(1.6, 0.5, 0.8); pl.position.set(0.02, 0.03, -0.06); food.add(pl); }
+const foilG = new THREE.IcosahedronGeometry(0.15, 3); { const pa = foilG.attributes.position; for (let i = 0; i < pa.count; i++) { const v = V(pa.getX(i), pa.getY(i), pa.getZ(i)); const n = 1 + (Math.sin(v.x * 80) * Math.cos(v.z * 70) + Math.sin(v.y * 90)) * 0.05; v.multiplyScalar(n); if (v.y < 0) v.y *= 0.05; pa.setXYZ(i, v.x, v.y * 0.55, v.z); } foilG.computeVertexNormals(); }
+const foil = new THREE.Mesh(foilG, M(0xdfe3e8, { roughness: 0.25, metalness: 1.0, envMap: envTex, envMapIntensity: 0.5, flatShading: true })); foil.position.y = 0.015; dish.add(foil);
+// bolsa de ropa
+const bagG = new THREE.Group(); bagG.position.set(-1.22, 0.765, 1.18); scene.add(bagG);
+{ box(0.3, 0.34, 0.16, M(0xd7b98a, { roughness: 0.9 }), 0, 0.17, 0, bagG); const hd = box(0.26, 0.07, 0.14, M(0x2f5fd6), 0.0, 0.37, 0, bagG, 0.02); hd.rotation.z = 0.15;
+  const tag = box(0.06, 0.08, 0.005, M(0xffffff), 0.12, 0.38, 0.075, bagG); }
+// dibujo en el piso
+const paperTex = (() => { const c = document.createElement('canvas'); c.width = 600; c.height = 420; const x = c.getContext('2d'); OV.drawDrawing(x, 300, 210, 1, 'family', 31, { second: true }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.147), new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9 })); paper.rotation.x = -Math.PI / 2; paper.rotation.z = 0.3; scene.add(paper);
+// ventana: luna afuera (para noche)
+const moonLight = new THREE.DirectionalLight(0x8aa8ff, 0); moonLight.position.set(-7, 4, -0.5); moonLight.target.position.set(0.5, 0, 0); scene.add(moonLight, moonLight.target);
+const outside = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshBasicMaterial({ color: 0xffd9a8, toneMapped: false })); outside.position.set(-4.2, 1.5, -0.5); outside.rotation.y = Math.PI / 2; scene.add(outside);
+
+// ---------- cuarto de Mateo (x=20) ----------
+const mRoom = M(0x5a6fa8, { roughness: 0.9 }), mFloor2 = M(0x8a6248, { roughness: 0.6 });
+function roomShell(cx, cz, w, d, h, wallMat, floorMat) {
+  const g = new THREE.Group(); scene.add(g);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), floorMat); f.rotation.x = -Math.PI / 2; f.position.set(cx, 0.001, cz); f.receiveShadow = true; g.add(f);
+  box(w, h, 0.12, wallMat, cx, h / 2, cz - d / 2, g); box(0.12, h, d, wallMat, cx - w / 2, h / 2, cz, g); box(0.12, h, d, wallMat, cx + w / 2, h / 2, cz, g);
+  box(w, 0.08, d, M(0x2a2630), cx, h, cz, g); return g;
+}
+roomShell(20, 0, 3.6, 4, 2.6, mRoom, mFloor2);
+const BED1 = V(20.2, 0, -1.0);
+box(1.05, 0.32, 1.95, M(0x6b3e22), BED1.x, 0.16, BED1.z);
+box(1.0, 0.16, 1.9, M(0xf0ece4), BED1.x, 0.4, BED1.z);
+const pillow = box(0.7, 0.12, 0.35, M(0xffffff), BED1.x, 0.52, BED1.z - 0.72, scene, 0.05);
+const blanket = box(1.08, 0.14, 1.35, M(0x3c7ad0, { roughness: 0.85 }), BED1.x, 0.53, BED1.z + 0.3, scene, 0.06);
+box(1.1, 0.7, 0.08, M(0x6b3e22), BED1.x, 0.45, BED1.z - 1.0);
+// ventana con luna
+box(0.9, 0.9, 0.02, M(0x0a1230, { emissive: 0x0a1840 }), 18.07, 1.6, -0.6).rotation.y = Math.PI / 2;
+const moon1 = new THREE.Mesh(new THREE.CircleGeometry(0.12, 24), new THREE.MeshBasicMaterial({ color: 0xeef3ff, toneMapped: false })); moon1.position.set(18.09, 1.8, -0.4); moon1.rotation.y = Math.PI / 2; scene.add(moon1);
+const room1Light = new THREE.PointLight(0x7f9fff, 0, 6, 1.3); room1Light.position.set(18.6, 1.9, -0.5); scene.add(room1Light);
+const lamp1 = new THREE.PointLight(0xffb070, 0, 4, 1.5); lamp1.position.set(21.3, 1.0, -1.6); scene.add(lamp1);
+box(0.4, 0.5, 0.4, M(0x6b3e22), 21.3, 0.25, -1.65); // mesita
+
+// ---------- cuarto de mamá (x=30) ----------
+roomShell(30, 0, 4, 4, 2.6, M(0xb08aa8, { roughness: 0.9 }), mFloor2);
+const BED2 = V(29.4, 0, -0.9);
+box(1.5, 0.32, 2.0, M(0x5a3020), BED2.x, 0.16, BED2.z); box(1.45, 0.16, 1.95, M(0xf0ece4), BED2.x, 0.4, BED2.z);
+box(1.5, 0.15, 1.4, M(0xd46a9a, { roughness: 0.85 }), BED2.x, 0.54, BED2.z + 0.25, scene, 0.06);
+const lump = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 14), M(0xd46a9a, { roughness: 0.85 })); lump.scale.set(0.9, 0.42, 1.5); lump.position.set(BED2.x - 0.15, 0.6, BED2.z + 0.1); scene.add(lump);
+const momHair = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), M(0x24160f, { roughness: 0.6 })); momHair.position.set(BED2.x - 0.15, 0.66, BED2.z - 0.72); scene.add(momHair);
+box(0.8, 0.12, 0.32, M(0xffffff), BED2.x - 0.15, 0.53, BED2.z - 0.8, scene, 0.05);
+box(1.55, 0.8, 0.08, M(0x5a3020), BED2.x, 0.5, BED2.z - 1.0);
+// clóset (pared derecha)
+const CLX = 31.7, CLZ = 0.3;
+box(0.6, 2.1, 1.3, M(0x7a4a2a), CLX, 1.05, CLZ);
+const clIn = box(0.02, 1.9, 1.15, M(0x2a1a12), CLX - 0.31, 1.0, CLZ); clIn.castShadow = false;
+const clDoorL = new THREE.Group(); clDoorL.position.set(CLX - 0.31, 0, CLZ - 0.62); scene.add(clDoorL); box(0.03, 2.0, 0.6, M(0x8a5a36), 0, 1.02, 0.3, clDoorL);
+const clDoorR = new THREE.Group(); clDoorR.position.set(CLX - 0.31, 0, CLZ + 0.62); scene.add(clDoorR); box(0.03, 2.0, 0.6, M(0x8a5a36), 0, 1.02, -0.3, clDoorR);
+for (let i = 0; i < 6; i++) box(0.05, 0.55, 0.12, M([0xe0569a, 0x3d85c6, 0xf0b23a, 0x6aa84f, 0xffffff, 0x9a5ac0][i]), CLX - 0.15, 1.45, CLZ - 0.45 + i * 0.18);
+const blankets = box(0.4, 0.2, 0.9, M(0xc8b8a0, { roughness: 1 }), CLX - 0.1, 0.32, CLZ, scene, 0.06);
+const shoeBox = new THREE.Group(); shoeBox.position.set(CLX - 0.18, 0.12, CLZ + 0.05); scene.add(shoeBox);
+box(0.22, 0.12, 0.34, M(0xd2a04a), 0, 0.06, 0, shoeBox); const boxLid = box(0.235, 0.035, 0.355, M(0xb8862e), 0, 0.13, 0, shoeBox);
+const room2Light = new THREE.PointLight(0x9a8aff, 0, 6, 1.3); room2Light.position.set(29, 2.0, 1.0); scene.add(room2Light);
+const room2Lamp = new THREE.PointLight(0xffa860, 0, 3, 1.6); room2Lamp.position.set(30.6, 0.9, -1.4); scene.add(room2Lamp);
+
+// ---------- cuarto secreto + escalera (x=-20) ----------
+const RX = -20;
+const mOld = M(0x6a5a48, { roughness: 0.95 }), mPlank = M(0x7a5638, { roughness: 0.8 });
+const plankTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#6a4a30'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { c.fillStyle = 'rgba(20,10,5,0.6)'; c.fillRect(0, y, w, 3); for (let k = 0; k < 30; k++) { c.fillStyle = `rgba(30,15,5,${rnd() * 0.15})`; c.fillRect(rnd() * w, y + rnd() * 30, 20 + rnd() * 60, 1.5); } } }, [3, 3]);
+const mFloorR = M(0xffffff, { map: plankTex, roughness: 0.75 });
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), mFloorR); f.rotation.x = -Math.PI / 2; f.position.set(RX, 0.001, 0); f.receiveShadow = true; scene.add(f); }
+const collage = i => { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; OV.wallCollage(c.getContext('2d'), 2048, 1024, 100 + i * 37); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return M(0xffffff, { map: t, roughness: 0.95 }); };
+const wallB = collage(0), wallR = collage(1), wallL = collage(2);
+box(3.4, 2.5, 0.1, [mOld, mOld, mOld, mOld, wallB, mOld], RX, 1.25, -1.7);
+box(0.1, 2.5, 3.4, [mOld, wallR, mOld, mOld, mOld, mOld], RX + 1.7, 1.25, 0);
+box(0.1, 2.5, 3.4, [wallL, mOld, mOld, mOld, mOld, mOld], RX - 1.7, 1.25, 0);
+// pared frontal con abertura a la escalera (x ∈ [-20.45,-19.55])
+box(1.25, 2.5, 0.1, mOld, RX - 1.075, 1.25, 1.7); box(1.25, 2.5, 0.1, mOld, RX + 1.075, 1.25, 1.7);
+box(0.9, 0.3, 0.1, mOld, RX, 2.35, 1.7);
+box(3.4, 0.08, 3.4, M(0x2a2018), RX, 2.5, 0);
+// escalera
+const STEPS = 12, SD = 0.26, SR = 2.6 / STEPS;
+for (let i = 0; i < STEPS; i++) box(0.88, SR * (i + 1), SD, mPlank, RX, SR * (i + 1) / 2, 1.7 + SD * (i + 0.5));
+box(0.08, 4, 3.4, mOld, RX - 0.48, 2.0, 1.7 + 1.6); box(0.08, 4, 3.4, mOld, RX + 0.48, 2.0, 1.7 + 1.6);
+box(1.0, 0.08, 3.4, M(0x1a1410), RX, 3.55, 3.3);
+box(1.0, 1.2, 0.08, mOld, RX, 3.0, 4.86 + 0.3);
+// puertita (interior) arriba de la escalera
+const sTopZ = 1.7 + SD * STEPS; // 4.82
+const topHole = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.8), new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false })); topHole.position.set(RX, 2.6 + 0.4, sTopZ + 0.3); topHole.rotation.y = Math.PI; scene.add(topHole);
+const topPivot = new THREE.Group(); topPivot.position.set(RX + 0.25, 2.6, sTopZ + 0.29); scene.add(topPivot);
+const topDoor = box(0.5, 0.8, 0.025, M(0x5a4030, { roughness: 0.9 }), -0.25, 0.4, 0, topPivot);
+const topLight = new THREE.PointLight(0xffd9a0, 0, 4, 1.5); topLight.position.set(RX, 3.0, sTopZ - 0.2); scene.add(topLight);
+// cama, mesita, lámpara, juguetes
+const BR = V(RX - 1.15, 0, -0.55);
+box(0.85, 0.12, 1.8, M(0x4a3020), BR.x, 0.38, BR.z); for (const [dx, dz] of [[-0.38, -0.85], [0.38, -0.85], [-0.38, 0.85], [0.38, 0.85]]) box(0.06, 0.38, 0.06, M(0x4a3020), BR.x + dx, 0.19, BR.z + dz);
+box(0.82, 0.12, 1.75, M(0xe8e0d0), BR.x, 0.5, BR.z); box(0.84, 0.1, 1.2, M(0x3c7ad0, { roughness: 0.9 }), BR.x, 0.58, BR.z + 0.25, scene, 0.04);
+box(0.55, 0.1, 0.3, M(0xffffff), BR.x, 0.61, BR.z - 0.68, scene, 0.04);
+const NS = V(RX - 1.2, 0, 0.75); box(0.42, 0.55, 0.38, M(0x5a3a22), NS.x, 0.275, NS.z);
+const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.17, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xffd060, emissive: 0xffb030, emissiveIntensity: 0.0, side: THREE.DoubleSide })); shade.position.set(NS.x + 0.08, 0.85, NS.z - 0.05); scene.add(shade);
+box(0.03, 0.25, 0.03, M(0x2a2a2a), NS.x + 0.08, 0.68, NS.z - 0.05);
+const lampR = new THREE.PointLight(0xffb84a, 0, 6.5, 1.4); lampR.position.set(NS.x + 0.1, 0.95, NS.z); scene.add(lampR);
+const nbook = box(0.16, 0.025, 0.21, M(0x8a2a2a), NS.x - 0.06, 0.565, NS.z + 0.04); nbook.rotation.y = 0.3;
+const toyC = [0xd9472b, 0xf0b23a, 0x6aa84f, 0x3d85c6]; for (let i = 0; i < 7; i++) box(0.12, 0.12, 0.12, M(toyC[i % 4], { roughness: 0.5 }), RX + 0.3 + (i % 3) * 0.16 + (i > 2 ? 0.08 : 0), 0.06 + (i > 5 ? 0.12 : 0), -0.6 + Math.floor(i / 3) * 0.15).rotation.y = i * 0.4;
+const teddy = new THREE.Group(); teddy.position.set(RX + 1.2, 0, -1.3); scene.add(teddy);
+{ const tb = M(0xa8743a, { roughness: 0.9 }); const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), tb); b.position.y = 0.16; teddy.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), tb); h.position.y = 0.38; teddy.add(h);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), tb); e.position.set(s * 0.09, 0.48, 0); teddy.add(e); } }
+const ballR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), M(0xffffff, { map: ballTex })); ballR.position.set(RX + 0.9, 0.1, 0.6); scene.add(ballR);
+const rugR = new THREE.Mesh(new THREE.CircleGeometry(0.6, 32), M(0x8a3a3a, { roughness: 1 })); rugR.rotation.x = -Math.PI / 2; rugR.position.set(RX + 0.3, 0.004, 0.2); scene.add(rugR);
+// segunda puerta bajo la cama (pared izquierda)
+const D2 = V(RX - 1.645, 0, -0.6);
+const d2Tex = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#4a3a2a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#120a06'; c.lineWidth = 6; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#ff2a1a'; c.beginPath(); c.arc(w - 26, h / 2, 6, 0, 7); c.fill(); });
+const door2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.3, 0.3), [M(0xffffff, { map: d2Tex, emissive: 0x100200 }), mOld, mOld, mOld, mOld, mOld]); door2.position.set(D2.x, 0.15, D2.z); scene.add(door2);
+const d2Glow = new THREE.PointLight(0xff3020, 0, 1.0, 2.0); d2Glow.position.set(D2.x + 0.12, 0.12, D2.z); scene.add(d2Glow);
+const d2Strip = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.02), new THREE.MeshBasicMaterial({ color: 0xff3a20, toneMapped: false, transparent: true, opacity: 0 })); d2Strip.position.set(D2.x + 0.012, 0.012, D2.z); d2Strip.rotation.y = Math.PI / 2; scene.add(d2Strip);
+// plato que deslizan
+const dish2 = dish.clone(true); scene.add(dish2); dish2.visible = false;
+// linterna
+const flash = new THREE.SpotLight(0xfff2d8, 0, 9, 0.42, 0.55, 1.2); camera.add(flash); flash.position.set(0.05, -0.05, 0); camera.add(flash.target); flash.target.position.set(0, -0.1, -2);
+const roomFill = new THREE.PointLight(0xffb060, 0, 5, 1.5); roomFill.position.set(RX + 0.8, 2.0, 0.8); scene.add(roomFill);
+
+// ---------- iluminación por escena ----------
+function lights(mode) {
+  // apaga todo
+  sun.intensity = 0; hemi.intensity = 0; fill.intensity = 0; hallLamp.intensity = 0; moonLight.intensity = 0; beam.visible = false; dust.visible = false;
+  room1Light.intensity = 0; lamp1.intensity = 0; room2Light.intensity = 0; room2Lamp.intensity = 0; lampR.intensity = 0; roomFill.intensity = 0; topLight.intensity = 0; flash.intensity = 0; d2Glow.intensity = 0;
+  stripLight.intensity = 0; stripMat.opacity = 0; shade.material.emissiveIntensity = 0; d2Strip.material.opacity = 0;
+  outside.material.color.set(0xffd9a8);
+  if (mode === 'day') { sun.intensity = 5.2; hemi.color.set(0xffe6cc); hemi.groundColor.set(0x8a5a3e); hemi.intensity = 1.15; fill.intensity = 2.2; fill.color.set(0xffd7b0); hallLamp.intensity = 3.5; beam.visible = true; dust.visible = true; scene.background.set(0x2a1d16); }
+  else if (mode === 'dusk') { sun.intensity = 2.6; sun.color.set(0xff8a50); hemi.color.set(0xffb890); hemi.groundColor.set(0x5a3a3e); hemi.intensity = 0.8; fill.intensity = 2.0; fill.color.set(0xffb080); hallLamp.intensity = 3.5; outside.material.color.set(0xff9a60); scene.background.set(0x2a1410); }
+  else if (mode === 'night') { hemi.color.set(0x5a6fb8); hemi.groundColor.set(0x1a1828); hemi.intensity = 0.42; moonLight.intensity = 1.4; fill.intensity = 0.6; fill.color.set(0x8090ff); outside.material.color.set(0x14204a); scene.background.set(0x05070f); }
+  else if (mode === 'room1') { hemi.color.set(0x5a6fb8); hemi.groundColor.set(0x1a1828); hemi.intensity = 0.4; room1Light.intensity = 4; scene.background.set(0x05070f); }
+  else if (mode === 'room2') { hemi.color.set(0x8a7ab8); hemi.groundColor.set(0x2a1828); hemi.intensity = 0.45; room2Light.intensity = 3; room2Lamp.intensity = 2.5; scene.background.set(0x05070f); }
+  else if (mode === 'secret') { hemi.color.set(0x6a5a48); hemi.groundColor.set(0x1a120c); hemi.intensity = 0.18; scene.background.set(0x020202); }
+  if (mode !== 'day') sun.color.set(mode === 'dusk' ? 0xff8a50 : 0xffb878); else sun.color.set(0xffb878);
+}
+function secretLamp(on) { lampR.intensity = 5.5 * on; shade.material.emissiveIntensity = 1.6 * on; roomFill.intensity = 1.2 * on; }
+
+// ---------- utilidades ----------
+const KIDC = ['#2f5fd6', '#1f43a8', '#5a86ee'];
+const shake = (t, a, f = 1) => V(Math.sin(t * 13.1 * f) * a + Math.sin(t * 29.7 * f) * a * 0.5, Math.sin(t * 11.3 * f + 1) * a + Math.sin(t * 23.9 * f) * a * 0.4, 0);
+const handH = (t, a) => V(Math.sin(t * 1.7) * a + Math.sin(t * 3.1 + 2) * a * 0.4, Math.sin(t * 2.3 + 1) * a * 0.8, Math.sin(t * 1.3) * a * 0.5);
+function lookCam(pos, tgt, fov, roll = 0) { camera.position.copy(pos); camera.up.set(Math.sin(roll), Math.cos(roll), 0); camera.lookAt(tgt); camera.fov = fov * (W > H ? 0.8 : 1); camera.updateProjectionMatrix(); }
+const LV = (a, b, k) => a.clone().lerp(b, k);
+const kO = () => ({ t: 0, col: KIDC, curl: false, walk: 0, bob: 0, expr: 'normal', blink: 0, legs: 'stand', faceX: 0, handOpen: 0.3, arms: { l: [330, 1180], r: [694, 1180] } });
+let O, OT, OM, BK, TINT, OV2D, SUBS, FRIDGE;
+function blinkAt(t, o) { const ph = (t * 0.37) % 1; if (ph < 0.025) o.blink = Math.sin(ph / 0.025 * Math.PI); }
+const walkO = (o, t, sp = 9, run = false) => { o.legs = run ? 'run' : 'walk'; o.walk = t * sp; o.bob = -Math.abs(Math.sin(t * sp)) * (run ? 30 : 20); o.arms = { l: [340 + Math.sin(t * sp) * (run ? 60 : 25), run ? 1080 : 1180], r: [684 - Math.sin(t * sp) * (run ? 60 : 25), run ? 1080 : 1180] }; };
+const kitchenFridge = x => { FRIDGE = x; };
+function focusOn(p, ap = 0.003, mb = 0.01) { BK = { focus: camera.position.distanceTo(p), aperture: ap, maxblur: mb }; }
+
+// ---------- tomas ----------
+// cada toma: [inicio, fn(tt, t, dur)]; dura hasta la siguiente
+const S = [];
+const shot = (t0, fn) => S.push([t0, fn]);
+const P0 = (ph, n) => A(0, ph, n), P1 = (ph, n) => A(1, ph, n), P2 = (ph, n) => A(2, ph, n), P3 = (ph, n) => A(3, ph, n), P4 = (ph, n) => A(4, ph, n), P5 = (ph, n) => A(5, ph, n);
+
+// INTRO
+shot(0, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); TINT = [0.45, 0.5, 0.75];
+  const k = tt / d; const cp = LV(V(0.6, 0.55, 1.6), V(1.25, 0.6, 0.2), ease(k)).add(handH(t, 0.01));
+  lookCam(cp, V(1.85, 0.75, -2.6), 42); toto.visible = false;
+  stripMat.opacity = 0.5 + 0.2 * Math.sin(t * 9); stripLight.intensity = 0.8;
+  OV2D.push(c => OV.introTitle(c, k, t)); SUBS = false; BK = null;
+});
+// 1. "Detrás de la nevera..."
+shot(P0('detras de la nevera') - 0.2, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); TINT = [0.45, 0.5, 0.75]; toto.visible = false;
+  const k = tt / d; const cp = LV(V(0.4, 0.4, 0.4), V(0.9, 0.45, -0.5), ease(k)).add(handH(t, 0.008));
+  lookCam(cp, V(1.85, 0.75, -2.6), 42, -0.03);
+  stripMat.opacity = 0.55; stripLight.intensity = 0.9;
+});
+// 1b. "...y alguien la cerró por dentro" — la puertita detrás de la nevera
+shot(P0('y alguien la cerro') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(2.5); TINT = [0.45, 0.5, 0.75]; toto.visible = false;
+  const k = tt / d; const cp = LV(V(1.35, 0.5, -1.7), V(1.55, 0.45, -2.25), eo(k)).add(handH(t, 0.006));
+  lookCam(cp, V(1.85, 0.4, -2.97), 36);
+  const lockT = E(0, 'por dentro') - P0('y alguien la cerro') + 0.1; if (tt > lockT && tt < lockT + 0.25) camera.position.add(shake(t, 0.01, 3));
+  hemi.intensity = 0.45; flash.intensity = 1.4; flash.angle = 0.5; focusOn(V(1.85, 0.4, -2.97), 0.004);
+});
+// 2. "Me llamo Mateo..."
+shot(P0('me llamo mateo') - 0.3, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(0.2, 0, -0.6); O.expr = 'normal'; O.mouthOpen = 0; blinkAt(t, O);
+  const wave = Math.sin(t * 9) * 60; O.arms = { l: [330, 1180], r: [820 + wave, 560] }; O.handOpen = 1; O.tilt = Math.sin(t * 2) * 0.03;
+  if (tt > 1.2) O.expr = 'smug', O.mouthOpen = 0.2;
+  const cp = V(0.25, 0.85, 1.6 - 0.3 * ease(tt / d)).add(handH(t, 0.01)); lookCam(cp, V(0.2, 0.72, -0.6), 40);
+  focusOn(V(0.2, 0.8, -0.6), 0.002);
+});
+shot(P0('con mi mama') - 0.15, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  mom.position.set(3.32, 0.62, -0.55); mom.rotation.set(0, -Math.PI / 2, 0);
+  OM = { sus: 0.1, brow: 0.5, smile: true, lookX: -0.6 };
+  const cp = V(1.5, 1.62, 1.2).add(handH(t, 0.008)); lookCam(cp, V(3.2, 1.62, -0.5), lerp(34, 30, tt / d)); focusOn(V(3.3, 1.62, -0.55), 0.003);
+});
+// 3. "Una casa normal..." pan
+shot(P0('una casa normal') - 0.2, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false;
+  const k = ease(tt / d); const cp = V(lerp(-2.0, 0.9, k), 1.35, 2.2); lookCam(cp, V(lerp(-1.6, 1.85, k), 1.0, -2.5), 44); BK = null;
+});
+shot(P0('una nevera normal') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false;
+  const k = tt / d; const cp = LV(V(1.3, 1.1, 0.6), V(1.6, 1.05, -0.9), ease(k)); lookCam(cp, V(1.85, 0.95, -2.6), 40); BK = null;
+});
+shot(P0('o eso creia') - 0.05, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false;
+  const z = eo(tt / 0.25); const cp = LV(V(1.2, 1.1, 1.0), V(1.55, 1.0, -0.1), z).add(shake(t, 0.002 + 0.01 * Math.exp(-tt * 6)));
+  lookCam(cp, V(1.85, 0.85, -2.6), lerp(40, 32, z)); if (tt < 0.25) fx.uniforms.uZoomBlur.value = 0.07 * Math.sin(tt / 0.25 * Math.PI);
+  fx.uniforms.uGray.value = 0.6 * ease(tt / 0.4); fx.uniforms.uDark.value = 0.15 * ease(tt / 0.6); BK = null;
+});
+// 4. "Todo empezó un domingo..." pelota
+const BALLY = (t, f) => 0.07 + Math.abs(Math.sin(t * f)) * 0.55;
+shot(P0('todo empezo un domingo') - 0.3, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(0.3, 0, -0.9); O.expr = 'normal'; O.mouthOpen = 0.35; blinkAt(t, O);
+  const by = BALLY(tt, 4.2); ball.position.set(0.62, by, -0.75); ball.rotation.z = -tt * 4;
+  O.arms = { l: [330, 1180], r: [760, lerp(1120, 900, 1 - Math.min(1, (by - 0.07) / 0.55))] }; O.handOpen = 0.9; O.faceX = 40; O.lookX = 1;
+  const momT = A(0, 'aunque mi mama') - P0('todo empezo un domingo') + 0.3;
+  if (tt > momT) { O.expr = 'sneaky'; O.faceX = -60; O.lookX = -1; }
+  const cp = V(-0.4, 0.75, 1.5).add(handH(t, 0.012)).add(V(0.2 * ease(tt / d), 0, -0.2 * ease(tt / d))); lookCam(cp, V(0.4, 0.62, -0.8), 42);
+  focusOn(V(0.4, 0.6, -0.8), 0.002);
+});
+// 5. "La pelota rebotó en la pared..." — rueda detrás de la nevera
+shot(P0('la pelota reboto') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(0.3, 0, -0.9); O.expr = tt < 0.9 ? 'scared' : 'annoyed'; O.faceX = 50; O.lookX = 1; O.arms = { l: [300, 900], r: [740, 900] }; O.handOpen = 1;
+  const p0 = V(0.62, 0.5, -0.75), p1 = V(1.15, 0.9, -2.95), p2 = V(1.3, 0.07, -2.3), p3 = V(1.3, 0.07, -2.85);
+  let bp;
+  if (tt < 0.45) bp = LV(p0, p1, tt / 0.45); else if (tt < 1.0) { const k = (tt - 0.45) / 0.55; bp = LV(p1, p2, k); bp.y = lerp(0.9, 0.07, k) + Math.sin(k * Math.PI) * 0.25; }
+  else { const k = Math.min(1, (tt - 1.0) / 0.9); bp = LV(p2, p3, eo(k)); bp.y = 0.07 + Math.abs(Math.sin(k * 9)) * 0.05 * (1 - k); }
+  ball.position.copy(bp); ball.rotation.x = -tt * 9;
+  const cp = V(0.2, 0.9, 0.9).add(handH(t, 0.01)); lookCam(cp, LV(V(0.6, 0.6, -1.4), V(1.2, 0.3, -2.6), ease(tt / 1.2)), 44);
+  focusOn(V(1.2, 0.3, -2.6), 0.0015);
+});
+// 6. "Intenté sacarla con un palo de escoba"
+shot(P0('intente sacarla') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(1.05, -0.22, -2.0); O.expr = 'strain'; O.squash = 0.15;
+  const poke = Math.sin(tt * 7) * 0.06;
+  broom.visible = true; broom.position.set(1.18 + poke * 0.3, 0.18, -2.35 - poke); broom.rotation.set(-1.25, 0.0, -0.25);
+  O.arms = { l: [600, 1000], r: [720, 960] }; O.handOpen = 0.05; O.faceX = 60;
+  const nT = A(0, 'nada') - P0('intente sacarla') + 0.1;
+  if (tt > nT) { O.expr = 'annoyed'; O.squash = 0; broom.rotation.set(-1.0, 0, -0.1); }
+  const sT = A(0, 'asi que hice') - P0('intente sacarla') + 0.1;
+  if (tt > sT) { O.expr = 'sneaky'; O.faceX = -20; O.lookX = -1; broom.visible = false; O.arms = { l: [330, 1180], r: [694, 1180] }; toto.position.y = 0; }
+  const cp = V(0.35, 0.65, -0.7).add(handH(t, 0.01)); lookCam(cp, V(1.2, 0.45, -2.4), 40); focusOn(V(1.1, 0.5, -2.1), 0.002);
+});
+// 7. "...empujé la nevera" + "Pesaba muchísimo"
+shot(P0('empuje la nevera') - 0.1, (tt, t, d) => {
+  lights('day');
+  const k = tt / d; const slide = Math.min(1, Math.max(0, (k - 0.25) / 0.7)); const step = slide < 1 ? Math.floor(slide * 6) / 6 + ease((slide * 6) % 1) / 6 : 1;
+  kitchenFridge(1.85 + 0.65 * step);
+  toto.position.set(FRIDGE - 0.46 - 0.28, 0, -2.45); O.expr = k < 0.2 ? 'sneaky' : 'strain'; O.sweat = k > 0.4 ? (k - 0.4) : 0;
+  const sh = 8 + 18 * k; O.arms = { l: [870 + Math.sin(t * 50) * sh * 0.3, 900], r: [900 + Math.sin(t * 47) * sh * 0.3, 1040] }; O.handOpen = 1; O.faceX = 70; O.tilt = k > 0.2 ? 0.18 : 0; O.squash = k > 0.2 ? 0.12 + Math.sin(t * 40) * 0.03 : 0; O.headX = k > 0.2 ? Math.sin(t * 60) * 6 : 0;
+  O.legs = k > 0.25 && slide < 1 ? 'walk' : 'stand'; O.walk = t * 4;
+  const cp = V(0.2, 0.8, -0.6).add(shake(t, 0.002 + 0.006 * k, 1.4)).add(V(0.4 * ease(k), 0, -0.2 * ease(k))); lookCam(cp, V(FRIDGE - 0.5, 0.65, -2.6), 42);
+  focusOn(V(FRIDGE - 0.6, 0.7, -2.5), 0.0015);
+});
+// 8. "Y ahí la vi" — revelación
+shot(P0('y ahi la vi') - 1.0, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5);
+  toto.position.set(1.05, 0, -2.2); O.expr = 'scared'; O.faceX = 60; O.lookX = 1; O.arms = { l: [330, 1180], r: [694, 1180] };
+  const z = eo((tt - 0.9) / 0.35); const cp = LV(V(0.6, 0.75, -0.6), V(1.6, 0.5, -1.65), z).add(shake(t, 0.002 + 0.008 * Math.exp(-Math.max(0, tt - 0.9) * 5)));
+  lookCam(cp, V(1.75, 0.42, -2.97), lerp(42, 34, z)); if (tt > 0.9 && tt < 1.25) fx.uniforms.uZoomBlur.value = 0.06 * Math.sin((tt - 0.9) / 0.35 * Math.PI);
+  toto.visible = tt < 0.95; focusOn(V(1.75, 0.4, -2.97), 0.003);
+});
+shot(P0('mas pequena que yo') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5);
+  toto.position.set(1.32, 0, -2.25); O.expr = 'scared'; O.faceX = 70; O.lookX = 1; O.mouthOpen = 0.3; blinkAt(t, O);
+  const cp = V(2.25, 0.75, -0.75).add(handH(t, 0.008)); lookCam(cp, V(1.6, 0.5, -2.6), 42); focusOn(V(1.5, 0.5, -2.6), 0.002);
+});
+shot(P0('pintada del mismo color') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); toto.visible = false;
+  const k = tt / d; const cp = V(lerp(1.4, 2.05, ease(k)), 0.55, -2.15); lookCam(cp, V(1.75, 0.45, -2.97), 34); focusOn(V(1.75, 0.45, -2.97), 0.003);
+});
+// 9. "No tenía manilla" — cerradura
+shot(P0('no tenia manilla') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); toto.visible = false;
+  const k = tt / d; const kh = V(DXc + DW / 2 - 0.09, 0.4, DZ + 0.03); const cp = LV(V(1.9, 0.45, -2.4), V(1.93, 0.41, -2.72), ease(k)); lookCam(cp, kh, 30); focusOn(kh, 0.005, 0.014);
+});
+// 10. "Me acerqué..." niebla fría
+shot(P0('me acerque') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.8; sun.intensity = 3.5;
+  toto.position.set(1.55, -0.28, -2.5); O.expr = 'scared'; O.faceX = 70; O.lookX = 1; O.headX = Math.sin(t * 40) * 3; O.arms = { l: [380, 1000], r: [640, 1000] };
+  const kh = V(DXc + DW / 2 - 0.09, 0.4, DZ + 0.03); mistAt(kh, V(-0.3, 0.05, 0.8), t, 16, 0.12, 0.25, 2.2, 0.7);
+  const k = tt / d; const cp = LV(V(0.9, 0.55, -1.4), V(1.45, 0.45, -1.9), ease(k)).add(handH(t, 0.008)); lookCam(cp, V(1.75, 0.45, -2.8), 40);
+  fx.uniforms.uCold.value = 0.5 * ease(k); focusOn(V(1.6, 0.5, -2.6), 0.002);
+});
+shot(P0('como si del otro lado') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.6; sun.intensity = 2.5; toto.visible = false;
+  const kh = V(DXc + DW / 2 - 0.09, 0.4, DZ + 0.03); mistAt(kh, V(-0.1, 0.05, 0.9), t, 12, 0.08, 0.18, 2.2, 0.5);
+  const k = tt / d; const cp = LV(V(1.92, 0.42, -2.45), V(1.915, 0.405, -2.7), ease(k)); lookCam(cp, kh, lerp(32, 26, k)); fx.uniforms.uCold.value = 0.6; fx.uniforms.uDark.value = 0.3 * k; focusOn(kh, 0.006, 0.016);
+});
+// 11. "Y entonces hice algo..." + toque
+shot(P0('y entonces hice algo') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.7; sun.intensity = 2.5;
+  toto.position.set(1.5, -0.25, -2.4); O.expr = 'worried'; O.faceX = 10; blinkAt(t, O);
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.15, 0.0, lerp(1.25, 0.95, ease(tt / d)))).add(handH(t, 0.006)); lookCam(cp, hd, 36); fx.uniforms.uCold.value = 0.4; focusOn(hd, 0.003);
+});
+const knock = (tt, times, w = 0.12) => { let v = 0; for (const x of times) { const d2 = tt - x; if (d2 > -w && d2 < w) v = Math.max(v, 1 - Math.abs(d2) / w); } return v; };
+shot(P0('toque la puerta') - 0.05, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.6; sun.intensity = 2.0; toto.visible = false;
+  const t0 = P0('toque la puerta') - 0.05; const kn = [A(0, 'toc') - t0, A(0, 'toc', 1) - t0];
+  const kv = knock(tt, kn);
+  pov.visible = true; drawPOV(povC.getContext('2d'), { reach: 0.75 + 0.25 * kv, grab: 0.85, col: KIDC, one: true }); povTex.needsUpdate = true;
+  const cp = V(1.72, 0.52, -2.35).add(shake(t, 0.001 + kv * 0.006, 2)); lookCam(cp, V(1.75, 0.42, -2.97), 40);
+  const sil = A(0, 'silencio') - t0; if (tt > sil) { pov.visible = false; fx.uniforms.uDark.value = 0.2 * ease((tt - sil) / 2); camera.position.add(V(0, 0, -0.05 * ease((tt - sil) / 2))); }
+  fx.uniforms.uCold.value = 0.4; BK = null;
+});
+// ---------- PARTE 1 ----------
+shot(P1('ya me estaba riendo') - 0.2, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.8;
+  toto.position.set(1.5, -0.25, -2.4); O.expr = 'normal'; O.mouthOpen = 0.3 + 0.2 * Math.abs(Math.sin(t * 10)); O.faceX = 0; O.bob = Math.sin(t * 14) * 5;
+  const fr = A(1, 'alguien respondio') - P1('ya me estaba riendo') + 0.2;
+  if (tt > fr - 0.9) { O.expr = 'worried'; O.mouthOpen = 0; O.bob = 0; }
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.1, 0.02, 1.15)).add(handH(t, 0.006)); lookCam(cp, hd, 36); focusOn(hd, 0.003);
+});
+shot(P1('alguien respondio') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.55; sun.intensity = 2; toto.visible = false;
+  const t0 = P1('alguien respondio') - 0.1; const kn = [A(1, 'toc') - t0, A(1, 'toc', 1) - t0]; const kv = knock(tt, kn, 0.15);
+  sDoor.position.z = 0.0125 + kv * 0.012; dPivot.rotation.z = kv * 0.01;
+  const cp = V(1.68, 0.5, -2.1).add(shake(t, 0.001 + kv * 0.02, 2.4)); lookCam(cp, V(1.75, 0.42, -2.97), 38);
+  if (kv > 0.7) fx.uniforms.uFlash.value = 0.15 * kv;
+  fx.uniforms.uCold.value = 0.4; BK = null;
+});
+shot(E(1, 'toc', 1) + 0.15, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); hemi.intensity = 0.8;
+  toto.position.set(1.5, -0.25, -2.4); O.expr = 'scared'; O.mouthOpen = 0.6; O.faceX = 30; O.lookX = 1; O.headX = Math.sin(t * 50) * 6;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const z = eo(tt / 0.2); const cp = hd.clone().add(V(0.05, 0.02, lerp(1.4, 0.8, z))).add(shake(t, 0.003)); lookCam(cp, hd, 36);
+  if (tt < 0.2) fx.uniforms.uZoomBlur.value = 0.06 * Math.sin(tt / 0.2 * Math.PI); focusOn(hd, 0.003);
+});
+shot(P1('sali corriendo') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5);
+  const k = tt / d; toto.position.lerpVectors(V(1.4, 0, -2.0), V(3.6, 0, 0.0), ease(k)); O.expr = 'scared'; O.mouthOpen = 0.7; walkO(O, t, 16, true); O.faceX = 60;
+  speed.visible = true; drawSpeed(t, 0.7);
+  const cp = V(0.6, 0.9, 1.4).add(shake(t, 0.004)); lookCam(cp, toto.position.clone().add(V(0, 0.6, 0)), 46); fx.uniforms.uBlur.value = 12; fx.uniforms.uAng.value = 0; BK = null;
+});
+// tarde: mamá llega
+shot(P1('esa tarde') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85); mom.visible = true;
+  mom.position.set(3.32, 0.62, -0.2); mom.rotation.set(0, -Math.PI / 2, 0); OM = { sus: 0.3, brow: 0.8, smile: tt < 1.4, lookX: -0.6 };
+  toto.position.set(2.2, 0, 0.35); O.expr = 'scared'; O.mouthOpen = mouth(t, P1('le conte todo') - 0.4, E(1, 'le conte todo')) || 0.35 * Math.abs(Math.sin(t * 12)); O.faceX = 60;
+  O.arms = { l: [200 + Math.sin(t * 7) * 60, 800], r: [820 + Math.sin(t * 6) * 60, 760] }; O.handOpen = 1; O.bob = Math.sin(t * 12) * 6;
+  const cp = V(0.9, 1.15, 1.9).add(handH(t, 0.01)); lookCam(cp, V(2.8, 1.15, -0.1), 42); focusOn(V(2.4, 0.9, 0.2), 0.002);
+});
+shot(P1('esperaba que se riera') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85);
+  toto.position.set(2.2, 0, 0.35); O.expr = 'worried'; O.faceX = 50; O.lookX = 1; blinkAt(t, O);
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.55, 0.05, 1.0)).add(handH(t, 0.006)); lookCam(cp, hd.clone().add(V(0.25, 0, 0)), 38);
+  const tb = A(1, 'que me dijera') - P1('esperaba que se riera') + 0.1; if (tt > tb) OV2D.push(c => OV.thought(c, (tt - tb) / (d - tb), t));
+  focusOn(hd, 0.003);
+});
+shot(P1('pero no se rio') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  mom.position.set(3.32, 0.62, -0.2); mom.rotation.set(0, -Math.PI / 2, 0);
+  const pale = A(1, 'se puso palida') - P1('pero no se rio') + 0.1;
+  OM = { wide: true, browFlat: 0.2, lookX: -0.6 };
+  const z = ease((tt - pale) / 0.8);
+  const cp = V(2.1, 1.62, -0.15).add(V(0.35 * z, 0, 0)).add(handH(t, 0.004)); lookCam(cp, V(3.3, 1.62, -0.2), lerp(32, 26, z));
+  TINT = [1.25 + 0.4 * z, 1.18 + 0.45 * z, 1.1 + 0.5 * z]; fx.uniforms.uGray.value = 0.4 * z; focusOn(V(3.3, 1.76, -0.2), 0.003);
+});
+shot(P1('fue a la cocina') - 0.1, (tt, t, d) => {
+  lights('dusk'); toto.visible = false; momHand.visible = true;
+  const k = tt / d; const slide = ease(Math.max(0, (k - 0.25) / 0.6)); kitchenFridge(2.5 - 0.65 * slide);
+  momHand.position.set(FRIDGE + 0.47, 0.95, -2.3); momHand.rotation.set(0, -Math.PI / 2, 0); drawMomHand(momHand.userData.ctx); momHand.userData.tex.needsUpdate = true;
+  const cp = V(2.75, 1.05, -0.9).add(shake(t, 0.002)); lookCam(cp, V(FRIDGE, 0.75, -2.7), 40); BK = null;
+});
+shot(P1('y me miro') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  mom.position.set(1.0, 0.25, -1.4); mom.rotation.set(0, 0, 0); OM = { sus: 0.55, browFlat: 0.6, lookX: 0 };
+  const cp = V(1.0, 1.2, 0.0).add(handH(t, 0.004)).add(V(0, 0, -0.25 * ease(tt / d))); lookCam(cp, V(1.0, 1.26, -1.4), 34);
+  TINT = [1.05, 0.98, 0.95]; fx.uniforms.uDark.value = 0.12; focusOn(V(1.0, 1.26, -1.4), 0.003);
+});
+shot(P1('mateo') - 0.15, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  mom.position.set(1.0, 0.25, -1.4); mom.rotation.set(0, 0, 0);
+  const t0 = P1('mateo') - 0.15, nunca = A(1, 'nunca', 1) - t0;
+  OM = { sus: tt > nunca - 0.1 ? 0.75 : 0.5, browFlat: 0.7, lookX: 0, mouthOpen: mouth(t, P1('mateo'), E(1, 'entendiste')) };
+  const z = ease((tt - nunca) / 0.3);
+  const cp = V(1.0, 1.26, lerp(0.25, -0.05, z)).add(handH(t, 0.003)); lookCam(cp, V(1.0, 1.2, -1.4), lerp(42, 36, z));
+  TINT = [1.0, 0.95, 0.92]; fx.uniforms.uDark.value = 0.18; if (tt > nunca && tt < nunca + 0.2) fx.uniforms.uZoomBlur.value = 0.04 * Math.sin((tt - nunca) / 0.2 * Math.PI); focusOn(V(1.0, 1.26, -1.4), 0.004);
+});
+shot(P1('le pregunte') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85);
+  toto.position.set(1.0, 0, -0.4); O.expr = 'worried'; O.faceX = 0; O.mouthOpen = mouth(t, P1('le pregunte'), E(1, 'habia ahi')); O.lookX = 0;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = V(1.0, 1.2, -1.45); lookCam(cp, hd, 38); focusOn(hd, 0.003);
+});
+shot(P1('me dijo que era') - 0.1, (tt, t, d) => {
+  lights('dusk'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  mom.position.set(1.0, 0.25, -1.4); mom.rotation.set(0, 0, 0); OM = { sus: 0.5, brow: 0.6, lookX: Math.sin(t * 1.6) > 0 ? 0.8 : -0.8, mouthOpen: mouth(t, P1('me dijo que era'), E(1, 'era peligroso')) };
+  const cp = V(0.85, 1.26, 0.1).add(handH(t, 0.004)); lookCam(cp, V(1.0, 1.2, -1.4), 42); TINT = [1.0, 0.95, 0.92]; focusOn(V(1.0, 1.26, -1.4), 0.003);
+});
+shot(P1('pero esa misma noche') - 0.2, (tt, t, d) => {
+  const k = ease(tt / d); lights(k < 0.5 ? 'dusk' : 'night'); kitchenFridge(1.85); toto.visible = false;
+  fx.uniforms.uDark.value = 0.6 * Math.sin(k * Math.PI);
+  const cp = V(-0.5, 1.6, 2.4); lookCam(cp, V(1.0, 0.8, -2.0), 46); BK = null;
+});
+shot(P1('eran las tres') - 0.1, (tt, t, d) => { lights('night'); toto.visible = false; lookCam(V(0, 1, 2), V(0, 1, 0), 40); OV2D.push(c => OV.alarmClock(c, tt / d, 3, 0, t)); BK = null; });
+shot(P1('me desperte con sed') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); hallLamp.intensity = 0.6;
+  const k = tt / d; toto.position.lerpVectors(V(3.5, 0, 0.0), V(2.3, 0, -0.6), ease(k)); O.expr = 'worried'; O.legs = k < 0.95 ? 'tip' : 'stand'; O.walk = t * 6; O.bob = k < 0.95 ? -Math.abs(Math.sin(t * 6)) * 15 : 0; O.faceX = -50;
+  const cp = V(0.3, 0.8, 1.3).add(handH(t, 0.01)); lookCam(cp, toto.position.clone().add(V(0, 0.6, 0)), 42); TINT = [0.45, 0.5, 0.75]; BK = null;
+});
+shot(P1('y antes de prender') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); hallLamp.intensity = 0.6;
+  toto.position.set(2.3, 0, -0.6); O.expr = 'scared'; O.faceX = -40; O.lookX = -1; O.arms = { l: [330, 1100], r: [880, 880] }; O.handOpen = 1;
+  stripMat.opacity = 0.6; stripLight.intensity = 1.0;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.3, 0.05, 1.0)).add(handH(t, 0.006)); lookCam(cp, hd, 38); TINT = [0.45, 0.5, 0.75]; focusOn(hd, 0.003);
+});
+shot(P1('debajo de la nevera') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); toto.visible = false;
+  const fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3); stripMat.opacity = 0.4 * fl; stripLight.intensity = 0.9 * fl; bloom.strength = 0.25;
+  const k = tt / d; const cp = LV(V(1.3, 0.09, -0.2), V(1.75, 0.07, -1.25), ease(k)); lookCam(cp, V(1.85, 0.05, -2.3), 40); BK = null;
+});
+shot(P1('y se escuchaba algo') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85);
+  toto.position.set(1.6, -0.25, -1.75); O.expr = 'worried'; O.faceX = 60; O.lookX = 1; O.arms = { l: [330, 1100], r: [760, 520] }; O.handOpen = 0.8; O.tilt = 0.2;
+  stripMat.opacity = 0.6; stripLight.intensity = 1.2;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.7, 0.1, 0.9)).add(handH(t, 0.006)); lookCam(cp, hd.clone().add(V(0.15, -0.1, 0)), 40); TINT = [0.5, 0.48, 0.6]; focusOn(hd, 0.003);
+});
+shot(P1('era la cancion') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85);
+  toto.position.set(1.6, -0.25, -1.75); O.expr = 'scared'; O.faceX = 30; O.lookX = 1; O.mouthOpen = 0.2; O.headX = Math.sin(t * 35) * 3;
+  stripMat.opacity = 0.6 + 0.2 * Math.sin(t * 3); stripLight.intensity = 1.2;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.05, 0.02, lerp(1.2, 0.85, ease(tt / d)))); lookCam(cp, hd, 36); TINT = [0.55, 0.5, 0.55]; fx.uniforms.uCold.value = 0.3; focusOn(hd, 0.003);
+});
+// cuarto de Mateo
+shot(P1('subi corriendo') - 0.1, (tt, t, d) => {
+  lights('room1');
+  const k = tt / d; const dive = ease(tt / 0.5);
+  toto.position.set(BED1.x, lerp(0.5, -0.05, dive), BED1.z - 0.55); O.expr = 'scared'; O.faceX = 0; O.lookX = 0;
+  if (tt > 1.0) { O.expr = 'scared'; O.lookX = Math.sin(t * 1.3) > 0 ? 1 : -1; }
+  blanket.position.y = 0.53 + (tt < 0.6 ? 0.1 * Math.sin(tt / 0.6 * Math.PI) : 0); blanket.scale.y = 1;
+  const cp = V(BED1.x + 0.05, 0.85, BED1.z + 1.6).add(shake(t, tt < 0.6 ? 0.01 : 0.002)); lookCam(cp, V(BED1.x, 0.62, BED1.z - 0.5), lerp(44, 34, ease(k))); TINT = [0.45, 0.5, 0.8];
+  const nd = A(1, 'no dormi nada') - P1('subi corriendo') + 0.1; if (tt > nd) O.blink = 0;
+  focusOn(V(BED1.x, 0.7, BED1.z - 0.55), 0.003);
+});
+// ---------- PARTE 2 ----------
+shot(P2('los dias siguientes') - 0.3, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); const k = tt / d;
+  sun.position.set(lerp(-7.5, -7.0, k), lerp(5.5, 3.6, k), lerp(-3, 0.5, k));
+  toto.position.set(2.75, 0, 0.62); O.expr = 'sneaky'; O.faceX = -60; O.lookX = -1; O.arms = { l: [250, 900], r: [694, 1180] }; O.handOpen = 1; blinkAt(t, O);
+  const cp = V(1.4, 0.95, 2.2).add(handH(t, 0.01)); lookCam(cp, V(2.2, 0.8, -0.4), 44); BK = null;
+});
+shot(P2('mi mama cocinaba') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false;
+  const tp = P2('mi mama cocinaba') - 0.1, tf = A(2, 'lo tapaba') - tp + 0.1, ts = A(2, 'siempre servia') - tp;
+  food.visible = tt > ts - 0.2; foil.visible = tt > tf; foil.scale.setScalar(tt > tf ? eo((tt - tf) / 0.25) : 0.01);
+  mistAt(V(PLX, 1.0, PLZ), V(0, 1, 0), t, 10, 0.05, tt < tf ? 0.25 : 0, 1.6);
+  mist.forEach(s => s.material.color.set(0xffffff));
+  const k = tt / d; const cp = LV(V(PLX - 0.35, 1.25, PLZ + 0.75), V(PLX - 0.12, 1.12, PLZ + 0.45), ease(k)); lookCam(cp, V(PLX, 0.97, PLZ), 36); focusOn(V(PLX, 0.97, PLZ), 0.004, 0.014);
+});
+shot(P2('al dia siguiente') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false;
+  food.visible = false; foil.visible = true; foil.scale.set(0.6, 0.25, 0.6); foil.position.set(0.22, 0.0, 0.05);
+  const z = eo(tt / 0.3); const cp = LV(V(PLX - 0.3, 1.25, PLZ + 0.8), V(PLX - 0.15, 1.15, PLZ + 0.5), z); lookCam(cp, V(PLX, 0.95, PLZ), 36);
+  if (tt < 0.12) fx.uniforms.uFlash.value = 0.6 * (1 - tt / 0.12); focusOn(V(PLX, 0.95, PLZ), 0.004, 0.014);
+});
+shot(P2('mi mama compraba') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(-0.75, 0, 1.0); O.expr = 'annoyed'; O.faceX = -60; O.lookX = -1; blinkAt(t, O);
+  const yn = A(2, 'pero yo nunca') - P2('mi mama compraba') + 0.1; if (tt > yn) { O.expr = 'worried'; O.faceX = 0; O.lookX = 0; }
+  const cp = V(-0.6, 1.05, 2.5).add(handH(t, 0.008)); lookCam(cp, V(-1.0, 0.8, 1.15), 36); focusOn(V(-1.22, 0.9, 1.18), 0.002);
+});
+shot(P2('y cada noche') - 0.1, (tt, t, d) => { lights('night'); toto.visible = false; lookCam(V(0, 1, 2), V(0, 1, 0), 40); OV2D.push(c => OV.alarmClock(c, tt / d, 3, 17, t)); BK = null; });
+shot(P2('la nevera hacia un ruido') - 0.1, (tt, t, d) => {
+  lights('night'); toto.visible = false;
+  const j = (tt % 0.9) < 0.12 ? Math.sin((tt % 0.9) / 0.12 * Math.PI) : 0; kitchenFridge(1.85 + j * 0.02);
+  fridge.rotation.z = j * 0.01; stripMat.opacity = 0.3 + 0.4 * j; stripLight.intensity = 0.6 + j;
+  const cp = V(0.6, 0.9, 0.6).add(shake(t, 0.002 + j * 0.01)); lookCam(cp, V(1.85, 0.85, -2.6), 40); TINT = [0.45, 0.5, 0.75]; BK = null;
+});
+shot(P2('asi que decidi') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(0.5, 0, -0.5); O.expr = 'sneaky'; O.faceX = 0; O.lookX = 0; O.arms = { l: [380, 1050], r: [640, 1050] }; O.handOpen = 0;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const z = eo(tt / 0.4); const cp = hd.clone().add(V(0, 0, lerp(1.6, 0.9, z))); lookCam(cp, hd, 36);
+  if (tt < 0.25) fx.uniforms.uZoomBlur.value = 0.04 * Math.sin(tt / 0.25 * Math.PI); focusOn(hd, 0.003);
+});
+// cuarto de mamá
+shot(P2('un sabado') - 0.1, (tt, t, d) => {
+  lights('room2'); const k = tt / d;
+  const bq = A(2, 'busque en el closet') - P2('un sabado') + 0.1;
+  toto.position.lerpVectors(V(29.0, 0, 1.6), V(31.0, 0, 0.4), ease(Math.min(1, k * 1.1))); O.expr = 'sneaky'; O.legs = k < 0.9 ? 'tip' : 'stand'; O.walk = t * 6; O.bob = k < 0.9 ? -Math.abs(Math.sin(t * 6)) * 14 : 0; O.faceX = 60; O.lookX = Math.sin(t * 0.9) > 0 ? -1 : 1;
+  const op = ease((tt - bq) / 0.8); clDoorL.rotation.y = op * 1.6; clDoorR.rotation.y = -op * 1.6;
+  if (tt > bq) { O.arms = { l: [870, 820], r: [900, 900] }; O.handOpen = 1; }
+  lump.scale.y = 0.42 + 0.02 * Math.sin(t * 1.8);
+  const cp = V(28.4, 1.35, 1.7).add(handH(t, 0.01)); lookCam(cp, V(30.3, 0.75, -0.1), 46); TINT = [0.55, 0.52, 0.75]; BK = null;
+});
+shot(P2('ahi encontre') - 0.1, (tt, t, d) => {
+  lights('room2'); clDoorL.rotation.y = 1.6; clDoorR.rotation.y = -1.6; toto.visible = false; room2Lamp.intensity = 3.5; room2Lamp.position.set(30.9, 0.9, 0.3);
+  const k = tt / d; const pull = ease((k - 0.35) / 0.5); shoeBox.position.set(CLX - 0.18 - 0.45 * pull, 0.12, CLZ + 0.05); blankets.position.x = CLX - 0.1 + 0.02 * pull;
+  pov.visible = true; drawPOV(povC.getContext('2d'), { reach: lerp(0.3, 0.8, ease(k * 2)), grab: k > 0.35 ? 0.8 : 0.2, col: KIDC }); povTex.needsUpdate = true;
+  const cp = V(CLX - 0.95, 0.75, CLZ + 0.1); lookCam(cp, V(CLX - 0.2, 0.2, CLZ + 0.05), 42); TINT = [0.6, 0.56, 0.75]; BK = null;
+});
+shot(P2('adentro habia fotos') - 0.1, (tt, t, d) => {
+  lights('room2'); clDoorL.rotation.y = 1.6; clDoorR.rotation.y = -1.6; toto.visible = false; room2Lamp.intensity = 3.5; room2Lamp.position.set(30.9, 0.9, 0.3);
+  shoeBox.position.set(CLX - 0.63, 0.12, CLZ + 0.05); boxLid.position.set(0, 0.13 + 0.25 * eo(tt / 0.4), 0); boxLid.rotation.z = 0.8 * eo(tt / 0.4); boxLid.visible = tt < 0.5;
+  const cp = V(CLX - 0.95, 0.65, CLZ + 0.2); lookCam(cp, V(CLX - 0.63, 0.15, CLZ + 0.05), 34);
+  const ph = A(2, 'fotos mias') - P2('adentro habia fotos') + 0.1; if (tt > ph) OV2D.push(c => OV.polaroid(c, (tt - ph) / 1.2, 0, { s: 1, x: 0, y: 0 }, t));
+  TINT = [0.6, 0.56, 0.75]; BK = null;
+});
+shot(P2('en todas las fotos') - 0.1, (tt, t, d) => {
+  lights('room2'); toto.visible = false; lookCam(V(30, 1, 2), V(30, 1, 0), 40);
+  const k = tt / d; const di = A(2, '2 bebes identicos') - P2('en todas las fotos') + 0.1;
+  let z = { s: lerp(1, 1.15, ease(k)), x: 0, y: 0 };
+  if (tt > di) { const kk = (tt - di) / (d - di); z = { s: lerp(1.15, 1.6, ease(kk)), x: kk < 0.5 ? -95 : 95, y: -20 }; }
+  OV2D.push(c => OV.polaroid(c, 1, 0, z, t)); BK = null;
+});
+shot(P2('uno era yo') - 0.1, (tt, t, d) => {
+  lights('room2'); clDoorL.rotation.y = 1.6; clDoorR.rotation.y = -1.6; room2Lamp.intensity = 3.5;
+  toto.position.set(30.85, -0.3, 0.3); O.expr = 'scared'; O.faceX = 0; O.arms = { l: [470, 900], r: [560, 900] }; O.handOpen = 0.6;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.9, 0.05, 0.35)); lookCam(cp, hd, 36); TINT = [0.6, 0.56, 0.75];
+  const vt = A(2, 'voltee una foto') - P2('uno era yo') + 0.1;
+  if (tt > vt) { const kk = tt - vt; OV2D.push(c => OV.polaroid(c, 1, ease(kk / 0.6), { s: 1.05, x: 0, y: 0 }, t)); }
+  focusOn(hd, 0.003);
+});
+shot(P2('atras con la letra') - 0.1, (tt, t, d) => {
+  lights('room2'); toto.visible = false; lookCam(V(30, 1, 2), V(30, 1, 0), 40);
+  const ms = A(2, 'mateo y samuel') - P2('atras con la letra') + 0.1;
+  OV2D.push(c => OV.polaroid(c, 1, 1, { s: lerp(1.05, 1.25, ease(tt / d)), x: 0, y: -30, hl: (tt - ms) / 0.4 }, t)); BK = null;
+});
+shot(P2('yo nunca tuve') - 0.1, (tt, t, d) => {
+  lights('room2'); clDoorL.rotation.y = 1.6; clDoorR.rotation.y = -1.6; room2Lamp.intensity = 3.5;
+  toto.position.set(30.85, -0.3, 0.3); O.expr = 'scared'; O.faceX = 0; O.mouthOpen = 0.3; O.headX = Math.sin(t * 40) * 3;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const k = ease(tt / d);
+  const dist = lerp(1.6, 0.75, k), fov = 2 * Math.atan(0.42 / dist) * 180 / Math.PI / 0.8; // efecto vértigo
+  const cp = hd.clone().add(V(-dist * 0.93, 0.03, dist * 0.36)); lookCam(cp, hd, fov); TINT = [0.6, 0.56, 0.75]; fx.uniforms.uCold.value = 0.3 * k;
+  const mj = A(2, 'mi mama jamas') - P2('yo nunca tuve') + 0.1; if (tt > mj) fx.uniforms.uDark.value = 0.25 * ease((tt - mj) / 1.5);
+  focusOn(hd, 0.003);
+});
+// ---------- PARTE 3 ----------
+shot(P3('esa noche no') - 0.3, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85);
+  toto.position.set(0.9, 0, -1.95); O.expr = 'sneaky'; O.faceX = -20; O.arms = { l: [440, 700], r: [600, 700] }; O.handOpen = 0.6; O.lookX = 0;
+  phone.userData.scr.material.color.set(0x60ff90);
+  const cp = V(0.2, 1.2, -0.6).add(handH(t, 0.008)); lookCam(cp, V(1.0, 0.95, -2.6), 40); TINT = [0.45, 0.5, 0.75]; focusOn(V(1.0, 1.0, -2.6), 0.002);
+});
+shot(P3('apuntando a la nevera') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); toto.visible = false;
+  const cp = V(0.55, 2.0, -0.9); lookCam(cp, V(1.75, 0.35, -2.75), 62); fx.uniforms.uNV.value = 1; hemi.intensity = 1.1; OV2D.push(c => OV.nvHUD(c, '00:00:12', t)); BK = null;
+});
+shot(P3('en la manana') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(0.4, 0, 0.5); O.expr = 'worried'; O.faceX = 0; O.lookX = 0; O.arms = { l: [470, 1000], r: [560, 1000] }; O.handOpen = 0.5; blinkAt(t, O);
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.1, 0.05, 1.0)); lookCam(cp, hd, 38); TINT = [0.85, 1.05, 0.9]; focusOn(hd, 0.003);
+});
+const NVcam = () => { lookCam(V(0.55, 2.0, -0.9), V(1.75, 0.35, -2.75), 62); hemi.intensity = 1.1; };
+shot(P3('durante horas') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); toto.visible = false; NVcam(); fx.uniforms.uNV.value = 1;
+  const k = tt / d; const secs = Math.floor(lerp(12, 3 * 3600 + 16 * 60 + 40, ease(k)));
+  const clk = `0${Math.floor(secs / 3600)}:${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  OV2D.push(c => OV.nvHUD(c, clk, t, 64)); BK = null;
+});
+shot(P3('hasta que el reloj') - 0.1, (tt, t, d) => {
+  lights('night'); kitchenFridge(1.85); toto.visible = false; fx.uniforms.uNV.value = 1;
+  const z = ease(tt / d); lookCam(V(0.55, 2.0, -0.9), V(1.75, 0.35, -2.75), lerp(62, 50, z)); hemi.intensity = 1.1;
+  const s2 = Math.min(59, 40 + Math.floor(tt * 3)); OV2D.push(c => { OV.nvHUD(c, `03:16:${s2}`, t); }); BK = null;
+  const t17 = A(3, '3 y 17') - P3('hasta que el reloj') + 0.1; if (tt > t17) OV2D.push(c => { c.save(); c.globalAlpha = 0.9; c.fillStyle = '#ff2a2a'; c.font = '900 64px InterBlack'; c.textAlign = 'right'; c.fillText('03:17:00', 1230, 160); c.restore(); });
+});
+shot(P3('la nevera empezo') - 0.1, (tt, t, d) => {
+  lights('night'); toto.visible = false; fx.uniforms.uNV.value = 1;
+  const k = tt / d; kitchenFridge(1.85 + 0.35 * ease(k)); fridge.rotation.z = Math.sin(t * 30) * 0.002;
+  const cp = V(0.55, 2.0, -0.9).add(shake(t, 0.0015)); lookCam(cp, V(1.75, 0.35, -2.75), 50); hemi.intensity = 1.1; OV2D.push(c => OV.nvHUD(c, `03:17:0${Math.floor(tt) % 10}`, t)); BK = null;
+});
+shot(P3('y por el borde') - 0.1, (tt, t, d) => {
+  lights('night'); toto.visible = false; fx.uniforms.uNV.value = 1; kitchenFridge(2.2);
+  const t0 = P3('y por el borde') - 0.1, dj = A(3, 'la mano dejo') - t0, vb = A(3, 'y la nevera volvio') - t0;
+  handSp.visible = true; const out = tt < dj ? ease(tt / 1.6) : (tt < vb ? 1 : 1 - ease((tt - vb) / 0.6));
+  handSp.position.set(1.62, 0.02, -2.93 + 0.32 * out); handSp.rotation.set(-Math.PI / 2, 0, 0);
+  paper.visible = tt > dj + 0.3; paper.position.set(1.62, 0.003, -2.5);
+  if (tt > vb) kitchenFridge(2.2 - 0.35 * ease((tt - vb - 0.3) / 1.2));
+  const cp = V(0.55, 2.0, -0.9); lookCam(cp, V(1.62, 0.08, -2.8), lerp(56, 34, ease(tt / 1.6))); hemi.intensity = 1.1; OV2D.push(c => OV.nvHUD(c, `03:17:${String(10 + Math.floor(tt)).padStart(2, '0')}`, t)); BK = null;
+});
+shot(P3('baje corriendo') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); paper.visible = true; paper.position.set(1.62, 0.003, -2.35);
+  const k = tt / d; toto.position.lerpVectors(V(-0.3, 0, 0.4), V(1.3, 0, -1.9), ease(k)); O.expr = 'scared'; walkO(O, t, 14, true); O.faceX = 50;
+  const cp = V(0.0, 0.8, 1.3).add(shake(t, 0.003)); lookCam(cp, toto.position.clone().add(V(0.2, 0.5, 0)), 44); BK = null;
+});
+shot(P3('era un dibujo') - 0.1, (tt, t, d) => {
+  lights('day'); toto.visible = false; lookCam(V(0, 1, 2), V(0, 1, 0), 40);
+  const t0 = P3('era un dibujo') - 0.1, ot = A(3, 'con otro nino') - t0, ab = A(3, 'abajo con letras') - t0, yt = A(3, 'ya casi me toca') - t0;
+  OV2D.push(c => { c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(0, 0, 1280, 720); OV.drawDrawing(c, 640, 365, lerp(1.0, 1.08, tt / d), 'family', 31, { second: true, hl: tt > ot && tt < ab, t, text: tt > yt ? (tt - yt) / 1.0 : 0 }); });
+  BK = null;
+});
+shot(P3('ese lunes') - 0.4, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false; mom.visible = true;
+  const k = tt / d; mom.position.set(3.32, 0.62, lerp(-0.2, -0.9, ease((k - 0.5) / 0.4))); mom.rotation.set(0, -Math.PI / 2, 0); OM = { sus: 0.1, brow: 0.5, smile: true, lookX: -0.6, mouthOpen: k < 0.45 ? 0.4 * Math.abs(Math.sin(t * 11)) : 0 };
+  const cp = V(1.4, 1.55, 1.4).add(handH(t, 0.008)); lookCam(cp, V(3.1, 1.55, -0.4), 36); BK = null;
+});
+shot(P3('y yo tome') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85);
+  toto.position.set(1.0, 0, -1.4); O.expr = 'angry'; O.faceX = 0; O.arms = { l: [380, 1120], r: [640, 1120] }; O.handOpen = 0;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.05, -0.15, lerp(1.4, 1.0, ease(tt / d)))); lookCam(cp, hd, 38); focusOn(hd, 0.003);
+});
+shot(P3('empuje la nevera') - 0.1, (tt, t, d) => {
+  lights('day'); const k = ease(tt / (d * 0.8)); kitchenFridge(1.85 + 0.65 * k);
+  toto.position.set(FRIDGE - 0.74, 0, -2.45); O.expr = 'strain'; O.arms = { l: [870, 900], r: [900, 1040] }; O.handOpen = 1; O.faceX = 70; O.tilt = 0.18; O.legs = k < 1 ? 'walk' : 'stand'; O.walk = t * 8;
+  const cp = V(0.6, 0.75, -0.9).add(shake(t, 0.004)); lookCam(cp, V(FRIDGE - 0.5, 0.6, -2.6), 42); BK = null;
+});
+shot(P3('la puertita seguia') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); toto.visible = false; hemi.intensity = 0.7; sun.intensity = 2.5;
+  const pe = A(3, 'pero esta vez') - P3('la puertita seguia') + 0.1, ent = A(3, 'entreabierta') - P3('la puertita seguia') + 0.1;
+  dPivot.rotation.y = tt > ent ? -0.5 * eo((tt - ent) / 0.6) : 0;
+  if (tt > ent) mistAt(V(DXc - 0.1, 0.35, DZ + 0.05), V(0.1, 0.05, 0.9), t, 18, 0.14, 0.4);
+  const k = tt / d; const cp = LV(V(1.5, 0.55, -1.5), V(1.62, 0.45, -2.05), ease(k)).add(handH(t, 0.006)); lookCam(cp, V(1.75, 0.4, -2.97), 38); fx.uniforms.uCold.value = tt > ent ? 0.4 : 0;
+  focusOn(V(1.75, 0.4, -2.97), 0.003);
+});
+// escalera
+shot(P3('del otro lado habia') - 0.6, (tt, t, d) => {
+  lights('secret'); toto.visible = false; topLight.intensity = 1.5;
+  const lt = A(3, 'prendi la linterna') - P3('del otro lado habia') + 0.6; flash.intensity = tt > lt + 0.5 ? 9 : 0; secretLamp(0.12);
+  const cp = V(RX, 3.35, sTopZ + 0.1).add(handH(t, 0.01)); lookCam(cp, V(RX, 1.2, 1.0), 50); BK = null; fx.uniforms.uCold.value = 0.2;
+});
+shot(P3('cada escalon') - 0.1, (tt, t, d) => {
+  lights('secret'); toto.visible = false; flash.intensity = 9; secretLamp(0.3 + 0.7 * ease(tt / d));
+  const k = tt / d; const step = k * 7; const sb = Math.abs(Math.sin(step * Math.PI)) * 0.04;
+  const z = lerp(sTopZ - 0.3, 2.6, ease(k)), y = 2.6 * ((z - 1.7) / (SD * STEPS)) + 0.75 - sb;
+  const cp = V(RX + Math.sin(t * 2) * 0.03, y, z); lookCam(cp, V(RX, y - 0.9, z - 2.0), 54, Math.sin(step * Math.PI) * 0.015);
+  BK = null;
+});
+// ---------- PARTE 4 ----------
+shot(P4('abajo habia un cuarto') - 0.3, (tt, t, d) => {
+  lights('secret'); toto.visible = false; secretLamp(1); flash.intensity = 4;
+  const k = tt / d; const cp = LV(V(RX, 1.25, 1.9), V(RX + 0.2, 1.2, 1.2), ease(k)); lookCam(cp, LV(V(RX - 0.6, 0.6, -0.6), V(RX - 0.9, 0.55, 0.1), ease(k)), 52); BK = null;
+});
+shot(P4('una cama') - 0.1, (tt, t, d) => {
+  lights('secret'); toto.visible = false; secretLamp(1);
+  const k = ease(tt / d); const cp = V(lerp(RX + 0.6, RX + 0.9, k), 0.9, lerp(0.9, -0.2, k)); lookCam(cp, V(lerp(RX - 1.2, RX + 0.6, k), 0.35, lerp(-0.4, -0.9, k)), 46); BK = null;
+});
+shot(P4('un calendario') - 0.1, (tt, t, d) => { lights('secret'); secretLamp(1); toto.visible = false; lookCam(V(RX, 1.3, 0.5), V(RX, 1.3, -1.7), 44); OV2D.push(c => OV.calendar(c, tt / d, t)); BK = null; });
+shot(P4('y las paredes') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1); toto.visible = false;
+  const k = ease(tt / d); const a = lerp(-0.9, 1.0, k); const cp = V(RX + 0.1, 1.3, 0.6); lookCam(cp, V(RX + Math.sin(a) * 3, 1.2, 0.6 - Math.cos(a) * 3), 50); BK = null;
+});
+shot(P4('todos de la misma familia') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1); toto.visible = false;
+  const k = ease(tt / d); const cp = LV(V(RX + 0.3, 1.25, -0.6), V(RX + 0.35, 1.22, -1.15), k); lookCam(cp, V(RX + 0.35, 1.2, -1.65), 40); BK = null;
+});
+shot(P4('pero en los dibujos') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1); toto.visible = false; lookCam(V(RX, 1.3, 0.5), V(RX, 1.3, -1.7), 44);
+  const t0 = P4('pero en los dibujos') - 0.1, eo2 = A(4, 'y el otro nino') - t0, nb = A(4, 'y el nino de abajo') - t0;
+  OV2D.push(c => { c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(0, 0, 1280, 720); const zz = tt > nb ? lerp(1.05, 1.7, ease((tt - nb) / 1.2)) : lerp(1.0, 1.05, tt / d); c.save(); if (tt > nb) { c.translate(640, 360); c.scale(1, 1); c.translate(-60 * (zz - 1) * 1.4, -190 * (zz - 1) * 0.9); c.translate(-640, -360); } OV.drawDrawing(c, 640, 365, zz, 'split', 57, { hl: tt > eo2 ? Math.min(1, (tt - eo2) / 0.3) : 0, t }); c.restore(); });
+  BK = null;
+});
+shot(E(4, 'tenia mi ropa') + 0.05, (tt, t, d) => {
+  lights('secret'); secretLamp(1);
+  toto.position.set(RX + 0.2, 0, -0.3); O.expr = 'scared'; O.faceX = 0; O.mouthOpen = 0.4; O.headX = Math.sin(t * 40) * 4;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const z = eo(tt / 0.25); const cp = hd.clone().add(V(0.05, 0, lerp(1.4, 0.85, z))); lookCam(cp, hd, 36);
+  if (tt < 0.25) fx.uniforms.uZoomBlur.value = 0.05 * Math.sin(tt / 0.25 * Math.PI); TINT = [0.98, 0.84, 0.66]; focusOn(hd, 0.003);
+});
+shot(P4('en la mesita') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1);
+  const k = tt / d; toto.position.lerpVectors(V(RX - 0.2, 0, 0.3), V(RX - 0.75, 0, 0.75), ease(k)); O.expr = 'worried'; O.legs = k < 0.9 ? 'tip' : 'stand'; O.walk = t * 6; O.faceX = -60; O.lookX = -1;
+  if (k > 0.7) { O.arms = { l: [200, 1000], r: [694, 1180] }; O.handOpen = 1; }
+  const cp = V(RX + 0.6, 1.05, 1.5); lookCam(cp, V(RX - 0.85, 0.6, 0.7), 40); TINT = [0.98, 0.84, 0.66]; focusOn(V(RX - 1.0, 0.6, 0.75), 0.002);
+});
+shot(P4('lo abri') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1); toto.visible = false; lookCam(V(RX, 1.3, 0.5), V(RX, 1.3, -1.7), 44);
+  const t0 = P4('lo abri') - 0.1; const rev = (a, b) => c01((tt - (A(4, a) - t0)) / Math.max(0.3, (E(4, b) - A(4, a))));
+  const lines = [
+    { txt: 'Mamá dice que nos turnamos.', p: rev('mama dice', 'tornamos') },
+    { txt: '12 años él arriba,', p: rev('12 anos el', 'el arriba') },
+    { txt: '12 años yo arriba.', p: rev('12 anos yo', 'yo arriba') },
+    { txt: 'Hoy se cumplen 12 años.', p: rev('hoy se cumplen', 'cumplen 12 anos') },
+    { txt: 'HOY ME TOCA A MÍ.', p: rev('hoy me toca', 'toca a mi'), big: true }];
+  OV2D.push(c => OV.notebook(c, tt / d, lines, t)); BK = null;
+});
+shot(P4('senti un frio') - 0.4, (tt, t, d) => {
+  lights('secret'); secretLamp(1);
+  toto.position.set(RX - 0.6, 0, 0.6); O.expr = 'scared'; O.faceX = 0; O.headX = Math.sin(t * 45) * 4;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.25, 0.02, lerp(1.1, 0.8, ease(tt / d)))); lookCam(cp, hd, 36);
+  fx.uniforms.uCold.value = 0.6 * ease(tt / d); TINT = [lerp(0.98, 0.75, ease(tt / d)), lerp(0.84, 0.8, ease(tt / d)), lerp(0.66, 0.95, ease(tt / d))]; focusOn(hd, 0.003);
+});
+shot(P4('y entonces escuche') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1);
+  toto.position.set(RX - 0.6, 0, 0.6); O.expr = 'scared'; O.faceX = 50; O.lookX = 1; O.headY = -20; O.tilt = -0.15;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.6, -0.2, 0.7)); lookCam(cp, hd.clone().add(V(0.2, 0.1, 0)), 40); TINT = [0.95, 0.85, 0.75]; focusOn(hd, 0.003);
+});
+shot(P4('las escaleras') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(1); toto.visible = false; twin.visible = true; topLight.intensity = 2.5;
+  const k = tt / d; const z = lerp(2.3, 4.6, ease(k)), y = 2.6 * ((z - 1.7) / (SD * STEPS));
+  twin.position.set(RX, y, z); OT.expr = 'normal'; OT.legs = 'walk'; OT.walk = t * 8; OT.bob = -Math.abs(Math.sin(t * 8)) * 18; OT.faceX = 0;
+  twin.material.color.setRGB(0.05, 0.05, 0.07);
+  const cp = V(RX + 0.05, 0.7, 0.6).add(handH(t, 0.008)); lookCam(cp, V(RX, 2.2, 4.2), 46); BK = null;
+});
+shot(P4('corri detras') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.6); toto.visible = false; topLight.intensity = 2.5; flash.intensity = 5;
+  const t0 = P4('corri detras') - 0.1, sl = A(4, 'la puertita se cerro') - t0 + 0.2;
+  topPivot.rotation.y = tt < sl ? lerp(-1.4, -1.4, 0) : -1.4 * (1 - ei(Math.min(1, (tt - sl) / 0.18)));
+  if (tt > sl + 0.18) { topLight.intensity = 0; }
+  const k = Math.min(1, tt / (sl + 0.1)); const z = lerp(1.6, sTopZ - 0.5, ease(k)), y = Math.max(0.75, 2.6 * ((z - 1.7) / (SD * STEPS)) + 0.75);
+  const hit = tt > sl + 0.18 ? Math.exp(-(tt - sl - 0.18) * 7) : 0;
+  const cp = V(RX, y, z).add(shake(t, 0.006 + hit * 0.04, 2)); lookCam(cp, V(RX, y + 0.5, z + 2), 52, Math.sin(t * 9) * 0.02);
+  if (tt > sl + 0.16 && tt < sl + 0.3) fx.uniforms.uFlash.value = 0.8 * (1 - (tt - sl - 0.16) / 0.14);
+  fx.uniforms.uBlur.value = k < 1 ? 8 : 0; fx.uniforms.uAng.value = Math.PI / 2; BK = null;
+});
+shot(P4('escuche como alguien') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); toto.visible = false; topPivot.rotation.y = 0; flash.intensity = 7;
+  const cp = V(RX + 0.12, 3.0, sTopZ - 0.5); lookCam(cp, V(RX - 0.1, 2.98, sTopZ + 0.3), 36);
+  const lk = E(4, 'pasaba el seguro') - P4('escuche como alguien') + 0.1; if (tt > lk && tt < lk + 0.2) camera.position.add(shake(t, 0.01, 3));
+  fx.uniforms.uCold.value = 0.3; BK = null;
+});
+shot(P4('golpee con todas') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); flash.intensity = 0; topLight.intensity = 0;
+  hemi.intensity = 0.5; topPivot.rotation.y = 0;
+  toto.position.set(RX, 2.6 - 0.3, sTopZ - 0.25); O.expr = 'cry'; O.mouthOpen = 0.6 + 0.4 * Math.abs(Math.sin(t * 6)); O.faceX = 0;
+  const bang = Math.sin(t * 11); O.arms = { l: [300 + bang * 40, bang > 0 ? 500 : 650], r: [724 - bang * 40, bang < 0 ? 500 : 650] }; O.handOpen = 0;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.0, 0.25, -0.95)).add(shake(t, 0.006, 2)); lookCam(cp, hd, 40);
+  roomFill.intensity = 0; lampR.intensity = 3; TINT = [0.95, 0.8, 0.65]; focusOn(hd, 0.003);
+});
+shot(P4('y por el agujero') - 0.2, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); hemi.intensity = 0.5; topPivot.rotation.y = 0;
+  toto.position.set(RX + 0.08, 2.6 - 0.35, sTopZ - 0.15); O.expr = 'worried'; O.faceX = 70; O.lookX = 1; O.mouthOpen = 0;
+  lampR.intensity = 3; const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.28, 0.08, -0.75)); lookCam(cp, hd.clone().add(V(0.05, 0, 0.15)), 42); TINT = [0.9, 0.78, 0.65]; focusOn(hd, 0.003);
+});
+// vista por la cerradura
+const keyholeView = (tt, t, d, fx2) => { lookCam(V(1.91, 0.41, -3.0), V(1.6, 0.7, -1.2), 60); BK = null; dPivot.rotation.y = 0; sDoor.visible = false; dHole.visible = false; OV2D.push(c => OV.keyhole(c, 1, 640, 300, 1.45 + 0.04 * Math.sin(t * 2))); };
+shot(E(4, 'vi la cocina') + 0.05, (tt, t, d) => {
+  lights('day'); kitchenFridge(2.5); toto.visible = false; twin.visible = true; keyholeView(tt, t, d);
+  twin.position.set(1.55, 0, -1.55); OT.expr = 'smug'; OT.faceX = 30; OT.col = PAJ; blinkAt(t, OT);
+});
+// ---------- PARTE 5 ----------
+shot(P5('vi a un nino igual') - 0.1, (tt, t, d) => {
+  lights('day'); toto.visible = false; twin.visible = true; keyholeView(tt, t, d);
+  const t0 = P5('vi a un nino igual') - 0.1, em = A(5, 'empujando la nevera') - t0, lg = E(5, 'su lugar') - t0;
+  const k = c01((tt - em) / (lg - em + 0.6)); kitchenFridge(2.5 - 0.65 * ease(k));
+  twin.position.set(lerp(1.55, 3.0, ease(c01((tt - em + 1.2) / 1.2))), 0, lerp(-1.55, -1.9, ease(c01((tt - em + 1.2) / 1.2)))); OT.col = PAJ; OT.expr = 'smug'; OT.faceX = 70; walkO(OT, t, 8); if (twin.position.x > 2.9) { OT.legs = 'stand'; OT.expr = 'strain'; OT.faceX = -70; OT.arms = { l: [130, 900], r: [160, 1040] }; }
+  if (k >= 1) twin.visible = false;
+  if (k > 0.75) fx.uniforms.uDark.value = ease((k - 0.75) / 0.25) * 0.95;
+});
+shot(P5('mateo mi amor') - 0.4, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); toto.visible = false; mom.visible = true; twin.visible = true;
+  mom.position.set(3.32, 0.62, -0.2); mom.rotation.set(0, -Math.PI / 2, 0); OM = { sus: 0.1, brow: 0.5, smile: true, lookX: -0.6, mouthOpen: mouth(t, P5('mateo mi amor'), E(5, 'ya llegue')) };
+  twin.position.set(1.5, 0, -1.5); OT.col = PAJ; OT.expr = 'normal'; OT.faceX = 60; OT.lookX = 1; blinkAt(t, OT);
+  const cp = V(0.2, 1.1, 1.5).add(handH(t, 0.008)); lookCam(cp, V(2.4, 0.95, -0.9), 44); BK = null;
+});
+shot(P5('y el nino con mi cara') - 0.1, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); twin.visible = true;
+  twin.position.set(1.5, 0, -1.5); OT.col = PAJ; const k = tt / d;
+  OT.faceX = lerp(60, 0, ease((k - 0.3) / 0.5)); OT.lookX = lerp(1, 0, ease((k - 0.3) / 0.5)); OT.expr = k > 0.6 ? 'creepy' : 'normal';
+  const hd = twin.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(-0.2, 0.0, lerp(1.6, 1.1, ease(k)))); lookCam(cp, hd, 36);
+  TINT = [1.12, 1.06, 1.0]; focusOn(hd, 0.003);
+});
+shot(P5('aqui estoy') - 0.15, (tt, t, d) => {
+  lights('day'); kitchenFridge(1.85); twin.visible = true; hemi.intensity = 0.6; sun.intensity = 2.0;
+  twin.position.set(1.5, 0, -1.5); OT.col = PAJ; OT.expr = 'creepy'; OT.faceX = 0; OT.mouthOpen = mouth(t, P5('aqui estoy'), E(5, 'estoy mama'));
+  const hd = twin.position.clone().add(V(0, 0.82, 0)); const z = ease(tt / d); const cp = hd.clone().add(V(0, -0.03, lerp(0.95, 0.62, z))); lookCam(cp, hd, 36);
+  fx.uniforms.uDark.value = tt > d - 0.35 ? 1 : 0.1 * z; fx.uniforms.uGray.value = 0.25 * z; TINT = [1.1, 0.95, 0.95]; focusOn(hd, 0.004);
+});
+shot(P5('han pasado') - 1.6, (tt, t, d) => {
+  lights('secret'); secretLamp(0.75);
+  toto.position.set(BR.x + 0.15, 0.12, BR.z + 0.4); O.expr = 'worried'; O.faceX = 0; O.arms = { l: [430, 1150], r: [594, 1150] }; O.handOpen = 0.2; blinkAt(t, O);
+  const k = tt / d; const cp = V(RX + 0.9, 1.4, 1.3).add(handH(t, 0.006)).add(V(-0.2 * ease(k), -0.1 * ease(k), -0.2 * ease(k))); lookCam(cp, V(BR.x + 0.1, 0.7, BR.z + 0.4), 40);
+  OV2D.push(c => OV.cardText(c, '3 DÍAS DESPUÉS', Math.min(1, tt / 3.2))); fx.uniforms.uDark.value = 0.6 * (1 - ease(tt / 0.8)); TINT = [0.98, 0.84, 0.66]; BK = null;
+});
+shot(P5('desde aqui abajo') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.75);
+  toto.position.set(BR.x + 0.15, 0.12, BR.z + 0.4); O.expr = 'worried'; O.faceX = 30; O.lookX = 0.5; O.headY = -15; O.tilt = -0.1; blinkAt(t, O);
+  const k = tt / d; const hd = toto.position.clone().add(V(0, 0.82, 0)); const cp = hd.clone().add(V(0.6, -0.15, 0.85)); lookCam(cp, hd.clone().add(V(0, 0.1, 0)), 38);
+  const steps = Math.sin(t * 3.2) > 0.85; if (steps) camera.position.add(shake(t, 0.003)); mistAt(V(BR.x + 0.3, 2.4, BR.z + 0.4), V(0, -1.4, 0), t, 8, 0.4, steps ? 0.3 : 0.1, 1.4, 0.15); mist.forEach(s => s.material.color.set(0xd8c8a8));
+  TINT = [0.98, 0.84, 0.66]; focusOn(hd, 0.003);
+});
+shot(P5('escucho a mateo') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.75);
+  toto.position.set(BR.x + 0.15, 0.12, BR.z + 0.4); O.expr = 'worried'; O.faceX = -20; O.lookX = -0.5; O.headY = -25; O.tilt = 0.08; blinkAt(t, O);
+  const k = tt / d; const cp = V(RX + 0.4, 0.55, 0.9).add(handH(t, 0.006)).add(V(-0.15 * ease(k), 0, -0.15 * ease(k))); lookCam(cp, V(BR.x + 0.15, 1.05, BR.z + 0.4), 44, 0.03);
+  const steps = Math.sin(t * 3.2) > 0.85; if (steps) camera.position.add(shake(t, 0.003)); mistAt(V(BR.x + 0.3, 2.4, BR.z + 0.4), V(0, -1.4, 0), t, 10, 0.5, steps ? 0.3 : 0.12, 1.4, 0.15); mist.forEach(s => s.material.color.set(0xd8c8a8));
+  TINT = [0.98, 0.84, 0.66]; BK = null;
+});
+shot(P5('y todas las noches') - 0.1, (tt, t, d) => { lights('night'); toto.visible = false; lookCam(V(0, 1, 2), V(0, 1, 0), 40); OV2D.push(c => OV.alarmClock(c, tt / d, 3, 17, t)); BK = null; });
+shot(P5('alguien me deja') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); toto.visible = false; hemi.intensity = 0.35;
+  const k = tt / d; const op = Math.sin(c01((k - 0.1) / 0.7) * Math.PI); topPivot.rotation.y = -0.6 * op; topLight.intensity = 1.0 * op;
+  bloom.strength = 0.15; dish2.visible = k > 0.25; dish2.position.set(RX - 0.05, 2.6, lerp(sTopZ + 0.1, sTopZ - 0.35, ease((k - 0.25) / 0.35))); food.visible = true; foil.visible = true; foil.scale.setScalar(1); foil.position.set(0, 0.015, 0);
+  const cp = V(RX + 0.15, 2.95, sTopZ - 1.0); lookCam(cp, V(RX, 2.65, sTopZ - 0.1), 40); BK = null;
+});
+shot(P5('pero hoy encontre') - 0.5, (tt, t, d) => {
+  lights('secret'); secretLamp(0.6);
+  toto.position.set(BR.x + 0.75, 0.12, BR.z + 0.1); toto.rotation.order = 'YXZ'; O.expr = 'worried'; O.faceX = -60; O.lookX = -1; O.headY = 0;
+  toto.position.y = -0.62; // agachado mirando bajo la cama
+  const cp = V(BR.x + 1.5, 0.35, BR.z + 0.4); lookCam(cp, V(BR.x - 0.2, 0.2, BR.z - 0.05), 46); TINT = [0.95, 0.82, 0.64]; BK = null;
+});
+shot(P5('una segunda puerta') - 0.4, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); toto.visible = false;
+  d2Glow.intensity = 0.05 + 0.02 * Math.sin(t * 5); d2Strip.material.opacity = 0.7;
+  const k = tt / d; const cp = LV(V(BR.x + 1.0, 0.2, D2.z + 0.2), V(D2.x + 0.75, 0.17, D2.z + 0.08), eo(k)); lookCam(cp, V(D2.x, 0.15, D2.z), 40); fx.uniforms.uDark.value = 0.1; BK = null;
+});
+shot(P5('y del otro lado') - 0.1, (tt, t, d) => {
+  lights('secret'); secretLamp(0.3); toto.visible = false;
+  const t0 = P5('y del otro lado') - 0.1; const kn = [A(5, 'toc') - t0, A(5, 'toc', 1) - t0]; const kv = knock(tt, kn, 0.15);
+  door2.position.x = D2.x + kv * 0.012; d2Glow.intensity = 0.06 + 0.25 * kv; d2Strip.material.opacity = 0.7 + 0.3 * kv;
+  const cp = V(D2.x + 0.7, 0.18, D2.z + 0.06).add(shake(t, 0.001 + kv * 0.015, 2.4)); lookCam(cp, V(D2.x, 0.15, D2.z), 36);
+  if (kv > 0.7) fx.uniforms.uFlash.value = 0.12 * kv; BK = null;
+});
+shot(E(5, 'toc', 1) + 0.15, (tt, t, d) => {
+  lights('secret'); secretLamp(0.6);
+  toto.position.set(BR.x + 0.75, -0.62, BR.z + 0.1); O.expr = 'scared'; O.mouthOpen = 0.7; O.faceX = -20; O.lookX = -1; O.headX = Math.sin(t * 50) * 6;
+  const hd = toto.position.clone().add(V(0, 0.82, 0)); const z = eo(tt / 0.2); const cp = hd.clone().add(V(0.15, 0.03, lerp(1.2, 0.72, z))).add(shake(t, 0.003)); lookCam(cp, hd, 36);
+  if (tt < 0.2) fx.uniforms.uZoomBlur.value = 0.06 * Math.sin(tt / 0.2 * Math.PI); TINT = [0.95, 0.78, 0.68]; focusOn(hd, 0.003);
+});
+shot(P5('si quieres saber') - 0.2, (tt, t, d) => {
+  lights('secret'); secretLamp(0.2); toto.visible = false;
+  d2Glow.intensity = 0.06 + 0.03 * Math.sin(t * 4); d2Strip.material.opacity = 0.8;
+  const cp = V(D2.x + 0.9, 0.3, D2.z + 0.3).add(handH(t, 0.005)); lookCam(cp, V(D2.x, 0.15, D2.z), 40);
+  OV2D.push(c => OV.endCard(c, tt / 3.0, t)); SUBS = tt < 1.0; BK = null;
+});
+S.sort((a, b) => a[0] - b[0]);
+
+// ---------- render ----------
+window.renderAt = function (t) {
+  // reset
+  fx.uniforms.uTime.value = t; for (const k of ['uBlur', 'uFlash', 'uZoomBlur', 'uNV', 'uGray', 'uCold', 'uDark']) fx.uniforms[k].value = 0;
+  toto.visible = true; twin.visible = false; mom.visible = false; momHand.visible = false; pov.visible = false; speed.visible = false; handSp.visible = false; blob.visible = false;
+  puffs.forEach(p => p.visible = false); mist.forEach(s => { s.visible = false; s.material.color.set(0xcfe6ff); });
+  toto.rotation.set(0, 0, 0); twin.material.color.setRGB(1, 1, 1);
+  doorPivot.rotation.y = 0; fLight.intensity = 0; lightPanel.material.color.setScalar(0.2); fridge.rotation.set(0, 0, 0);
+  dust.rotation.y = t * 0.02; sun.position.set(-7.5, 4.6, -1.8);
+  ball.position.set(-9, -9, -9); broom.visible = false; paper.visible = false; sDoor.position.z = 0.0125; dPivot.rotation.set(0, 0, 0); sDoor.visible = true; dHole.visible = true;
+  food.visible = true; foil.visible = false; foil.scale.setScalar(1); foil.position.set(0, 0.015, 0); dish2.visible = false;
+  blanket.position.y = 0.53; clDoorL.rotation.y = 0; clDoorR.rotation.y = 0; shoeBox.position.set(CLX - 0.18, 0.12, CLZ + 0.05); boxLid.position.set(0, 0.13, 0); boxLid.rotation.set(0, 0, 0); boxLid.visible = true; blankets.position.x = CLX - 0.1;
+  topPivot.rotation.y = -1.4; door2.position.x = D2.x; flash.angle = 0.42; phone.userData.scr.material.color.set(0x103018);
+  O = kO(); O.t = t; OT = kO(); OT.t = t; OM = null; BK = { focus: 2.5, aperture: 0.002, maxblur: 0.008 }; TINT = null; OV2D = []; SUBS = true; FRIDGE = 1.85;
+  // toma activa
+  let i = 0; while (i + 1 < S.length && S[i + 1][0] <= t) i++;
+  const [t0, fn] = S[i]; const t1 = i + 1 < S.length ? S[i + 1][0] : TOTAL; fn(t - t0, t, t1 - t0);
+  fridge.position.x = FRIDGE;
+  strip.position.set(FRIDGE, 0.003, FZ + 0.42); stripLight.position.set(FRIDGE, 0.06, FZ + 0.45);
+  // personajes
+  for (const [sp, o] of [[toto, O], [twin, OT]]) if (sp.visible) { drawToto(sp.userData.ctx, o); sp.userData.tex.needsUpdate = true; sp.rotation.y = Math.atan2(camera.position.x - sp.position.x, camera.position.z - sp.position.z); }
+  if (mom.visible && OM) { drawMom(mom.userData.ctx, OM); mom.userData.tex.needsUpdate = true; }
+  const night = sun.intensity === 0;
+  const tn = TINT || (night ? (lampR.intensity > 0 ? [0.98, 0.84, 0.66] : [0.5, 0.52, 0.75]) : [1.12, 1.06, 1.0]);
+  toto.material.color.setRGB(...tn); if (twin.material.color.r > 0.5) twin.material.color.setRGB(...tn); mom.material.color.setRGB(tn[0] * 1.15, tn[1] * 1.12, tn[2] * 1.1); handSp.material.color.setRGB(...tn);
+  // bokeh solo en primeros planos
+  bokeh.enabled = !!BK; if (BK) { bokeh.uniforms.focus.value = BK.focus; bokeh.uniforms.aperture.value = BK.aperture; bokeh.uniforms.maxblur.value = BK.maxblur; }
+  if (!window.__bl) bloom.strength = night ? 0.45 : 0.3;
+  // capa 2D
+  ovX.clearRect(0, 0, 1280, 720);
+  for (const f of OV2D) f(ovX);
+  if (SUBS) OV.subtitles(ovX, chunkAt(t), t);
+  ovTex.needsUpdate = true;
+  const fovR = camera.fov * Math.PI / 180, dd = 0.1, hh = 2 * dd * Math.tan(fovR / 2); ovMesh.position.set(0, 0, -dd); ovMesh.scale.set(hh * W / H, hh, 1); ovMesh.visible = false;
+  composer.render();
+  // segunda pasada: capa 2D sin post-proceso (nítida)
+  if (OV2D.length || SUBS) { ovMesh.visible = true; const ac = renderer.autoClear; renderer.autoClear = false; const vis = []; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite) && o !== ovMesh && o.visible) { vis.push(o); o.visible = false; } }); const bg = scene.background; scene.background = null; renderer.render(scene, camera); scene.background = bg; vis.forEach(o => o.visible = true); renderer.autoClear = ac; ovMesh.visible = false; }
+  return renderer.domElement.toDataURL('image/jpeg', 0.92);
+};
+window.TOTAL = TOTAL; window.SHOTS = S.map(s => s[0]);
+const ff = new FontFace('InterBlack', 'url(./Inter-Black.otf)'); ff.load().then(f => { document.fonts.add(f); window.ready = true; });
+</script></body></html>
