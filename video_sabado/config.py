@@ -917,6 +917,16 @@ BEATS_TENT = [
 ]
 
 
+BEATS_TENT10 = [
+    _b("shots", "Dos de la mañana. Estás atrapado en la tienda de tu crush.",
+       shots=[(0, "camp"), (0.36, "you"), (0.68, "her")], pad_before=0.15, pad_after=0.2),
+    _b("shots", "Y afuera, el profe revisa tienda por tienda.",
+       shots=[(0, "map"), (0.5, "shadow")], pad_before=0.1, pad_after=0.2),
+    _b("shots", "Si el profe te ve aquí, se acaba todo.",
+       shots=[(0, "rule"), (0.62, "panic")], pad_before=0.1, pad_after=0.8),
+]
+
+
 BEATS_TALL = [
     _b("tall_room", "Te invitan a una pijamada con cinco chicas.", pad_before=0.2, pad_after=0.3),
     _b("tall_door", "Y cuando llegas, te das cuenta de que eres el único chico.", pad_before=0.15, pad_after=0.3),
@@ -932,14 +942,14 @@ BEATS_TEASER = [
 
 
 # Historia activa: "see", "crush" (~5 min), "long" (sábado, ~5 min) o "short" (30 s)
-STORY = "tent"
-BEATS = {"tent": BEATS_TENT, "tall10": BEATS_TALL, "study": BEATS_STUDY, "teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
-TARGET_MIN, TARGET_MAX = (9.8, 10.4) if STORY in ("teaser", "tall10") else \
+STORY = "tent10"
+BEATS = {"tent10": BEATS_TENT10, "tent": BEATS_TENT, "tall10": BEATS_TALL, "study": BEATS_STUDY, "teaser": BEATS_TEASER, "alone": BEATS_ALONE, "lastman": BEATS_LASTMAN, "neighbor": BEATS_NEIGHBOR, "photos": BEATS_PHOTOS, "sleepover": BEATS_SLEEPOVER, "party": BEATS_PARTY, "night": BEATS_NIGHT, "see": BEATS_SEE, "crush": BEATS_CRUSH, "long": BEATS_LONG}.get(STORY, BEATS_SHORT)
+TARGET_MIN, TARGET_MAX = (9.8, 10.4) if STORY in ("teaser", "tall10", "tent10") else \
     (416.0, 424.0) if STORY == "tent" else \
     (476.0, 484.0) if STORY in ("night", "photos", "neighbor") else \
     (356.0, 364.0) if STORY in ("party", "sleepover") else \
     (296.0, 304.0) if STORY in ("long", "crush", "see", "lastman", "alone", "study") else TARGET_SHORT
-if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser", "study", "tall10", "tent"):
+if STORY in ("crush", "see", "night", "party", "sleepover", "photos", "neighbor", "lastman", "alone", "teaser", "study", "tall10", "tent", "tent10"):
     VOICE_DIR = BUILD / f"voice_{STORY}"
     FINAL_VIDEO = OUTPUT / f"{STORY}.mp4"
 RENDER_CRF = 27          # calidad del render paralelo (más alto = archivo más pequeño)
@@ -955,10 +965,10 @@ SFX_LEVEL_DB = -4.0
 LOUDNESS_LUFS = -16.0      # normalización final con ffmpeg loudnorm
 
 # Edición extra para el teaser: barridos (whip) entre escenas y subtítulos animados.
-WHIP = {"teaser": 0.12, "study": 0.09, "tall10": 0.12, "tent": 0.09}.get(STORY, 0.0)
+WHIP = {"teaser": 0.12, "study": 0.09, "tall10": 0.12, "tent": 0.09, "tent10": 0.1}.get(STORY, 0.0)
 CAPTIONS = None          # sin subtítulos abajo (antes: "pop" en el teaser)
 
 # Look más vivo y colorido (como el ejemplo de la pijamada) para la historia de la tienda.
-if STORY in ("tent",):
+if STORY in ("tent", "tent10"):
     GRADE_SATURATION, GRADE_CONTRAST, GRADE_EXPOSURE, GRADE_GAMMA = 1.08, 1.04, 1.0, 0.95
     VIGNETTE, GRAIN = 0.14, 1.5

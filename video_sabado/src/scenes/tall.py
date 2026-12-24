@@ -87,7 +87,7 @@ def hair_front(p, hx, hy, kind, col, k=1.0):
 
 
 # ------------------------------------------------------------------ cara
-def face(p, hx, hy, k, eyes="happy", look=(0, 0), blink=0.0, mouth=None, glasses=False, eye_scale=1.0):
+def face(p, hx, hy, k, eyes="happy", look=(0, 0), blink=0.0, mouth=None, glasses=False, eye_scale=1.0, lashes=False):
     ex, ey = 20 * k, hy + 4 * k
     lx, ly = look[0] * 4 * k, look[1] * 3 * k
     for sd in (-1, 1):
@@ -101,9 +101,16 @@ def face(p, hx, hy, k, eyes="happy", look=(0, 0), blink=0.0, mouth=None, glasses
             p.line([(x + sd * 9 * k, ey - 1 * k), (x + sd * 13 * k, ey - 5 * k)], "#ffffff", 2 * k)  # pestaña
         else:
             sc = eye_scale * (1.25 if e == "wide" else 1.0)
-            p.ellipse(x, ey, 9 * k * sc, 12 * k * sc * (1 - blink), "#ffffff")
-            p.circle(x + lx, ey + ly, 5 * k * sc, "#141416")
-            p.circle(x + lx + 2 * k, ey + ly - 3 * k, 1.8 * k * sc, "#ffffff")
+            ry = 15 * k * sc * (1 - blink)
+            p.ellipse(x, ey, 11 * k * sc, ry, "#ffffff")
+            if ry > 4 * k:
+                p.ellipse(x + lx, ey + ly + 3 * k * sc, 6 * k * sc, min(ry * 0.6, 8 * k * sc), "#1c1c22")
+                p.circle(x + lx + 2.5 * k * sc, ey + ly - 1 * k * sc, 2.4 * k * sc, "#ffffff")
+            if lashes:
+                for j in range(3):
+                    a = math.pi * (1.25 + 0.17 * j) if sd < 0 else math.pi * (1.75 - 0.17 * j)
+                    bx, by = x + math.cos(a) * 10 * k * sc, ey + math.sin(a) * 14 * k * sc
+                    p.line([(bx, by), (bx + math.cos(a) * 6 * k, by + math.sin(a) * 6 * k - 2 * k)], "#ffffff", 2.2 * k)
         if glasses:
             p.ellipse(x, ey, 16 * k, 16 * k, outline="#e8e8e8", width=max(2, 3 * k))
     if glasses:
@@ -146,7 +153,7 @@ def _arm(p, sx, sy, sd, pose, s, top, t=0.0, phase=0.0):
 def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="#18161a",
               eyes="happy", look=(0, 0), blink=0.0, mouth=None, glasses=False, earrings=False,
               arms=("down", "down"), t=0.0, phase=0.0, breath=0.0, bounce=0.0, head_off=(0, 0),
-              eye_scale=1.0, hoodie=False, lean=0.0, sit=False, mustache=False, legs=True):
+              eye_scale=1.0, hoodie=False, lean=0.0, sit=False, mustache=False, legs=True, onesie=False):
     """Personaje alto (~400 px con s=1). y = suelo. sit=True: sentado con las piernas cruzadas."""
     pants = pants or top
     y = y - bounce
@@ -184,7 +191,7 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
         # cuello y cabeza
         p.rect(hx - 7 * s - o, sh_y - 30 * s, hx + 7 * s + o, sh_y + 4 * s, fill(SKIN))
         if pass_out:
-            p.rect(hx - 50 * hk - o, hy - 56 * hk - o, hx + 50 * hk + o, hy + 52 * hk + o, OUT, radius=44 * hk)
+            p.rect(hx - 50 * hk - o, hy - 56 * hk - o, hx + 50 * hk + o, hy + 52 * hk + o, OUT, radius=34 * hk)
 
     hair_back(p, hx, hy, hair, OUT, hk * 1.06) if hair not in ("curly", "short") else None
     body(True)
@@ -206,10 +213,13 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
         p.circle(ex, ey, 13 * s, top)                        # puño de la manga
         p.circle(hx2 - 3 * s, hy2 - 4 * s, 4 * s, "#3a3a40")
     # cabeza
-    p.rect(hx - 50 * hk, hy - 56 * hk, hx + 50 * hk, hy + 52 * hk, SKIN, radius=44 * hk)
+    p.rect(hx - 50 * hk, hy - 56 * hk, hx + 50 * hk, hy + 52 * hk, SKIN, radius=34 * hk)
     p.ellipse(hx - 26 * hk, hy - 34 * hk, 12 * hk, 7 * hk, "#2c2c32")         # brillo
     hair_front(p, hx, hy, hair, hair_col, hk)
-    face(p, hx, hy, hk, eyes, look, blink, mouth, glasses, eye_scale)
+    if onesie:
+        unicorn_hood(p, hx, hy, hk, t)
+    face(p, hx, hy, hk, eyes, look, blink, mouth, glasses, eye_scale,
+         lashes=hair in ("long", "bob", "afro", "bun", "pigtails"))
     if mustache:
         p.ellipse(hx - 9 * hk, hy + 22 * hk, 12 * hk, 5 * hk, "#9a9a9a")
         p.ellipse(hx + 9 * hk, hy + 22 * hk, 12 * hk, 5 * hk, "#9a9a9a")
@@ -217,6 +227,34 @@ def draw_tall(p, x, y, s=1.0, top="#d9b23a", pants=None, hair="long", hair_col="
         for sd in (-1, 1):
             p.circle(hx + sd * 52 * hk, hy + 26 * hk, 5 * hk, "#e0b040")
     return {"head": (hx, hy), "L": arm_pts[-1][1], "R": arm_pts[1][1]}
+
+
+RAINBOW = ("#f26a6a", "#f2a54a", "#f2d65a", "#7ed07a", "#6ab0f0", "#a07ae0")
+
+
+def unicorn_hood(p, hx, hy, k, t=0.0):
+    """Capucha de unicornio alrededor de la cara (orejas, cuerno y melena arcoíris)."""
+    for sd in (-1, 1):                                                       # orejas
+        p.poly([(hx + sd * 30 * k, hy - 64 * k), (hx + sd * 56 * k, hy - 100 * k), (hx + sd * 62 * k, hy - 52 * k)], OUT)
+        p.poly([(hx + sd * 34 * k, hy - 64 * k), (hx + sd * 54 * k, hy - 92 * k), (hx + sd * 58 * k, hy - 56 * k)], "#f2a8c8")
+        p.poly([(hx + sd * 40 * k, hy - 66 * k), (hx + sd * 52 * k, hy - 84 * k), (hx + sd * 54 * k, hy - 62 * k)], "#fbe0ec")
+    for i, c in enumerate(RAINBOW):                                          # melena por el lado izquierdo
+        a = math.pi * (0.55 + i * 0.16)
+        p.circle(hx + math.cos(a) * 62 * k, hy - 10 * k + math.sin(a) * 66 * k, 17 * k, c)
+    p.rect(hx - 58 * k, hy - 66 * k, hx + 58 * k, hy + 60 * k, outline="#f2a8c8", width=int(16 * k), radius=42 * k)
+    p.rect(hx - 50 * k, hy - 58 * k, hx + 50 * k, hy + 52 * k, outline="#f9c8dc", width=int(4 * k), radius=34 * k)
+    for i, c in enumerate(RAINBOW[:5]):                                      # flequillo de colores
+        p.circle(hx - 34 * k + i * 15 * k, hy - 56 * k, 11 * k, c)
+    p.poly([(hx - 12 * k, hy - 68 * k), (hx + 12 * k, hy - 68 * k), (hx + 2 * k, hy - 122 * k)], "#f2c84a")  # cuerno
+    for j in range(3):
+        yy = hy - 78 * k - j * 13 * k
+        p.line([(hx - 8 * k + j * 3 * k, yy), (hx + 8 * k - j * 2 * k, yy - 5 * k)], "#d9a030", 3 * k)
+
+
+def you_uni(p, x, y, s=1.0, **kw):
+    """Tú con pijama de unicornio (como en el ejemplo)."""
+    kw.setdefault("hair", "none")
+    return draw_tall(p, x, y, s, top="#f2a8c8", pants="#f2a8c8", hair_col="#6a4a3a", onesie=True, **kw)
 
 
 def you_tall(p, x, y, s=1.0, **kw):
