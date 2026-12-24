@@ -127,7 +127,12 @@ export function drawToto(c, o) {
   for (const s of [-1, 1]) {
     const x = ex + s * 100, y = ey - 20;
     if (expr === 'stars') { star(c, x, y, 82, (o.t || 0) * 3 * s); continue; }
+    if (expr === 'smug' && s > 0) {
+      c.beginPath(); c.moveTo(x - 50, y + 5); c.quadraticCurveTo(x, y - 35, x + 50, y + 5);
+      c.lineWidth = 26; c.strokeStyle = 'rgba(215,165,145,0.55)'; c.lineCap = 'round'; c.stroke(); c.lineWidth = 15; c.strokeStyle = '#060303'; c.stroke(); continue;
+    }
     if (expr === 'strain') {
+
       c.beginPath(); c.moveTo(x - s * 45, y - 35); c.lineTo(x + s * 35, y); c.lineTo(x - s * 45, y + 35);
       c.lineWidth = 26; c.strokeStyle = 'rgba(215,165,145,0.55)'; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
       c.lineWidth = 16; c.strokeStyle = '#060303'; c.stroke(); continue;
@@ -149,7 +154,7 @@ export function drawToto(c, o) {
       oval(c, x - 12, y - ry * 0.35, 14, Math.min(16, ry * 0.3), '#ffffff');
       oval(c, x + 16, y + ry * 0.3, 7, Math.min(8, ry * 0.15), '#ffffff');
     }
-    if (expr === 'sneaky' || expr === 'annoyed' || expr === 'angry') { // heavy lids
+    if (expr === 'sneaky' || expr === 'annoyed' || expr === 'angry' || expr === 'smug') { // heavy lids
       c.save(); c.beginPath(); c.ellipse(x, y, 52, 70, 0, 0, Math.PI * 2); c.clip();
       c.fillStyle = '#2a1914'; c.fillRect(x - 60, y - 80, 120, 70); c.restore();
       c.beginPath(); c.moveTo(x - 52, y - 8); c.lineTo(x + 52, y - 8); c.lineWidth = 11; c.strokeStyle = OL; c.lineCap = 'round'; c.stroke();
@@ -161,6 +166,7 @@ export function drawToto(c, o) {
     const x = ex + s * 100, y = ey - 120;
     c.beginPath();
     if (expr === 'sneaky') { c.moveTo(x - s * 55, y + 18 * (s > 0 ? 1 : 0.2)); c.lineTo(x + s * 50, y - 6); }
+    else if (expr === 'smug') { c.moveTo(x - 45, y + (s < 0 ? 10 : -30)); c.quadraticCurveTo(x, y + (s < 0 ? -5 : -55), x + 45, y + (s < 0 ? 15 : -25)); }
     else if (expr === 'angry') { c.moveTo(x - s * 55, y + 30); c.lineTo(x + s * 50, y - 10); }
     else if (expr === 'annoyed') { c.moveTo(x - 50, y + 5); c.lineTo(x + 50, y + 5); }
     else if (expr === 'strain') { c.moveTo(x - s * 55, y + 25); c.lineTo(x + s * 50, y - 15); }
@@ -173,7 +179,11 @@ export function drawToto(c, o) {
   // mouth
   const mx = ex, my = ey + 110, mo = o.mouthOpen || 0;
   c.lineWidth = 12;
-  if (expr === 'strain') {
+  if (expr === 'smug') {
+    const h = 25 + 55 * mo;
+    c.beginPath(); c.moveTo(mx - 85, my - 15); c.quadraticCurveTo(mx, my + 10, mx + 85, my - 25); c.quadraticCurveTo(mx + 50, my + h + 20, mx, my + h + 10); c.quadraticCurveTo(mx - 60, my + h, mx - 85, my - 15); c.closePath();
+    c.fillStyle = '#5a1f2e'; c.fill(); c.save(); c.clip(); c.fillStyle = '#ffffff'; c.fillRect(mx - 90, my - 30, 180, 32); oval(c, mx, my + h + 10, 40, 24, '#ff6f7d'); c.restore(); c.lineWidth = 11; fs(c);
+  } else if (expr === 'strain') {
     c.beginPath(); c.rect(mx - 60, my - 15, 120, 45); c.fillStyle = '#ffffff'; c.fill(); fs(c);
     c.beginPath(); c.moveTo(mx - 60, my + 7); c.lineTo(mx + 60, my + 7); for (const dx of [-30, 0, 30]) { c.moveTo(mx + dx, my - 15); c.lineTo(mx + dx, my + 30); } c.lineWidth = 6; fs(c);
   } else if ((expr === 'angry' || expr === 'annoyed') && mo > 0.05) {
@@ -215,6 +225,11 @@ export function drawToto(c, o) {
     oval(c, sx - 8, sy - 5, 7, 12, '#ffffff');
   }
   c.restore(); // tilt
+  if (o.weight) {
+    const wx = 512, wy = 1060 + (o.bob || 0);
+    oval(c, wx, wy, 200, 200, '#3a3d48', 14); c.beginPath(); c.arc(wx, wy, 160, 0, 7); c.lineWidth = 10; c.strokeStyle = '#5a5e6c'; c.stroke();
+    oval(c, wx, wy, 40, 40, '#1d1630'); c.fillStyle = '#ffffff'; c.font = '900 70px InterBlack, sans-serif'; c.textAlign = 'center'; c.fillText('25 kg', wx, wy + 120);
+  }
   // hands last (in front)
   for (const k of ['l', 'r']) hand(c, arms[k][0], arms[k][1], 58, o.handOpen ?? 0.3, k === 'l' ? -0.4 : 0.4);
   c.restore();
@@ -247,6 +262,7 @@ export function drawMom(c, o) {
   // eyes (suspicious)
   const sus = o.sus ?? 1, ey = hy + 60;
   for (const s of [-1, 1]) {
+    if (o.strain) { const x = hx + s * 95; c.beginPath(); c.moveTo(x - s * 42, ey - 30); c.lineTo(x + s * 32, ey); c.lineTo(x - s * 42, ey + 30); c.lineWidth = 15; c.lineCap = 'round'; c.lineJoin = 'round'; fs(c); continue; }
     const x = hx + s * 95 + (o.lookX || 0) * 14;
     oval(c, x, ey, 48, 62, '#ffffff'); oval(c, x, ey, 40, 54, '#1f1b48'); oval(c, x, ey + 12, 26, 28, '#5b3fd6'); oval(c, x - 10, ey - 14, 12, 12, '#fff');
     c.save(); c.beginPath(); c.ellipse(x, ey, 50, 62, 0, 0, 7); c.clip(); c.fillStyle = '#2a1914';
@@ -262,7 +278,8 @@ export function drawMom(c, o) {
   oval(c, hx - 160, ey + 110, 46, 20, 'rgba(170,60,70,0.26)'); oval(c, hx + 160, ey + 110, 46, 20, 'rgba(170,60,70,0.26)');
   // mouth
   const mo = o.mouthOpen || 0;
-  if (o.smug) { c.beginPath(); c.moveTo(hx - 70, ey + 130); c.quadraticCurveTo(hx, ey + 200 + 20 * mo, hx + 70, ey + 130); c.closePath(); c.fillStyle = '#5a1f2e'; c.fill(); c.lineWidth = 11; fs(c); }
+  if (o.strain) { c.beginPath(); c.rect(hx - 55, ey + 130, 110, 40); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 10; fs(c); c.beginPath(); c.moveTo(hx - 55, ey + 150); c.lineTo(hx + 55, ey + 150); c.lineWidth = 5; fs(c); }
+  else if (o.smug) { c.beginPath(); c.moveTo(hx - 70, ey + 130); c.quadraticCurveTo(hx, ey + 200 + 20 * mo, hx + 70, ey + 130); c.closePath(); c.fillStyle = '#5a1f2e'; c.fill(); c.lineWidth = 11; fs(c); }
   else if (mo > 0.05) { oval(c, hx + 10, ey + 150, 30, 12 + 36 * mo, '#5a1f2e', 11); }
   else { c.beginPath(); c.moveTo(hx - 40, ey + 150); c.lineTo(hx + 50, ey + 145); c.lineWidth = 12; c.stroke(); }
   c.restore();
