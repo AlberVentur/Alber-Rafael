@@ -1223,7 +1223,7 @@ window.renderAt = function (t) {
   // capa 2D
   ovX.clearRect(0, 0, 1280, 720);
   for (const f of OV2D) f(ovX);
-  if (SUBS) OV.subtitles(ovX, chunkAt(t), t);
+  if (false && SUBS) OV.subtitles(ovX, chunkAt(t), t);
   ovTex.needsUpdate = true;
   const fovR = camera.fov * Math.PI / 180, dd = 0.1, hh = 2 * dd * Math.tan(fovR / 2); ovMesh.position.set(0, 0, -dd); ovMesh.scale.set(hh * W / H, hh, 1); ovMesh.visible = false;
   composer.render();
