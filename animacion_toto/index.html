@@ -1,0 +1,460 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { drawToto, drawMom, drawMomHand, drawPOV, clamp01, lerp } from './chars.js';
+
+const W = innerWidth, H = innerHeight;
+const ease = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+const eo = t => 1 - Math.pow(1 - clamp01(t), 3);
+const ei = t => Math.pow(clamp01(t), 3);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a1d16);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.03, 40);
+
+// ---------- textures ----------
+function canvasTex(w, h, fn, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+const tileTex = canvasTex(512, 512, (c, w, h) => {
+  c.fillStyle = '#8a6a52'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const v = 0.93 + rnd() * 0.12; c.fillStyle = `rgb(${236 * v | 0},${214 * v | 0},${190 * v | 0})`;
+    c.fillRect(i * 256 + 5, j * 256 + 5, 246, 246);
+    for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(150,110,80,${rnd() * 0.06})`; c.beginPath(); c.arc(i * 256 + rnd() * 256, j * 256 + rnd() * 256, rnd() * 30, 0, 7); c.fill(); }
+  }
+}, [7, 7]);
+const wallTex = canvasTex(512, 512, (c, w, h) => {
+  c.fillStyle = '#e9b98f'; c.fillRect(0, 0, w, h);
+  for (let k = 0; k < 400; k++) { c.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 160},${rnd() > 0.5 ? 220 : 120},150,0.035)`; c.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 30, 2 + rnd() * 30); }
+}, [3, 2]);
+const woodTex = canvasTex(256, 256, (c, w, h) => {
+  c.fillStyle = '#b8562c'; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { c.fillStyle = `rgba(90,30,10,${0.05 + rnd() * 0.08})`; c.fillRect(0, y + rnd() * 2, w, 1 + rnd() * 2); }
+});
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o });
+const mWall = M(0xffffff, { map: wallTex, roughness: 0.9 });
+const mFloor = M(0xffffff, { map: tileTex, roughness: 0.32, metalness: 0.0, envMap: envTex, envMapIntensity: 0.25 });
+const mWood = M(0xffffff, { map: woodTex, roughness: 0.55 });
+const mTop = M(0xe9e2d6, { roughness: 0.4 });
+const mWhite = M(0xf4f1ea, { roughness: 0.35 });
+const mTrim = M(0xf1e6d6, { roughness: 0.5 });
+const mDark = M(0x1d1a1c, { roughness: 0.2, metalness: 0.3 });
+const mSteel = M(0xc9c9c9, { roughness: 0.25, metalness: 0.9, envMap: envTex, envMapIntensity: 0.6 });
+
+function box(w, h, d, mat, x, y, z, parent = scene, round = 0) {
+  const g = round ? new RoundedBoxGeometry(w, h, d, 3, round) : new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+
+// ---------- room ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), mFloor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+box(8, 3, 0.15, mWall, 0, 1.5, -3.08);                 // back wall
+box(14, 0.1, 14, M(0xf3e3cf, { emissive: 0x6a4a35 }), 0, 2.85, 0).castShadow = false; // ceiling
+// left wall with window (z from -3 to 4), window z∈[-1.2,0.2], y∈[1.0,2.1]
+box(0.15, 3, 2.1, mWall, -3.08, 1.5, -2.25 + 0.3);
+box(0.15, 3, 4.0, mWall, -3.08, 1.5, 2.2);
+box(0.15, 1.0, 1.4, mWall, -3.08, 0.5, -0.5);
+box(0.15, 0.75, 1.4, mWall, -3.08, 2.48, -0.5);
+box(0.06, 0.06, 1.4, mTrim, -3.0, 1.55, -0.5); box(0.06, 1.1, 0.05, mTrim, -3.0, 1.55, -0.5);
+box(0.2, 0.06, 1.55, mTrim, -2.98, 1.0, -0.5);
+// right wall with doorway z∈[-0.5,0.5], h 2.15
+box(0.15, 3, 2.5, mWall, 3.08, 1.5, -1.75);
+box(0.15, 3, 4.0, mWall, 3.08, 1.5, 2.5);
+box(0.15, 0.85, 1.0, mWall, 3.08, 2.575, 0);
+box(0.2, 2.2, 0.08, mTrim, 3.0, 1.1, -0.54); box(0.2, 2.2, 0.08, mTrim, 3.0, 1.1, 0.54); box(0.2, 0.08, 1.16, mTrim, 3.0, 2.19, 0);
+// hallway behind door
+box(0.1, 3, 3, M(0xb98d6a, { roughness: 0.9 }), 4.6, 1.5, 0);
+box(1.6, 3, 0.1, M(0xb98d6a, { roughness: 0.9 }), 3.8, 1.5, -1.4);
+box(1.6, 3, 0.1, M(0xb98d6a, { roughness: 0.9 }), 3.8, 1.5, 1.4);
+const hallLamp = new THREE.PointLight(0xffd2a0, 3.5, 4, 1.5); hallLamp.position.set(3.9, 2.3, 0.6); scene.add(hallLamp);
+// baseboards
+box(8, 0.12, 0.03, mTrim, 0, 0.06, -2.99);
+// counter along back wall x∈[-2.95,1.2]
+const cx0 = -2.95, cx1 = 1.2;
+box(cx1 - cx0, 0.82, 0.62, mWood, (cx0 + cx1) / 2, 0.47, -2.69);
+box(cx1 - cx0, 0.1, 0.06, M(0x2a1a12), (cx0 + cx1) / 2, 0.05, -2.37);
+box(cx1 - cx0 + 0.04, 0.05, 0.68, mTop, (cx0 + cx1) / 2, 0.905, -2.68);
+for (let x = cx0 + 0.25; x < cx1; x += 0.5) {
+  box(0.004, 0.74, 0.004, M(0x5a240f), x + 0.25, 0.47, -2.375);
+  box(0.12, 0.018, 0.02, mSteel, x, 0.78, -2.36);
+}
+// oven
+box(0.62, 0.62, 0.02, mDark, -0.6, 0.44, -2.37);
+box(0.5, 0.02, 0.03, mSteel, -0.6, 0.79, -2.35);
+// backsplash tiles
+box(cx1 - cx0, 0.55, 0.02, M(0xf2ebe1, { roughness: 0.3 }), (cx0 + cx1) / 2, 1.2, -2.995);
+// shelf + jars
+box(2.2, 0.04, 0.25, mWood, -1.6, 1.78, -2.88);
+const jarCols = [0xd9472b, 0xf0b23a, 0x6aa84f, 0x3d85c6, 0xe8e0d0, 0xc27ba0];
+for (let i = 0; i < 8; i++) {
+  const h = 0.12 + rnd() * 0.12, r = 0.04 + rnd() * 0.03;
+  const j = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), M(jarCols[i % 6], { roughness: 0.3 }));
+  j.position.set(-2.55 + i * 0.27, 1.8 + h / 2, -2.86); j.castShadow = true; scene.add(j);
+}
+// plant
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.15, 16), M(0xd6774a)); pot.position.set(-2.6, 0.98, -2.7); scene.add(pot);
+for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0x4f9a3a)); l.scale.set(0.6, 1.4, 0.3); l.position.set(-2.6 + (rnd() - 0.5) * 0.16, 1.12 + rnd() * 0.1, -2.7 + (rnd() - 0.5) * 0.12); l.rotation.set(rnd(), rnd() * 3, rnd() - 0.5); l.castShadow = true; scene.add(l); }
+// kettle / toaster
+box(0.26, 0.18, 0.15, M(0xd94f3d, { roughness: 0.3, metalness: 0.2 }), 0.6, 1.02, -2.72, scene, 0.04);
+const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), mSteel); kettle.scale.y = 0.9; kettle.position.set(-1.2, 1.03, -2.7); scene.add(kettle);
+// clock
+const clk = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 32), M(0xffffff)); clk.rotation.x = Math.PI / 2; clk.position.set(-0.5, 2.25, -2.98); scene.add(clk);
+const clkR = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 32), M(0x2a2a2a)); clkR.position.set(-0.5, 2.25, -2.965); scene.add(clkR);
+box(0.012, 0.11, 0.01, M(0x111111), -0.5, 2.29, -2.955); box(0.08, 0.012, 0.01, M(0x111111), -0.47, 2.25, -2.955);
+// table + chairs (foreground mid)
+box(1.1, 0.05, 0.7, mWood, -1.6, 0.74, 1.3);
+for (const [dx, dz] of [[-0.5, -0.3], [0.5, -0.3], [-0.5, 0.3], [0.5, 0.3]]) box(0.05, 0.72, 0.05, mWood, -1.6 + dx, 0.36, 1.3 + dz);
+const fruitBowl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 10, 0, 7, Math.PI / 2, Math.PI / 2), M(0x4a7fb5, { side: THREE.DoubleSide })); fruitBowl.position.set(-1.6, 0.92, 1.3); scene.add(fruitBowl);
+for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), M([0xe8a33a, 0xd23b2a, 0x8bc34a, 0xe8a33a][i])); f.position.set(-1.6 + Math.cos(i * 1.6) * 0.07, 0.83, 1.3 + Math.sin(i * 1.6) * 0.07); scene.add(f); }
+// rug near right
+const rug = new THREE.Mesh(new THREE.CircleGeometry(0.7, 40), M(0x7a5aa0, { roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(1.8, 0.004, 1.6); rug.scale.y = 0.6; rug.receiveShadow = true; scene.add(rug);
+// picture frame back wall right
+box(0.45, 0.35, 0.03, M(0x6b3e22), 2.4, 1.7, -2.99); box(0.37, 0.27, 0.01, M(0x89b6d8), 2.4, 1.7, -2.97);
+
+// ---------- fridge ----------
+const FX = 1.85, FZ = -2.62, FW = 0.92, FH = 1.86, FD = 0.72;
+const fridge = new THREE.Group(); fridge.position.set(FX, 0, FZ); scene.add(fridge);
+const mFr = M(0xf3f6f7, { roughness: 0.22, metalness: 0.05 });
+box(FW, 0.04, FD, mFr, 0, 0.02, 0, fridge); box(FW, 0.04, FD, mFr, 0, FH - 0.02, 0, fridge);
+box(0.04, FH, FD, mFr, -FW / 2 + 0.02, FH / 2, 0, fridge); box(0.04, FH, FD, mFr, FW / 2 - 0.02, FH / 2, 0, fridge);
+box(FW, FH, 0.04, M(0xe6eef2, { roughness: 0.5 }), 0, FH / 2, -FD / 2 + 0.02, fridge);
+const mGlass = new THREE.MeshStandardMaterial({ color: 0xdff3ff, roughness: 0.05, transparent: true, opacity: 0.35 });
+for (const y of [0.5, 0.95, 1.4]) box(FW - 0.1, 0.015, FD - 0.1, mGlass, 0, y, 0.0, fridge).castShadow = false;
+// interior light panel
+const lightPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+lightPanel.rotation.x = Math.PI / 2; lightPanel.position.set(0, FH - 0.045, 0.05); fridge.add(lightPanel);
+const fLight = new THREE.PointLight(0xdff2ff, 0, 3.0, 1.2); fLight.position.set(0, 1.55, 0.1); fridge.add(fLight);
+// contents
+const milk = box(0.12, 0.26, 0.12, M(0xffffff), 0.3, 1.54, -0.12, fridge); box(0.121, 0.07, 0.121, M(0x2f7ad6), 0.3, 1.55, -0.12, fridge);
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 14), new THREE.MeshStandardMaterial({ color: [0x3fae4a, 0xe5532c, 0x4c86c6][i], roughness: 0.1, transparent: true, opacity: 0.85 })); b.position.set(-0.25 + i * 0.1, 1.55, -0.2); fridge.add(b); }
+for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 16), M([0xf2c94c, 0xd94f7a, 0x9ccc65][i], { roughness: 0.3 })); j.position.set(-0.3 + i * 0.16, 0.58, -0.05); fridge.add(j); }
+box(0.3, 0.12, 0.2, M(0xd9e8c0), 0.2, 0.58, 0.02, fridge, 0.02);
+// cake
+const cake = new THREE.Group(); cake.position.set(0, 0.96, 0.04); fridge.add(cake);
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.02, 32), M(0xffffff, { roughness: 0.2 })); plate.position.y = 0.01; cake.add(plate);
+const sponge = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 40), M(0xffc3d0, { roughness: 0.5 })); sponge.position.y = 0.1; cake.add(sponge);
+const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.025, 40), M(0xfff6ee)); stripe.position.y = 0.1; cake.add(stripe);
+const top = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.152, 0.035, 40), M(0xfff8f2, { roughness: 0.35 })); top.position.y = 0.195; cake.add(top);
+for (let i = 0; i < 10; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), M(0xfff8f2, { roughness: 0.35 })); d.position.set(Math.cos(i * 0.628) * 0.13, 0.215, Math.sin(i * 0.628) * 0.13); cake.add(d); }
+for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 12), M(0xe02f45, { roughness: 0.25 })); s.scale.y = 1.25; s.position.set(Math.cos(i * 1.256 + 0.3) * 0.065, 0.24, Math.sin(i * 1.256 + 0.3) * 0.065); cake.add(s); }
+const bite = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), M(0xffc3d0)); bite.visible = false; cake.add(bite);
+// door (hinged at right edge)
+const doorPivot = new THREE.Group(); doorPivot.position.set(FW / 2, 0, FD / 2); fridge.add(doorPivot);
+const door = box(FW, FH, 0.07, mFr, -FW / 2, FH / 2, 0.035, doorPivot, 0.03);
+box(0.035, 0.75, 0.05, mSteel, -FW + 0.09, 1.0, 0.1, doorPivot, 0.012);
+box(FW - 0.12, 0.012, 0.01, M(0xd5dde0), -FW / 2, 1.3, 0.071, doorPivot);
+// door inner shelves
+for (const y of [0.45, 0.9, 1.35]) box(FW - 0.14, 0.08, 0.1, M(0xe8f4f8, { roughness: 0.3 }), -FW / 2, y, -0.06, doorPivot);
+// magnets
+box(0.08, 0.08, 0.01, M(0xe94b3c), -0.25, 1.55, 0.075, doorPivot); box(0.1, 0.13, 0.005, M(0xfff3a0), -0.6, 1.45, 0.075, doorPivot);
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xffe6cc, 0x8a5a3e, 1.15); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffb878, 5.2); sun.position.set(-7.5, 4.6, -1.8); sun.target.position.set(0.5, 0, 0.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 5; sc.bottom = -5; sc.near = 1; sc.far = 20; sun.shadow.bias = -0.0006; sun.shadow.radius = 4;
+scene.add(sun, sun.target);
+const fill = new THREE.PointLight(0xffd7b0, 2.2, 9, 1.6); fill.position.set(0.5, 2.5, 2.2); scene.add(fill);
+// sunbeam volume (faint)
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xffc58a, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 1.1, 1.4), beamMat);
+beam.position.set(-0.3, 1.0, -0.4); beam.lookAt(sun.position.clone().multiplyScalar(-1)); beam.rotation.set(0, 0, 0);
+{ const dir = sun.position.clone().sub(sun.target.position).normalize(); beam.quaternion.setFromUnitVectors(V(1, 0, 0), dir.negate()); beam.position.set(-1.3, 0.95, -0.25); }
+scene.add(beam);
+// dust motes
+const dustG = new THREE.BufferGeometry(); const dp = [];
+for (let i = 0; i < 160; i++) dp.push(-2.8 + rnd() * 3, 0.3 + rnd() * 1.8, -1.4 + rnd() * 2);
+dustG.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ color: 0xffe0b0, size: 0.012, transparent: true, opacity: 0.6, depthWrite: false }));
+scene.add(dust);
+
+// ---------- character billboards ----------
+const charMeshes = [];
+function makeSprite(cw, ch, worldH, pivotY = 0) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const worldW = worldH * cw / ch;
+  const g = new THREE.PlaneGeometry(worldW, worldH); g.translate(0, worldH / 2 - pivotY, 0);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, toneMapped: false, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 5;
+  m.userData.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.userData.ctx = c.getContext('2d'); m.userData.tex = tex;
+  scene.add(m); charMeshes.push(m); return m;
+}
+// Toto: canvas 1024x1536, char px height ~1400 => world 1.12
+const TOTO_H = 1.12 * 1536 / 1400;
+const toto = makeSprite(1024, 1536, TOTO_H, TOTO_H * 46 / 1536);
+const mom = makeSprite(1024, 1536, 1.75, 0);
+const momHand = makeSprite(256, 256, 0.22, 0.11);
+// blob shadow
+const blobTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(40,20,10,0.55)'); g.addColorStop(1, 'rgba(40,20,10,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.42), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.006; scene.add(blob);
+// POV hands attached to camera
+const povC = document.createElement('canvas'); povC.width = 1024; povC.height = 1024;
+const povTex = new THREE.CanvasTexture(povC); povTex.colorSpace = THREE.SRGBColorSpace;
+const pov = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ map: povTex, transparent: true, toneMapped: false, depthTest: false }));
+pov.renderOrder = 10; pov.position.set(0, -0.08, -0.4); camera.add(pov); scene.add(camera);
+pov.userData.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: povTex, alphaTest: 0.5 });
+charMeshes.push(pov);
+// dust puffs (sprites)
+const puffTex = canvasTex(128, 128, (c) => { c.fillStyle = '#f3e6d6'; c.strokeStyle = '#1d1630'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 52, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fffaf2'; c.beginPath(); c.arc(50, 48, 18, 0, 7); c.fill(); });
+const puffs = []; for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, toneMapped: false })); s.visible = false; scene.add(s); puffs.push(s); }
+// speed lines overlay plane (camera)
+const slC = document.createElement('canvas'); slC.width = 512; slC.height = 1024; const slTex = new THREE.CanvasTexture(slC);
+const speed = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.75), new THREE.MeshBasicMaterial({ map: slTex, transparent: true, toneMapped: false, depthTest: false }));
+speed.renderOrder = 11; speed.position.set(0, 0, -0.4); camera.add(speed); speed.visible = false;
+function drawSpeed(t, amt) {
+  const c = slC.getContext('2d'); c.clearRect(0, 0, 512, 1024); let s = 3 + Math.floor(t * 30) * 13;
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  c.strokeStyle = `rgba(255,255,255,${0.75 * amt})`; c.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, r0 = 260 + r() * 120; c.lineWidth = 2 + r() * 6; c.beginPath(); c.moveTo(256 + Math.cos(a) * r0, 512 + Math.sin(a) * r0 * 1.9); c.lineTo(256 + Math.cos(a) * 900, 512 + Math.sin(a) * 1800); c.stroke(); }
+  slTex.needsUpdate = true;
+}
+
+function billboard(m) { const p = camera.position; m.rotation.set(0, Math.atan2(p.x - m.position.x, p.z - m.position.z), 0); }
+
+// ---------- post ----------
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.012 });
+bokeh.materialDepth = null;
+const _bokehRender = bokeh.render.bind(bokeh);
+const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depthMat.blending = THREE.NoBlending;
+bokeh.render = function (r, wb, rb, dt, mask) {
+  const saved = []; const bg = scene.background; scene.background = null;
+  scene.traverse(o => {
+    if (o.isMesh || o.isPoints || o.isSprite) {
+      saved.push([o, o.material, o.visible]);
+      if (o.userData.depthMat) o.material = o.userData.depthMat;
+      else if (o.isPoints || o.isSprite || (o.material.transparent && o.material.opacity < 0.5) || o === blob) o.visible = false;
+      else o.material = depthMat;
+    }
+  });
+  _bokehRender(r, wb, rb, dt, mask);
+  for (const [o, m, v] of saved) { o.material = m; o.visible = v; }
+  scene.background = bg;
+};
+composer.addPass(bokeh);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.35, 0.6, 0.86); composer.addPass(bloom);
+const fx = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 }, uAng: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uRes: { value: new THREE.Vector2(W, H) }, uZoomBlur: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uBlur,uAng,uTime,uFlash,uZoomBlur; uniform vec2 uRes; varying vec2 vUv;
+  float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+  void main(){
+    vec2 dir = vec2(cos(uAng), sin(uAng)) * uBlur / uRes;
+    vec2 zc = (vUv-0.5) * uZoomBlur;
+    vec3 col = vec3(0.); float tw = 0.;
+    for(int i=-12;i<=12;i++){ float f=float(i)/12.; float w=1.-abs(f)*0.5;
+      vec2 uv = vUv + dir*f + zc*f;
+      float ca = 0.0015*length(vUv-0.5);
+      col += w*vec3(texture2D(tDiffuse, uv+vec2(ca,0.)).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv-vec2(ca,0.)).b); tw+=w; }
+    col/=tw;
+    // warm grade + slight contrast
+    col = pow(col, vec3(0.97,1.0,1.04));
+    col = mix(col, col*col*(3.-2.*col), 0.18);
+    float v = smoothstep(0.95, 0.25, length((vUv-0.5)*vec2(1.0,0.85)));
+    col *= mix(0.62, 1.0, v);
+    col += (h(vUv*uRes + uTime*61.) - 0.5) * 0.035;
+    col = mix(col, vec3(1.0), uFlash);
+    gl_FragColor = vec4(col,1.);
+  }`
+});
+composer.addPass(new OutputPass());
+composer.addPass(fx);
+
+// ---------- timeline ----------
+const T = { s1: 0, whip: 3.15, s2: 3.4, s2b: 3.72, s3: 4.7, s4: 5.85, s5: 7.0, s6: 8.6, end: 10 };
+const shake = (t, a, f = 1) => V(Math.sin(t * 13.1 * f) * a + Math.sin(t * 29.7 * f) * a * 0.5, Math.sin(t * 11.3 * f + 1) * a + Math.sin(t * 23.9 * f) * a * 0.4, 0);
+const hand = (t, a) => V(Math.sin(t * 1.7) * a + Math.sin(t * 3.1 + 2) * a * 0.4, Math.sin(t * 2.3 + 1) * a * 0.8, Math.sin(t * 1.3) * a * 0.5);
+
+function lookCam(pos, tgt, fov, roll = 0) {
+  camera.position.copy(pos); camera.up.set(Math.sin(roll), Math.cos(roll), 0); camera.lookAt(tgt); camera.fov = fov; camera.updateProjectionMatrix();
+}
+
+function totoPose(t) {
+  // default
+  const o = { t, walk: 0, bob: 0, expr: 'normal', blink: 0, legs: 'stand', faceX: 0, handOpen: 0.3, arms: { l: [330, 1180], r: [694, 1180] } };
+  const blinkAt = [1.3, 2.6, 7.9]; for (const b of blinkAt) { const d = Math.abs(t - b); if (d < 0.07) o.blink = 1 - d / 0.07; }
+  return o;
+}
+
+window.renderAt = function (t) {
+  fx.uniforms.uTime.value = t; fx.uniforms.uBlur.value = 0; fx.uniforms.uFlash.value = 0; fx.uniforms.uZoomBlur.value = 0;
+  toto.visible = true; mom.visible = false; momHand.visible = false; pov.visible = false; speed.visible = false; blob.visible = true;
+  puffs.forEach(p => p.visible = false);
+  bite.visible = false; cake.visible = true;
+  let doorA = 0, fl = 0;
+  dust.rotation.y = t * 0.02; dust.position.y = Math.sin(t * 0.4) * 0.03;
+  let o = totoPose(t);
+  let bk = { focus: 2.5, aperture: 0.0025, maxblur: 0.01 };
+  bloom.strength = 0.32;
+  cake.position.set(0, 0.96, 0.04); cake.rotation.set(0, 0, 0);
+
+  if (t < T.s2) {
+    // ---- S1: sneaking towards fridge, low wide shot with push-in, whip pan at end
+    const k = clamp01((t - 0.0) / 3.1);
+    const p0 = V(-0.6, 0, 0.5), p1 = V(1.0, 0, -1.2);
+    const kp = ease(k * 0.96);
+    toto.position.lerpVectors(p0, p1, kp);
+    o.legs = 'tip'; o.walk = t * 7.5; o.bob = -Math.abs(Math.sin(t * 7.5)) * 30 + 10; o.expr = 'sneaky';
+    o.faceX = 55 + Math.sin(t * 1.8) * 25; o.lookX = Math.sin(t * 2) * 0.6;
+    o.arms = { l: [355 + Math.sin(t * 7.5) * 15, 970], r: [610, 945 - Math.sin(t * 7.5) * 15] }; o.handOpen = 0.7;
+    o.tilt = Math.sin(t * 3.75) * 0.06;
+    if (t > 2.6 && t < 3.1) { o.faceX = lerp(o.faceX, -70, ease((t - 2.6) / 0.25)); o.lookX = -1; } // glance at camera
+    const push = ease(t / 3.15);
+    const cp = V(-0.55, 0.42, 3.4).lerp(V(-0.15, 0.58, 2.2), push).add(hand(t, 0.02));
+    let tgt = toto.position.clone().add(V(0.3, 0.55, 0)).lerp(V(0.6, 0.7, -1.4), 0.3);
+    let fov = lerp(46, 40, push);
+    if (t > T.whip) { // whip pan to fridge
+      const w = ease((t - T.whip) / 0.25);
+      tgt = tgt.lerp(V(FX + 0.3, 1.0, FZ + 0.4), w);
+      fx.uniforms.uBlur.value = Math.sin(w * Math.PI) * 140; fx.uniforms.uAng.value = 0.08;
+    }
+    lookCam(cp, tgt, fov, Math.sin(t * 0.9) * 0.012);
+    bk = { focus: cp.distanceTo(toto.position.clone().add(V(0, 0.6, 0))), aperture: 0.0016, maxblur: 0.008 };
+  } else if (t < T.s2b) {
+    // ---- S2a: fridge exterior close, door starts opening (hand)
+    const k = (t - T.s2) / (T.s2b - T.s2);
+    toto.position.set(FX - 0.62, 0, FZ + 0.72); o.expr = 'sneaky'; o.faceX = 70; o.lookX = 1; o.arms = { l: [380, 1000], r: [800, 600] }; o.handOpen = 0.1;
+    o.squash = Math.sin(k * Math.PI) * 0.15;
+    doorA = ei(k) * 0.45; fl = k * 0.6;
+    const cp = V(FX - 1.6, 0.85, FZ + 2.7).add(shake(t, 0.003)).add(V(0.2 * ease(k), 0, -0.2 * ease(k)));
+    lookCam(cp, V(FX - 0.15, 0.9, FZ + 0.5), lerp(42, 37, k));
+    fx.uniforms.uBlur.value = Math.max(0, 1 - k * 4) * 120; fx.uniforms.uAng.value = 0.08;
+    bk = { focus: cp.distanceTo(toto.position.clone().add(V(0, 0.8, 0))), aperture: 0.002, maxblur: 0.01 };
+  } else if (t < T.s3) {
+    // ---- S2b: camera INSIDE fridge looking out; door swings, light floods, Toto star eyes
+    const k = (t - T.s2b) / (T.s3 - T.s2b);
+    doorA = lerp(0.5, 1.9, eo(k * 1.6)); fl = 1;
+    toto.position.set(FX + 0.0, 0.0, FZ + 0.95);
+    o.expr = k < 0.12 ? 'sneaky' : 'stars'; o.mouthOpen = k < 0.12 ? 0 : 0.9 + Math.sin(t * 20) * 0.1;
+    o.arms = k < 0.12 ? { l: [330, 1180], r: [694, 1180] } : { l: [250, 690 + Math.sin(t * 18) * 10], r: [780, 690 - Math.sin(t * 18) * 10] }; o.handOpen = 1;
+    o.squash = k > 0.1 && k < 0.25 ? Math.sin((k - 0.1) / 0.15 * Math.PI) * -0.6 : 0;
+    o.bob = k > 0.12 ? -Math.abs(Math.sin(t * 12)) * 20 : 0;
+    o.tilt = Math.sin(t * 9) * 0.05;
+    cake.visible = false; const cp = V(FX - 0.02, 0.8, FZ + 0.06).add(shake(t, 0.003)).add(V(0, 0, -0.06 * ease(k)));
+    const zoom = k > 0.12 ? eo((k - 0.12) / 0.2) : 0; // snap zoom on reaction
+    lookCam(cp, V(FX + 0.0, 0.9, FZ + 1.0), lerp(60, 42, zoom), 0);
+    bk = { focus: cp.distanceTo(V(FX, 0.9, FZ + 0.95)), aperture: 0.004, maxblur: 0.012 }; fl = 0.6;
+    if (k > 0.12 && k < 0.22) fx.uniforms.uZoomBlur.value = 0.04 * (1 - (k - 0.12) / 0.1);
+    bloom.strength = 0.3;
+  } else if (t < T.s4) {
+    // ---- S3: POV hands reaching for cake
+    const k = (t - T.s3) / (T.s4 - T.s3);
+    toto.visible = false; blob.visible = false; doorA = 1.9; fl = 1; pov.visible = true;
+    const reach = eo(k / 0.55), grab = ease((k - 0.55) / 0.2);
+    drawPOV(povC.getContext('2d'), { reach, grab, cream: 1 }); povTex.needsUpdate = true;
+    pov.position.set(0, -0.11 + Math.sin(t * 9) * 0.004, -0.4);
+    const pull = ease((k - 0.75) / 0.25);
+    cake.position.set(0, 0.96 + pull * 0.03, 0.04 + pull * 0.12);
+    if (grab > 0.5) bite.visible = false;
+    const cp = V(FX, 1.38, FZ + 0.95).add(V(Math.sin(t * 4.5) * 0.012, Math.abs(Math.sin(t * 9)) * 0.01, 0)).add(V(0, -0.05 * k, -0.18 * eo(k)));
+    lookCam(cp, V(FX, 1.0, FZ + 0.05), 50, Math.sin(t * 2.2) * 0.03);
+    bk = { focus: cp.distanceTo(V(FX, 1.05, FZ + 0.05)), aperture: 0.006, maxblur: 0.016 };
+    bloom.strength = 0.5;
+  } else if (t < T.s5) {
+    // ---- S4: Mom peeking from the doorway, snap zoom
+    const k = (t - T.s4) / (T.s5 - T.s4);
+    toto.visible = false; blob.visible = false; doorA = 1.9; fl = 1;
+    mom.visible = true; momHand.visible = true;
+    const slide = eo(k / 0.22);
+    mom.position.set(3.32, 0.62, lerp(-1.0, -0.62, slide)); mom.rotation.set(0, -Math.PI / 2, 0);
+    momHand.position.set(3.0 - 0.105, 1.42, -0.5 + 0.06); momHand.rotation.set(0, -Math.PI / 2, 0);
+    momHand.visible = false;
+    drawMom(mom.userData.ctx, { sus: lerp(0.4, 1, ease((k - 0.15) / 0.3)), brow: 1 + ease((k - 0.25) / 0.2) * 0.4, mouthOpen: (t > 6.1 && t < 6.75) ? 0.5 + 0.5 * Math.abs(Math.sin((t - 6.1) * 14)) : 0, lookX: -0.6 });
+    mom.userData.tex.needsUpdate = true;
+    drawMomHand(momHand.userData.ctx); momHand.userData.tex.needsUpdate = true;
+    const z = eo((k - 0.18) / 0.12);
+    const cp = V(1.2, 1.42, 1.55).add(shake(t, 0.0025 + z * 0.002));
+    lookCam(cp, V(3.1, 1.46, -0.38), lerp(44, 24, z), -0.05 * z);
+    if (k > 0.18 && k < 0.32) fx.uniforms.uZoomBlur.value = 0.05 * Math.sin((k - 0.18) / 0.14 * Math.PI);
+    bk = { focus: cp.distanceTo(V(3.3, 1.5, -0.6)), aperture: 0.004, maxblur: 0.012 };
+  } else if (t < T.s6) {
+    // ---- S5: Toto extreme close-up, cream on face, dolly zoom (vertigo)
+    const k = (t - T.s5) / (T.s6 - T.s5);
+    doorA = 1.9; fl = 1;
+    toto.position.set(1.25, 0, -1.3);
+    o.expr = 'scared'; o.cream = 1; o.sweat = ease(k * 1.4); o.lookX = Math.sin(t * 6) * 0.3;
+    o.arms = { l: [400, 1100], r: [624, 1100] }; o.handOpen = 0.2;
+    o.mouthOpen = (t > 7.35 && t < 8.35) ? (Math.abs(Math.sin((t - 7.35) * 13)) * 0.35) : 0;
+    o.tilt = Math.sin(t * 30) * 0.008;
+    // cake in his hands
+    cake.visible = false;
+    const hd = toto.position.clone().add(V(0, 0.9, 0));
+    const d = lerp(2.6, 0.95, ease(k));
+    const fovStart = 15; const fov = 2 * Math.atan(Math.tan(fovStart * Math.PI / 360) * 2.6 / d) * 180 / Math.PI;
+    const cp = hd.clone().add(V(0.05, 0.0, d)).add(shake(t, 0.0015));
+    lookCam(cp, hd.clone().add(V(0, -0.02, 0)), fov, Math.sin(t * 1.5) * 0.02);
+    bk = { focus: d, aperture: 0.003, maxblur: 0.01 };
+  } else {
+    // ---- S6: dash away, door slams
+    const k = (t - T.s6) / (T.end - T.s6);
+    doorA = 1.9; fl = 1;
+    cake.visible = false;
+    const tt = t - T.s6;
+    let x = 1.25;
+    if (tt < 0.3) { o.expr = 'scared'; o.cream = 1; o.squash = Math.sin(tt / 0.3 * Math.PI / 2) * 0.5; o.faceX = -40; o.arms = { l: [400, 1100], r: [624, 1100] }; }
+    else {
+      const r = (tt - 0.3) / 0.45; x = lerp(1.25, -4.5, ei(clamp01(r)) * 0.3 + clamp01(r) * 0.7);
+      o.expr = 'scared'; o.cream = 1; o.legs = 'run'; o.walk = tt * 40; o.faceX = -95; o.squash = -0.25; o.tilt = -0.18;
+      o.arms = { l: [200, 1000 + Math.sin(tt * 40) * 60], r: [830, 950 - Math.sin(tt * 40) * 60] };
+      for (let i = 0; i < puffs.length; i++) {
+        const born = 0.3 + i * 0.05; const age = tt - born; if (age < 0 || age > 0.8) continue;
+        const px = lerp(1.25, -4.5, clamp01((born - 0.3) / 0.45));
+        const p = puffs[i]; p.visible = true; p.position.set(px + 0.2, 0.1 + age * 0.25, -1.3 + (i % 2) * 0.08);
+        const s = (0.18 + age * 0.3) * (1 - ei(age / 0.8)); p.scale.set(s, s, s);
+      }
+    }
+    toto.position.set(x, 0, -1.3);
+    // door slam
+    const slam = (tt - 0.95) / 0.32;
+    if (slam > 0) doorA = lerp(1.9, 0, ei(clamp01(slam)));
+    if (slam > 1) fl = 0;
+    const hit = slam > 1 ? Math.exp(-(tt - 1.27) * 9) : 0;
+    const cp = V(-0.6, 0.95, 1.6).add(shake(t, 0.002 + hit * 0.03, 2));
+    lookCam(cp, V(1.1, 0.8, -1.6), 38, hit * 0.02 * Math.sin(tt * 50));
+    if (tt > 0.3 && tt < 0.8) fx.uniforms.uBlur.value = 18;
+    fx.uniforms.uAng.value = 0.0;
+    bk = { focus: cp.distanceTo(V(1.2, 0.8, -1.3)), aperture: 0.0015, maxblur: 0.008 };
+  }
+
+  doorPivot.rotation.y = doorA;
+  fLight.intensity = fl * 0.9; lightPanel.material.color.setScalar(0.2 + fl * 0.8);
+  // character draw
+  if (toto.visible) { drawToto(toto.userData.ctx, o); toto.userData.tex.needsUpdate = true; billboard(toto); blob.position.set(toto.position.x, 0.006, toto.position.z); }
+  // tint characters to scene light
+  toto.material.color.setRGB(1.0, 0.95, 0.88);
+  bokeh.uniforms.focus.value = bk.focus; bokeh.uniforms.aperture.value = bk.aperture; bokeh.uniforms.maxblur.value = bk.maxblur;
+  // white cut flashes
+  for (const c of [T.s4]) { const d = t - c; if (d >= 0 && d < 0.08) fx.uniforms.uFlash.value = 0.5 * (1 - d / 0.08); }
+  composer.render();
+  return renderer.domElement.toDataURL('image/jpeg', 0.93);
+};
+window.ready = true;
+</script></body></html>
