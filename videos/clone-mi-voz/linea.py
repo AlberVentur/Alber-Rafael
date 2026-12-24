@@ -13,9 +13,9 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+'/guion.txt'):
     l=l.strip()
     if not l: continue
     if l[0]=='#':
-        if scenes: pos+=.55; scenes[-1]['end']=pos
+        if scenes: pos+=.75; scenes[-1]['end']=pos
         scenes.append(dict(name=l[2:],start=pos if len(scenes) else 0,lines=[])); 
-        pos+= .55 if len(scenes)>1 else 0
+        pos+= .75 if len(scenes)>1 else 0
         if l[2:]=='titulo': pos+=2.6
         continue
     real=l=='@REAL'; rep=l=='@CLON'; t=l[6:] if l.startswith('@CLON ') else l; key=None
@@ -38,7 +38,7 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+'/guion.txt'):
         for i in range(i0+1,i1): b0=f[max(i0,0)]; st[i]=s0+(s1-s0)*(f[i]-b0)/max(1e-6,f[i1]-b0)
     st=np.maximum.accumulate(st)
     lines.append(dict(start=pos,end=pos+d,text=t,key=key,words=[dict(w=w,s=round(float(pos+s),3)) for w,s in zip(ws,st)]))
-    scenes[-1]['lines'].append(len(lines)-1); chunks.append((pos,a)); pos+=d+(.3 if not t.endswith('...') else .45)
+    scenes[-1]['lines'].append(len(lines)-1); chunks.append((pos,a)); pos+=d+(.42 if not t.endswith('...') else .55)
 pos+=2.2; scenes[-1]['end']=pos
 x=np.zeros(int(pos*SR)+SR,'f4')
 for p,a in chunks: i=int(p*SR); x[i:i+len(a)]+=a

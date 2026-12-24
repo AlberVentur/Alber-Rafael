@@ -18,17 +18,17 @@ https://huggingface.co/spaces/ResembleAI/Chatterbox-Multilingual-TTS
 
 ⏱️ CAPÍTULOS
 0:00 Esta voz no soy yo
-0:40 ¿Qué es clonar una voz?
-1:23 ¿Para qué sirve?
-1:58 Lo que necesitas
-2:40 Paso 1: graba tu voz
-3:17 Paso 2: pídeselo a Claude
-3:55 Paso 3: haz una prueba
-4:31 Los errores que me salieron
-5:16 Paso 4: acabado profesional
-5:48 Reglas importantes
-6:39 Mi voz real vs. el clon
-7:18 Resumen
+0:39 ¿Qué es clonar una voz?
+1:18 ¿Para qué sirve?
+1:52 Lo que necesitas
+2:31 Paso 1: graba tu voz
+3:07 Paso 2: pídeselo a Claude
+3:44 Paso 3: haz una prueba
+4:20 Los errores que me salieron
+5:06 Paso 4: acabado profesional
+5:39 Reglas importantes
+6:26 Mi voz real vs. el clon
+7:13 Resumen
 
 ⚠️ Clona solo tu voz, o la de alguien que te dio permiso.
 🤖 La narración de este video fue hecha con IA a partir de mi propia voz.
