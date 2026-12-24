@@ -1,13 +1,16 @@
 # gancho
-¿Qué pasaría si todo pesara cien veces más?
-Te levantas, vas por tu café, y la taza no se mueve ni un centímetro.
-Quince minutos después, ya perdiste las dos pantuflas.
-Y es que esa taza, que pesaba cuatrocientos gramos, ahora pesa cuarenta kilos.
-Lo peor es que tu perro... también viene a saludarte.
-¿Te gustó? Pues nadie dibujó esto a mano. Lo hizo Claude, con código.
+Este muñeco no lo dibujó nadie. Lo hizo Claude, con código.
+Y esta cocina en 3D, también.
 Hoy te enseño, dentro de Claude, cómo hacer estos videos animados, paso a paso, aunque no sepas dibujar.
 Y quédate, porque al final te doy el mensaje exacto para copiar y pegar.
 # titulo
+# ejemplo
+Mira este ejemplo. Se llama Nico.
+¿Qué pasaría si todo pesara cien veces más?
+Te levantas, vas por tu café, y la taza no se mueve ni un centímetro.
+Y es que esa taza, que pesaba cuatrocientos gramos, ahora pesa cuarenta kilos.
+Lo peor es que tu perro... también viene a saludarte.
+¿Y qué pasó? Eso te lo enseño al final.
 # secreto
 El truco de estos videos es poner algo imposible en un lugar normal, y cambiar de toma todo el tiempo.
 # entrar

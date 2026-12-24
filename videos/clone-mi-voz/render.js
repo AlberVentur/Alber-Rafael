@@ -11,7 +11,7 @@ function subs(t){const l=T.lines.find(l=>t>=l.start-.05&&t<l.end+.2);if(!l||!l.w
   G.forEach((q,i)=>{if(t>=q[0].s-.05)gi=i});g=G[gi];const p=eo((t-g[0].s+.05)/.16);c.save();c.font=font(54,800);const sp=16,ws=g.map(q=>c.measureText(q.w).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(g.length-1);c.translate(W/2,962);c.scale(.92+.08*p,.92+.08*p);c.globalAlpha=p;rr(-tot/2-36,-46,tot+72,92,28);c.fillStyle='rgba(4,7,20,.8)';c.fill();let x=-tot/2;const now=g.reduce((a,q,i)=>t>=q.s-.03?i:a,0);
   g.forEach((q,i)=>{const on=i==now;if(on){rr(x-10,-37,ws[i]+20,74,18);c.fillStyle=K.Y;c.fill()}txt(q.w,x+ws[i]/2,3,54,{c:on?K.D:K.W});x+=ws[i]+sp});c.restore()}
 function frame(t){E.t=t;E.env=T.env[Math.min(T.env.length-1,Math.floor(t*30))]||0;const si=Math.max(0,T.scenes.findLastIndex(s=>t>=s.start)),s=T.scenes[si],D=S[s.name];
-  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;bg(t,D.col);
+  E.col=D.col;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;bg(t,D.col);
   const ls=s.lines,st=n=>n<ls.length?T.lines[ls[n]].start-.12:s.end;
   const v=c.createRadialGradient(W/2,H/2,500,W/2,H/2,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=v;c.fillRect(0,0,W,H);
   for(const [a,b,tr,fn] of D.b){const t0=a==0?s.start:st(a),t1=b+1<Math.max(1,ls.length)?st(b+1):s.end;if(t<t0||t>=t1)continue;

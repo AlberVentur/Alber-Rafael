@@ -15,7 +15,7 @@ for l in open((os.environ.get('GUION') or os.path.dirname(os.path.abspath(__file
         if not l: continue
     L.append(l)
 def dicho(t):
-    for a,b in [('Claude Code','Claude Coud'),('Chatterbox','Cháterbox'),('YouTube','Yutub'),('dice Code.','dice Coud.'),('GitHub','Guit Jab'),('Three.js','Tri punto yei es'),('3D','tres de'),('...',',')]: t=t.replace(a,b)
+    for a,b in [('Claude Code','Claude Coud'),('Chatterbox','Cháterbox'),('YouTube','Yutub'),('dice Code.','dice Coud.'),('GitHub','Guit Jab'),('Three.js','Tri punto jota ese'),('3D','tres de'),('...',',')]: t=t.replace(a,b)
     return t
 m=M.from_local(mod,'cpu'); m.prepare_conditionals(ref,exaggeration=.55); t0=time.time()
 for i,t in enumerate(L):
