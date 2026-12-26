@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Easing, interpolate} from 'remotion';
 import {Gota, mezcla, NEGRO, P} from './geometria';
 import {CX, escalaEn, Pasillo, pisoEn} from './Pasillo';
 import {Bruno, CaraBruno, ChaquetaSuelta, PoseBruno} from './personajes/Bruno';
@@ -92,8 +92,9 @@ const Lineas: React.FC<{en: P; lado: number; f: number; op: number}> = ({en, lad
   <g transform={`translate(${en[0] + (f % 4 < 2 ? 0 : 5 * lado)} ${en[1]}) scale(${lado} 1)`} opacity={op} fill="none" stroke={NEGRO} strokeWidth={6} strokeLinecap="round"><path d="M0-44Q20 0 0 44M24-28Q38 0 24 28" /></g>
 );
 
-export const Muestra: React.FC = () => {
-  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps;
+/** Primer plano del episodio (la muestra aprobada), dibujado dentro del lienzo de 1920 x 1080. */
+export const Inicio: React.FC<{t: number}> = ({t}) => {
+  const f = Math.round(t * 30);
   const plano = t < CORTE.manos ? 1 : t < CORTE.cara ? 2 : t < CORTE.sara ? 3 : t < CORTE.chaqueta ? 4 : 5;
   const tirando = posicionTirar(t), quita = plano === 5 ? posicionChaqueta(t) : null;
   const pose = quita?.pose ?? tirando.pose;
@@ -122,8 +123,6 @@ export const Muestra: React.FC = () => {
   const manchas = plano === 1 ? 0 : plano === 5 ? 1.2 : 3.2;
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#bfe0fa'}}>
-      <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
         <g transform={`translate(960 540) scale(${cam.z}) translate(${-cam.x} ${-cam.y})`}>
           <g style={manchas ? {filter: `blur(${manchas}px)`} : undefined}><Pasillo /></g>
           {plano === 5 && <EnMundo x={r(t, CORTE.chaqueta, llega, -860, -610)} z={ysiZ}>
@@ -141,9 +140,5 @@ export const Muestra: React.FC = () => {
             {quita && t > w('secó').inicio - 0.1 && t < w('manos').fin - 0.2 && [0, 1, 2, 3].map((i) => { const k = ((t * 2.6 + i / 4) % 1), s = i % 2 ? 1 : -1; return <Gota key={i} en={[s * (70 + k * 110), -480 + k * k * 130 - 20 * i]} rot={s * 70} r={7} op={1 - k} />; })}
           </EnMundo>
         </g>
-      </svg>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 62%, rgba(14,18,60,.26) 100%)'}} />
-      <Audio src={staticFile('voz.wav')} /><Audio src={staticFile('efectos.wav')} />
-    </AbsoluteFill>
   );
 };

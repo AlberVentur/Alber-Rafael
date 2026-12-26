@@ -1,55 +1,48 @@
-# YSI, episodio 01: muestra de 10 segundos
-
-Estado: **en espera de aprobación** de la voz y la animación. El episodio completo no se ha producido.
+# YSI, episodio 01: La mochila de 500 kilos
 
 | Entrega | Archivo |
 | --- | --- |
-| Video de muestra | `salida/YSI_muestra_10s.mp4` |
-| Voz limpia, sin efectos | `salida/YSI_muestra_voz_limpia.wav` |
+| Episodio completo, 10:00, 1920×1080, 30 fps | `salida/YSI_E01_la_mochila_de_500_kilos.mp4` |
+| Voz limpia, sin efectos | `public/voz.flac` |
+| Inicio y fin de cada frase y palabra | `src/tiempos.json` |
+| Tomas elegidas y medidas de la voz | `salida/informe_voz.txt` |
 
 ## PowerShell
 
 ```powershell
 cd ysi
 powershell -ExecutionPolicy Bypass -File .\preparar.ps1   # instala lo que falte
-npm.cmd run muestra                                       # crea salida\YSI_muestra_10s.mp4
 npm.cmd run estudio                                       # vista previa interactiva
-.\.venv\Scripts\python.exe voz\voz.py                     # vuelve a generar la voz
-.\.venv\Scripts\python.exe voz\voz.py --nuevas            # ignora la caché
-.\.venv\Scripts\python.exe voz\efectos.py                 # efectos (después de voz.py)
+npm.cmd run episodio                                      # crea el MP4 en salida\ (media hora o más)
 ```
 
-Para renderizar no hace falta el motor de voz: `preparar.ps1 -SinVoz` evita la descarga de unos 5 GB.
-La caché de voz no se guarda en Git, así que regenerar en otro equipo da una toma con el mismo timbre, pero no idéntica. La toma de esta muestra es `public/voz.wav`.
+Solo si quieres cambiar la voz:
+
+```powershell
+.\.venv\Scripts\python.exe voz\episodio_tomas.py 1,2          # dos tomas de cada bloque (se puede interrumpir)
+.\.venv\Scripts\python.exe voz\episodio_tomas.py 7 14         # una toma nueva del párrafo 14
+.\.venv\Scripts\python.exe voz\montar.py                      # elige tomas, ajusta pausas a 598 s y crea los tiempos
+.\.venv\Scripts\python.exe voz\efectos.py                     # efectos de sonido
+```
+
+Los planos se enganchan a palabras del guion, así que se recolocan solos al cambiar la voz. Para renderizar no hace falta el motor de voz: `preparar.ps1 -SinVoz` evita la descarga de unos 5 GB. La caché de tomas (`voz/cache`) no se guarda en Git: al regenerar saldrá el mismo timbre, pero no una lectura idéntica.
+
+## Estructura
+
+- `voz/narracion.txt`: guion hablado, un párrafo por bloque. `episodio_tomas.py` genera las tomas; `montar.py` las transcribe, las compara con el guion y monta la pista sin acelerar la voz.
+- `src/guion/parte1.tsx`, `parte2.tsx`, `parte3.tsx`: los 131 planos. Cada uno empieza con una frase clave (`c`), una cámara (`cam`), los efectos (`s`) y el dibujo (`f`).
+- `src/Episodio.tsx`: calcula los tiempos, la cámara, las transiciones, el sonido y el cierre con el logo. La composición `Revision` muestra dos fotogramas de cada plano.
+- `src/personajes/`: figuras por capas con articulaciones; `Persona.tsx` contiene las fichas de todo el reparto y las edades de YSI (6, 9, 12 y 16).
+- `src/Lugares.tsx`, `src/Pasillo.tsx`, `src/Objetos.tsx`: escenarios y objetos.
 
 ## Voz
 
-- Motor: `Qwen/Qwen3-TTS-12Hz-1.7B-Base`, local, sin cuenta ni pagos. Licencia Apache 2.0.
-- Timbre: `voz/referencia/ysi_voz.wav`. Es una voz sintética diseñada con texto mediante `Qwen3-TTS-12Hz-1.7B-VoiceDesign` (la descripción está en `voz/config.json`); no se usó ninguna grabación de una persona. Después se clonó con el modelo Base y se hizo más pausada (tempo 0,72) para que el motor aprenda ese ritmo.
-- Todas las frases parten de esa referencia, para que el timbre no cambie entre párrafos.
-
-Comparación con la misma frase:
-
-| Voz | Tono mediano | Variación | Decisión |
-| --- | --- | --- | --- |
-| YSI narrador 01 (B1) | 128 Hz | 3,8 semitonos | Elegida |
-| Diseño alternativo (A2) | 153 Hz | 2,6 semitonos | Medidas de voz más aniñada |
-| Piper `es_MX-ald-medium` | 152 Hz | 2,4 semitonos | Más plana |
+Voz 1, «cálida», elegida entre las cinco de `voz/opciones`. Es sintética: se diseñó con texto mediante `Qwen3-TTS-12Hz-1.7B-VoiceDesign` (descripción en `voz/config.json`), sin grabaciones de ninguna persona. Todos los párrafos se generan con `Qwen3-TTS-12Hz-1.7B-Base` a partir de la misma referencia para mantener el timbre.
 
 ## Licencias
 
 - Qwen3-TTS: Apache 2.0, permite uso comercial (`licencias/Qwen3-TTS-LICENSE.txt`). Fuente: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base
 - faster-whisper: MIT. Solo mide los tiempos; no suena en el video.
 - Remotion: gratis, también para uso comercial, para particulares y empresas de hasta 3 empleados (`licencias/Remotion-LICENSE.md`).
-- Efectos de sonido y dibujos: hechos con código para este proyecto.
-
-## Estructura
-
-- `voz/voz.py`: genera varias tomas, comprueba el texto, elige una, ajusta pausas y crea `src/tiempos.json`.
-- `src/Muestra.tsx`: planos, cámara y actuación, enganchados a los tiempos reales de cada palabra.
-- `src/personajes/`: personajes por capas con articulaciones.
-- `src/Pasillo.tsx`: escenario en perspectiva.
-
-## Estilo de los personajes
-
-Todos comparten el diseño de YSI: cabeza redonda, piel blanca, ojos negros ovalados y contorno grueso. Se distinguen por el pelo y la ropa: Bruno, rubio con lentes y chaqueta roja; Sara, pelo castaño y uniforme azul. El padre y la madre seguirán la misma regla en el episodio.
+- Letra de cuadernos y etiquetas: Patrick Hand, SIL Open Font License (`licencias/PatrickHand-LICENSE.txt`).
+- Efectos de sonido y dibujos: hechos con código para este proyecto. El logo final es tu imagen original. No hay música.

@@ -1,34 +1,29 @@
-"""Efectos originales sintetizados (sin muestras de terceros), por debajo de la voz. Salida: public/efectos.wav"""
-import json
+"""Biblioteca de efectos originales, sintetizados sin muestras de terceros. Salida: public/efectos/*.wav"""
 from pathlib import Path
 import numpy as np, soundfile as sf
-R = Path(__file__).resolve().parent.parent; T = json.loads((R / "src/tiempos.json").read_text(encoding="utf-8"))
-SR = 48000; N = int(SR * T["duracion"]); rng = np.random.default_rng(7); pista = np.zeros(N)
-w = {p["palabra"].lower().strip(".,…"): p for p in T["palabras"]}
+D = Path(__file__).resolve().parent.parent / "public/efectos"; D.mkdir(parents=True, exist_ok=True); SR = 48000; rng = np.random.default_rng(7)
+def t(d): return np.arange(int(d * SR)) / SR
 def ruido(d, a, b):
-    n = int(d * SR); X = np.fft.rfft(rng.normal(size=n)); f = np.fft.rfftfreq(n, 1 / SR)
-    X *= 1 / (1 + (a / np.maximum(f, 1)) ** 6) / (1 + (f / b) ** 6); x = np.fft.irfft(X, n); return x / np.abs(x).max()
-def poner(t, x, g):
-    i = int(t * SR); x = x[:max(0, N - i)]; pista[i:i + len(x)] += x * g
-def env(d, a, c): t = np.arange(int(d * SR)) / SR; return np.minimum(t / a, 1) * np.exp(-t * c)
-def golpe(t, g, f=95): d = .22; x = np.arange(int(d * SR)) / SR; poner(t, (np.sin(2 * np.pi * (f * x + 25 * np.exp(-x * 30) / 6)) + .5 * ruido(d, 200, 1800)) * env(d, .002, 28), g)
-def crujido(t0, d, g):  # correa: tirones irregulares que excitan resonancias de tela y cuero
-    t = t0
-    while t < t0 + d:
-        k = (t - t0) / d; n = .05; x = np.arange(int(n * SR)) / SR; f = 330 + 260 * k + rng.uniform(-40, 40)
-        poner(t, (np.sin(2 * np.pi * f * x) + .6 * np.sin(2 * np.pi * f * 2.63 * x) + .5 * ruido(n, 700, 3500)) * env(n, .002, 90), g * rng.uniform(.5, 1) * np.sin(np.pi * min(1, k + .08)))
-        t += rng.uniform(.018, .05) * (1.4 - .7 * k)
-def tela(t, d, g, a=500, b=5000): poner(t, ruido(d, a, b) * np.sin(np.pi * np.linspace(0, 1, int(d * SR))) ** 2, g)
-amb = ruido(T["duracion"], 90, 500); poner(0, amb, .012)
-golpe(.33, .16); tela(.45, .3, .05); golpe(.8, .07, 160)
-crujido(1.0, .9, .05); crujido(w["treinta"]["inicio"], w["intentando"]["inicio"] - w["treinta"]["inicio"] + .15, .085); crujido(w["intentando"]["fin"], .7, .06)
-c = w["mochila"]["inicio"] + .28; x = np.arange(int(.16 * SR)) / SR; poner(c, np.sin(2 * np.pi * (620 * x + 1500 * x ** 2)) * env(.16, .01, 16), .07)
-q = w["quitó"]["inicio"]; tela(q - .32, .22, .06); tela(q - .05, .28, .2, 700, 7000); tela(q + .24, .5, .13, 350, 2600)
-s = w["secó"]["inicio"] - .15
-for i in range(6): tela(s + i * .15, .13, .06, 900, 4500)
-for i, g in enumerate([.1, .07, .05]): tela(w["secó"]["inicio"] - .06 + i * .03, .05, g, 1200, 6000)
-f = w["manos"]["fin"] + .06; x = np.arange(int(.3 * SR)) / SR
-for d, h in ((0, 523), (.11, 784)): poner(f + d, np.sin(2 * np.pi * h * x) * env(.3, .003, 14) + .3 * np.sin(4 * np.pi * h * x) * env(.3, .003, 22), .08)
-pista[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))
-sf.write(R / "public/efectos.wav", np.clip(pista, -.9, .9), SR, subtype="PCM_16")
-print("Efectos listos; pico", round(float(np.abs(pista).max()), 3))
+    n = int(d * SR); X = np.fft.rfft(rng.normal(size=n)); f = np.fft.rfftfreq(n, 1 / SR); X *= 1 / (1 + (a / np.maximum(f, 1)) ** 6) / (1 + (f / b) ** 6); x = np.fft.irfft(X, n); return x / np.abs(x).max()
+def env(d, a, c): return np.minimum(t(d) / a, 1) * np.exp(-t(d) * c)
+def camp(d): return np.sin(np.pi * np.linspace(0, 1, int(d * SR))) ** 2
+def barr(d, f0, f1): return np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, int(d * SR))) / SR)
+def pon(d, *xs):
+    o = np.zeros(int(d * SR))
+    for i, x in xs: k = int(i * SR); x = x[:len(o) - k]; o[k:k + len(x)] += x
+    return o
+def G(n, x):
+    x = x / np.abs(x).max() * .8; m = int(.008 * SR); x[-m:] *= np.linspace(1, 0, m); sf.write(D / f"{n}.wav", x, SR, subtype="PCM_16")
+paso = lambda: (np.sin(2 * np.pi * 110 * t(.14)) + .6 * ruido(.14, 250, 1800)) * env(.14, .003, 38)
+G("paso", paso()); G("golpe", (barr(.4, 130, 45) + .5 * ruido(.4, 120, 1500)) * env(.4, .002, 13)); G("tela", ruido(.3, 500, 5000) * camp(.3)); G("zas", ruido(.35, 700, 6500) * camp(.35) ** 1.5)
+G("pop", barr(.12, 420, 900) * env(.12, .004, 30)); G("tin", sum(np.sin(2 * np.pi * f * t(.7)) * env(.7, .003, c) * a for f, c, a in ((1318, 7, 1), (2637, 10, .35), (3951, 14, .15))))
+o = [(q, (np.sin(2 * np.pi * (330 + 300 * q) * t(.05)) + .5 * ruido(.05, 700, 3500)) * env(.05, .002, 90) * rng.uniform(.4, 1)) for q in np.cumsum(rng.uniform(.02, .06, 20))]; G("crujido", pon(1.1, *o))
+d = 1.6; f = 640 + 60 * np.sin(2 * np.pi * 7 * t(d)) - 120 * t(d); s = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)); G("pato", (s * .7 + .15 * ruido(d, 900, 4000)) * np.minimum(t(d) / .04, 1) * np.minimum((d - t(d)) / .25, 1))
+G("pitido", pon(.3, (0, np.sin(2 * np.pi * 1046 * t(.12)) * camp(.12)))); G("splash", (ruido(.6, 300, 3500) * env(.6, .004, 9) + .8 * barr(.6, 200, 70) * env(.6, .002, 14)))
+G("choque", (barr(1.4, 95, 30) * env(1.4, .003, 3.5) + ruido(1.4, 90, 2600) * env(1.4, .002, 4.5) + .35 * ruido(1.4, 1800, 8000) * env(1.4, .002, 7)))
+G("mordida", pon(.5, *[(i * .05, ruido(.05, 900, 5000) * env(.05, .002, 70)) for i in range(4)])); G("lapiz", pon(1.4, *[(i * .12, ruido(.1, 2200, 7000) * camp(.1) * rng.uniform(.5, 1)) for i in range(11)]))
+notas = [(0, 784, .28), (.3, 988, .28), (.6, 1175, .4), (1.1, 988, .25), (1.4, 1318, .7)]; G("silbido", pon(2.3, *[(a, np.sin(2 * np.pi * h * t(q) + 1.2 * np.sin(2 * np.pi * 5.5 * t(q))) * camp(q)) for a, h, q in notas]))
+G("cierre", ruido(.5, 1500, 7000) * camp(.5) * (.5 + .5 * np.sign(np.sin(2 * np.pi * np.cumsum(np.linspace(50, 130, int(.5 * SR))) / SR)))); G("carrera", pon(1.8, *[(i * .172, paso() * (.8 + .2 * (i % 2))) for i in range(10)]))
+G("metal", sum(np.sin(2 * np.pi * f * t(.8)) * env(.8, .002, c) * a for f, c, a in ((523, 6, 1), (1237, 8, .7), (2093, 11, .4), (3170, 14, .25)))); G("grillos", pon(3.4, *[(a + i * .045, np.sin(2 * np.pi * 4300 * t(.035)) * camp(.035)) for a in (.1, .9, 1.7, 2.5) for i in range(6)]))
+G("pajaros", pon(3, *[(a, barr(q, f, f * 1.35) * camp(q)) for a, q, f in ((.1, .12, 2600), (.27, .1, 3000), (.9, .16, 2400), (1.12, .1, 3100), (1.9, .12, 2700), (2.05, .14, 2500))]))
+G("logo", pon(1.95, *[(a, (np.sin(2 * np.pi * h * t(1)) + .3 * np.sin(4 * np.pi * h * t(1))) * env(1, .004, 4)) for a, h in ((.05, 392), (.25, 523), (.45, 659), (.7, 784), (.7, 1046))])); print("Efectos:", len(list(D.glob("*.wav"))))

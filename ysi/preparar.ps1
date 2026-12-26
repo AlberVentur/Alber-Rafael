@@ -39,4 +39,4 @@ if (-not $SinVoz) {
     & '.venv\Scripts\hf.exe' download $m --local-dir $destino; Comprobar $m
   }
 }
-Write-Host "Listo. Para crear la muestra: npm.cmd run muestra"
+Write-Host "Listo. Para crear el video: npm.cmd run episodio"

@@ -68,7 +68,7 @@ export const Mano: React.FC<{en: P; rot: number; color: string; sombra: string; 
 export const Zapato: React.FC<{en: P; rot?: number; lado: 1 | -1; escala?: number; negro?: boolean}> = ({en, rot = 0, lado, escala = 1, negro}) => (
   <g transform={`translate(${en[0]} ${en[1]}) rotate(${rot}) scale(${lado * escala} ${escala})`}>
     <path d="M-30-16C-32 4-30 22-28 34H74C84 30 80 6 62-2C46-8 36-18 28-30H-26Z" fill={negro ? '#26232e' : '#f4f4f8'} {...L} strokeWidth={7} />
-    <path d="M42-4C62-2 72 8 74 20H36C34 10 36 2 42-4Z" fill={negro ? '#fff' : '#c9ccdb'} />
+    <path d="M42-4C62-2 72 8 74 20H36C34 10 36 2 42-4Z" fill={negro ? '#4b465a' : '#c9ccdb'} />
     <path d="M-30 20H78C82 34 78 38 70 38H-24C-32 38-31 28-30 20Z" fill="#fff" {...L} strokeWidth={6} />
     <path d="M12-16L28-22M20-6L38-12" {...L} stroke={negro ? '#fff' : NEGRO} strokeWidth={5} />
   </g>
