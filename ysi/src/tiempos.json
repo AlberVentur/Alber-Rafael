@@ -1,0 +1,134 @@
+{
+ "voz": "ysi-narrador-01",
+ "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+ "duracion": 10.0,
+ "frases": [
+  {
+   "texto": "El chico más fuerte de tu escuela lleva treinta segundos intentando levantar tu mochila.",
+   "inicio": 0.15,
+   "fin": 5.84
+  },
+  {
+   "texto": "Ya se quitó la chaqueta, se secó las manos…",
+   "inicio": 6.2,
+   "fin": 9.26
+  }
+ ],
+ "palabras": [
+  {
+   "palabra": "El",
+   "inicio": 0.15,
+   "fin": 0.34
+  },
+  {
+   "palabra": "chico",
+   "inicio": 0.34,
+   "fin": 0.76
+  },
+  {
+   "palabra": "más",
+   "inicio": 0.76,
+   "fin": 0.94
+  },
+  {
+   "palabra": "fuerte",
+   "inicio": 0.94,
+   "fin": 1.46
+  },
+  {
+   "palabra": "de",
+   "inicio": 1.46,
+   "fin": 1.66
+  },
+  {
+   "palabra": "tu",
+   "inicio": 1.66,
+   "fin": 1.84
+  },
+  {
+   "palabra": "escuela",
+   "inicio": 1.84,
+   "fin": 2.28
+  },
+  {
+   "palabra": "lleva",
+   "inicio": 2.28,
+   "fin": 2.56
+  },
+  {
+   "palabra": "treinta",
+   "inicio": 2.56,
+   "fin": 3.06
+  },
+  {
+   "palabra": "segundos",
+   "inicio": 3.06,
+   "fin": 3.7
+  },
+  {
+   "palabra": "intentando",
+   "inicio": 3.7,
+   "fin": 4.44
+  },
+  {
+   "palabra": "levantar",
+   "inicio": 4.44,
+   "fin": 5.04
+  },
+  {
+   "palabra": "tu",
+   "inicio": 5.04,
+   "fin": 5.16
+  },
+  {
+   "palabra": "mochila.",
+   "inicio": 5.16,
+   "fin": 5.84
+  },
+  {
+   "palabra": "Ya",
+   "inicio": 6.2,
+   "fin": 6.56
+  },
+  {
+   "palabra": "se",
+   "inicio": 6.56,
+   "fin": 6.74
+  },
+  {
+   "palabra": "quitó",
+   "inicio": 6.74,
+   "fin": 7.08
+  },
+  {
+   "palabra": "la",
+   "inicio": 7.08,
+   "fin": 7.18
+  },
+  {
+   "palabra": "chaqueta,",
+   "inicio": 7.18,
+   "fin": 7.76
+  },
+  {
+   "palabra": "se",
+   "inicio": 8.16,
+   "fin": 8.28
+  },
+  {
+   "palabra": "secó",
+   "inicio": 8.28,
+   "fin": 8.74
+  },
+  {
+   "palabra": "las",
+   "inicio": 8.74,
+   "fin": 8.94
+  },
+  {
+   "palabra": "manos…",
+   "inicio": 8.94,
+   "fin": 9.26
+  }
+ ]
+}

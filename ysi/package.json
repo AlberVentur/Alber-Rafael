@@ -1,0 +1,17 @@
+{
+  "name": "ysi-episodio-01",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "estudio": "remotion studio src/index.ts",
+    "muestra": "remotion render src/index.ts Muestra salida/YSI_muestra_10s.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@types/react": "19.3.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "typescript": "7.1.2"
+  }
+}

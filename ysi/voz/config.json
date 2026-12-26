@@ -1,0 +1,20 @@
+{
+  "voz": "ysi-narrador-01",
+  "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "modelo_diseno": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "idioma": "Spanish",
+  "referencia": "voz/referencia/ysi_voz.wav",
+  "texto_referencia": "El chico más fuerte de tu escuela lleva treinta segundos intentando levantar tu mochila. Ya se quitó la chaqueta, se secó las manos…",
+  "instruccion_diseno": "Young adult Latin American man, around 25, neutral Latin American Spanish accent with seseo. Warm mid-range voice, slightly textured, intimate and conversational. He tells an unbelievable story to a close friend, amused and curious, natural pitch movement, relaxed pace, smiling on the punchline. Not an announcer.",
+  "semilla_diseno": 1,
+  "semilla": 11,
+  "tomas": 6,
+  "ritmo_ppm": 152,
+  "lufs": -16,
+  "muestra": {
+    "texto": "El chico más fuerte de tu escuela lleva treinta segundos intentando levantar tu mochila. Ya se quitó la chaqueta, se secó las manos…",
+    "inicio_s": 0.15,
+    "duracion_s": 10.0,
+    "pausas_s": { "mochila": 0.5, "chaqueta": 0.3 }
+  }
+}

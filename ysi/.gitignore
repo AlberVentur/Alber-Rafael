@@ -1,0 +1,5 @@
+node_modules/
+.venv/
+modelos/
+voz/cache/
+__pycache__/

@@ -1,0 +1,9 @@
+faster-whisper==1.2.1
+huggingface_hub==0.36.2
+numpy==2.5.5
+praat-parselmouth==0.4.7
+qwen-tts==0.1.1
+soundfile==0.14.0
+torch==2.16.0
+torchaudio==2.11.1
+transformers==4.57.3
