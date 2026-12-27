@@ -24,6 +24,8 @@ export const FICHAS = {
   papaJoven: {pelo: 'papa', ropa: 'chaleco', c: '#ff8a1f', c2: '#c95f00', pan: '#33407a', pan2: '#222b57', pierna: 344, torso: 256, brazo: 284, ancho: 106, g: 1.2, cab: 1.06, negro: true, semilla: 4},
   azul: {pelo: 'nada', ropa: 'sudadera', c: '#125de9', c2: '#0c3fae', pan: '#262a5c', pan2: '#171a40', pierna: 224, torso: 214, brazo: 212, ancho: 78, g: 0.94, cab: 1.1, semilla: 1, cordon: '#60dfef'},
   rival: {pelo: 'copete', ropa: 'chaqueta', c: '#b8481f', c2: '#8a3012', pan: '#3a3550', pan2: '#252136', pierna: 262, torso: 228, brazo: 250, ancho: 98, g: 1.08, cab: 1.08, semilla: 3, franja: '#f6e7c4'},
+  entrenador: {pelo: 'amigo3', ropa: 'camiseta', c: '#e8423f', c2: '#a8242a', pan: '#33407a', pan2: '#222b57', corta: true, pierna: 300, torso: 244, brazo: 262, ancho: 100, g: 1.12, cab: 1.02, negro: true, semilla: 6},
+  vendedor: {pelo: 'director', ropa: 'camisa', c: '#ffb3d4', c2: '#e07fab', pan: '#4a5568', pan2: '#2f3847', pierna: 296, torso: 240, brazo: 256, ancho: 98, g: 1.1, cab: 1.0, negro: true, semilla: 9},
   rescate: {pelo: 'casco', ropa: 'chaleco', c: '#ff8a1f', c2: '#c95f00', pan: '#33407a', pan2: '#222b57', pierna: 330, torso: 240, brazo: 270, ancho: 94, g: 1.05, cab: 1, negro: true, semilla: 10},
   amigo1: {pelo: 'amigo1', ropa: 'camiseta', c: '#ffb52e', c2: '#cf8410', pan: '#4a5568', pan2: '#2f3847', corta: true, pierna: 326, torso: 228, brazo: 262, ancho: 84, g: 0.98, cab: 0.98, semilla: 11},
   amigo2: {pelo: 'amigo2', ropa: 'sudadera', c: '#4fb8c9', c2: '#2d8796', pan: '#3b3746', pan2: '#25222e', pierna: 310, torso: 230, brazo: 258, ancho: 90, g: 1.04, cab: 1, semilla: 12},
@@ -35,7 +37,8 @@ export type Quien = keyof typeof FICHAS;
 export type TipoMano = 'puno' | 'abierta' | 'dedo';
 export type Pose = {
   cad?: P; incl?: number; pies?: [P, P]; manos?: [P | null, P | null]; tipo?: [TipoMano, TipoMano]; rotM?: [number | null, number | null]; codo?: [number, number];
-  cab?: number; cabD?: P; anda?: number; corre?: number; dir?: 1 | -1; sentado?: boolean; mochila?: 'roja' | 'negra'; lentes?: boolean; atras?: [boolean, boolean]; sinPiernas?: boolean; rizo?: number;
+  cab?: number; cabD?: P; anda?: number; corre?: number; dir?: 1 | -1; sentado?: boolean; mochila?: 'roja' | 'negra'; lentes?: boolean; atras?: [boolean, boolean]; sinPiernas?: boolean; /** Brazos en alto, en V. */ vivas?: boolean; rizo?: number;
+  /** Tobilleras visibles [izquierda, derecha]; brillo 0-1. */ tob?: [boolean, boolean]; brillo?: number; /** Color de pantuflas o calcetines. */ calz?: string;
 };
 /** El codo se dobla hacia fuera y hacia abajo: así nunca tapa la cara. */
 const codoFuera = (h: P, m: P, a: number, b: number, l: number) => { const n = (s: number) => { const [k] = ik(h, m, a, b, s); return l * k[0] + k[1] * 0.9; }; return n(-l) >= n(l) ? -l : l; };
@@ -66,6 +69,8 @@ const Torso: React.FC<{f: Ficha; w: number; h: number; mochila?: 'roja' | 'negra
   );
 };
 
+/** Tobillera negra del abuelo: mil kilos. */
+export const Tobillera: React.FC<{x: number; y: number; s?: number; r?: number; luz?: number; abierta?: boolean}> = ({x, y, s = 1, r = 0, luz = 0.5, abierta}) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>{abierta ? <path d="M-52-24C-20-10 20-10 52-24V24C20 38-20 38-52 24ZM52-24L84-44V2L52 24" fill="#17141f" {...L} /> : <path d="M-50-26C-20-14 20-14 50-26V26C20 40-20 40-50 26Z" fill="#17141f" {...L} />}<path d="M-42-14C-18-5 18-5 42-14" stroke="#5b5670" strokeWidth={6} fill="none" /><circle cy={10} r={11} fill={luz > 0.3 ? '#a4f411' : '#3d5a10'} stroke={NEGRO} strokeWidth={5} />{luz > 0.6 && <circle cy={10} r={24} fill="#a4f411" opacity={0.35 * luz} />}</g>;
 export const Persona: React.FC<{q: Quien; x?: number; y?: number; s?: number; t: number; pose?: Pose; cara?: Cara; children?: React.ReactNode; sombra?: boolean; delante?: boolean; tras?: React.ReactNode}> = ({q, x = 0, y = 0, s = 1, t, pose: p = {}, cara = {}, children, sombra = true, delante, tras}) => {
   const f: Ficha = FICHAS[q], g = f.g, dir = p.dir ?? 1, fase = (p.corre ? t * 2.9 : t * 1.7) * Math.PI * 2, amp = p.corre ?? p.anda ?? 0;
   const paso = Math.sin(fase) * amp, bote = Math.abs(Math.cos(fase)) * amp * (p.corre ? 24 : 9) * g;
@@ -86,16 +91,17 @@ export const Persona: React.FC<{q: Quien; x?: number; y?: number; s?: number; t:
     const lado = amp ? (dir as number) : l, [k, e] = ik(a, tob, f.pierna * 0.5, f.pierna * 0.475, lado === 1 ? -1 : 1), piel = f.falda;
     return (
       <g key={i}>
-        <Zapato en={[b[0], b[1] - 32 * g]} lado={lado as 1 | -1} escala={g * 0.94} negro={f.negro} rot={amp ? (i ? paso : -paso) * -14 * dir : 0} />
+        <Zapato en={[b[0], b[1] - 32 * g]} lado={lado as 1 | -1} escala={g * (p.calz ? 1.16 : 0.94)} negro={f.negro} c={p.calz} rot={amp ? (i ? paso : -paso) * -14 * dir : 0} />
         <Miembro pts={[a, k, e]} radios={piel ? [26 * g, 25 * g, 22 * g] : [49 * g, 39 * g, 31 * g]} color={piel ? '#fff' : f.pan} sombra={piel ? '#d5d3e6' : f.pan2} />
         {piel && f.ropa === 'uniforme' && <Miembro pts={[mezcla(k, e, 0.35), e]} radios={[27 * g, 25 * g]} color={f.c} sombra={f.c2} />}
+        {p.tob?.[i] && <Tobillera x={e[0]} y={e[1] - 16 * g} s={g * 0.82} luz={p.brillo} />}
       </g>
     );
   };
   const brazo = (i: 0 | 1) => {
     const l = i ? 1 : -1, h = loc(l * ha, 36 * g), l1 = f.brazo * 0.52, l2 = f.brazo * 0.48;
     const dado = p.manos?.[i];
-    const m: P = dado ?? (amp ? [h[0] + (i ? -paso : paso) * f.brazo * (p.corre ? 0.62 : 0.4) * dir, h[1] + f.brazo * (p.corre ? 0.55 : 0.88)] : p.sentado ? [l * (f.ancho + 34), -26 * g] : [h[0] + l * 16 * g, h[1] + f.brazo * 0.99]);
+    const m: P = p.vivas ? [h[0] + l * f.brazo * 0.68, h[1] - f.brazo * (0.7 + Math.sin(t * 9 + i) * 0.06)] : dado ?? (amp ? [h[0] + (i ? -paso : paso) * f.brazo * (p.corre ? 0.62 : 0.4) * dir, h[1] + f.brazo * (p.corre ? 0.55 : 0.88)] : p.sentado ? [l * (f.ancho + 34), -26 * g] : [h[0] + l * 16 * g, h[1] + f.brazo * 0.99]);
     const signo = p.codo?.[i] ?? (amp && !dado ? (dir === 1 ? 1 : -1) : codoFuera(h, m, l1, l2, l)), [k, e] = ik(h, m, l1, l2, signo), mano = mezcla(e, k, -0.1), rot = p.rotM?.[i] ?? angulo(k, e), tipo = p.tipo?.[i] ?? (p.corre ? 'puno' : 'abierta');
     const M = tipo === 'puno' ? Puno : Mano;
     return (

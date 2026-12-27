@@ -29,3 +29,18 @@ G("pajaros", pon(3, *[(a, barr(q, f, f * 1.35) * camp(q)) for a, q, f in ((.1, .
 G("logo", pon(1.95, *[(a, (np.sin(2 * np.pi * h * t(1)) + .3 * np.sin(4 * np.pi * h * t(1))) * env(1, .004, 4)) for a, h in ((.05, 392), (.25, 523), (.45, 659), (.7, 784), (.7, 1046))])); print("Efectos:", len(list(D.glob("*.wav"))))
 # Timbre de teléfono antiguo: dos campanas golpeadas 22 veces por segundo
 g = [(k / 22, sum(np.sin(2 * np.pi * f * t(.25)) * a for f, a in (((1180, 1), (2390, .5), (3560, .25)) if k % 2 else ((1410, 1), (2860, .5), (4230, .25)))) * env(.25, .001, 16)) for k in range(20)]; G("timbre", pon(1.25, *g)); G("descuelga", pon(.3, (0, ruido(.05, 700, 4000) * env(.05, .001, 90)), (.09, ruido(.06, 400, 3000) * env(.06, .001, 70) * .6)))
+# Episodio 02
+G("clic", pon(.5, (0, sum(np.sin(2 * np.pi * f * t(.4)) * env(.4, .001, c) * a for f, c, a in ((1900, 30, 1), (3100, 40, .6), (620, 14, .7)))), (0, ruido(.04, 1500, 8000) * env(.04, .001, 90))))
+G("boom", (barr(1.8, 78, 26) * env(1.8, .003, 2.6) + .5 * ruido(1.8, 60, 700) * env(1.8, .003, 3.6)))
+G("disparo", (ruido(.9, 200, 7000) * env(.9, .001, 9) + barr(.9, 160, 50) * env(.9, .001, 14)))
+G("viento", ruido(3.4, 220, 1100) * camp(3.4) * (.7 + .3 * np.sin(2 * np.pi * .9 * t(3.4))))
+G("veloz", ruido(.9, 500, 9000) * np.linspace(0, 1, int(.9 * SR)) ** 2.5 * np.exp(-np.maximum(0, t(.9) - .72) * 22))
+G("frena", np.tanh(2 * np.sin(2 * np.pi * np.cumsum(1500 - 500 * t(.7) + 60 * np.sin(2 * np.pi * 34 * t(.7))) / SR)) * camp(.7) + .3 * ruido(.7, 1200, 6000) * camp(.7))
+G("alarma", pon(2.6, *[(k * .32, np.tanh(1.6 * np.sin(2 * np.pi * (880 if k % 2 else 660) * t(.3))) * camp(.3)) for k in range(8)]))
+G("ovacion", sum(ruido(3.4, a, b) * g * (.75 + .25 * np.sin(2 * np.pi * w * t(3.4) + w)) for a, b, g, w in ((500, 1800, 1, .7), (900, 3200, .7, 1.3))) * np.minimum(t(3.4) / .4, 1) * np.minimum((3.4 - t(3.4)) / 1.2, 1) + .5 * pon(3.4, *[(x, ruido(.02, 900, 5000) * env(.02, .001, 160)) for x in rng.uniform(0, 3.2, 500)]))
+G("martillo", pon(1.5, *[(k * .5, sum(np.sin(2 * np.pi * f * t(.45)) * env(.45, .001, c) * a for f, c, a in ((880, 12, 1), (2230, 16, .6), (3700, 22, .3))) + ruido(.45, 800, 6000) * env(.45, .001, 60)) for k in range(3)]))
+_r = [sf.read(Path(__file__).resolve().parent / f"cache/risas/{i}.wav") for i in (0, 1, 2, 3, 4, 5)] if (Path(__file__).resolve().parent / "cache/risas/0.wav").exists() else []
+if _r:
+    from scipy.signal import resample_poly
+    def cap(x, sr, v): y = resample_poly(x, 48000, int(sr * v)); return y / np.abs(y).max()
+    G("risas", pon(3.6, *[(.07 * k + rng.uniform(0, .25), cap(x, sr, v) * rng.uniform(.35, .8)) for v in (1, .9, 1.12) for k, (x, sr) in enumerate(_r)]))

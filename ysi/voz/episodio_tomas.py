@@ -1,13 +1,14 @@
 """Genera tres tomas por bloque de voz/narracion.txt. Se puede interrumpir: guarda cada toma en voz/cache/ep."""
-import json, re, sys, time
+import json, os, re, sys, time
 from pathlib import Path
 import soundfile as sf, torch
 from qwen_tts import Qwen3TTSModel
 R = Path(__file__).resolve().parent.parent; C = json.loads((R / "voz/config.json").read_text(encoding="utf-8"))
-SAL = R / "voz/cache/ep"; SAL.mkdir(parents=True, exist_ok=True)
-P = (R / "voz/narracion.txt").read_text(encoding="utf-8").strip().split("\n\n")
+EP = os.environ.get("EP", ""); A = json.loads((R / f"voz/{EP}/ajustes.json").read_text()) if EP else {}  # EP=e02 elige el episodio
+SAL = R / "voz/cache" / (EP or "ep"); SAL.mkdir(parents=True, exist_ok=True)
+P = (R / "voz" / EP / "narracion.txt").read_text(encoding="utf-8").strip().split("\n\n")
 # Los párrafos muy cortos se dicen junto a su vecino para conservar la entonación.
-UNIR = {11: [11, 12], 17: [17, 18], 24: [24, 25, 26], 29: [29, 30], 33: [33, 34], 39: [39, 40]}
+UNIR = {11: [11, 12], 17: [17, 18], 24: [24, 25, 26], 29: [29, 30], 33: [33, 34], 39: [39, 40]} if not EP else {int(k): v for k, v in A["unir"].items()}
 usados = {j for v in UNIR.values() for j in v[1:]}
 BLOQUES = [(i, UNIR.get(i, [i])) for i in range(len(P)) if i not in usados]
 def para_voz(t):
