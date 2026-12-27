@@ -1,6 +1,7 @@
 import React from 'react';
 export type P = [number, number];
-export const NEGRO = '#15121c';
+/** Color de línea. Cada serie puede cambiarlo con la variable CSS --linea. */
+export const NEGRO = 'var(--linea, #15121c)';
 
 export const mezcla = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 export const giro = (p: P, grados: number, c: P = [0, 0]): P => {

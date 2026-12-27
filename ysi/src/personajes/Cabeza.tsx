@@ -2,7 +2,7 @@ import React from 'react';
 import {NEGRO} from '../geometria';
 import {Cara, Rostro} from '../Rostro';
 const L = {stroke: NEGRO, strokeWidth: 7.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const};
-export type Pelo = 'ysi' | 'bruno' | 'sara' | 'papa' | 'mama' | 'profe' | 'director' | 'senora' | 'abuelo' | 'amigo1' | 'amigo2' | 'amigo3' | 'nino' | 'nina' | 'casco';
+export type Pelo = 'ysi' | 'bruno' | 'sara' | 'papa' | 'mama' | 'profe' | 'director' | 'senora' | 'abuelo' | 'amigo1' | 'amigo2' | 'amigo3' | 'nino' | 'nina' | 'casco' | 'nada' | 'copete';
 const G: React.FC<{x?: number; y?: number; sx?: number; sy?: number; children: React.ReactNode}> = ({x = 0, y = 0, sx = 1, sy = 1, children}) => <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>{children}</g>;
 const Punta: React.FC<{c: string; c2: string; d: string; l: string}> = ({c, c2, d, l}) => <><path d={d} fill={c2} {...L} /><path d={l} fill={c} /></>;
 const Lentes: React.FC<{c: string}> = ({c}) => <g fill="#bfeaff" fillOpacity={0.12} stroke={c} strokeWidth={7}><rect x={-80} y={-134} width={74} height={70} rx={24} /><rect x={6} y={-134} width={74} height={70} rx={24} /><path d="M-6-104C-2-108 2-108 6-104M-80-108L-106-114M80-108L106-114" fill="none" /></g>;
@@ -33,6 +33,7 @@ const delante = (p: Pelo) => {
     case 'nino': return <Punta c="#7b5230" c2="#4e321b" d={CORTO} l={CORTO_L} />;
     case 'nina': return <Punta c="#ea7a33" c2="#c65a1e" d={CORTO} l={CORTO_L} />;
     case 'casco': return <g transform="translate(0 -22)"><path d="M-116-134C-116-216-64-244 0-244S116-216 116-134Z" fill="#ff9d1f" {...L} /><path d="M-132-134H132V-118H-132Z" fill="#e07a00" {...L} /><circle cx={0} cy={-190} r={20} fill="#fff3b0" {...L} /></g>;
+    case 'copete': return <g><Punta c="#2b2440" c2="#14101f" d="M-112-106C-126-150-122-196-88-214C-96-262-30-292 34-280C92-270 128-236 116-196C108-214 92-222 78-220C104-204 116-160 112-106C102-124 98-146 92-164C40-146-20-160-52-178C-66-166-90-150-96-136Z" l="M-102-140C-108-180-96-202-72-208C-78-250-26-274 30-266C66-260 94-246 100-226C60-240 40-214 66-200C80-190 88-180 88-174C40-160-20-172-52-190C-70-176-92-160-102-140Z" /><path d="M-52-236C-30-256 4-260 36-254M-34-216C-14-230 8-232 28-228" stroke="#8f84b8" strokeWidth={8} fill="none" strokeLinecap="round" /></g>;
     default: return null;
   }
 };

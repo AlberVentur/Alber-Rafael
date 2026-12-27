@@ -3,7 +3,7 @@ import {Gota, NEGRO, P} from './geometria';
 const L = {stroke: NEGRO, strokeWidth: 8, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const, fill: 'none'};
 const LP = {stroke: NEGRO, strokeLinejoin: 'round' as const};
 export type Emo = 'neutro' | 'feliz' | 'risa' | 'triste' | 'sorpresa' | 'enojo' | 'esfuerzo' | 'dormido' | 'picaro' | 'preocupa' | 'serio' | 'duda' | 'mastica';
-export type Cara = {e?: Emo; mira?: P; habla?: number; gira?: number; sudor?: number; rubor?: number; pest?: boolean; ojos?: number};
+export type Cara = {e?: Emo; mira?: P; habla?: number; gira?: number; sudor?: number; rubor?: number; pest?: boolean; ojos?: number; parpado?: boolean};
 const CEJAS: Record<Emo, [number, number, number]> = { // [altura, inclinación (+ enojo, - pena), diferencia derecha]
   neutro: [2, -6, 0], feliz: [8, -7, 0], risa: [12, -3, 0], triste: [4, -15, 0], sorpresa: [20, -5, 0], enojo: [-6, 15, 0], esfuerzo: [-6, 15, 0], dormido: [2, -3, 0], picaro: [0, 9, 20], preocupa: [8, -13, 0], serio: [-3, 5, 0], duda: [0, 3, 20], mastica: [6, 0, 0],
 };
@@ -25,7 +25,7 @@ const boca = (e: Emo, h: number) => {
   }
 };
 /** Rostro común: ojos negros ovalados con brillo. Cabeza de radio 112 centrada en (0,-104). */
-export const Rostro: React.FC<Cara & {t: number; semilla?: number; ceja?: string}> = ({e = 'neutro', mira = [0, 0], habla = 0, gira = 0, sudor = 0, rubor = 0, pest, ojos, t, semilla = 0, ceja = NEGRO}) => {
+export const Rostro: React.FC<Cara & {t: number; semilla?: number; ceja?: string}> = ({e = 'neutro', mira = [0, 0], habla = 0, gira = 0, sudor = 0, rubor = 0, pest, ojos, parpado, t, semilla = 0, ceja = NEGRO}) => {
   const [alt, inc, dif] = CEJAS[e], ciclo = 3.1 + (semilla % 5) * 0.43, f = (t + semilla * 1.37) % ciclo;
   const ab = ojos ?? Math.min(1, Math.abs(f - 0.1) / 0.08), gx = gira * 26;
   return (
@@ -38,7 +38,7 @@ export const Rostro: React.FC<Cara & {t: number; semilla?: number; ceja?: string
             {e === 'esfuerzo' ? <path d={`M${s * 20}-17L${-s * 14} 0L${s * 20} 14`} {...L} strokeWidth={10} />
               : e === 'risa' ? <path d="M-21 8C-14-16 14-16 21 8" {...L} strokeWidth={9} />
               : e === 'dormido' || ab < 0.15 ? <path d="M-20 2C-8 13 8 13 20 2" {...L} />
-              : <g transform={`translate(${mira[0] * 9} ${mira[1] * 8}) scale(${big} ${big * ab})`}><ellipse rx={19} ry={30} fill={NEGRO} /><ellipse cx={5 + mira[0] * 3} cy={-12} rx={6.5} ry={10.5} fill="#fff" />{pest && <path d={`M${s * 15}-21l${s * 13}-8M${s * 19}-10l${s * 12}-3`} {...L} strokeWidth={5} />}</g>}
+              : <g transform={`translate(${mira[0] * 9} ${mira[1] * 8}) scale(${big} ${big * ab})`}><ellipse rx={19} ry={30} fill="var(--ojo, #15121c)" /><ellipse cx={5 + mira[0] * 3} cy={-12} rx={6.5} ry={10.5} fill="#fff" />{parpado && <g><path d="M-25-36H25V-11H-25Z" fill="#fff" /><path d="M-23-11H23" {...L} /></g>}{pest && <path d={`M${s * 15}-21l${s * 13}-8M${s * 19}-10l${s * 12}-3`} {...L} strokeWidth={5} />}</g>}
             <path d={`M${-s * 26} ${-40 + inc - alt * 0.8 - (s > 0 ? dif * 0.5 : 0)}C${-s * 8} ${-52 + inc * 0.2 - alt - (s > 0 ? dif : 0)} ${s * 14} ${-54 - alt - (s > 0 ? dif : 0)} ${s * 28} ${-43 - inc * 0.6 - alt * 0.8 - (s > 0 ? dif * 0.4 : 0)}`} {...L} stroke={ceja} strokeWidth={11} />
           </g>
         );
