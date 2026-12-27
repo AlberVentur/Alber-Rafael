@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {giro, NEGRO, P, Puno} from './geometria';
 import {io, mz, r, sale, tem} from './guion/base';
-import {PasilloCalido} from './PasilloCalido';
+import {Pasillo} from './Pasillo';
 import {Mochila} from './personajes/Mochila';
 import {Persona} from './personajes/Persona';
 import T from './tiempos_mochila.json';
@@ -46,7 +46,7 @@ const Mundo: React.FC<{t: number; f: number}> = ({t, f}) => {
   const enM = (p: P): P => [BX + p[0] * BS, PISO + p[1] * BS], boca: P = [BX - 2, MY - 262 * MS];
   // --- Rival: se burla, se congela, se señala, traga saliva
   const risa = t < S ? 1 : 0, hs = risa * Math.sin(t * 25) , susto = r(t, S + 0.1, S + 0.24, 0, 1, sale), miedo = r(t, D + 0.12, D + 0.34, 0, 1, sale);
-  const senala: P = [322, -452 + hs * 6], caida: P = [150, -226], pecho: P = [40, -372];
+  const senala: P = [344, -540 + hs * 6], caida: P = [156, -306], pecho: P = [40, -462];
   const mr = mz(mz(senala, caida, r(t, S + 0.26, S + 0.6)), pecho, miedo), RX = 590 - miedo * 34 - susto * 10;
   const caraR = {e: risa ? 'risa' as const : t < S + 1.3 ? "sorpresa" as const : t < D + 0.1 ? 'duda' as const : t < E + 0.25 ? 'sorpresa' as const : 'preocupa' as const, mira: [t < S + 0.95 ? 0.9 : 1, t < C && !risa ? 0.7 : -0.1] as P, gira: 0.45, parpado: t > S + 1.3 && t < D + 0.1, sudor: miedo, ojos: parpadea(t, S + 0.7, C + 0.7, E + 0.5, E + 0.75)};
   const extra = (q: 'amigo1' | 'amigo3' | 'sara', x: number, y: number, s: number, k: number, lado: 1 | -1) => {
@@ -55,10 +55,10 @@ const Mundo: React.FC<{t: number; f: number}> = ({t, f}) => {
   };
   return (
     <g>
-      <PasilloCalido />
+      <Pasillo />
       {extra('sara', 1480, 850, 0.84, 1, -1)}{extra('amigo3', 1690, 890, 0.88, 2, -1)}{extra('amigo1', 270, 900, 0.9, 3, 1)}
-      <Persona q="rival" x={RX} y={PISO + 6} s={1.14} t={t} pose={{cad: [susto * -8, Math.abs(hs) * -5 * risa + miedo * 6], incl: risa * (4 + hs * 1.2) - susto * 4 - miedo * 4, cab: risa * (-5 + hs * 2.5) + susto * 3, manos: [risa ? [-150, -330] : mz([-150, -330], [-128, -226], r(t, S + 0.3, S + 0.6)), mr], tipo: ['puno', 'abierta'], rotM: [risa ? -20 : null, risa ? 4 : miedo > 0.5 ? 200 : null]}} cara={caraR} />
-      <Persona q="azul" x={BX} y={PISO} s={BS} t={t} sombra={false} pose={{incl, cab, cabD: [0, bajo * 5], manos: [m, [96, -190 + (ring ? vib : 0)]], tipo: ['puno', 'puno'], rotM: [null, 60]}} cara={cara}>
+      <Persona q="bruno" x={RX} y={PISO + 6} s={1.05} t={t} pose={{cad: [susto * -8, Math.abs(hs) * -5 * risa + miedo * 6], incl: risa * (4 + hs * 1.2) - susto * 4 - miedo * 4, cab: risa * (-5 + hs * 2.5) + susto * 3, manos: [risa ? [-156, -410] : mz([-156, -410], [-136, -306], r(t, S + 0.3, S + 0.6)), mr], tipo: ['puno', 'abierta'], rotM: [risa ? -20 : null, risa ? 4 : miedo > 0.5 ? 200 : null]}} cara={caraR} />
+      <Persona q="ysi16" x={BX} y={PISO} s={BS} t={t} sombra={false} pose={{incl, cab, cabD: [0, bajo * 5], manos: [m, [96, -190 + (ring ? vib : 0)]], tipo: ['puno', 'puno'], rotM: [null, 60]}} cara={cara}>
         <ellipse cx={(boca[0] - BX) / BS} cy={(boca[1] - PISO) / BS} rx={62} ry={19} fill="#4a0a1c" {...L} />
       </Persona>
       {tiene && <Cable a={boca} b={enM(giro([m[0] + 74, m[1] - 34], rotA, m))} cae={34 + 40 * (1 - pasa) * saca} />}
@@ -75,13 +75,13 @@ const planos = (): [number, Cam, Cam][] => [
   [0, [960, 530, 1.03], [985, 530, 1.08]],
   [T.suena - 0.03, [1190, 745, 2.3], [1190, 735, 2.4]],
   [T.suena + 0.85, [600, 420, 1.42], [600, 420, 1.47]],
-  [T.mano - 0.12, [1110, 560, 1.42], [1100, 510, 1.48]],
-  [T.miras - 0.12, [1120, 372, 1.95], [1105, 372, 2.04]],
+  [T.mano - 0.12, [1100, 480, 1.34], [1095, 470, 1.38]],
+  [T.miras - 0.12, [1110, 350, 1.72], [1100, 350, 1.8]],
   [T.dialogo - 0.2, [900, 520, 1.14], [890, 515, 1.18]],
 ];
 export const CortoMochila: React.FC = () => {
   const f = useCurrentFrame(), t = f / 30, p = planos(), i = p.reduce((a, q, k) => (f >= Math.round(q[0] * 30) ? k : a), 0), [a, u, v] = p[i], b = p[i + 1]?.[0] ?? T.dur;
   const k = r(t, a, b), z = u[2] + (v[2] - u[2]) * k, x = Math.max(960 / z - 60, Math.min(1980 - 960 / z, u[0] + (v[0] - u[0]) * k)), y = Math.max(540 / z - 40, Math.min(1110 - 540 / z, u[1] + (v[1] - u[1]) * k));
-  return <AbsoluteFill style={{backgroundColor: '#f3c39c', '--linea': '#1e0648', '--ojo': '#220058'} as React.CSSProperties}><svg viewBox="0 0 1920 1080" width={1920} height={1080}><g transform={`translate(960 540) scale(${z}) translate(${-x} ${-y})`}><Mundo t={t} f={f} /></g></svg>
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 55% 42%, transparent 62%, rgba(60,10,70,.26) 100%)'}} /><Audio src={staticFile('corto_mochila.wav')} /></AbsoluteFill>;
+  return <AbsoluteFill style={{backgroundColor: '#a9d0f3'}}><svg viewBox="0 0 1920 1080" width={1920} height={1080}><g transform={`translate(960 540) scale(${z}) translate(${-x} ${-y})`}><Mundo t={t} f={f} /></g></svg>
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 55% 42%, transparent 66%, rgba(14,18,60,.2) 100%)'}} /><Audio src={staticFile('corto_mochila.wav')} /></AbsoluteFill>;
 };
