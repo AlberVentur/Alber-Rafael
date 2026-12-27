@@ -2,7 +2,7 @@
 import sys, math, random
 import numpy as np, bpy
 from mathutils import Vector
-OUT, ANCHO, MUES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); FPS, N = 24, 120
+OUT, ANCHO, MUES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); FPS, N = 24, 240
 V = lambda *a: np.array(a, float)
 lin = lambda h: tuple((c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]) + (1,)
 bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; random.seed(4)
@@ -96,8 +96,14 @@ def pose(t):
     p["agacha"] = .05 * math.sin(math.pi * s(t, .85, 1.45)) + .035 * math.sin(math.pi * s(t, 1.8, 2.25)) + .012 * (1 + math.sin(t * 2.4)); p["cargo"] = .05 * s(t, 1.2, 1.9) - .10 * s(t, 3.3, 4.0); p["incl"] = math.radians(3 * s(t, 1.8, 2.4) + 5 * s(t, 3.5, 4.2)); p["paso"] = s(t, 1.45, 1.95)
     u = s(t, 1.8, 2.35) * (1 - s(t, 3.35, 3.95)); p["mano"] = u; p["ola"] = math.sin((t - 2.2) * 11.5) * s(t, 2.15, 2.45) * (1 - s(t, 3.2, 3.5)); p["ola2"] = math.sin((t - 2.2) * 11.5 - .9) * s(t, 2.15, 2.45) * (1 - s(t, 3.2, 3.5)); p["bolsa"] = s(t, 3.4, 4.05)
     b = 1
-    for a in (.35, 1.12, 2.95, 4.25): b = min(b, abs(t - a - .07) / .085)
-    p["ojo"] = min(1, max(.06, b)); p["ceja"] = s(t, 1.4, 1.65) * (1 - s(t, 3.2, 3.5)); p["picara"] = s(t, 3.6, 4.0); p["abre"] = s(t, 1.95, 2.2) * (1 - s(t, 3.2, 3.55)) * (.75 + .25 * math.sin(t * 9)); p["son"] = s(t, 1.5, 2.0); p["mx"] = .05 * (1 - s(t, 1.1, 1.5)) + .012 * math.sin(t * 3); p["my"] = .02 * math.sin(t * .9); return p
+    for a in (.35, 1.12, 2.95, 4.25, 5.48, 6.42, 8.1, 8.95): b = min(b, abs(t - a - .07) / .085)
+    p["ojo"] = min(1, max(.06, b)); p["ceja"] = s(t, 1.4, 1.65) * (1 - s(t, 3.2, 3.5)); p["picara"] = s(t, 3.6, 4.0); p["abre"] = s(t, 1.95, 2.2) * (1 - s(t, 3.2, 3.55)) * (.75 + .25 * math.sin(t * 9)); p["son"] = s(t, 1.5, 2.0); p["mx"] = .05 * (1 - s(t, 1.1, 1.5)) + .012 * math.sin(t * 3); p["my"] = .02 * math.sin(t * .9)
+    # segundos 5-10: oye algo, se sorprende, baila y guiña
+    q = s(t, 6.75, 7.2) * (1 - s(t, 8.85, 9.3)); w = 2 * math.pi * 1.55 * (t - 6.8); mira = s(t, 5.25, 5.45) * (1 - s(t, 6.2, 6.4)); giro = (s(t, 5.5, 5.95) - s(t, 6.35, 6.85)) if t > 5 else 0; p["baile"], p["w"] = q, w
+    p["cabeza"] += math.radians(-40 * giro - 7 * math.sin(w - .5) * q); p["pecho"] += math.radians(-13 * giro + 15 * math.sin(w) * q); p["cad"] += math.radians(-12 * math.sin(w + .5) * q); p["nod"] += math.radians(-7 * giro + 6 * math.sin(2 * w - .6) * q); p["lado"] += math.radians(-9 * s(t, 5.2, 5.6) + 9 * math.sin(w - .3) * q - 9 * s(t, 9.2, 9.6))
+    p["agacha"] += .05 * math.sin(math.pi * s(t, 5.35, 5.8)) * (-.6) + .045 * (1 - math.cos(2 * w)) * q + .05 * math.sin(math.pi * s(t, 6.4, 6.95)); p["cargo"] += .13 * math.sin(w) * q + .06 * s(t, 6.4, 7) * (1 - q) ; p["bolsa"] *= 1 - s(t, 6.45, 6.95); p["mano"] += s(t, 9.0, 9.5); p["ola"] += .5 * math.sin((t - 9.4) * 9) * s(t, 9.3, 9.6); p["ola2"] += .5 * math.sin((t - 9.4) * 9 - .9) * s(t, 9.3, 9.6)
+    p["mx"] += -.06 * mira; p["ceja"] += s(t, 5.3, 5.5) * (1 - s(t, 6.7, 7)) * 1.3 + .7 * q + .5 * s(t, 9.2, 9.5); p["picara"] *= 1 - s(t, 5.2, 5.4); p["son"] -= .9 * mira; p["abre"] += .45 * s(t, 5.6, 5.8) * (1 - s(t, 6.3, 6.6)) + (.75 + .2 * math.sin(2 * w)) * q + .75 * s(t, 9.0, 9.4)
+    p["guino"] = s(t, 9.36, 9.46) * (1 - s(t, 9.86, 9.96)); return p
 def muelle(f, k, c, sub=8):  # arrastre físico del rizo y los cordones
     x, v, r = f(0), 0.0, []; h = 1 / FPS / sub
     for i in range(N):
@@ -139,7 +145,9 @@ def personaje(i):
         h = D([(l * .385, .0, 1.90)])[0]; w0 = D([(l * .60, -.05, 1.12)])[0] + V(0, 0, .012 * math.sin(t * 2.4 + 1))
         if l < 0:  # la mano que saluda (a la izquierda de la imagen)
             al = D([(-.70 + .06 * p["ola"], -.40, 2.02)])[0]; bo = D([(-.27, -.47, 1.27)])[0]; w = w0 + (al - w0) * p["mano"] + V(-.16, -.10, 0) * math.sin(math.pi * p["mano"]); w = w + (bo - w) * p["bolsa"]; pol = Rp @ V(-.75, .25, -.75)
-        else: bo = D([(.27, -.47, 1.27)])[0]; w = w0 + (bo - w0) * s(t, 3.55, 4.2) + V(.1, -.1, 0) * math.sin(math.pi * s(t, 3.55, 4.2)); pol = Rp @ V(.8, .55, -.35)
+        else: bo = D([(.27, -.47, 1.27)])[0]; w = w0 + (bo - w0) * s(t, 3.55, 4.2) * (1 - s(t, 6.5, 7.0)) + V(.1, -.1, 0) * math.sin(math.pi * s(t, 3.55, 4.2)); pol = Rp @ V(.8, .55, -.35)
+        if p["baile"]:  # puños que suben y bajan alternados
+            pu = D([(l * (.60 + .05 * math.sin(p["w"])), -.40, 1.66 + .24 * math.sin(p["w"] + (0 if l > 0 else math.pi)))])[0]; w = w + (pu - w) * p["baile"]; pol = pol + (Rp @ V(l * .8, .35, -.6) - pol) * p["baile"]
         d = w - h; L_ = min(np.linalg.norm(d), .845); d /= np.linalg.norm(d); w = h + d * L_; pol = pol - d * np.dot(pol, d); pol /= np.linalg.norm(pol); co = h + d * L_ / 2 + pol * math.sqrt(max(0, .43 ** 2 - (L_ / 2) ** 2)); dob = 1 - L_ / .86
         ss = np.linspace(0, 1, 40); R = np.interp(ss, [0, .12, .5, .82, .93, 1], [.150, .165, .158, .150, .162, .120]) + .010 * np.sin(ss * 46) * np.exp(-((ss - .5) / .10) ** 2) * (.4 + dob * 1.6) + .010 * np.sin(ss * 60) * np.exp(-((ss - .88) / .07) ** 2)
         eje = (w - co) / np.linalg.norm(w - co); C = tubo(f"brazo{l}", [h, h + (co - h) * .55, co + (h - co) * .13 + (w - co) * .13, co + (w - co) * .5, w - eje * .03], R, ABR, 46, 24)
@@ -161,9 +169,9 @@ def personaje(i):
     cu = D([(0, -.0, 2.02)])[0]; H = rot("z", p["cabeza"]) @ rot("x", p["nod"]) @ rot("y", p["lado"]); ce = cu + H @ V(0, -.02, .665); M = lambda q: (np.asarray(q, float) @ H.T) + ce
     a1, a2 = np.linspace(.001, math.pi - .001, 36), np.linspace(0, 2 * math.pi, 56, endpoint=False); vs = np.vstack([np.column_stack([RC * math.sin(a) * np.cos(a2), RC * math.sin(a) * np.sin(a2), np.full(56, RC * math.cos(a))]) for a in a1]); malla("cabeza", M(vs), [q[::-1] for q in rejilla(36, 56, True)], PIEL, [(a, abs(b - math.pi) / math.pi) for a in a1 for b in a2], W * 1.1)
     def rasgo(n, uvf, mat, al): malla(n, M(cara(uvf[0], al)), uvf[1], mat)
-    ab, ry = p["ojo"], .128
+    ry = .128
     for l in (-1, 1):
-        cx, cy = l * .195 + p["mx"], -.045 + p["my"]; pic = p["picara"] * (1 if l > 0 else .45); g = p["ojo"]; cor = (1.2 - .75 * pic, -l * .25 * pic); rasgo(f"ojo{l}", ovalo(cx, cy - ry * .15 * (1 - g), .080 + .012 * (1 - g), ry * g, -l * .06, cor), TINTA, .004); v = g if g > .3 else .01
+        cx, cy = l * .195 + p["mx"], -.045 + p["my"]; pic = p["picara"] * (1 if l > 0 else .45); g = max(.06, p["ojo"] * (1 - .95 * p["guino"] * (l > 0))); cor = (1.2 - .75 * pic, -l * .25 * pic); rasgo(f"ojo{l}", ovalo(cx, cy - ry * .15 * (1 - g), .080 + .012 * (1 - g), ry * g, -l * .06, cor), TINTA, .004); v = g if g > .3 else .01
         rasgo(f"iris{l}", ovalo(cx, cy - ry * .50 * v, .046 * v, ry * .30 * v, 0), IRIS, .0055); rasgo(f"luz{l}", ovalo(cx - .024, cy + ry * (.36 - .22 * pic) * v, .027 * v, .033 * v, 0), BRILLO, .007); rasgo(f"luzb{l}", ovalo(cx + .026, cy - ry * .42 * v, .012 * v, .014 * v, 0), BRILLO, .007)
         x = np.linspace(-1, 1, 24); gr = .021 * np.sqrt(np.maximum(0, 1 - x ** 8)); bx = l * .20 + p["mx"] + x * .105; sube = .035 * p["ceja"] + (.055 if l > 0 else -.035) * p["picara"]; by = .155 + sube - .030 * x ** 2 * (1 - .5 * pic) + x * l * (.012 * p["ceja"] * -1 + (.018 if l < 0 else -.004) * p["picara"]); rasgo(f"ceja{l}", banda(bx, by + gr, by - gr), TINTA, .005); rasgo(f"rubor{l}", ovalo(l * .36 + p["mx"] * .6, -.185, .070, .044), RUBOR, .003)
     x = np.linspace(-1, 1, 30); an = .055 + .055 * p["son"] + .02 * p["abre"]; e = 1 - x ** 2; md = -.265 - (.012 + .028 * p["son"]) * e + x * .022 * p["picara"] + .01; g = .012 * np.sqrt(np.maximum(0, 1 - x ** 8)); bx = x * an + p["mx"] + .02 * p["picara"]; ba = md - g - .115 * p["abre"] * np.sqrt(e); rasgo("boca", banda(bx, md + g, ba, 7), TINTA, .004); k = .55 * p["abre"] + .001; rasgo("lengua", ovalo(p["mx"], -.268 - .028 * p["son"] - .092 * p["abre"], .050 * k * 1.6, .030 * k * 1.6), LENG, .0055)
@@ -222,7 +230,7 @@ re_ = bpy.data.lights.new("relleno", "AREA"); re_.energy = 420; re_.size = 5; re
 wo = bpy.data.worlds.new("w"); wo.use_nodes = True; wo.node_tree.nodes["Background"].inputs[0].default_value = lin("#a9dcf7"); wo.node_tree.nodes["Background"].inputs[1].default_value = 1.5; esc.world = wo
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); esc.collection.objects.link(cam); esc.camera = cam; cd.dof.use_dof = True; cd.dof.aperture_fstop = .55; cd.sensor_width = 36
 def camara(t):
-    k = s(t, 0, 3.2) * .55 + s(t, 3.1, 5.2) * .45; p = V(-1.5, -7.6, 1.55) + (V(.22, -5.35, 2.45) - V(-1.5, -7.6, 1.55)) * k + V(.012 * math.sin(t * 1.9), 0, .010 * math.sin(t * 2.6)); m = V(.30, 0, 1.98) + (V(.0, 0, 2.68) - V(.30, 0, 1.98)) * k
+    k = s(t, 0, 3.2) * .55 + s(t, 3.1, 5.2) * .45 - .62 * s(t, 6.3, 7.4) + .52 * s(t, 8.8, 9.95); p = V(-1.5, -7.6, 1.55) + (V(.22, -5.35, 2.45) - V(-1.5, -7.6, 1.55)) * k + V(.012 * math.sin(t * 1.9), 0, .010 * math.sin(t * 2.6)); m = V(.30, 0, 1.98) + (V(.0, 0, 2.68) - V(.30, 0, 1.98)) * k
     cam.location = p; cam.rotation_euler = Vector(m - p).to_track_quat("-Z", "Y").to_euler(); cd.lens = 40; cd.dof.focus_distance = float(np.linalg.norm(m - p)) - .35
 r = esc.render; r.engine = "CYCLES"; r.resolution_x = ANCHO; r.resolution_y = ANCHO * 9 // 16; r.fps = FPS; r.image_settings.file_format = "PNG"; r.use_persistent_data = True; c = esc.cycles; c.samples = MUES; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 2; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 24; c.use_adaptive_sampling = True; c.adaptive_threshold = .04; c.sample_clamp_indirect = 3; esc.view_settings.view_transform = "Standard"
 if __name__ == "__main__":
