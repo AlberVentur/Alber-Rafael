@@ -1,6 +1,7 @@
 import React from 'react';
 import {NEGRO} from './geometria';
 import {Libreta} from './Objetos';
+import {Arbol3D, Calle3D, Cocina3D, Cuarto3D, Entrada3D, Madera3D, Plano3D, Sala3D, Taller3D} from './tresd/Fondos';
 const R: React.FC<{x: number; y: number; w: number; h: number; f: string; s?: string; k?: number; r?: number; o?: number}> = ({x, y, w, h, f, s, k = 5, r = 0, o}) => <rect x={x} y={y} width={w} height={h} rx={r} fill={f} stroke={s} strokeWidth={s ? k : 0} opacity={o} />;
 const B = '#3a2f5c';
 /** Todos los lugares llenan 2300 x 1300 para dejar margen a la cámara. Piso visible desde y=760. */
@@ -15,30 +16,10 @@ const Ventana: React.FC<{x: number; y: number; w?: number; h?: number; noche?: b
 const Noche: React.FC<{o?: number}> = ({o = 0.42}) => <R x={-300} y={-200} w={2600} h={1500} f="#141a55" o={o} />;
 const M: React.FC<{n?: boolean; children: React.ReactNode}> = ({n, children}) => <g>{children}{n && <Noche />}</g>;
 
-export const Cuarto: React.FC<{noche?: boolean; cama?: React.ReactNode}> = ({noche, cama}) => (
-  <M n={noche}><Base pared="#7fa6ee" pared2="#8bb0f3" piso="#d99a5b" linea="#b97a3e" zocalo="#f4f0ff" />
-    <Ventana x={1370} y={170} noche={noche} />
-    <g><R x={820} y={300} w={400} h={22} f="#8a5a2f" s={B} /><path d="M880 296V270H860C850 230 860 200 866 190H954C960 200 970 230 960 270H940V296Z" fill="#ffc93c" stroke={B} strokeWidth={5} strokeLinejoin="round" />{['#e8423f', '#3f97ef', '#58b847', '#ffb52e'].map((c, i) => <R key={c} x={1020 + i * 38} y={206 + (i % 2) * 14} w={32} h={92 - (i % 2) * 14} f={c} s={B} k={4} />)}</g>
-    <g transform="translate(560 210)"><R x={0} y={0} w={190} h={220} f="#6cc36b" s={B} k={6} /><circle cx={95} cy={104} r={58} fill="#fff" stroke={B} strokeWidth={5} /><path d="M95 78L119 95L110 124H80L71 95Z" fill={B} /></g>
-    <g><R x={-60} y={470} w={50} h={420} f="#8a5a2f" s={B} k={6} /><path d="M-30 640H600V850H-30Z" fill="#4f7fd6" stroke={B} strokeWidth={6} /><path d="M-30 620C100 590 500 596 610 630V740C400 760 100 760-30 740Z" fill="#6f9cf0" stroke={B} strokeWidth={6} />{[100, 240, 380, 520].map((x) => <path key={x} d={`M${x} 606V850`} stroke="#a9c5fb" strokeWidth={16} />)}<path d="M-10 610C-20 550 150 540 170 600C160 640 10 640-10 610Z" fill="#fff" stroke={B} strokeWidth={6} />{cama}<R x={590} y={590} w={44} h={300} f="#8a5a2f" s={B} k={6} /></g>
-    <g><R x={1730} y={520} w={420} h={26} f="#a86c39" s={B} k={6} /><R x={1750} y={546} w={26} h={330} f="#8a5a2f" s={B} /><path d="M1880 516V440L1930 390" stroke={B} strokeWidth={12} fill="none" /><path d="M1910 380L1960 420L1986 370L1940 340Z" fill="#ffc93c" stroke={B} strokeWidth={5} /></g></M>
-);
-export const Cocina: React.FC<{noche?: boolean; temblor?: number}> = ({noche}) => (
-  <M n={noche}><Base pared="#ffe3b3" pared2="#ffdba0" piso="#f2f4fa" linea="#c9d1e4" zocalo="#fff" />
-    <Ventana x={800} y={170} w={340} h={250} noche={noche} cort="#ff6f7d" />
-    {[60, 300, 540].map((x) => <g key={x}><R x={x} y={110} w={220} h={240} f="#4fb8a8" s={B} k={6} /><R x={x + 18} y={130} w={184} h={200} f="#6dd0c0" s={B} k={4} /><circle cx={x + 186} cy={290} r={8} fill="#ffd75a" stroke={B} strokeWidth={4} /></g>)}
-    <R x={0} y={540} w={1180} h={30} f="#fff" s={B} k={6} />{[0, 230, 460, 690, 930].map((x) => <g key={x}><R x={x} y={570} w={x === 460 ? 230 : 240} h={230} f={x === 460 ? '#dfe5f2' : '#4fb8a8'} s={B} k={6} />{x === 460 ? <><R x={490} y={630} w={170} h={120} f="#2f3550" s={B} /><path d="M490 606H660" stroke={B} strokeWidth={10} strokeLinecap="round" /></> : <R x={x + 20} y={594} w={200} h={180} f="#6dd0c0" s={B} k={4} />}</g>)}
-    <g><path d="M520 536V470H620V536Z" fill="#c9ccd9" stroke={B} strokeWidth={6} /><path d="M620 490H680" stroke={B} strokeWidth={14} strokeLinecap="round" /></g>
-    <g><R x={1420} y={150} w={330} h={650} f="#e9edf7" s={B} k={7} r={18} /><path d="M1420 390H1750" stroke={B} strokeWidth={6} /><path d="M1450 250V350M1450 430V570" stroke={B} strokeWidth={14} strokeLinecap="round" /><R x={1560} y={210} w={70} h={80} f="#ffe14d" s={B} k={4} /><circle cx={1660} cy={250} r={12} fill="#e8423f" stroke={B} strokeWidth={4} /></g></M>
-);
+export const Cuarto: React.FC<{noche?: boolean; cama?: React.ReactNode}> = ({noche, cama}) => <M n={noche}><Cuarto3D />{cama}</M>;
+export const Cocina: React.FC<{noche?: boolean; temblor?: number}> = ({noche}) => <M n={noche}><Cocina3D /></M>;
 export const Mesa: React.FC<{x?: number; y?: number; w?: number}> = ({x = 960, y = 700, w = 760}) => <g transform={`translate(${x} ${y})`}><path d={`M${-w / 2 + 60} 30L${-w / 2 + 40} 330M${w / 2 - 60} 30L${w / 2 - 40} 330`} stroke={NEGRO} strokeWidth={38} strokeLinecap="round" /><path d={`M${-w / 2 + 60} 30L${-w / 2 + 40} 328M${w / 2 - 60} 30L${w / 2 - 40} 328`} stroke="#8a5a2f" strokeWidth={24} strokeLinecap="round" /><path d={`M${-w / 2 + 40}-26H${w / 2 - 40}L${w / 2} 20H${-w / 2}Z`} fill="#d99a5b" stroke={NEGRO} strokeWidth={7} strokeLinejoin="round" /><R x={-w / 2} y={20} w={w} h={34} f="#a86c39" s={NEGRO} k={7} r={6} /></g>;
-export const Sala: React.FC<{noche?: boolean}> = ({noche}) => (
-  <M n={noche}><Base pared="#f7b7a3" pared2="#f9c1af" piso="#c98a54" linea="#a86c39" zocalo="#fff3ea" /><Ventana x={180} y={150} w={330} h={300} noche={noche} cort="#7d6bd6" />
-    <g><R x={720} y={150} w={250} h={190} f="#fffdf2" s={B} k={9} /><path d="M740 320L810 220L860 280L900 240L950 320Z" fill="#6cc36b" stroke={B} strokeWidth={4} /><circle cx={910} cy={196} r={20} fill="#ffc93c" /></g>
-    <g><path d="M1420 780V380" stroke={B} strokeWidth={20} /><path d="M1330 390L1370 240H1470L1510 390Z" fill={noche ? '#fff2a8' : '#ffe08a'} stroke={B} strokeWidth={7} strokeLinejoin="round" /><ellipse cx={1420} cy={790} rx={70} ry={16} fill={B} /></g>
-    <g><R x={1640} y={180} w={300} h={610} f="#b06a3b" s={B} k={8} /><R x={1662} y={202} w={256} h={588} f="#6a4a8a" /></g>
-    <ellipse cx={960} cy={960} rx={760} ry={130} fill="#7d6bd6" stroke={B} strokeWidth={7} /><ellipse cx={960} cy={960} rx={660} ry={102} fill="none" stroke="#b3a6f0" strokeWidth={9} /></M>
-);
+export const Sala: React.FC<{noche?: boolean}> = ({noche}) => <M n={noche}><Sala3D /></M>;
 export const Sofa: React.FC<{x: number; y: number; r?: number}> = ({x, y, r = 0}) => <g transform={`translate(${x} ${y}) rotate(${r})`} stroke={NEGRO} strokeWidth={8} strokeLinejoin="round"><path d="M-310-20V20M310-20V20" strokeWidth={26} /><path d="M-300-300C-300-350 300-350 300-300V-60H-300Z" fill="#2f9c8f" /><path d="M-280-296C-280-330 200-334 230-300V-180H-280Z" fill="#46bcae" stroke="none" /><path d="M-300-170H300V-20H-300Z" fill="#46bcae" /><path d="M0-168V-24M-300-96H300" fill="none" strokeWidth={6} /><path d="M-380-200C-380-250-290-250-290-200V-10H-380ZM380-200C380-250 290-250 290-200V-10H380Z" fill="#2f9c8f" /></g>;
 export const CasaNoche: React.FC<{abierta: number}> = ({abierta: a}) => (
   <g><Base pared="#3c4691" pared2="#424d9c" piso="#5a4a86" linea="#473a70" zocalo="#7f8ad0" /><g><R x={280} y={220} w={170} h={130} f="#5a66b8" s={B} k={7} /><R x={520} y={260} w={130} h={170} f="#5a66b8" s={B} k={7} /></g>
@@ -46,37 +27,20 @@ export const CasaNoche: React.FC<{abierta: number}> = ({abierta: a}) => (
     <path d={`M1256 146L${1634 - a * 270} ${146 - a * 40}V${766 + a * 60}L1256 766Z`} fill="#8a5a8c" stroke={B} strokeWidth={7} strokeLinejoin="round" /><circle cx={1600 - a * 262} cy={470} r={15} fill="#ffd75a" stroke={B} strokeWidth={4} />
     <path d={`M${1620 - a * 300} 770H1640L${1700 + a * 200} 1200H${1200 - a * 640}Z`} fill="#ffe9a8" opacity={0.12 + a * 0.4} /></g>
 );
-const Casa: React.FC<{x: number; c: string; t: string}> = ({x, c, t}) => <g transform={`translate(${x} 0)`} stroke={B} strokeWidth={6} strokeLinejoin="round"><path d="M0 330H380V690H0Z" fill={c} /><path d="M-36 340L190 170L416 340Z" fill={t} /><path d="M150 500H236V690H150Z" fill="#8a5a2f" /><path d="M40 410H124V500H40ZM262 410H346V500H262Z" fill="#d6f0ff" /></g>;
-export const Arbol: React.FC<{x: number; y?: number; s?: number}> = ({x, y = 720, s = 1}) => <g transform={`translate(${x} ${y}) scale(${s})`} stroke={B} strokeWidth={7} strokeLinejoin="round"><path d="M-22 0L-14-190H16L24 0Z" fill="#9c6236" /><path d="M-120-190C-170-250-110-330-60-320C-40-390 70-390 84-320C140-330 170-240 118-190C80-150-80-150-120-190Z" fill="#3fa853" /><path d="M-96-206C-130-256-86-306-46-296C-30-350 40-356 56-300C30-250-40-240-96-206Z" fill="#62c86c" stroke="none" /></g>;
-/** Calle con paralaje: d es la distancia recorrida. */
-export const Calle: React.FC<{d?: number}> = ({d = 0}) => { const m = (v: number, n: number) => ((v % n) + n) % n; return (
-  <g><R x={-300} y={-200} w={2600} h={1000} f="#9adcff" />{[0, 1, 2, 3].map((i) => <path key={i} d="M0 60C0 20 60 10 76 40C120 20 150 60 124 90H10C-14 88-14 64 0 60Z" fill="#fff" transform={`translate(${m(i * 700 - d * 0.1, 2800) - 300} ${60 + (i % 2) * 70}) scale(1.5)`} />)}
-    {[0, 1, 2, 3, 4].map((i) => <Casa key={i} x={m(i * 560 - d * 0.7, 2800) - 480} c={['#ffd9a0', '#ffb3a7', '#c7e59a', '#bcd3ff', '#f3c6ef'][i]} t={['#d9583f', '#6a4a8a', '#c0763a', '#3f6fc4', '#b0436f'][i]} />)}
-    <R x={-300} y={690} w={2600} h={60} f="#7fd06b" /><R x={-300} y={745} w={2600} h={210} f="#d8dcea" s="#9aa3bd" k={5} />{Array.from({length: 13}, (_, i) => <path key={i} d={`M${m(i * 220 - d, 2860) - 400} 748L${m(i * 220 - d, 2860) - 460} 954`} stroke="#aeb6cc" strokeWidth={5} />)}<R x={-300} y={955} w={2600} h={350} f="#6a7088" /><R x={-300} y={950} w={2600} h={18} f="#f2f4fa" s="#9aa3bd" k={3} />{[0, 1, 2, 3, 4].map((i) => <R key={i} x={m(i * 560 - d * 1.2, 2800) - 400} y={1040} w={220} h={16} f="#ffe14d" />)}
-    {[0, 1, 2, 3].map((i) => <Arbol key={i} x={m(i * 700 - d, 2800) - 300} y={770} />)}</g>); };
+export const Arbol = Arbol3D;
+export const Calle = Calle3D;
 export const Cancha: React.FC<{red?: number}> = ({red = 0}) => (
   <g><R x={-300} y={-200} w={2600} h={900} f="#9adcff" /><path d="M200 90C200 50 260 40 276 70C320 50 350 90 324 120H210C186 118 186 94 200 90Z" fill="#fff" /><g stroke={B} strokeWidth={7}><path d="M1150 60H2200V700H1150Z" fill="#f0a868" /><path d="M1110 20H2240V80H1110Z" fill="#c0563a" /><path d="M1700 170H1960V330H1700Z" fill="#3b3560" /><path d="M1700 170L1640 150V350L1700 330M1960 170L2020 150V350L1960 330" fill="#bfeaff" /><path d="M1280 170H1540V330H1280Z" fill="#bfeaff" /></g>
     <R x={-300} y={640} w={2600} h={70} f="#4fae58" /><R x={-300} y={700} w={2600} h={600} f="#74cf6a" />{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${-300 + i * 560} 700H${-20 + i * 560}L${-160 + i * 620} 1300H${-520 + i * 620}Z`} fill="#67c25f" />)}<path d="M-300 860H2300" stroke="#fff" strokeWidth={9} />
     <g><g stroke="#fff" strokeWidth={4} opacity={0.9}>{Array.from({length: 13}, (_, i) => <path key={i} d={`M${1160 + i * 50} 400Q${1160 + i * 50 + red * 70} 540 ${1160 + i * 50} 716`} fill="none" />)}{Array.from({length: 7}, (_, i) => <path key={'h' + i} d={`M1160 ${420 + i * 46}Q1460 ${420 + i * 46 - red * 40} 1760 ${420 + i * 46}`} fill="none" />)}</g><path d="M1150 720V390H1770V720" stroke={NEGRO} strokeWidth={32} fill="none" strokeLinejoin="round" /><path d="M1150 720V390H1770V720" stroke="#fff" strokeWidth={18} fill="none" strokeLinejoin="round" />{red > 0.9 && <path d="M1540 500L1580 470L1620 505L1650 540L1610 580L1560 570L1530 540Z" fill="#c0874f" stroke="#fff" strokeWidth={5} />}</g></g>
 );
-export const Taller: React.FC = () => (
-  <g><Base pared="#a9b7c9" piso="#8d97ab" linea="#77819a" zocalo="#5e6880" />{[0, 1, 2, 3].map((r) => Array.from({length: 13}, (_, i) => <R key={r + '' + i} x={-200 + i * 180 - (r % 2) * 90} y={-20 + r * 190} w={172} h={182} f="none" s="#98a7bb" k={4} />))}
-    <R x={140} y={130} w={620} h={330} f="#c98a4b" s={B} k={8} /><g stroke={B} strokeWidth={7} strokeLinejoin="round"><path d="M220 190V380M200 190H260V230H200Z" fill="#cfd5df" strokeWidth={14} /><path d="M340 180L420 300L400 320L320 200Z" fill="#e8a21f" /><path d="M480 180H620L600 230H480ZM480 230H510V300H480Z" fill="#cfd5df" /><circle cx={680} cy={260} r={44} fill="#cfd5df" /><circle cx={680} cy={260} r={16} fill="#c98a4b" /></g>
-    <R x={60} y={560} w={760} h={30} f="#a86c39" s={B} k={7} /><R x={90} y={590} w={30} h={240} f="#8a5a2f" s={B} /><R x={760} y={590} w={30} h={240} f="#8a5a2f" s={B} /><R x={1500} y={90} w={300} h={210} f="#dff3ff" s={B} k={8} /><path d="M1650 90V300M1500 195H1800" stroke={B} strokeWidth={6} /></g>
-);
+export const Taller: React.FC = () => <Taller3D />;
 export const Sotano: React.FC<{luz?: number}> = ({luz = 1}) => (
   <g><Base pared="#6e6284" piso="#5a5068" linea="#4b425a" zocalo="#4b425a" tablas={false} />{[0, 1, 2, 3, 4, 5].map((r) => Array.from({length: 12}, (_, i) => <R key={r + '' + i} x={-200 + i * 210 - (r % 2) * 100} y={-100 + r * 140} w={200} h={130} r={18} f={(i + r) % 3 ? '#7a6d92' : '#83769b'} />))}
     <path d="M960-100V60" stroke={NEGRO} strokeWidth={7} /><circle cx={960} cy={90} r={34} fill="#fff6bf" stroke={NEGRO} strokeWidth={6} /><path d="M960 90L260 1250H1660Z" fill="#fff2a8" opacity={0.13 * luz} /><g stroke={B} strokeWidth={7}><path d="M-60 560H260V800H-60Z" fill="#a8743f" /><path d="M-60 680H260M100 560V680" fill="none" /><path d="M1700 520H1980V800H1700Z" fill="#96683a" /><path d="M1700 640H1980" /></g></g>
 );
-export const Entrada: React.FC<{cae?: number; camion?: React.ReactNode; sinTecho?: boolean}> = ({cae = 0, camion, sinTecho}) => (
-  <g><R x={-300} y={-200} w={2600} h={1000} f="#ffd9a8" /><R x={-300} y={-200} w={2600} h={420} f="#a9dcff" /><g stroke={B} strokeWidth={8}><path d="M120 60H1800V730H120Z" fill="#f2c48d" /><path d="M80 10H1840V70H80Z" fill="#c0563a" />{[200, 420, 1400, 1620].map((x) => <g key={x}><path d={`M${x} 170H${x + 130}V310H${x}ZM${x} 430H${x + 130}V570H${x}Z`} fill="#cdeeff" /></g>)}<path d="M760 380H1160V730H760Z" fill="#3f6fc4" /><path d="M960 380V730M800 430H920V600H800ZM1000 430H1120V600H1000Z" fill="#d6f0ff" /></g>
-    <R x={-300} y={725} w={2600} h={240} f="#d8dcea" s="#9aa3bd" k={5} /><R x={-300} y={960} w={2600} h={340} f="#6a7088" />{camion}
-    {!sinTecho && <g transform={`rotate(${cae * 9} 640 330)`}><path d="M560 250H1360V336H560Z" fill="#c0563a" stroke={NEGRO} strokeWidth={9} strokeLinejoin="round" /><path d="M570 262H1350V284H570Z" fill="#e87a55" /><text x={960} y={322} fontSize={46} fontWeight={800} fontFamily="Arial" textAnchor="middle" fill="#fff" letterSpacing={14}>ESCUELA</text></g>}
-    <path d="M600 336V740" stroke={NEGRO} strokeWidth={52} /><path d="M600 336V740" stroke="#f5efe6" strokeWidth={36} />
-    <g transform={`rotate(${cae * 34} 1320 740)`}><path d="M1320 340V740" stroke={NEGRO} strokeWidth={52} /><path d="M1320 340V740" stroke="#f5efe6" strokeWidth={36} />{cae > 0 && <path d="M1304 520L1330 540L1306 566L1336 590" stroke={NEGRO} strokeWidth={6} fill="none" />}</g></g>
-);
+export const Entrada: React.FC<{cae?: number; camion?: React.ReactNode; sinTecho?: boolean}> = ({camion}) => <g><Entrada3D />{camion}</g>;
 export const Escaleras: React.FC = () => <g><Base pared="#8fd0c4" pared2="#99d8cc" piso="#d99a5b" linea="#b97a3e" zocalo="#fff" />{Array.from({length: 9}, (_, i) => <g key={i}><R x={420 + i * 170} y={900 - i * 84} w={1800} h={84} f={i % 2 ? '#c98a54' : '#d99a5b'} s={B} k={6} /><R x={410 + i * 170} y={892 - i * 84} w={190} h={20} f="#f2bd6b" s={B} k={5} /></g>)}<path d="M430 640L1800-40" stroke={B} strokeWidth={30} strokeLinecap="round" /><path d="M430 640L1800-40" stroke="#8a5a2f" strokeWidth={17} strokeLinecap="round" /></g>;
-/** Fondo de primer plano: color liso con rayos suaves. */
-export const Plano: React.FC<{c: string; c2: string; t?: number; rayos?: boolean}> = ({c, c2, t = 0, rayos = true}) => <g><R x={-300} y={-300} w={2600} h={1700} f={c} />{rayos && <g transform={`translate(960 540) rotate(${t * 3})`}>{Array.from({length: 12}, (_, i) => <path key={i} d="M0 0L1700-190V190Z" fill={c2} transform={`rotate(${i * 30})`} />)}</g>}</g>;
-export const Madera: React.FC = () => <g><R x={-300} y={-300} w={2600} h={1700} f="#d99a5b" />{[0, 1, 2, 3, 4, 5, 6].map((i) => <g key={i}><path d={`M-300 ${-60 + i * 190}H2300`} stroke="#b97a3e" strokeWidth={7} /><path d={`M${100 + i * 210} ${20 + i * 190}q160-30 340 6M${900 + i * 90} ${70 + i * 190}q200 26 420 0`} stroke="#c98a4b" strokeWidth={6} fill="none" /></g>)}</g>;
+export const Plano = Plano3D;
+export const Madera: React.FC = () => <Madera3D />;
 export {Libreta};

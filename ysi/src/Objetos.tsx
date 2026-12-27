@@ -2,7 +2,7 @@ import React from 'react';
 import {NEGRO, P} from './geometria';
 const L = {stroke: NEGRO, strokeWidth: 7, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const};
 type Pr = {x?: number; y?: number; s?: number; r?: number};
-export const En: React.FC<Pr & {children: React.ReactNode; o?: number; fx?: number}> = ({x = 0, y = 0, s = 1, r = 0, o = 1, fx = 1, children}) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s * fx} ${s})`} opacity={o}>{children}</g>;
+export const En: React.FC<Pr & {children: React.ReactNode; o?: number; fx?: number}> = ({x = 0, y = 0, s = 1, r = 0, o = 1, fx = 1, children}) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s * fx} ${s})`} opacity={o} filter="url(#vol)">{children}</g>;
 const mano = {fontFamily: 'Letra, cursive', fontWeight: 400, textAnchor: 'middle' as const, fill: '#23355f'};
 
 export const Piedra: React.FC<Pr & {parpadea?: boolean}> = (p) => <En {...p}><path d="M-58 30C-74 0-56-40-18-46C16-54 56-36 62-2C66 26 44 44 0 44C-30 44-50 42-58 30Z" fill="#7f8597" {...L} /><path d="M-48 18C-58-8-42-32-14-36C10-42 36-32 44-10C10-20-28-10-48 18Z" fill="#a9afc0" /><path d="M-32-16L-8-4M32-14L10-4" {...L} fill="none" />{p.parpadea ? <path d="M-26 6H-10M12 6H28" {...L} strokeWidth={5} /> : <><circle cx={-17} cy={6} r={6} fill={NEGRO} /><circle cx={20} cy={6} r={6} fill={NEGRO} /></>}<path d="M-14 28C-4 20 8 20 18 27" {...L} fill="none" strokeWidth={6} /></En>;

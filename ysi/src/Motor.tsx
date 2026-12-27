@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Cam, Plano, r, rebota, S} from './guion/base';
 import {RIZO} from './personajes/Cabeza';
+import {cargaFondos} from './tresd/Fondos';
 import {Defs3D} from './tresd/Defs';
 export const FPS = 30, TOTAL = 18000;
 const norma = (x: string) => x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
@@ -45,9 +46,11 @@ const Vista: React.FC<{c: Corte; f: number}> = ({c, f}) => {
   return <g transform={`translate(960 540) scale(${z}) translate(${-X} ${-Y})`}>{c.f(s)}</g>;
 };
 const Episodio: React.FC = () => {
-  const f = useCurrentFrame(), [h] = useState(() => delayRender('letra'));
-  useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); l.load().then(() => { document.fonts.add(l); continueRender(h); }).catch((e) => { throw e; }); }, [h]);
+  const f = useCurrentFrame(), [h] = useState(() => delayRender('letra')), [ok, listo] = useState(false);
+  useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); Promise.all([l.load(), cargaFondos()]).then(() => { document.fonts.add(l); listo(true); }).catch((e) => { throw e; }); }, [h]);
+  useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
   const i = f >= 598 * FPS ? -1 : PLANOS.findIndex((p) => f >= p.a && f < p.b), c = PLANOS[i], ant = PLANOS[i - 1], n = c ? f - c.a : 99;
+  if (!ok) return null;
   return (
     <AbsoluteFill style={{backgroundColor: '#22007f'}}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D />
@@ -55,7 +58,7 @@ const Episodio: React.FC = () => {
         {c ? <g clipPath={c.tr === 'circulo' && n < 12 ? 'url(#iris)' : undefined} opacity={c.tr === 'fundido' ? Math.min(1, (n + 1) / 12) : 1}><Vista c={c} f={f} /></g> : <Logo t={f / FPS - 598} />}
         {c?.tr === 'circulo' && n < 12 && <><clipPath id="iris"><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} /></clipPath><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} fill="none" stroke="#a4f411" strokeWidth={26} /></>}
       </svg>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 66%, rgba(14,18,60,.2) 100%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(27,13,66,.3) 100%)'}} />
       <Audio src={staticFile(voz)} />{musica && <Audio src={staticFile(musica)} />}
       {PLANOS.flatMap((p, k) => (p.s ?? []).map(([q, e, g = 1], j) => { const t = typeof q === 'number' ? q : busca(p, PLANOS[k + 1]?.i ?? W.length)(q); return <Sequence key={`${k}-${j}`} from={p.a + Math.max(0, Math.round(t * FPS))} durationInFrames={110} layout="none"><Audio src={staticFile(`efectos/${e}.wav`)} volume={Math.min(1, CLIP[e] * g)} /></Sequence>; }))}
       <Sequence from={598 * FPS} layout="none"><Audio src={staticFile('efectos/logo.wav')} volume={0.5} /></Sequence>
@@ -64,8 +67,10 @@ const Episodio: React.FC = () => {
 };
 /** Hoja de revisión: dos fotogramas por plano (al 35 % y al 88 %). */
 const Revision: React.FC = () => {
-  const n = useCurrentFrame(), c = PLANOS[n >> 1], [h] = useState(() => delayRender('letra'));
-  useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); l.load().then(() => { document.fonts.add(l); continueRender(h); }); }, [h]);
+  const n = useCurrentFrame(), c = PLANOS[n >> 1], [h] = useState(() => delayRender('letra')), [ok, listo] = useState(false);
+  useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); Promise.all([l.load(), cargaFondos()]).then(() => { document.fonts.add(l); listo(true); }); }, [h]);
+  useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
+  if (!ok) return null;
   return <AbsoluteFill><svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D /><Vista c={c} f={Math.round(c.a + (c.b - c.a) * (n % 2 ? 0.88 : 0.35))} /></svg><div style={{position: 'absolute', font: '700 60px Arial', background: '#fff'}}>{n >> 1} {c.c}</div></AbsoluteFill>;
 };
 return {Episodio, Revision, PLANOS};
