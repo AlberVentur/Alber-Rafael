@@ -31,10 +31,14 @@ export const FICHAS = {
   vendedor: {pelo: 'director', ropa: 'camisa', c: '#ffb3d4', c2: '#e07fab', pan: '#4a5568', pan2: '#2f3847', pierna: 296, torso: 240, brazo: 256, ancho: 98, g: 1.1, cab: 1.0, negro: true, semilla: 9},
   rescate: {pelo: 'casco', ropa: 'chaleco', c: '#ff8a1f', c2: '#c95f00', pan: '#33407a', pan2: '#222b57', pierna: 330, torso: 240, brazo: 270, ancho: 94, g: 1.05, cab: 1, negro: true, semilla: 10},
   amigo1: {pelo: 'amigo1', ropa: 'camiseta', c: '#ffb52e', c2: '#cf8410', pan: '#4a5568', pan2: '#2f3847', corta: true, pierna: 326, torso: 228, brazo: 262, ancho: 84, g: 0.98, cab: 0.98, semilla: 11},
+  rival1: {pelo: 'amigo1', ropa: 'camiseta', c: '#d8323a', c2: '#9c1f2b', pan: '#4a5568', pan2: '#2f3847', corta: true, pierna: 326, torso: 228, brazo: 262, ancho: 84, g: 0.98, cab: 0.98, semilla: 41},
   amigo2: {pelo: 'amigo2', ropa: 'sudadera', c: '#4fb8c9', c2: '#2d8796', pan: '#3b3746', pan2: '#25222e', pierna: 310, torso: 230, brazo: 258, ancho: 90, g: 1.04, cab: 1, semilla: 12},
+  rival2: {pelo: 'amigo2', ropa: 'sudadera', c: '#d8323a', c2: '#9c1f2b', pan: '#3b3746', pan2: '#25222e', pierna: 310, torso: 230, brazo: 258, ancho: 90, g: 1.04, cab: 1, semilla: 42},
   amigo3: {pelo: 'amigo3', ropa: 'camiseta', c: '#8a63d2', c2: '#5f3ea1', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 330, torso: 226, brazo: 264, ancho: 82, g: 0.96, cab: 0.98, semilla: 13},
+  rival3: {pelo: 'amigo3', ropa: 'camiseta', c: '#d8323a', c2: '#9c1f2b', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 330, torso: 226, brazo: 264, ancho: 82, g: 0.96, cab: 0.98, semilla: 43},
   nino: {pelo: 'nino', ropa: 'camiseta', c: '#ff9d3c', c2: '#cc6f16', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 112, torso: 118, brazo: 118, ancho: 48, g: 0.62, cab: 0.8, semilla: 14},
   nina: {pelo: 'nina', ropa: 'vestido', c: '#ffd23f', c2: '#d6a214', pan: '#ffd23f', pan2: '#d6a214', falda: true, corta: true, pierna: 116, torso: 116, brazo: 118, ancho: 46, g: 0.6, cab: 0.8, semilla: 15},
+  rival4: {pelo: 'nina', ropa: 'vestido', c: '#d8323a', c2: '#9c1f2b', pan: '#d8323a', pan2: '#9c1f2b', falda: true, corta: true, pierna: 116, torso: 116, brazo: 118, ancho: 46, g: 0.6, cab: 0.8, semilla: 45},
 } satisfies Record<string, Ficha>;
 export type Quien = keyof typeof FICHAS;
 export type TipoMano = 'puno' | 'abierta' | 'dedo';

@@ -144,6 +144,31 @@ def cielo():  # el pueblo visto desde arriba, se desplaza hacia abajo
         else: bola((x, y, .8), R.uniform(.6, 1.0), M("#5bb04a", "#357a30", 1.5, .85, .5)); 
     c = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", c); esc.collection.objects.link(o); esc.camera = o; o.location = (0, -26, 34); o.rotation_euler = Vector((0, 32, -34)).to_track_quat("-Z", "Y").to_euler(); c.lens = 34; luces(5, fc=1.0); return 2320, 1290
 # --- lugares que se desplazan (vista ortográfica repetible) ---
+def gimnasio():  # se repite cada 540 px
+    g, g2 = M("#c98f5e", "#b67c4b", 1.2, .6, .08), M("#bd8453", "#a97142", 1.2, .6, .08)
+    for f in range(4): caja("gr", (4, .9 + f * .88 + 1.5, 1.0 + (f + 1) * .85 - 1.5), (60, 3, 3), g if f % 2 else g2, .04); [caja("bk", (X(-430 + i * 108), .9 + f * .88 + .55, 1.0 + (f + 1) * .85 + .02), (.92, .5, .12), M(["#3f8fe0", "#ffc93c"][f % 2]), .04) for i in range(36)]
+    caja("fd", (4, 5.4, 5), (60, .3, 8.4), M("#ffe3b0", "#f7d596", .8, .9, .08), 0); caja("ff", (4, 5.2, 4.55), (60, .06, .34), M("#e8623f"), 0)
+    for i in range(7): x = X(-300 + i * 540); caja("v", (x + 1.3, 5.2, 5.9), (2.9, .14, 1.35), M("#fffaf0"), .03); caja("v2", (x + 1.3, 5.12, 5.9), (2.65, .06, 1.1), LUZ("#cdeeff", 1.5), 0); [caja("v3", (x + 1.3 + k, 5.07, 5.9), (.08, .06, 1.1), M("#fffaf0"), 0) for k in (-.7, 0, .7)]; caja("pl", (x - 1.35, 5.1, 5), (.42, .4, 8.4), M("#f2b56a", "#e0a052"), .04)
+    caja("va", (4, .3, .46), (60, .3, .96), M("#2f5fc4", "#2650ac", .8, .5), .03); caja("vb", (4, .3, .97), (60, .4, .08), M("#fffaf0"), .02)
+    for k in range(26):
+        y = .1 - (k + .5) * .62; c = [("#e6ad6c", "#d89c5a"), ("#dfa462", "#d09352"), ("#ebb575", "#dda463")][k * 7 % 3]
+        for i in range(24): caja("t", (X(-840 + (k % 3) * 90 + i * 180) + .9, y, -.05), (1.785, .605, .1), M(*c, 2.2, .3, .03, .5), .01)
+    caja("l1", (4, -1.5, .003), (60, .12, .012), M("#ffffff"), 0); caja("l2", (4, -9.6, .003), (60, .2, .012), M("#ffffff"), 0); caja("l3", (4, -5.2, .003), (60, .16, .012), M("#e8423f"), 0)
+    luces(4.6, dir_=(.5, .7, -.8), fc=.95); return camara_o(3200, 1290, -300, -100)
+def grada():  # la última fila, de cerca
+    caja("fd", (0, .1, 4), (30, .2, 10), M("#ffe3b0", "#f7d596", .8, .9, .08), 0); caja("ff", (0, -.03, 1.55), (30, .08, .5), M("#e8623f"), 0)
+    for x in (-60, 700, 1460): panel(x, 40, 560, 380, .2, M("#fffaf0")); panel(x + 24, 64, 512, 332, .03, LUZ("#cdeeff", 1.4), -.2); [panel(x + 24 + k * 170, 64, 14, 332, .06, M("#fffaf0"), -.22) for k in (1, 2)]; panel(x + 24, 220, 512, 14, .06, M("#fffaf0"), -.24)
+    [panel(x, -100, 70, 870, .4, M("#f2b56a", "#e0a052")) for x in (590, 1350)]
+    caja("s", (0, -5, -.1), (30, 10, .2), M("#c98f5e", "#b67c4b", 1.2, .5, .06, .4), 0); [caja("j", (0, -.9 - i * .9, .003), (30, .03, .01), M("#9a6538"), 0) for i in range(10)]
+    [caja("bk", (-11 + i * 2.2, -1.5, .75), (1.9, .9, .18), M("#3f8fe0", None, 2, .3, 0, .5), .07) for i in range(11)]; [caja("br", (-11 + i * 2.2, -1.1, 1.45), (1.9, .16, 1.0), M("#3f8fe0", None, 2, .3, 0, .5), .07) for i in range(11)]; [caja("pt", (-11 + i * 2.2, -1.5, .35), (.2, .3, .7), M("#4a5568")) for i in range(11)]
+    gobo(-3); luces(7, relleno=900, fc=.9); return camara_p()
+def escalera():  # recibidor con escalera de perfil
+    cuarto_base("#a9dcc8", "#9ad1bb", "#fffaf0"); tablas("#cf935c", "#b97c46"); md = M("#b8743f", "#9c5c2c", 3, .45, .06, .4); bl = M("#fffaf0", "#eee4d0")
+    for i in range(9): x = 900 + i * 105; h = (i + 1) * .58; w = 1.05 if i < 8 else 8; caja("e", (X(x) + w / 2, -1.3, h / 2), (w, 2.6, h), bl, 0); caja("h", (X(x) + w / 2 - .05, -1.3, h + .05), (w + .1, 2.76 + i * .004, .11), md, .02); caja("a", (X(x) + w / 2 - .05, -1.3, h + .115), (w + .1, 1.3, .03), M("#e8623f", "#c94c2c", 5, .95, .5), .01)
+    [cil((X(950 + i * 105), -2.45, (i + 1) * .58 + .75), .05, 1.4, bl) for i in range(9)]; q = caja("pa", (X(1370), -2.45, 4.38), (9.75, .2, .14), md, .05); q.rotation_euler = (0, -math.atan2(58, 105), 0); caja("po", (X(870), -2.45, .95), (.26, .26, 1.9), md, .04); bola((X(870), -2.45, 2.0), .2, md)
+    o = cil((-4.4, -4.2, .03), 3.2, .06, M("#8a63d2", "#7450bc", 6, .95, .6)); o.scale = (1.1, .62, 1); o = cil((-4.4, -4.2, .05), 2.6, .05, M("#ffc93c", "#eab52c", 6, .95, .6)); o.scale = (1.1, .62, 1)
+    for k, (x, c) in enumerate(((300, "#ff9d6c"), (520, "#7fb8ff"))): panel(x, 190 - k * 20, 170, 210, .08, M("#8a5a34")); panel(x + 14, 204 - k * 20, 142, 182, .02, M(c), -.08); bola((X(x + 85), -.1, Z(290 - k * 20)), .42, M("#fff6e8"), (1, .06, 1))
+    planta(-9.4, -.9, 1.7); gobo(-6); luces(7, relleno=880, fc=.8); return camara_p()
 def estadio():
     W = 3200; g, g2 = M("#d9d3e0", "#c6bfd2", .8, .85, .1), M("#c9c2d6", "#b6aec6", .8, .85, .1)
     for f in range(4): caja("gr", (4, 1.5 + (3 - f) * .88 if False else .9 + f * .88 + 1.5, 1.0 + (f + 1) * .85 - 1.5), (60, 3, 3), g if f % 2 else g2, .04); [caja("bk", (X(-430 + i * 108), .9 + f * .88 + .55, 1.0 + (f + 1) * .85 + .02), (.92, .5, .12), M(["#ff8a5c", "#ffc93c"][f % 2]), .04) for i in range(36)]
