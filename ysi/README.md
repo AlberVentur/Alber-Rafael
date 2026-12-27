@@ -37,7 +37,10 @@ Los planos se enganchan a palabras del guion, así que se recolocan solos al cam
 
 ## Voz
 
-Voz 1, «cálida», elegida entre las cinco de `voz/opciones`. Es sintética: se diseñó con texto mediante `Qwen3-TTS-12Hz-1.7B-VoiceDesign` (descripción en `voz/config.json`), sin grabaciones de ninguna persona. Todos los párrafos se generan con `Qwen3-TTS-12Hz-1.7B-Base` a partir de la misma referencia para mantener el timbre.
+- **Voz del canal: la 12, «mezcla cálida»**. Es la que usan todos los videos nuevos (`voz/referencia/ysi_voz.wav` y `voz/config.json`).
+- El episodio 01 se hizo con la voz 1, «cálida» (`voz/referencia/voz_1_episodio_01.wav`). Para rehacerlo con la 12, borra o mueve antes `voz/cache/ep` y genera tomas nuevas: si no, `montar.py` reutiliza las de la voz 1.
+
+Las dos son sintéticas: se diseñaron con texto mediante `Qwen3-TTS-12Hz-1.7B-VoiceDesign`, sin grabaciones de ninguna persona. Todos los párrafos se generan con `Qwen3-TTS-12Hz-1.7B-Base` a partir de la misma referencia para mantener el timbre.
 
 ## Licencias
 

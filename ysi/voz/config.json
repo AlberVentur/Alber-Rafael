@@ -1,12 +1,12 @@
 {
-  "voz": "ysi-narrador-calida",
+  "voz": "voz-12-mezcla-calida",
   "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
   "modelo_diseno": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "idioma": "Spanish",
   "referencia": "voz/referencia/ysi_voz.wav",
-  "texto_referencia": "El chico más fuerte de tu escuela lleva treinta segundos intentando levantar tu mochila. Ya se quitó la chaqueta, se secó las manos…",
-  "instruccion_diseno": "Man around 30, warm and soft, close to the microphone, calm storyteller sharing a secret with a friend, gentle smile. Adult male voice, native Latin American Spanish speaker with seseo, unhurried natural pace, clean studio recording. Not a child, not an announcer.",
-  "semilla_diseno": 21,
+  "texto_referencia": "El chico más fuerte de tu escuela lleva treinta segundos intentando levantar tu mochila. Ya se quitó la chaqueta, se secó las manos… Entonces llegas tú, comiéndote un sándwich, y la levantas con un solo dedo.",
+  "instruccion_diseno": "Man around 29, very light Caribbean Spanish accent, warm and soft, friendly and charismatic, amused storyteller, gentle smile, mid-low voice. Adult male voice, native Latin American Spanish speaker with seseo, unhurried natural pace, clean studio recording. Not a child, not an announcer.",
+  "semilla_diseno": 324,
   "ritmo_ppm": 150,
   "lufs": -16
 }
