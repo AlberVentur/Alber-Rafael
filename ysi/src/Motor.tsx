@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Cam, Plano, r, rebota, S} from './guion/base';
 import {RIZO} from './personajes/Cabeza';
+import {Defs3D} from './tresd/Defs';
 export const FPS = 30, TOTAL = 18000;
 const norma = (x: string) => x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 export type Corte = Plano & {a: number; b: number; i: number};
@@ -49,7 +50,7 @@ const Episodio: React.FC = () => {
   const i = f >= 598 * FPS ? -1 : PLANOS.findIndex((p) => f >= p.a && f < p.b), c = PLANOS[i], ant = PLANOS[i - 1], n = c ? f - c.a : 99;
   return (
     <AbsoluteFill style={{backgroundColor: '#22007f'}}>
-      <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
+      <svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D />
         {c?.tr && n < 12 && ant && <Vista c={ant} f={c.a - 1} />}
         {c ? <g clipPath={c.tr === 'circulo' && n < 12 ? 'url(#iris)' : undefined} opacity={c.tr === 'fundido' ? Math.min(1, (n + 1) / 12) : 1}><Vista c={c} f={f} /></g> : <Logo t={f / FPS - 598} />}
         {c?.tr === 'circulo' && n < 12 && <><clipPath id="iris"><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} /></clipPath><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} fill="none" stroke="#a4f411" strokeWidth={26} /></>}
@@ -65,7 +66,7 @@ const Episodio: React.FC = () => {
 const Revision: React.FC = () => {
   const n = useCurrentFrame(), c = PLANOS[n >> 1], [h] = useState(() => delayRender('letra'));
   useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); l.load().then(() => { document.fonts.add(l); continueRender(h); }); }, [h]);
-  return <AbsoluteFill><svg viewBox="0 0 1920 1080" width={1920} height={1080}><Vista c={c} f={Math.round(c.a + (c.b - c.a) * (n % 2 ? 0.88 : 0.35))} /></svg><div style={{position: 'absolute', font: '700 60px Arial', background: '#fff'}}>{n >> 1} {c.c}</div></AbsoluteFill>;
+  return <AbsoluteFill><svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D /><Vista c={c} f={Math.round(c.a + (c.b - c.a) * (n % 2 ? 0.88 : 0.35))} /></svg><div style={{position: 'absolute', font: '700 60px Arial', background: '#fff'}}>{n >> 1} {c.c}</div></AbsoluteFill>;
 };
 return {Episodio, Revision, PLANOS};
 };
