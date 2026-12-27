@@ -45,6 +45,12 @@ const Vista: React.FC<{c: Corte; f: number}> = ({c, f}) => {
   const X = Math.max(-200 + 960 / z, Math.min(2120 - 960 / z, x)), Y = Math.max(-100 + 540 / z, Math.min(1190 - 540 / z, y));
   return <g transform={`translate(960 540) scale(${z}) translate(${-X} ${-Y})`}>{c.f(s)}</g>;
 };
+/** Solo la pista de sonido: sirve para mezclarla aparte sin dibujar. */
+const Sonido: React.FC = () => <>
+      <Audio src={staticFile(voz)} />{musica && <Audio src={staticFile(musica)} />}
+      {PLANOS.flatMap((p, k) => (p.s ?? []).map(([q, e, g = 1], j) => { const t = typeof q === 'number' ? q : busca(p, PLANOS[k + 1]?.i ?? W.length)(q); return <Sequence key={`${k}-${j}`} from={p.a + Math.max(0, Math.round(t * FPS))} durationInFrames={110} layout="none"><Audio src={staticFile(`efectos/${e}.wav`)} volume={Math.min(1, CLIP[e] * g)} /></Sequence>; }))}
+      <Sequence from={598 * FPS} layout="none"><Audio src={staticFile('efectos/logo.wav')} volume={0.5} /></Sequence>
+</>;
 const Episodio: React.FC = () => {
   const f = useCurrentFrame(), [h] = useState(() => delayRender('letra')), [ok, listo] = useState(false);
   useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); Promise.all([l.load(), cargaFondos()]).then(() => { document.fonts.add(l); listo(true); }).catch((e) => { throw e; }); }, [h]);
@@ -59,9 +65,7 @@ const Episodio: React.FC = () => {
         {c?.tr === 'circulo' && n < 12 && <><clipPath id="iris"><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} /></clipPath><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} fill="none" stroke="#a4f411" strokeWidth={26} /></>}
       </svg>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(27,13,66,.3) 100%)'}} />
-      <Audio src={staticFile(voz)} />{musica && <Audio src={staticFile(musica)} />}
-      {PLANOS.flatMap((p, k) => (p.s ?? []).map(([q, e, g = 1], j) => { const t = typeof q === 'number' ? q : busca(p, PLANOS[k + 1]?.i ?? W.length)(q); return <Sequence key={`${k}-${j}`} from={p.a + Math.max(0, Math.round(t * FPS))} durationInFrames={110} layout="none"><Audio src={staticFile(`efectos/${e}.wav`)} volume={Math.min(1, CLIP[e] * g)} /></Sequence>; }))}
-      <Sequence from={598 * FPS} layout="none"><Audio src={staticFile('efectos/logo.wav')} volume={0.5} /></Sequence>
+      <Sonido />
     </AbsoluteFill>
   );
 };
@@ -73,5 +77,5 @@ const Revision: React.FC = () => {
   if (!ok) return null;
   return <AbsoluteFill><svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D /><Vista c={c} f={Math.round(c.a + (c.b - c.a) * (n % 2 ? 0.88 : 0.35))} /></svg><div style={{position: 'absolute', font: '700 60px Arial', background: '#fff'}}>{n >> 1} {c.c}</div></AbsoluteFill>;
 };
-return {Episodio, Revision, PLANOS};
+return {Episodio, Revision, PLANOS, Sonido};
 };

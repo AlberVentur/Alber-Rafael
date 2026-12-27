@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "estudio": "remotion studio src/index.ts",
-    "episodio": "remotion render src/index.ts Episodio salida/YSI_E01_la_mochila_de_500_kilos.mp4 --crf=20 --audio-bitrate=192k"
+    "episodio": "remotion render src/index.ts Episodio salida/YSI_E01_la_mochila_de_500_kilos.mp4 --crf=20 --audio-bitrate=192k",
+    "episodio02": "remotion render src/index.ts Episodio02 salida/YSI_E02_mil_kilos_en_cada_pierna.mp4 --crf=19 --audio-bitrate=192k"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

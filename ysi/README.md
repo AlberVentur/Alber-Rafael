@@ -49,3 +49,20 @@ Las dos son sintéticas: se diseñaron con texto mediante `Qwen3-TTS-12Hz-1.7B-V
 - Remotion: gratis, también para uso comercial, para particulares y empresas de hasta 3 empleados (`licencias/Remotion-LICENSE.md`).
 - Letra de cuadernos y etiquetas: Patrick Hand, SIL Open Font License (`licencias/PatrickHand-LICENSE.txt`).
 - Efectos de sonido y dibujos: hechos con código para este proyecto. El logo final es tu imagen original. No hay música.
+
+# Episodio 02: 1.000 kilos en cada pierna
+
+| Entrega | Archivo |
+| --- | --- |
+| Episodio completo, 10:00, 1920×1080, 30 fps | `salida/YSI_E02_mil_kilos_en_cada_pierna.mp4` |
+| Miniatura | `salida/YSI_E02_miniatura.jpg` |
+| Voz 12 y música | `public/voz_e02.flac`, `public/musica_e02.flac` |
+| Planos (139) | `src/e02/a.tsx`, `b.tsx`, `c.tsx` |
+
+Aspecto 3D:
+
+- **Personajes**: `src/tresd/gl.ts` (motor WebGL2), `mallas.ts`, `cuerpo.ts` y `cara.ts`. `Persona.tsx` calcula la postura y los dibuja en 3D en cada fotograma. La composición `Elenco` muestra todo el reparto.
+- **Escenarios**: `tres_d/fondos.py` los modela y dibuja con Blender (`pip install bpy`): `python tres_d/fondos.py CARPETA 36 estadio,cuarto`. Las imágenes van en `public/fondos/`: JPG, o PNG si llevan transparencia. `src/tresd/Fondos.tsx` las coloca y añade público, nubes, agua y lluvia.
+- **Renderizar**: `npm.cmd run episodio02` (`remotion.config.ts` ya activa WebGL). `Revision02` muestra dos fotogramas de cada plano.
+- El episodio 01 ya entregado conserva su aspecto original en `salida/`; si se vuelve a renderizar, saldrá con el aspecto 3D.
+- Blender (GPL) solo se usa como programa: las imágenes que crea son tuyas y se pueden monetizar.

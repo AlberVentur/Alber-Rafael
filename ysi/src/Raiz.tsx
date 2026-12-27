@@ -12,6 +12,7 @@ export const Raiz = () => (
     <Composition id="Revision" component={E01.Revision} durationInFrames={E01.PLANOS.length * 2} fps={30} width={1920} height={1080} />
     <Composition id="CortoMochila" component={CortoMochila} durationInFrames={300} fps={30} width={1920} height={1080} />
     <Composition id="Episodio02" component={E02.Episodio} durationInFrames={TOTAL} fps={FPS} width={1920} height={1080} />
+    <Composition id="Sonido02" component={E02.Sonido} durationInFrames={TOTAL} fps={FPS} width={1920} height={1080} />
     <Composition id="Revision02" component={E02.Revision} durationInFrames={E02.PLANOS.length * 2} fps={30} width={1920} height={1080} />
     <Composition id="Miniatura02" component={Miniatura02} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="Elenco" component={Elenco} durationInFrames={8} fps={30} width={1920} height={1080} />
