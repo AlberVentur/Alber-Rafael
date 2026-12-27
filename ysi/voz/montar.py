@@ -48,7 +48,7 @@ def main():
         m = int(.012 * sr); x[:m] *= np.linspace(0, 1, m); x[-m:] *= np.linspace(1, 0, m)
         v = x[np.abs(x) > .02]; x *= .11 / np.sqrt(np.mean(v ** 2)); 
         if not EP and js[0] == 14: x *= .72  # discusión nocturna, más bajo
-        t = [[max(.04, p - a / sr), q - a / sr] for p, q in r["ti"]]; k = A.get("tempo", 1)
+        t = [[max(.04, p - a / sr), q - a / sr] for p, q in r["ti"]]; k = A.get("tempos", {}).get(str(js[0]), A.get("tempo", 1))  # tempo general o por bloque
         if k != 1:
             x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={k}", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float)
             t = [[p / k, q / k] for p, q in t]

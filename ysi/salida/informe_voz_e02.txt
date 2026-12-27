@@ -1,0 +1,46 @@
+00 00_1.wav 180 ppm 105 Hz var 2.8 
+01 01_2.wav 189 ppm 109 Hz var 2.7 
+02 02_1.wav 184 ppm 104 Hz var 3.2 
+03 03_4.wav 225 ppm 112 Hz var 3.2 
+04 04_1.wav 160 ppm 104 Hz var 3.1 
+05 05_1.wav 172 ppm 104 Hz var 2.9 
+06 06_1.wav 180 ppm 113 Hz var 3.7 
+07 07_1.wav 162 ppm 105 Hz var 2.7 
+08 08_1.wav 158 ppm 111 Hz var 3.2 
+09 09_1.wav 206 ppm 109 Hz var 2.9 
+10 10_1.wav 154 ppm 108 Hz var 3.6 
+11 11_1.wav 177 ppm 111 Hz var 2.8 
+12 12_1.wav 185 ppm 101 Hz var 3.6 
+13 13_1.wav 188 ppm 108 Hz var 3.5 
+14 14_2.wav 190 ppm 113 Hz var 2.3 
+15 15_1.wav 193 ppm 111 Hz var 3.3 [' -> a']
+16 16_1.wav 167 ppm 120 Hz var 3.3 
+17 17_1.wav 155 ppm 110 Hz var 2.6 
+18 18_1.wav 177 ppm 105 Hz var 3.3 
+19 19_1.wav 155 ppm 110 Hz var 3.2 
+20 20_1.wav 196 ppm 109 Hz var 3.5 
+21 21_1.wav 188 ppm 108 Hz var 3.4 
+22 22_1.wav 164 ppm 107 Hz var 2.8 
+23 23_1.wav 196 ppm 113 Hz var 4.4 
+24 24_1.wav 164 ppm 102 Hz var 3.1 
+25 25_1.wav 186 ppm 115 Hz var 3.1 
+26 26_1.wav 174 ppm 114 Hz var 3.0 
+27 27_1.wav 175 ppm 103 Hz var 3.1 
+28 28_1.wav 193 ppm 96 Hz var 2.7 
+29 29_2.wav 169 ppm 102 Hz var 2.8 
+30 30_1.wav 165 ppm 105 Hz var 2.4 
+31 31_4.wav 265 ppm 99 Hz var 2.9 
+32 32_1.wav 177 ppm 100 Hz var 3.1 
+33 33_1.wav 176 ppm 109 Hz var 3.3 
+34 34_1.wav 150 ppm 108 Hz var 3.1 
+35 35_1.wav 184 ppm 110 Hz var 3.5 
+36 36_1.wav 184 ppm 119 Hz var 6.1 
+37 37_1.wav 159 ppm 110 Hz var 3.1 
+38 38_1.wav 159 ppm 109 Hz var 3.2 
+39 39_1.wav 180 ppm 118 Hz var 3.4 
+40 40_1.wav 179 ppm 114 Hz var 3.8 ['a -> ']
+41 41_1.wav 200 ppm 107 Hz var 3.0 [' -> a']
+42 42_1.wav 192 ppm 110 Hz var 3.6 
+43 43_1.wav 155 ppm 104 Hz var 3.4 
+44 44_1.wav 170 ppm 107 Hz var 3.1 
+45 45_3.wav 207 ppm 122 Hz var 1.8 
