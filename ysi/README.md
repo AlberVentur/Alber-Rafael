@@ -66,3 +66,16 @@ Aspecto 3D:
 - **Renderizar**: `npm.cmd run episodio02` (`remotion.config.ts` ya activa WebGL). `Revision02` muestra dos fotogramas de cada plano.
 - El episodio 01 ya entregado conserva su aspecto original en `salida/`; si se vuelve a renderizar, saldrá con el aspecto 3D.
 - Blender (GPL) solo se usa como programa: las imágenes que crea son tuyas y se pueden monetizar.
+
+# Episodio 03: ¿Y si tu papá te entrenara en secreto durante 10 años?
+
+| Qué | Dónde |
+|---|---|
+| Episodio completo, 10:00, 1920×1080, 30 fps | `salida/YSI_E03_papa_te_entrena_en_secreto.mp4` |
+| Miniatura | `salida/YSI_E03_miniatura.jpg` |
+| Guion y ajustes de la voz | `voz/e03/` |
+| Voz 12 y música | `public/voz_e03.flac`, `public/musica_e03.flac` |
+| Planos (130) y objetos | `src/e03/a.tsx`, `b.tsx`, `c.tsx`, `cosas.tsx` |
+| Escenarios nuevos (gimnasio, grada, escalera) | `tres_d/fondos.py` |
+
+Mismo motor y pasos que el episodio 02 (`EP=e03`, `Episodio03`, `Revision03`). A los 15 segundos el narrador pide suscribirse y dejar el like.

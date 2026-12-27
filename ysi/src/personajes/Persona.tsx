@@ -37,6 +37,7 @@ export const FICHAS = {
   amigo3: {pelo: 'amigo3', ropa: 'camiseta', c: '#8a63d2', c2: '#5f3ea1', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 330, torso: 226, brazo: 264, ancho: 82, g: 0.96, cab: 0.98, semilla: 13},
   rival3: {pelo: 'amigo3', ropa: 'camiseta', c: '#d8323a', c2: '#9c1f2b', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 330, torso: 226, brazo: 264, ancho: 82, g: 0.96, cab: 0.98, semilla: 43},
   nino: {pelo: 'nino', ropa: 'camiseta', c: '#ff9d3c', c2: '#cc6f16', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 112, torso: 118, brazo: 118, ancho: 48, g: 0.62, cab: 0.8, semilla: 14},
+  rival5: {pelo: 'nino', ropa: 'camiseta', c: '#d8323a', c2: '#9c1f2b', pan: '#3a4f86', pan2: '#26345f', corta: true, pierna: 112, torso: 118, brazo: 118, ancho: 48, g: 0.62, cab: 0.8, semilla: 14},
   nina: {pelo: 'nina', ropa: 'vestido', c: '#ffd23f', c2: '#d6a214', pan: '#ffd23f', pan2: '#d6a214', falda: true, corta: true, pierna: 116, torso: 116, brazo: 118, ancho: 46, g: 0.6, cab: 0.8, semilla: 15},
   rival4: {pelo: 'nina', ropa: 'vestido', c: '#d8323a', c2: '#9c1f2b', pan: '#d8323a', pan2: '#9c1f2b', falda: true, corta: true, pierna: 116, torso: 116, brazo: 118, ancho: 46, g: 0.6, cab: 0.8, semilla: 45},
 } satisfies Record<string, Ficha>;
