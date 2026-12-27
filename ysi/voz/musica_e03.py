@@ -48,7 +48,7 @@ def tramo(a, z, est):
     e = np.ones(L); m = min(int(.35 * SR), L // 3); e[:m] = np.linspace(0, 1, m); e[-m:] = np.linspace(1, 0, m); return x * e
 marcas = [(0, "tension"), (en("Todo el gimnasio se"), None), (en("Pero no es la"), "misterio"), (en("Todo empieza cuando"), "comico"), (en("Y todos los jueves"), "misterio"), (en("Tu mamá lo ve"), "comico"), (en("Papá no puedes ser"), "triste"),
     (en("Así que el domingo"), "comico"), (en("Pero hay algo que"), "misterio"), (en("Y así llegas"), "comico"), (en("Guarda ese detalle"), "misterio"), (en("Hoy es la final"), "tension"), (en("Ahora ya sabes"), None), (en("Bruno agarra otro"), "heroe"),
-    (en("El gimnasio se queda"), None), (en("Cuando vuelve la luz"), "comico"), (en("Tu salón entero"), "final"), (en("Dónde aprendiste"), "tierno"), (en("Y esa mano"), None), (en("Durante diez años atrapaste"), "misterio"), (en("Sueltas los balones"), "heroe"),
+    (en("El gimnasio se queda completamente"), None), (en("Cuando vuelve la luz"), "comico"), (en("Tu salón entero"), "final"), (en("Dónde aprendiste"), "tierno"), (en("Y esa mano"), None), (en("Durante diez años atrapaste"), "misterio"), (en("Sueltas los balones"), "heroe"),
     (en("Te falta un metro"), None), (en("Bruno le da la"), "tierno"), (en("Pero tú no Porque"), None), (en("Esa noche te lleva"), "misterio"), (en("Tu papá se sienta"), "triste"), (en("Luego miras el día"), "tierno"), (en("A la mañana siguiente llamas"), "comico"),
     (en("Tres meses después"), "tierno"), (en("Y lo entiende todo"), "final"), (en("Esa tarde vas"), "misterio"), (en("En la primera hoja"), "tierno"), (en("Y a ti Quién"), "heroe"), (599.4, None)]
 x = np.zeros(N)
