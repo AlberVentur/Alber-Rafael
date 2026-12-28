@@ -203,6 +203,58 @@ def orilla():
     caja("t", (4, -11, -.05), (60, 16, .3), M("#c99a62", "#b08048", 1.2, .95, .5), .1); caja("p", (4, -3.4, .0), (60, .9, .36), M("#86cc58", "#68b040", 2, .9, .5), .15); pasto(-14, 26, -3.8, -2.95, 16000, .17, 1.5); [bola((R.uniform(-13, 25), R.uniform(-9, -3.6), .12), R.uniform(.08, .26), M(R.choice(["#c9c2d6", "#a89fb8", "#e4dccf"]), None, 2, .7, .2), (1.3, 1, .7)) for _ in range(60)]; esc.render.film_transparent = True; luces(5, fc=1.0); return camara_o(2600, 500, -300, 790)
 def pista():
     caja("c", (4, 3, -.02), (80, 6, .1), M("#7fcf52", "#66b83e", .6, .9), 0); pasto(-14, 30, 0, 3.2, 26000); caja("r", (4, -11, -.05), (80, 22, .1), M("#6f7590", "#5f6580", 5, .85, .3), 0); [caja("l", (4, y, .004), (80, .18, .01), M("#fffaf0"), 0) for y in (-.35,)]; [caja("d", (X(-310 + i * 340), -3.4, .004), (1.8, .24, .012), M("#fffaf0"), 0) for i in range(12)]; [caja("p", (X(-390 + i * 220), .5, .5), (.14, .14, 1.0), M("#d8dce8", None, 2, .3, 0, .8), .02) for i in range(17)]; caja("g", (4, .4, .95), (80, .1, .3), M("#f2f5fb", "#d8dce8", 2, .25, 0, .8), .04); caja("g2", (4, .34, .95), (80, .05, .06), M("#e8423f"), .01); luces(5, fc=.95); return camara_o(3300, 1290, -300, -100)
+# --- episodio 04 ---
+def _pino(x, y, k, nieve, z=0.):
+    cil((x, y, z + .5 * k), .16 * k, 1.1 * k, M("#8a5a30", "#6b4322", 4))
+    for j in range(4):
+        cil((x, y, z + (1.25 + j * .72) * k), (1.15 - j * .25) * k, 1.25 * k, M("#3f8f62" if nieve else "#4a9a5a", "#256a4a" if nieve else "#2c7040", 3, .85, .5), .04)
+        if nieve: cil((x, y - .02, z + (1.47 + j * .72) * k), (.86 - j * .19) * k, .86 * k, M("#ffffff", "#dfe8ff", 2, .7, .2), .03)
+def _monte(nieve):
+    a, b = ("#f4f8ff", "#dbe6fb") if nieve else ("#7fcf52", "#66b83e"); su = M(a, b, .5, .8, .15); caja("s", (0, -2, -.1), (60, 34, .2), su, 0)
+    if not nieve: pasto(-14, 14, -11.5, 6, 52000)
+    for x, y, r, h in ((-15, 34, 9, 11), (-4, 40, 11, 15), (9, 36, 10, 12.5), (20, 40, 11, 14)):
+        cil((x, y, h / 2 - .5), r, h, M("#9aa6d6" if nieve else "#8aa0c8", "#7d89c0" if nieve else "#6f86b4", 1.2, .9, .5), .15); cil((x, y - .25, h * .80 - .5), r * .43, h * .43, M("#ffffff", "#e4ecff", 2, .8, .3), .12)
+    for i in range(12): bola((-22 + i * 4 + R.uniform(-1, 1), 14 + R.uniform(-2, 3), -1.2), 1, su, (3.6, 2.4, R.uniform(1.7, 2.7)))
+    for x, y, k in ((-10.2, 3, 1.75), (-7.3, 5.5, 1.5), (-12.6, 6, 1.9), (9.6, 3.4, 1.8), (7.2, 6, 1.45), (12.6, 6, 2.0), (-4.6, 9.5, 1.3), (4.4, 10, 1.25), (1.2, 12, 1.1), (-1.8, 12, 1.0)): _pino(x, y, k, nieve)
+    for _ in range(9): x = R.uniform(-11, 11); bola((x, R.uniform(.5, 2.5) if abs(x) < 6 else -1, .05), R.uniform(.25, .5), M("#a9b2cc", "#8d96b4", 2, .8, .3) if not nieve else su, (1.3, 1, .75))
+    luces(4.2 if nieve else 5, cielo="#cfe2ff" if nieve else "#a9dcf7", col="#fff1dc" if nieve else "#ffe2ae", fc=.85 if nieve else 1.); esc.render.film_transparent = True; return camara_p(fs=2.4)
+def bosque(): return _monte(False)
+def nevada(): return _monte(True)
+def callejon():  # de noche, con un farol
+    la, lb = M("#8a5a78", "#74486a", 1.2, .85, .15), M("#9a6684", "#7f5072", 1.2, .85, .15)
+    caja("f", (0, .3, 4), (30, .3, 12), M("#5a3a5a", "#4a2e4c"), 0)
+    for r in range(22): [caja("la", (-12.2 + i * .92 + (r % 2) * .46, .1, .2 + r * .42), (.88, .16, .38), la if (i * 7 + r * 3) % 5 else lb, .03) for i in range(27)]
+    caja("s", (0, -8, -.1), (40, 16.2, .2), M("#4b4a72", "#3d3c62", 1.5, .28, .12, .7), 0); [caja("j", (0, -1.4 - i * 1.5, .004), (40, .05, .01), M("#33315a"), 0) for i in range(8)]
+    for x, y, r in ((-3.5, -5, 1.6), (5.4, -3.6, 1.2), (2, -7.6, 1.9)): o = cil((x, y, .008), r, .012, M("#5f6fb0", "#5262a4", 1, .04, 0, 1)); o.scale = (1, .42, 1)
+    ventana(340, 120, 260, 250, "#d9583f", True); ventana(1330, 90, 260, 250, "#3f8f86", True)
+    caja("cb", (6.6, -.9, .85), (2.6, 1.5, 1.5), M("#3f8f86", "#2f746c", 3, .5, .1), .07); q = caja("ct", (6.6, -.9, 1.68), (2.8, 1.7, .14), M("#2f746c"), .05); q.rotation_euler = (.07, 0, 0); [bola((5.6 + i * .75, -1.0, .1), .3, M("#2f2c4a"), (.8, .8, .8)) for i in range(3)]
+    for x, y, z, w in ((-7.6, -.8, .5, 1.1), (-6.4, -.9, .4, .9), (-7.3, -.8, 1.4, .8)): caja("cj", (x, y, z), (w, .9, w * .86), M("#c9955a", "#b07f46", 3, .8, .1), .03)
+    caja("tu", (-9.6, -.1, 4.5), (.3, .3, 9), M("#6f7590", None, 2, .3, 0, .6), .06); caja("br", (3.9, -.75, 5.12), (.1, 1.6, .1), M("#2f2c4a")); cil((3.9, -.75, 5.1), .07, 1.4, M("#2f2c4a"), None, (math.pi / 2, 0, 0)); cil((3.9, -1.5, 4.85), .42, .5, M("#2f2c4a"), .12); bola((3.9, -1.5, 4.6), .24, LUZ("#ffe08a", 6))
+    l = bpy.data.lights.new("fa", "SPOT"); l.energy = 9000; l.color = lin("#ffc46a")[:3]; l.spot_size = 1.9; l.spot_blend = .8; l.shadow_soft_size = .25; o = bpy.data.objects.new("fa", l); o.location = (3.9, -1.9, 4.6); o.rotation_euler = Vector((-.22, -.36, -1)).to_track_quat("-Z", "Y").to_euler(); esc.collection.objects.link(o)
+    luces(1.8, dir_=(.5, .6, -.8), col="#8fa8ff", cielo="#5f6fc4", fc=1.7); return camara_p()
+def plaza():  # la torre del reloj va aparte (torre)
+    caja("s", (0, 6, -.12), (70, 50, .2), M("#eadfcb", "#d9ccb4", .9, .8, .1), 0)
+    for i in range(14): caja("j", (0, 5 - i * 1.5, -.018), (60, .05, .01), M("#b5a78e"), 0); caja("j", (-14 + i * 2.2, -4, -.018), (.05, 24, .01), M("#b5a78e"), 0)
+    for i, (x, c, t, w, h) in enumerate(((-11.2, "#ffb3a7", "#7a559c", 4.4, 5.6), (-6.4, "#ffd9a0", "#d9583f", 4.4, 4.6), (6.6, "#cfeaa4", "#c0763a", 4.4, 4.8), (11.4, "#c4d8ff", "#3f6fc4", 4.4, 5.8))):
+        ww = M(c, None, .8, .9, .12); te = M(t, None, 3, .8, .4); caja("k", (x, 7.6, h / 2), (w, 3.2, h), ww, .03); prisma([(x - w / 2 - .4, h - .1), (x, h + 2.1), (x + w / 2 + .4, h - .1)], 5.6, 9.4, te); caja("pm", (x, 5.95, 1.05), (1.3, .12, 2.2), M("#fff8ea")); caja("pu", (x, 5.9, 1.0), (1.05, .12, 2.0), M(["#8a5a2f", "#3f8f86", "#d9583f", "#5b3bb0"][i], None, 3), .03)
+        for k in range(8): caja("to", (x - w / 2 + (k + .5) * w / 8, 5.3, 2.62), (w / 8, 1.3, .1), M(["#ffffff", "#e8423f", "#ffffff", "#2f7bf0"][(k % 2) * (1 + i % 2 * 2)]), .02).rotation_euler = (.42, 0, 0)
+        for dx in (-1.3, 1.3): caja("vm", (x + dx, 5.95, 3.7), (1.05, .12, 1.15), M("#fff8ea")); caja("vi", (x + dx, 5.9, 3.7), (.85, .08, .95), M("#bfe8ff", "#98d4f8", .6, .08, 0, .9), 0); caja("vc", (x + dx, 5.86, 3.7), (.06, .06, .95), M("#fff8ea"), 0)
+    for i in range(9): bola((-18 + i * 4.6, 16, -.4), 1, M("#7fcf72", "#62b45a", 1.5, .9, .4), (3.4, 1.6, 3.4))
+    for x in (-8.9, 9.1): arbol(x, 4.2, 1.15); caja("ja", (x, 4.2, .15), (1.9, 1.9, .5), M("#c9beb0"), .05)
+    for x in (-4.1, 4.1): cil((x, 2.4, 1.7), .07, 3.4, M("#33407a", None, 2, .4)); bola((x, 2.4, 3.55), .3, M("#fff6cf", None, 2, .3)); cil((x, 2.4, .12), .26, .3, M("#33407a"))
+    esc.render.film_transparent = True; luces(3.7, fc=.8); return camara_p(fs=2.4)
+def torre():
+    p, q = M("#f0c98a", "#e0b472", 1, .85, .15), M("#fff3dc", "#eadcc0"); caja("b", (0, 9, .6), (3.6, 3.2, 1.4), q, .05); caja("t", (0, 9, 4.6), (2.9, 2.7, 7.4), p, .04); [caja("r", (0, 7.62, 1.6 + i * .7), (2.92, .05, .05), M("#c79a58"), 0) for i in range(6)]
+    caja("c", (0, 9, 8.35), (3.5, 3.2, .3), q, .05); caja("k", (0, 9, 9.7), (3.0, 2.8, 2.6), p, .04); caja("c2", (0, 9, 11.05), (3.6, 3.3, .28), q, .05); prisma([(-2, 11.15), (0, 13.4), (2, 11.15)], 7.3, 10.7, M("#d9583f", None, 3, .8, .4)); cil((0, 7.5, 9.7), 1.12, .2, M("#8a5a34"), None, (math.pi / 2, 0, 0)); cil((0, 7.42, 9.7), .98, .2, M("#fffdf4"), None, (math.pi / 2, 0, 0)); caja("h1", (0, 7.28, 10.0), (.1, .06, .66), M("#2f2c4a")); caja("h2", (-.2, 7.27, 9.62), (.5, .06, .1), M("#2f2c4a"))
+    [caja("n", (math.sin(a * math.pi / 6) * .8, 7.3, 9.7 + math.cos(a * math.pi / 6) * .8), (.07, .04, .07), M("#2f2c4a"), 0) for a in range(12)]; caja("pu", (0, 7.35, 1.2), (1.1, .1, 2.2), M("#8a5a2f"), .03); esc.render.film_transparent = True; luces(4.2, fc=.85); return camara_p(fs=8)
+def veterinaria():
+    cuarto_base("#bfe6e2", "#aedbd6", "#fffaf0", 0); caja("fr", (0, -.02, 1.55), (28, .06, .22), M("#4fb8c9"), .01)
+    for i in range(20): [caja("lo", (-11.9 + i * 1.25, -.62 - j * 1.25, -.05), (1.23, 1.23, .1), M("#f4f7fb", None, 1, .2, .02, .7) if (i + j) % 2 else M("#cfe3ee", None, 1, .2, .02, .7), .01) for j in range(9)]
+    ventana(140, 150, 330, 290, "#ff9d5c"); panel(1420, 110, 460, 330, .5, M("#fffaf0", "#eee4d0")); [panel(1434 + i * 220, 124, 206, 302, .05, M("#d8f0f4", None, 1, .1, 0, .8), -.5) for i in range(2)]
+    for i in range(8): cil((X(1480 + (i % 4) * 105), -.62, Z(408 - (i // 4) * 150)), .17, .52, M(["#ff8a5c", "#8a63d2", "#6cc36b", "#ffc93c"][(i * 3) % 4], None, 2, .3))
+    panel(640, 120, 230, 300, .06, M("#fffdf4")); [bola((X(755 + a), -.09, Z(300 + b)), r, M("#ff9a3d"), (1, .06, 1)) for a, b, r in ((0, 30, .5), (-62, -36, .22), (-22, -72, .22), (24, -72, .22), (64, -36, .22))]
+    panel(1010, 150, 230, 230, .08, M("#e8423f"), 0, .06); panel(1100, 172, 50, 186, .06, M("#ffffff"), -.08); panel(1032, 240, 186, 50, .06, M("#ffffff"), -.08); planta(-9.6, -.9, 1.6)
+    gobo(-7); luces(6.4, relleno=900, fc=.9); return camara_p()
 for nombre in LUG:
     d = f"{OUT}/{nombre}.png"
     if os.path.exists(d): continue
