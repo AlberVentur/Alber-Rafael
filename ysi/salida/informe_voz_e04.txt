@@ -1,0 +1,63 @@
+00 00_1.wav 179 ppm 104 Hz var 3.4 
+01 01_1.wav 193 ppm 117 Hz var 3.3 
+02 02_1.wav 233 ppm 115 Hz var 3.5 
+03 03_1.wav 185 ppm 116 Hz var 3.4 
+04 04_1.wav 152 ppm 112 Hz var 3.2 
+05 05_1.wav 189 ppm 108 Hz var 2.9 
+06 06_1.wav 185 ppm 103 Hz var 2.8 
+07 07_1.wav 196 ppm 114 Hz var 2.9 
+09 09_1.wav 145 ppm 119 Hz var 3.5 
+10 10_1.wav 172 ppm 106 Hz var 3.0 ['cuarenta y dos -> 42']
+11 11_1.wav 179 ppm 118 Hz var 3.2 
+12 12_1.wav 146 ppm 103 Hz var 3.0 
+13 13_1.wav 203 ppm 116 Hz var 3.0 
+14 14_1.wav 181 ppm 104 Hz var 3.2 
+15 15_1.wav 171 ppm 112 Hz var 3.7 
+16 16_1.wav 158 ppm 104 Hz var 3.6 
+17 17_1.wav 167 ppm 111 Hz var 3.2 
+18 18_1.wav 166 ppm 107 Hz var 2.8 
+19 19_1.wav 153 ppm 100 Hz var 3.3 
+20 20_1.wav 152 ppm 114 Hz var 4.0 
+21 21_1.wav 138 ppm 110 Hz var 3.0 
+22 22_1.wav 164 ppm 116 Hz var 3.4 
+23 23_1.wav 139 ppm 110 Hz var 2.7 
+24 24_1.wav 190 ppm 105 Hz var 2.6 
+26 26_1.wav 153 ppm 101 Hz var 3.5 
+27 27_1.wav 173 ppm 106 Hz var 2.9 
+28 28_1.wav 195 ppm 99 Hz var 3.8 
+29 29_1.wav 183 ppm 103 Hz var 3.0 
+30 30_1.wav 196 ppm 102 Hz var 2.2 
+31 31_1.wav 167 ppm 109 Hz var 3.3 
+32 32_1.wav 171 ppm 103 Hz var 3.3 
+33 33_1.wav 192 ppm 104 Hz var 2.3 
+34 34_1.wav 182 ppm 108 Hz var 3.3 
+35 35_1.wav 152 ppm 109 Hz var 3.4 
+36 36_1.wav 172 ppm 102 Hz var 3.0 
+37 37_1.wav 165 ppm 101 Hz var 2.8 
+38 38_1.wav 180 ppm 101 Hz var 3.1 
+39 39_1.wav 176 ppm 99 Hz var 2.7 
+40 40_1.wav 181 ppm 123 Hz var 3.9 
+41 41_1.wav 173 ppm 103 Hz var 3.0 [' -> a']
+42 42_1.wav 224 ppm 126 Hz var 3.3 
+43 43_1.wav 158 ppm 106 Hz var 2.7 [' -> y']
+44 44_1.wav 171 ppm 98 Hz var 2.7 
+45 45_1.wav 156 ppm 97 Hz var 2.7 
+47 47_1.wav 164 ppm 100 Hz var 3.0 
+48 48_1.wav 155 ppm 110 Hz var 3.0 [' -> a']
+49 49_1.wav 177 ppm 97 Hz var 2.6 
+50 50_1.wav 129 ppm 101 Hz var 2.5 
+51 51_1.wav 195 ppm 108 Hz var 2.4 
+52 52_1.wav 155 ppm 102 Hz var 2.9 
+53 53_1.wav 175 ppm 99 Hz var 2.7 
+54 54_1.wav 174 ppm 101 Hz var 2.7 
+55 55_1.wav 181 ppm 108 Hz var 4.3 
+56 56_1.wav 132 ppm 100 Hz var 3.2 
+57 57_1.wav 163 ppm 100 Hz var 3.1 ['«¡Guau!». -> wow.']
+59 59_1.wav 165 ppm 106 Hz var 2.9 
+60 60_1.wav 191 ppm 100 Hz var 2.9 
+61 61_1.wav 203 ppm 130 Hz var 3.4 
+62 62_1.wav 174 ppm 113 Hz var 2.9 
+63 63_1.wav 162 ppm 99 Hz var 3.3 
+64 64_1.wav 161 ppm 110 Hz var 2.6 
+65 65_1.wav 149 ppm 109 Hz var 2.6 
+66 66_1.wav 160 ppm 97 Hz var 3.6 
