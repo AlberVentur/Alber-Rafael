@@ -6,6 +6,7 @@
     "estudio": "remotion studio src/index.ts",
     "episodio": "remotion render src/index.ts Episodio salida/YSI_E01_la_mochila_de_500_kilos.mp4 --crf=20 --audio-bitrate=192k",
     "episodio02": "remotion render src/index.ts Episodio02 salida/YSI_E02_mil_kilos_en_cada_pierna.mp4 --crf=19 --audio-bitrate=192k",
+    "episodio04": "remotion render src/index.ts Episodio04 salida/YSI_E04_perrito_dragon.mp4 --crf=19 --audio-bitrate=192k",
     "episodio03": "remotion render src/index.ts Episodio03 salida/YSI_E03_papa_te_entrena_en_secreto.mp4 --crf=19 --audio-bitrate=192k"
   },
   "dependencies": {

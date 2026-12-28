@@ -79,3 +79,16 @@ Aspecto 3D:
 | Escenarios nuevos (gimnasio, grada, escalera) | `tres_d/fondos.py` |
 
 Mismo motor y pasos que el episodio 02 (`EP=e03`, `Episodio03`, `Revision03`). A los 15 segundos el narrador pide suscribirse y dejar el like.
+
+## Episodio 04 · ¿Y si adoptaras un PERRITO abandonado sin saber que era el último DRAGÓN del mundo?
+
+| Qué | Dónde |
+|---|---|
+| Episodio completo, 15:00, 1920×1080, 30 fps | `salida/YSI_E04_perrito_dragon.mp4` |
+| Miniatura | `salida/YSI_E04_miniatura.jpg` |
+| Guion y ajustes de la voz | `voz/e04/` |
+| Voz 12, música y efectos | `public/voz_e04.flac`, `public/musica_e04.flac`, `voz/efectos_e04.py` |
+| Planos (150) y objetos | `src/e04/a.tsx`, `b.tsx`, `c.tsx`, `cosas.tsx` |
+| Chispa, el perrito dragón, en 3D | `src/tresd/chispa.ts`, `src/personajes/Chispa.tsx` |
+
+Mismos pasos que el episodio 03 (`EP=e04`, `Episodio04`, `Revision04`). La duración se cambia con el último número de `crearEpisodio` y `fin` en `voz/e04/ajustes.json`.
