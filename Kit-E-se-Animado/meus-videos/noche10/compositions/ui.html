@@ -1,0 +1,42 @@
+<template>
+<style>
+@font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-black.ttf');font-weight:900}
+#root{position:absolute;inset:0}
+.capg{position:absolute;left:90px;width:900px;top:1190px;height:120px;display:flex;align-items:center;justify-content:center;gap:0 16px;flex-wrap:wrap;text-align:center;font:800 62px/1.05 Inter;letter-spacing:-.01em;text-shadow:0 3px 0 #0009,0 0 18px #000b,0 6px 26px #0007}
+.capg span{display:inline-block}
+.pq{position:absolute;left:0;width:1080px;text-align:center}
+.pqi{display:inline-block;background:#0d1322EE;border:2px solid #EABA4266;border-radius:18px;padding:16px 44px 14px}
+.pqn{font:900 112px Fraunces;color:#EABA42;text-shadow:0 0 22px #EABA4288;line-height:1.05}
+.pql{font:600 30px 'IBM Plex Mono';letter-spacing:.14em;color:#d9d4c6;margin-top:4px}
+.tag{position:absolute;left:70px;font:900 50px Fraunces;color:#F2E2BE;background:#3a2b1eE8;border:3px solid #E8C87E88;border-radius:10px;padding:6px 22px}
+.pill{position:absolute;left:0;width:1080px;text-align:center}
+.pill span{display:inline-block;background:#10162bE8;color:#EEF1F6;font:600 30px 'IBM Plex Mono';letter-spacing:.09em;padding:13px 34px;border-radius:40px;border:2px solid #EABA4288}
+</style>
+<div id="root" data-composition-id="ui" data-width="1080" data-height="1920" data-layout-allow-overlap>
+<div id="cap0" class="clip capg" data-start="0.240" data-duration="1.060"><span style="color:#fff">"Feliz</span> <span style="color:#fff">Navidad",</span></div>
+<div id="cap1" class="clip capg" data-start="1.300" data-duration="0.920"><span style="color:#fff">te</span> <span style="color:#fff">dice.</span></div>
+<div id="cap2" class="clip capg" data-start="2.220" data-duration="0.260"><span style="color:#fff">Y</span> <span style="color:#fff">te</span> <span style="color:#fff">da</span></div>
+<div id="cap3" class="clip capg" data-start="2.480" data-duration="0.480"><span style="color:#fff">un</span> <span style="color:#fff">beso</span> <span style="color:#fff">en</span></div>
+<div id="cap4" class="clip capg" data-start="2.960" data-duration="1.000"><span style="color:#fff">la</span> <span style="color:#fff">mejilla.</span></div>
+<div id="cap5" class="clip capg" data-start="3.960" data-duration="0.540"><span style="color:#fff">Con</span> <span style="color:#fff">los</span> <span style="color:#fff">guantes</span></div>
+<div id="cap6" class="clip capg" data-start="4.500" data-duration="0.540"><span style="color:#fff">puestos,</span></div>
+<div id="cap7" class="clip capg" data-start="5.040" data-duration="0.780"><span style="color:#fff">te</span> <span style="color:#fff">coge</span> <span style="color:#fff">la</span></div>
+<div id="cap8" class="clip capg" data-start="5.820" data-duration="0.600"><span style="color:#fff">cara</span> <span style="color:#fff">con</span> <span style="color:#fff">las</span></div>
+<div id="cap9" class="clip capg" data-start="6.420" data-duration="0.460"><span style="color:#fff">dos</span> <span style="color:#fff">manos.</span></div>
+<div id="cap10" class="clip capg" data-start="6.880" data-duration="1.400"><span style="color:#fff">Por</span> <span style="color:#fff">primera</span> <span style="color:#fff">vez,</span></div>
+<div id="cap11" class="clip capg" data-start="8.280" data-duration="2.270"><span style="color:#fff">las</span> <span style="color:#fff">tiene</span> <span style="color:#fff">calentitas.</span></div>
+<div id="el0" class="clip pq" data-start="119.4" data-duration="5.200" style="top:216px"><div class="pqi"><div id="el0_n" class="pqn">2009</div><div class="pql">FLYNN Y ADAMS · UNIVERSIDAD DE STANFORD</div></div></div>
+<div id="el1" class="clip pq" data-start="211.9" data-duration="5.100" style="top:216px"><div class="pqi"><div id="el1_n" class="pqn">2019</div><div class="pql">RIXOM Y SU EQUIPO · JOURNAL OF CONSUMER PSYCHOLOGY</div></div></div>
+<div id="el2" class="clip pq" data-start="335.6" data-duration="5.200" style="top:216px"><div class="pqi"><div id="el2_n" class="pqn">2017</div><div class="pql">ROBIN DUNBAR · UNIVERSIDAD DE OXFORD</div></div></div>
+<div id="el3" class="clip pq" data-start="406.4" data-duration="5.000" style="top:216px"><div class="pqi"><div id="el3_n" class="pqn">2015</div><div class="pql">UNIVERSIDAD DE COPENHAGUE · REVISTA BMJ</div></div></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.set({},{},11.8);
+tl.fromTo("#el0 .pqi",{opacity:0,scale:.92},{opacity:1,scale:1,duration:.16,ease:"power3.out"},119.4);
+tl.fromTo("#el1 .pqi",{opacity:0,scale:.92},{opacity:1,scale:1,duration:.16,ease:"power3.out"},211.9);
+tl.fromTo("#el2 .pqi",{opacity:0,scale:.92},{opacity:1,scale:1,duration:.16,ease:"power3.out"},335.6);
+tl.fromTo("#el3 .pqi",{opacity:0,scale:.92},{opacity:1,scale:1,duration:.16,ease:"power3.out"},406.4);
+window.__timelines["ui"]=tl;
+</script>
+</template>
