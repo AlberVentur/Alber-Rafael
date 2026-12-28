@@ -12,7 +12,7 @@ export const tem = (t: number, k = 0) => Math.sin(t * 71 + k) * 0.6 + Math.sin(t
 /** t: segundos desde el corte. T: tiempo del episodio. p(palabra): cuándo suena, relativo al corte. h: apertura de boca según la voz. */
 export type S = {t: number; d: number; T: number; p: (palabra: string, n?: number) => number; h: number};
 export type Cam = [number, number, number, number, number, number];
-export type Efecto = [number | string, 'paso' | 'golpe' | 'tela' | 'zas' | 'pop' | 'tin' | 'crujido' | 'pato' | 'pitido' | 'splash' | 'choque' | 'mordida' | 'lapiz' | 'silbido' | 'cierre' | 'carrera' | 'metal' | 'pajaros' | 'grillos' | 'clic' | 'boom' | 'disparo' | 'viento' | 'veloz' | 'frena' | 'alarma' | 'ovacion' | 'martillo' | 'risas' | 'timbre' | 'descuelga', number?];
+export type Efecto = [number | string, 'paso' | 'golpe' | 'tela' | 'zas' | 'pop' | 'tin' | 'crujido' | 'pato' | 'pitido' | 'splash' | 'choque' | 'mordida' | 'lapiz' | 'silbido' | 'cierre' | 'carrera' | 'metal' | 'pajaros' | 'grillos' | 'clic' | 'boom' | 'disparo' | 'viento' | 'veloz' | 'frena' | 'alarma' | 'ovacion' | 'martillo' | 'risas' | 'timbre' | 'descuelga' | 'fuf' | 'fuego' | 'guau' | 'achis' | 'vapor' | 'ronroneo' | 'lluvia' | 'magia' | 'miau' | 'alas' | 'truenito', number?];
 export type Plano = {c: string; cam?: Cam; f: (s: S) => React.ReactNode; s?: Efecto[]; tr?: 'circulo' | 'fundido'; rapida?: boolean; fijo?: boolean};
 export const Moc: React.FC<{x: number; y: number; s?: number; r?: number; asa?: P; tension?: number; vibra?: number}> = ({x, y, s = 0.7, r: g = 0, asa = [0, -318], tension = 0, vibra}) => <En x={x} y={y} s={s} r={g}><Mochila asa={asa} tension={tension} vibra={vibra} /></En>;
 /** Mochila colgada: el punto (x,y) es la mano que sostiene la agarradera. */

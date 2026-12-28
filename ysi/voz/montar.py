@@ -5,7 +5,7 @@ import numpy as np, soundfile as sf
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / "voz"))
 from voz import limites, norm, tono, transcribir
 from episodio_tomas import A, BLOQUES, EP, P, SAL
-FIN, INICIO = 598.0, 0.15
+FIN, INICIO = A.get("fin", 598.0), 0.15; DUR = int(FIN + 2)  # duración total del episodio
 CIF = {"30": "treinta", "27": "veintisiete", "500": "quinientos", "100": "cien", "200": "doscientos", "300": "trescientos", "400": "cuatrocientos", "10": "diez", "1000": "mil", "1": "un", "2": "dos", "3": "tres", "4": "cuatro", "5": "cinco", "6": "seis", "9": "nueve", "12": "doce", "16": "dieciseis", "7": "siete", "40": "cuarenta", "41": "cuarentayun", "90": "noventa", "26": "veintiseis", "11": "once", "50": "cincuenta", "20": "veinte", "80": "ochenta", "8": "ocho"}
 def lim(p): p = norm(p); return CIF.get(p, p)
 
@@ -62,7 +62,7 @@ def main():
     if media > 1.0: extra = min(.42, (falta - 1.0 * len(libres)) / nf)
     falta -= extra * nf
     if falta / len(libres) < .3: print("AVISO: la voz es demasiado larga", falta)
-    S = sum(pesos[k] for k in libres); pista = np.zeros(int(600 * sr)); pos = INICIO; palabras = []
+    S = sum(pesos[k] for k in libres); pista = np.zeros(int(DUR * sr)); pos = INICIO; palabras = []
     for k, (js, x, t) in enumerate(trozos):
         partes, corte, des, add = [], 0, [0.0] * len(t), 0.0
         if extra > .02:
@@ -79,12 +79,12 @@ def main():
     C = R / "voz/cache" / f"episodio_bruto{EP}.wav"; sf.write(C, pista, sr); base = "highpass=f=70,equalizer=f=3200:t=q:w=1:g=1.5"
     med = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(C), "-af", base + ",ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     l = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", med)[-1])
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(C), "-af", f"{base},aresample=48000,volume={-16 - l}dB,alimiter=limit=0.8:level=false:latency=true", "-t", "600", "-c:a", "flac", str(R / f"public/voz{EP and '_' + EP}.flac")], check=True)
-    n = sr // 30; env = [float(np.sqrt(np.mean(pista[i * n:(i + 1) * n] ** 2))) for i in range(18000)]; mx = np.percentile([e for e in env if e > .01], 92)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(C), "-af", f"{base},aresample=48000,volume={-16 - l}dB,alimiter=limit=0.8:level=false:latency=true", "-t", str(DUR), "-c:a", "flac", str(R / f"public/voz{EP and '_' + EP}.flac")], check=True)
+    n = sr // 30; env = [float(np.sqrt(np.mean(pista[i * n:(i + 1) * n] ** 2))) for i in range(DUR * 30)]; mx = np.percentile([e for e in env if e > .01], 92)
     frases, k = [], 0
     for j, w in enumerate(palabras):
         if re.search(r"[.?!…]»?[.,]?$", w["palabra"]) or j == len(palabras) - 1: frases.append(dict(texto=" ".join(x["palabra"] for x in palabras[k:j + 1]), inicio=palabras[k]["inicio"], fin=w["fin"])); k = j + 1
-    (R / f"src/tiempos{EP and '_' + EP}.json").write_text(json.dumps(dict(duracion=600, frases=frases, palabras=palabras, boca=[round(min(1, e / mx), 2) for e in env]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (R / f"src/tiempos{EP and '_' + EP}.json").write_text(json.dumps(dict(duracion=DUR, frases=frases, palabras=palabras, boca=[round(min(1, e / mx), 2) for e in env]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (R / f"salida/informe_voz{EP and '_' + EP}.txt").write_text("\n".join(inf), encoding="utf-8")
     print("\n".join(l for l in inf if "[" in l) or "sin diferencias"); print(f"voz {voz:.1f} s, pausa media {falta / len(libres):.2f} s, extra por frase {extra:.2f} s, última palabra {palabras[-1]['fin']:.2f} s, LUFS {l:.1f}")
 main()

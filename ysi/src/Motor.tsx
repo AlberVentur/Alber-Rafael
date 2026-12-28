@@ -17,9 +17,9 @@ const Logo: React.FC<{t: number}> = ({t}) => { // el rizo dibuja la interrogaci�
   </g></g>;
 };
 const Img2 = () => <image href={staticFile('logo.png')} width={1254} height={1254} mask="url(#borde)" />;
-const CLIP: Record<string, number> = {paso: 0.35, golpe: 0.5, tela: 0.35, zas: 0.3, pop: 0.35, tin: 0.3, crujido: 0.4, pato: 0.35, pitido: 0.25, splash: 0.5, choque: 0.6, mordida: 0.35, lapiz: 0.35, silbido: 0.22, cierre: 0.4, carrera: 0.35, metal: 0.35, pajaros: 0.16, grillos: 0.14, clic: 0.6, boom: 0.75, disparo: 0.5, viento: 0.3, veloz: 0.45, frena: 0.22, alarma: 0.16, ovacion: 0.3, martillo: 0.3, risas: 0.3, timbre: 0.25, descuelga: 0.4};
-/** Une guion visual, tiempos de la voz y sonido en un episodio de 10 minutos. */
-export const crearEpisodio = (partes: Plano[], tiempos: Tiempos, voz: string, musica?: string) => {
+const CLIP: Record<string, number> = {paso: 0.35, golpe: 0.5, tela: 0.35, zas: 0.3, pop: 0.35, tin: 0.3, crujido: 0.4, pato: 0.35, pitido: 0.25, splash: 0.5, choque: 0.6, mordida: 0.35, lapiz: 0.35, silbido: 0.22, cierre: 0.4, carrera: 0.35, metal: 0.35, pajaros: 0.16, grillos: 0.14, clic: 0.6, boom: 0.75, disparo: 0.5, viento: 0.3, veloz: 0.45, frena: 0.22, alarma: 0.16, ovacion: 0.3, martillo: 0.3, risas: 0.3, timbre: 0.25, descuelga: 0.4, fuf: 0.7, fuego: 0.6, guau: 0.9, achis: 0.7, vapor: 0.35, ronroneo: 0.5, lluvia: 0.3, magia: 0.45, miau: 0.35, alas: 0.4, truenito: 0.5};
+/** Une guion visual, tiempos de la voz y sonido en un episodio (FIN: segundo en que entra el logo; dura 2 s más). */
+export const crearEpisodio = (partes: Plano[], tiempos: Tiempos, voz: string, musica?: string, FIN = 598) => {
 const W = tiempos.palabras.map((w) => ({n: norma(w.palabra), a: w.inicio, b: w.fin}));
 /** Cada plano empieza cuando la voz dice su frase clave. */
 const PLANOS: Corte[] = (() => {
@@ -30,7 +30,7 @@ const PLANOS: Corte[] = (() => {
     if (i >= W.length) throw new Error('No encuentro en la narración: ' + p.c);
     desde = i + 1; return {...p, i, a: Math.max(0, Math.round((W[i].a - 0.1) * FPS)), b: 0};
   });
-  v[0].a = 0; v.forEach((p, k) => { p.b = k + 1 < v.length ? v[k + 1].a : 598 * FPS; }); return v;
+  v[0].a = 0; v.forEach((p, k) => { p.b = k + 1 < v.length ? v[k + 1].a : FIN * FPS; }); return v;
 })();
 const busca = (c: Corte, sig: number) => (palabra: string, n = 0) => {
   const q = norma(palabra); let k = 0;
@@ -48,20 +48,20 @@ const Vista: React.FC<{c: Corte; f: number}> = ({c, f}) => {
 /** Solo la pista de sonido: sirve para mezclarla aparte sin dibujar. */
 const Sonido: React.FC = () => <>
       <Audio src={staticFile(voz)} />{musica && <Audio src={staticFile(musica)} />}
-      {PLANOS.flatMap((p, k) => (p.s ?? []).map(([q, e, g = 1], j) => { const t = typeof q === 'number' ? q : busca(p, PLANOS[k + 1]?.i ?? W.length)(q); return <Sequence key={`${k}-${j}`} from={p.a + Math.max(0, Math.round(t * FPS))} durationInFrames={110} layout="none"><Audio src={staticFile(`efectos/${e}.wav`)} volume={Math.min(1, CLIP[e] * g)} /></Sequence>; }))}
-      <Sequence from={598 * FPS} layout="none"><Audio src={staticFile('efectos/logo.wav')} volume={0.5} /></Sequence>
+      {PLANOS.flatMap((p, k) => (p.s ?? []).map(([q, e, g = 1], j) => { const t = typeof q === 'number' ? q : busca(p, PLANOS[k + 1]?.i ?? W.length)(q); return <Sequence key={`${k}-${j}`} from={p.a + Math.max(0, Math.round(t * FPS))} durationInFrames={e === 'lluvia' || e === 'viento' || e === 'ronroneo' ? 180 : 110} layout="none"><Audio src={staticFile(`efectos/${e}.wav`)} volume={Math.min(1, CLIP[e] * g)} /></Sequence>; }))}
+      <Sequence from={FIN * FPS} layout="none"><Audio src={staticFile('efectos/logo.wav')} volume={0.5} /></Sequence>
 </>;
 const Episodio: React.FC = () => {
   const f = useCurrentFrame(), [h] = useState(() => delayRender('letra')), [ok, listo] = useState(false);
   useEffect(() => { const l = new FontFace('Letra', `url(${staticFile('letra.woff2')})`); Promise.all([l.load(), cargaFondos()]).then(() => { document.fonts.add(l); listo(true); }).catch((e) => { throw e; }); }, [h]);
   useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
-  const i = f >= 598 * FPS ? -1 : PLANOS.findIndex((p) => f >= p.a && f < p.b), c = PLANOS[i], ant = PLANOS[i - 1], n = c ? f - c.a : 99;
+  const i = f >= FIN * FPS ? -1 : PLANOS.findIndex((p) => f >= p.a && f < p.b), c = PLANOS[i], ant = PLANOS[i - 1], n = c ? f - c.a : 99;
   if (!ok) return null;
   return (
     <AbsoluteFill style={{backgroundColor: '#22007f'}}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}><Defs3D />
         {c?.tr && n < 12 && ant && <Vista c={ant} f={c.a - 1} />}
-        {c ? <g clipPath={c.tr === 'circulo' && n < 12 ? 'url(#iris)' : undefined} opacity={c.tr === 'fundido' ? Math.min(1, (n + 1) / 12) : 1}><Vista c={c} f={f} /></g> : <Logo t={f / FPS - 598} />}
+        {c ? <g clipPath={c.tr === 'circulo' && n < 12 ? 'url(#iris)' : undefined} opacity={c.tr === 'fundido' ? Math.min(1, (n + 1) / 12) : 1}><Vista c={c} f={f} /></g> : <Logo t={f / FPS - FIN} />}
         {c?.tr === 'circulo' && n < 12 && <><clipPath id="iris"><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} /></clipPath><circle cx={960} cy={540} r={r(n, 0, 11, 30, 1130)} fill="none" stroke="#a4f411" strokeWidth={26} /></>}
       </svg>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(27,13,66,.3) 100%)'}} />
