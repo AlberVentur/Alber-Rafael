@@ -173,7 +173,7 @@ gr = agarra(P, b_, P.P(653, 341, 4.72), P.P(626, 338, 4.80), P.r-P.fw*.3-Vector(
 for f, k in ((116, {}), (117, dict(half=1)), (118, dict(half=0, closed=1)), (120, dict(half=0, closed=1)), (121, dict(closed=0, slit=1)), (122, dict(slit=1)), (123, dict(slit=0)), (132, {})): b_.cara(f, **{**dict(half=0, closed=0, slit=0), **k})
 g_.start(89, P.suelo(300, 3.07), P.yaw+22); ab = lambda u, v, D, s=0: (g_.loc(P.P(u, v, D)), g_.dir(P.r-P.fw*.25*s), g_.dir(Vector((0, 0, 1))+P.r*.12*s))
 cod = dict(eL=(.35, -.05, -.35), eR=(-.35, -.05, -.35))
-mano = lambda a, b: dict(hR=ab(*a, 2.74, -1), hL=ab(*b, 2.80, 1))
+mano = lambda a, b: dict(hR=ab(a[0]-42, a[1]+16, 2.74, -1), hL=ab(*b, 2.80, 1))
 g_.key(89, abierta=1, head=(4, 12, 0), k_closed=1, **mano((262, 288), (446, 318)), **cod)
 for f, a, b, h in ((97, (266, 286), (446, 316), (3, 14, 3)), (104, (252, 240), (456, 358), (-2, 20, -3)), (111, (240, 262), (440, 318), (1, 22, 2)), (119, (262, 316), (424, 286), (2, 20, 3)), (126, (244, 268), (434, 306), (0, 18, 0)), (132, (246, 266), (436, 304), (0, 18, 1))): g_.key(f, k_closed=0 if f > 97 else 1, head=h, **mano(a, b))
 for f, v in ((89, 1), (97, 1), (98, 0), (132, 0)): g_.cara(f, closed=v)
