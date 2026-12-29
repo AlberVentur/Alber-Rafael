@@ -1,0 +1,312 @@
+from base import *
+import bmesh
+R0 = .25
+def eul(p=0, y=0, r=0):  # huesos verticales: inclinar, girar, ladear (grados)
+    return (math.radians(p), math.radians(y), math.radians(r))
+
+# estilo de pelo -> (color, funcion linea del pelo(lon en grados con signo) -> lat)
+def _lerp(x, xs, ys): return float(np.interp(x, xs, ys))
+HL = {
+ 'puas':   lambda a: _lerp(abs(a), [0, 25, 48, 62, 85, 105, 180], [40, 36, 18, 2, -10, -25, -30])+(3*math.sin(a*.2) if abs(a) < 50 else 0),
+ 'chica':  lambda a: _lerp(abs(a), [0, 12, 30, 52, 66, 80, 100, 180], [62, 47, 30, 14, -12, -14, -30, -34])+(9*abs(((a/15) % 1)-.5)*2 if abs(a) > 104 else 0),
+ 'lateral':lambda a: _lerp(a, [-180, -115, -95, -70, -45, 0, 40, 65, 90, 115, 180], [-32, -28, -16, 0, 22, 44, 34, 8, -14, -28, -32]),
+ 'largo':  lambda a: _lerp(abs(a), [0, 35, 60, 75, 100, 180], [30, 28, 10, -30, -55, -62]),
+ 'corto':  lambda a: _lerp(abs(a), [0, 35, 60, 80, 105, 180], [40, 37, 10, -10, -26, -30]),
+ 'gorra':  lambda a: _lerp(abs(a), [0, 35, 55, 80, 105, 180], [24, 22, 2, -16, -28, -32]),
+}
+def casco(b, style, C, m, mline, R=R0, k=1.07):
+    f = HL[style]; seg = 96 if style == 'chica' else 48; w = [('head', 1.0)]; P = []
+    n = 9
+    def pt(a, la, r): 
+        a = math.radians(a); la = math.radians(la)
+        return (C[0]+r*math.sin(a)*math.cos(la), C[1]-r*math.cos(a)*math.cos(la), C[2]+r*math.sin(la))
+    A = [360*j/seg-180 for j in range(seg)]
+    for i in range(n+1): P.append([pt(a, 89-(89-f(a))*i/n, R*(k if i < n else k-.015)) for a in A])
+    P.append([pt(a, f(a)-1.0, R*.985) for a in A])
+    b.grid(P, m, w)
+    for a0, l0, a1, l1 in ((-20, 80, -28, 54), (25, 78, 34, 50), (75, 80, 78, 30), (-75, 80, -78, 30), (115, 84, 120, 0), (-115, 84, -120, 0), (150, 86, 152, -14), (-150, 86, -152, -14), (180, 86, 180, -18)):
+        if style == 'lateral' and a0 in (-20, 25): l1 += 6
+        g = []
+        for i in range(9):
+            t = i/8; a = a0+(a1-a0)*t; l = l0+(l1-l0)*t; h = .5*math.sin(pi*t)+.1
+            g.append([pt(a-h/max(.25, math.cos(math.radians(l)))*1.6, l, R*(k+.004)), pt(a+h/max(.25, math.cos(math.radians(l)))*1.6, l, R*(k+.004))])
+        b.grid(g, mline, w, closed=False)
+    if style in ('chica', 'lateral'):   # reflejos dibujados
+        for a0, a1, l in ((-42, -14, 66), (16, 34, 70), (130, 160, 58), (-160, -130, 58)):
+            q = [(a0+(a1-a0)*i/10, l+5*math.sin(pi*i/10), .3+1.5*math.sin(pi*i/10)) for i in range(11)]
+            b.grid([[pt(a, z-h*.8, R*(k+.004)), pt(a, z+h*.8, R*(k+.004))] for a, z, h in q], plano('Reflejo '+mline.name, '#D98A50'), w, closed=False)
+    return pt
+
+def personaje(name, sp, col, G, sub=1):
+    """sp: H altura de cadera, colores y estilo. Devuelve objeto Pers."""
+    H = sp.get('H', .6); C = (0, 0, H+.73); hd = [('head', 1.0)]
+    b = MB(); shirt = sp['shirt']; skin = tela('Piel', '#E4D8F2', '#BFB0DD', '#F1E9F8', uvn=False)
+    hand = tela('Mano', '#F1E8F8', '#C9BAE2', '#FBF6FD', uvn=False)
+    mshirt = tela('Tela '+shirt[0], *shirt) if isinstance(shirt, tuple) else tela('Tela '+shirt, shirt)
+    base = shirt[0] if isinstance(shirt, tuple) else shirt
+    st = sp.get('stripe'); hi = sp.get('hi', mixh(base, '#FFFFFF', .28))
+    msl = tela('Manga '+base, base, shirt[1] if isinstance(shirt, tuple) else None, None, (hi, ((.10, .035, .22, .74), (.93, .012, .34, .60))))
+    if sp.get('sleevecol'): msl = tela('Manga '+sp['sleevecol'], sp['sleevecol'])
+    pants = tela('Pantalon '+sp['pants'], sp['pants'], None, None, (mixh(sp['pants'], '#FFFFFF', .22), ((.08, .025, .2, .85), (.9, .012, .3, .7))))
+    def wt(z):
+        xs = [H+.04, H+.16, H+.30]; 
+        if z <= xs[0]: return [('pelvis', 1.0)]
+        if z < xs[1]: t = (z-xs[0])/(xs[1]-xs[0]); return [('pelvis', 1-t), ('spine', t)]
+        if z < xs[2]: t = (z-xs[1])/(xs[2]-xs[1]); return [('spine', 1-t), ('chest', t)]
+        return [('chest', 1.0)]
+    # torso
+    lo = sp.get('low', 0); wb, wtp = sp.get('w', (.185, .150)); dep = .115
+    zs = [H-.05-lo, H-.04-lo, H+.02, H+.09, H+.15, H+.20, H+.255, H+.31, H+.37, H+.42, H+.455, H+.475]
+    ws = [.80, 1, .99, .97, .95, .93, .91, .89, .87, .80, .55, .25]
+    if sp.get('skirt'): zs = [H-.33, H-.32, H-.18, H-.06, H+.06, H+.13, H+.20, H+.27, H+.36, H+.42, H+.455, H+.475]; ws = [1.0, 1.12, 1.05, .95, .78, .72, .74, .78, .82, .78, .55, .25]
+    seg = 20; P = []
+    for z, k in zip(zs, ws):
+        rx = (wb+(wtp-wb)*0)*k; P.append([(rx*math.copysign(abs(math.cos(a))**.8, math.cos(a)), -dep*(k if k < .7 else max(k, .86))*math.copysign(abs(math.sin(a))**.85, math.sin(a)), z) for a in [-2*pi*j/seg for j in range(seg)]])
+    sm = {}
+    if st:
+        for i0, i1, c in st:
+            for i in range(i0, i1): sm[i] = tela('Tela '+c, c)
+    b.grid(P, lambda i: sm.get(i, mshirt), lambda i, p: wt(p[2]))
+    fw = [('chest', 1.0)]
+    # cuello
+    cm = tela('Cuello '+sp.get('collar', base), sp.get('collar', base)) 
+    b.ell((0, 0, H+.468), (.085, .072, .034), cm, [('neck', 1.0)]); b.ell((0, 0, H+.50), (.05, .045, .05), skin, [('neck', 1.0)])
+    if sp.get('hood'):   # capucha recogida: rollo azul con borde indigo y cordones celestes
+        ind = tela('Capucha borde', '#0A2B9C'); 
+        for s in (1, -1):
+            b.tube([(s*.02, .085, H+.44), (s*.09, .07, H+.455), (s*.115, .0, H+.45), (s*.085, -.07, H+.425), (s*.03, -.105, H+.385)], [.034, .038, .034, .028, .016], mshirt, fw, seg=10, ref=(0, 0, 1))
+            b.tube([(s*.050, -.104, H+.385), (s*.058, -.122, H+.33), (s*.054, -.124, H+.28)], [.007, .008, .009], cm, fw, seg=8)
+    if sp.get('zip'):
+        wz = tela('Cierre', '#EDE6F6'); 
+        zz = [H-.05-lo+(.50+lo)*i/16 for i in range(17)]; yz = [-dep*float(np.interp(z, zs, [max(k, .86) if k >= .7 else k for k in ws]))-.003 for z in zz]
+        b.tube([(0, y, z) for y, z in zip(yz, zz)], [(.013, .004)]*17, wz, lambda i, p: wt(p[2]), seg=8, ref=(1, 0, 0)); ln = plano('Costura', '#5A4F86')
+        for i in range(34):
+            z = zz[0]+(zz[-1]-zz[0])*(i+.5)/34; y = float(np.interp(z, zz, yz))-.0045; b.poly([(-.008, y, z-.002), (.008, y, z-.002), (.008, y, z+.002), (-.008, y, z+.002)], ln, wt(z))
+        b.tube([(0, -.119, H+.385), (0, -.122, H+.33)], [(.008, .006), (.010, .006)], tela('Tirador', '#8D84B8'), fw, seg=8, ref=(1, 0, 0))
+        for s in (1, -1): b.tube([(s*.075, -.108, H+.06), (s*.10, -.106, H-.04)], [.004, .004], plano('Contorno plano', OUT), wt(H+.02), seg=6)
+    if sp.get('sun'):
+        so = tela('Sol', '#C8402E'); cz = H+.29
+        b.poly([(math.sin(i*pi/9)*(.05 if i % 2 == 0 else .032), -.118, cz+math.cos(i*pi/9)*(.05 if i % 2 == 0 else .032)) for i in range(18)], so, wt(cz))
+    # brazos
+    arms = {}
+    for S, s in (('L', 1), ('R', -1)):
+        sh = Vector((s*.172, -.012, H+.365)); u = Vector((s*math.sin(.62), .12, -math.cos(.62))).normalized(); el = sh+u*.225
+        v = Vector((s*math.sin(.62), -.12, -math.cos(.62))).normalized(); wr = el+v*.22; arms[S] = (sh, el, wr)
+        ts = [0, .25, .5, .75, .9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0]; pts = [sh+(el-sh)*t if t <= 1 else el+(wr-el)*(t-1) for t in ts]
+        def wa(i, p, S=S, ts=ts):
+            t = ts[i]
+            if t < .2: return [('chest', .35), ('uparm.'+S, .65)]
+            k = min(max((t-.84)/.32, 0), 1); return [('uparm.'+S, 1-k), ('fore.'+S, k)]
+        if sp.get('sleeve') == 'long':
+            b.tube(pts, [.066, .074, .073, .071, .069, .068, .066, .064, .061, .057, .054], msl, wa, seg=14, round_ends=(True, False))
+            cu = tela('Puno '+base, mixh(base, '#0A3A40', .25)); b.tube([wr-v*.045, wr-v*.005], [.058, .058], cu, [('fore.'+S, 1.0)], seg=14, round_ends=(False, False))
+        else:
+            b.tube(pts, [.040]*7+[.039, .038, .037, .036], skin, wa, seg=12)
+            tt = [0, .25, .5, .72]; b.tube([sh+(el-sh)*t for t in tt], [.062, .072, .075, .076], msl, lambda i, p, S=S: [('chest', .35), ('uparm.'+S, .65)] if i == 0 else [('uparm.'+S, 1.0)], seg=14, round_ends=(True, False))
+    # piernas
+    legs = {}
+    for S, s in (('L', 1), ('R', -1)):
+        hp = Vector((s*.078, 0, H)); an = Vector((s*.085, 0, .065)); kn = (hp+an)/2+Vector((0, -.012, 0)); legs[S] = (hp, kn, an)
+        ts = [.0, .3, .6, .85, 1.0, 1.15, 1.4, 1.7, 1.96]; pts = [hp+(kn-hp)*t if t <= 1 else kn+(an-kn)*(t-1) for t in ts]
+        def wl(i, p, S=S, ts=ts):
+            t = ts[i]
+            if t < .2: return [('pelvis', .5), ('thigh.'+S, .5)]
+            k = min(max((t-.82)/.36, 0), 1); return [('thigh.'+S, 1-k), ('shin.'+S, k)]
+        if sp.get('long'): b.tube(pts, [.076, .076, .073, .070, .068, .066, .064, .064, .066], pants, wl, seg=14, round_ends=(True, False))
+        else:
+            b.tube(pts, [.043]*9, skin, wl, seg=12)
+            if not sp.get('skirt'): b.tube(pts[:6], [.078, .080, .079, .077, .076, .076], pants, wl, seg=14, round_ends=(True, False))
+        fo = [('foot.'+S, 1.0)]; sc = sp.get('shoe', '#A9A0BE'); ms = tela('Zapato '+sc, sc); so = tela('Suela', '#EFE9F6')
+        x = an.x; b.ell((x, -.035, .046), (.058, .102, .042), ms, fo, seg=14); b.ell((x, .012, .062), (.047, .05, .045), ms, fo)
+        b.tube([(x, .058, .016), (x, .0, .016), (x, -.09, .016), (x, -.112, .016)], [(.050, .015), (.054, .015), (.060, .015), (.048, .014)], so, fo, seg=12, ref=(1, 0, 0))
+        if sp.get('zapa'):
+            for y in (-.03, -.055, -.08): b.box((x, y, .083+y*.10), (.05, .009, .010), so, w=fo)
+    # manos: punos y manos abiertas (ejes: Y = eje de agarre, Z = dedos/arriba, X = palma)
+    hb = {'puno': MB(), 'mano': MB()}
+    for S, s in (('L', 1), ('R', -1)):
+        w = [('hand.'+S, 1.0)]; W = arms[S][2]; q = hb['puno']
+        for i in range(4): q.ell(W+Vector((0, -.039+.026*i, 0)), (.047, .0148, .056-.003*abs(i-1.3)), hand, w, seg=12, rings=8)
+        for i in range(3): q.ell(W+Vector((0, -.026+.026*i, 0)), (.0445, .0035, .0530), plano('Linea dedos', OUT), w, seg=14, rings=8)
+        q.ell(W+Vector((.012, 0, .047)), (.024, .040, .017), hand, w)
+        q = hb['mano']; q.ell(W+Vector((0, 0, .030)), (.026, .046, .046), hand, w)
+        for i, (y, l, an) in enumerate(((-.034, .046, .28), (.0, .056, .0), (.034, .050, -.28))):
+            r = Matrix.Rotation(an, 3, 'X'); c = W+Vector((0, y, .068))+r@Vector((0, 0, l*.62)); q.ell(c, (.0165, .0165, l*.80), hand, w, rot=r, seg=10)
+        r = Matrix.Rotation(-s*1.0, 3, 'X'); q.ell(W+Vector((0, s*.050, .040)), (.0165, .0165, .038), hand, w, rot=r, seg=10)
+    # cabeza
+    hm = rostro('Rostro' if not sp.get('dim') else 'Rostro fila', *(() if not sp.get('dim') else ('#F3EAF8', '#DCCBEA', '#C3B0E0')))
+    b.ell(C, (R0, R0*.97, R0), hm, hd, seg=32, rings=20)
+    hs = sp.get('hair')
+    if hs:
+        hc = sp['hc']; m = tela('Pelo '+hc, hc, mixh(hc, '#140638', .35), mixh(hc, '#FFFFFF', .05), uvn=False); dark = hs[0] in ('puas', 'largo', 'corto') and hc < '#3'
+        ml = plano('Mechon '+hc, mixh(hc, '#FFB070', .35) if dark is False else mixh(hc, '#B9A8E0', .35))
+        ml2 = plano('Trazo '+hc, mixh(hc, '#1E0A55', .6)); pt = casco(b, hs[0], C, m, ml2 if hs[0] in ('chica', 'lateral') else ml)
+        def spike(a, l, ln, r=.045, tilt=(0, 0, 0)):
+            p = Vector(pt(a, l, R0*1.0)); d = ((p-Vector(C)).normalized()+Vector(tilt)).normalized(); side = Vector((.35, .30, 0)); b.tube([p, p+d*ln*.45, p+d*ln*.75+side*ln*.35, p+d*ln*.85+side*ln*.8], [(r*1.25, r*.75), (r*1.1, r*.6), (r*.7, r*.4), (r*.12, r*.1)], m, hd, seg=8)
+        if 'puas' in hs:
+            for a, l, n in ((-60, 60, .11), (-25, 62, .13), (12, 64, .14), (50, 60, .12), (90, 62, .11), (-95, 62, .11), (160, 66, .10), (-140, 64, .10), (0, 86, .12), (-68, 40, .08), (66, 40, .07)): spike(a, l, n)
+        if 'copete' in hs:
+            for a, l, n in ((-50, 52, .10), (-20, 54, .12), (15, 56, .12), (48, 52, .10), (0, 80, .10), (120, 60, .08), (-120, 60, .08)): spike(a, l, n, .042, (.25, -.15, .1))
+        if 'rizos' in hs:
+            rn = random.Random(4)
+            for i in range(46):
+                z = 1-1.15*(i+.5)/46; a = i*137.5 % 360-180; l = math.degrees(math.asin(z))
+                if l > HL[hs[0]](a)+4: b.ell(pt(a, l, R0*1.09), (.047+.012*rn.random(),)*3, m, hd, seg=8, rings=6)
+        if 'afro' in hs:
+            for i in range(60):
+                z = 1-1.4*(i+.5)/60; a = i*137.5 % 360-180; l = math.degrees(math.asin(z))
+                if l > HL[hs[0]](a): b.ell(pt(a, l, R0*1.17), (.075,)*3, m, hd, seg=8, rings=6)
+        if 'cola' in hs: b.tube([(.02, .22, C[2]+.13), (.02, .31, C[2]+.08), (.02, .33, C[2]-.06), (.02, .29, C[2]-.18)], [.035, .055, .05, .015], m, hd, seg=10)
+        def trenza(x, y, z0, n):
+            tie = tela('Liga', '#3FB79A')
+            for i in range(n):
+                z = z0-.043*i; k = 1-.022*i
+                for s in (1, -1): b.ell((x+s*.020, y-.012*(i % 2), z-(.02 if s > 0 else 0)), (.034*k, .030*k, .0175*k), m, hd, rot=Matrix.Rotation(s*.75, 3, 'Y'), seg=10, rings=6)
+            b.tube([(x, y-.004, z0+.01), (x, y-.004, z0-.043*n)], [(.036, .026), (.030, .022)], plano('Trazo trenza', mixh(hc, '#1E0A55', .75)), hd, seg=10, ref=(1, 0, 0))
+            z = z0-.043*n; b.ell((x, y, z), (.030, .028, .014), tie, hd)
+            for s in (-1, 0, 1): b.ell((x+s*.014, y, z-.035), (.013, .014, .034), m, hd, rot=Matrix.Rotation(-s*.3, 3, 'Y'), seg=8, rings=6)
+        if 'trenzas' in hs:
+            for s in (1, -1): trenza(s*.262, .015, C[2]-.115, 8)
+        if 'trenza' in hs: trenza(.0, .27, C[2]-.10, 6); trenza(-.20, .12, C[2]-.12, 4)
+        if 'gorra' in hs:
+            mg = tela('Gorra', '#7C4FB8'); P = [[pt(360*j/32-180, l, R0*1.12) for j in range(32)] for l in (89, 78, 64, 50, 38, 28, 22)]; b.grid(P, mg, hd)
+            b.ell((0, -.27, C[2]+.105), (.17, .15, .020), mg, hd, rot=Matrix.Rotation(.12, 3, 'X'), seg=16); b.ell((0, 0, C[2]+.285), (.02, .02, .015), mg, hd)
+        if 'mono' in hs: b.ell((0, .10, C[2]+.27), (.075, .07, .065), m, hd)
+    if hs or sp.get('orejas'):
+        me = tela('Oreja', '#F3E4F6', '#CDBCE2', '#FBF3FC', uvn=False); mi = plano('Oreja interior', '#E3C7E8')
+        for s in (1, -1): b.ell((s*.268, .012, C[2]-.045), (.026, .044, .058), me, hd, rot=Matrix.Rotation(s*.12, 3, 'Y')); b.ell((s*.287, .004, C[2]-.045), (.012, .024, .036), mi, hd)
+    body = b.obj(name+' malla', col); objs = [body]
+    pu = hb['puno'].obj(name+' punos', col); ma = hb['mano'].obj(name+' manos abiertas', col); objs += [pu, ma]
+    for o in objs:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    # rasgos
+    eye = plano('Ojo', '#210062'); wh = plano('Brillo ojo', '#FFFFFF'); iris = plano('Iris', '#4A22A8'); ch = plano('Rubor', '#FAC3D8'); br = plano('Ceja', '#1C0850'); tg = plano('Lengua', '#C93A78'); pe = plano('Peca', '#F08FA8')
+    ma_ = {'o': eye, 'w': wh, 'i': iris, 'c': ch, 'b': br, 't': tg, 'p': pe}; F = []; fs = sp.get('face', 'boy')
+    ex, ey, rx, ry = {'azul': (.425, -.125, .215, .275), 'chica': (.385, -.10, .20, .315)}.get(fs, (.415, -.05, .175, .24))
+    for s in (-1, 1):
+        x = s*ex
+        def arc(cx=x, k=rx*1.0): return s_str([(cx-k, ey-.02), (cx, ey-.02-.115), (cx+k, ey-.02)], .050)
+        F.append((s_ell(x, ey, rx, ry), 'o', .010, {'half': s_ell(x, ey-.05, rx, ry*.66), 'closed': arc(), 'slit': s_ell(x, ey-.10, rx*.95, ry*.26)}))
+        nl = lambda c: {'closed': s_nil(c), 'slit': s_nil(c)}
+        if fs == 'chica': F.append((s_ell(x, ey-ry*.42, rx*.72, ry*.42), 'i', .014, nl((x, ey))))
+        a = (x-rx*.18, ey+ry*.40); c = (x+rx*.32, ey-ry*.45); big = 1.35 if fs == 'chica' else 1
+        F.append((s_ell(*a, rx*.32*big, ry*.24*big), 'w', .022, {**nl(a), 'half': s_ell(a[0], a[1]-.09, rx*.28*big, ry*.18*big)}))
+        F.append((s_ell(*c, rx*.17*big, ry*.12*big), 'w', .022, nl(c)))
+        if fs == 'chica':
+            c = (x-rx*.15, ey-ry*.62); F.append((s_ell(*c, rx*.12, ry*.09), 'w', .022, nl(c)))
+        if fs in ('azul', 'chica') and fs == 'azul': F.append((s_str([(x+rx*.55, ey+ry*.72), (x+rx*.95, ey+ry*.62)], .055), 'o', .011, nl((x, ey))))
+        if fs in ('chica', 'mujer'):
+            for q, (dx, dy) in enumerate(((.10, .13), (.15, .07), (.15, .0))):
+                p0 = (x+s*rx*(.62+.14*q), ey+ry*(.72-.26*q)); p1 = (p0[0]+s*dx*.95, p0[1]+dy)
+                c0 = (x+s*rx*(.7+.12*q), ey-.05-.01*q); c1 = (c0[0]+s*.09, c0[1]-.05+.02*q)
+                F.append((s_str([p0, p1], .036), 'o', .012, {'closed': s_str([c0, c1], .03), 'slit': s_str([c0, c1], .03)}))
+        if fs == 'chica' or sp.get('rubor'):
+            F.append((s_ell(s*.60, -.42, .13, .075), 'c', .008, {}))
+            for d in (-.05, .02, .08): F.append((s_ell(s*(.60+d), -.42+(.02 if d else -.03), .013, .013), 'p', .014, {}))
+        # cejas
+        if fs == 'azul':
+            if s < 0: F.append((s_str([(-.68, .165), (-.42, .205), (-.13, .19)], .085), 'b', .016, {'angry': s_str([(-.68, .21), (-.42, .21), (-.13, .14)], .085)}))
+            else: F.append((s_str([(.17, .17), (.28, .27), (.42, .375), (.53, .385), (.62, .33), (.66, .285)], .085), 'b', .016, {'angry': s_str([(.15, .125), (.27, .24), (.42, .355), (.53, .375), (.62, .325), (.66, .285)], .085)}))
+        elif fs == 'chica': F.append((s_str([(s*.16, .30), (s*.36, .40), (s*.58, .33)], .068), 'b', .016, {'angry': s_str([(s*.14, .24), (s*.36, .33), (s*.58, .33)], .068), 'closed': s_str([(s*.16, .33), (s*.36, .43), (s*.58, .36)], .068)}))
+        elif fs == 'rojo': F.append((s_str([(s*.12, .235), (s*.38, .33), (s*.64, .36)], .105), 'b', .016, {'angry': s_str([(s*.11, .16), (s*.38, .29), (s*.64, .37)], .11)}))
+        else: F.append((s_str([(s*.15, .25), (s*.36, .31), (s*.58, .29)], .062), 'b', .016, {'angry': s_str([(s*.12, .19), (s*.36, .27), (s*.60, .33)], .075)}))
+    mx = 0.0; my = -.50 if fs in ('azul', 'chica') else -.46
+    if fs == 'azul': sm_ = s_str([(-.18, -.505), (-.06, -.575), (.07, -.56), (.17, -.485), (.19, -.42)], .072); fl = s_str([(-.12, -.52), (0, -.525), (.13, -.51)], .068)
+    elif fs == 'chica': sm_ = s_mou(0, -.50, .19, .055, .13); fl = s_str([(-.10, -.52), (0, -.54), (.10, -.52)], .06)
+    else: sm_ = s_str([(-.14, my), (0, my-.055), (.14, my+.01)], .058); fl = s_str([(-.10, my-.02), (0, my-.015), (.10, my-.02)], .058)
+    op = s_mou(0, my-.0, .165, .05, .27); fr = s_mou(.02, my-.10, .105, -.05, -.06)
+    F.append((sm_, 'o', .013, {'open': op, 'flat': fl, 'frown': s_str([(-.10, my-.09), (0, my-.02), (.10, my-.09)], .085)}))
+    F.append((s_nil((0, my-.1)), 't', .020, {'open': s_ell(.01, my-.17, .062, .052)}))
+    ma_['v'] = plano('Curita', '#F3B98C'); ma_['x'] = plano('Curita gasa', '#FFE3C4')
+    if fs == 'rojo':
+        F.append((s_str([(.42, -.44), (.72, -.31)], .155), 'o', .012, {})); F.append((s_str([(.44, -.43), (.70, -.32)], .115), 'v', .016, {})); F.append((s_ell(.57, -.375, .05, .05), 'x', .02, {}))
+    if sp.get('pecas'):
+        for s in (-1, 1):
+            for dx, dy in ((0, 0), (.07, .03), (.03, -.05)): F.append((s_ell(s*(.50+dx), -.33+dy, .014, .014), 'p', .012, {}))
+    if sp.get('gafas'):
+        for s in (-1, 1): F.append((s_str([(s*.415+.24*math.cos(t), -.06+.26*math.sin(t)) for t in np.linspace(0, 2*pi, 15)], .035), 'b', .03, {}))
+        F.append((s_str([(-.17, -.02), (.17, -.02)], .035), 'b', .03, {}))
+    keys = ['half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry']
+    fc = cara(name+' cara', col, F, keys, C, R0, ma_); fc.scale = (1, 1, 1)
+    # ---------------- armature
+    ad = bpy.data.armatures.new(name+' rig'); ar = bpy.data.objects.new(name+' rig', ad); col.objects.link(ar); bpy.context.view_layer.objects.active = ar
+    ar.show_in_front = True; bpy.ops.object.mode_set(mode='EDIT'); eb = ad.edit_bones
+    def bo(n, h, t, p=None, deform=True):
+        e = eb.new(n); e.head = h; e.tail = t; e.roll = 0; e.use_deform = deform
+        if p: e.parent = eb[p]
+        return e
+    Yv = Vector((0, .1, 0)); bo('root', (0, 0, 0), Yv, None, False)
+    for n, a, z, p in (('pelvis', H, H+.1, 'root'), ('spine', H+.1, H+.22, 'pelvis'), ('chest', H+.22, H+.4, 'spine'), ('neck', H+.4, H+.5, 'chest'), ('head', H+.5, H+.95, 'neck')): bo(n, (0, 0, a), (0, 0, z), p)
+    bo('head_ctrl', (0, 0, H+.5), (0, 0, H+.8), 'root', False)
+    for S, s in (('L', 1), ('R', -1)):
+        sh, el, wr = arms[S]; hp, kn, an = legs[S]
+        bo('clav.'+S, (s*.03, 0, H+.38), sh, 'chest'); bo('uparm.'+S, sh, el, 'clav.'+S); bo('fore.'+S, el, wr, 'uparm.'+S); bo('hand.'+S, wr, wr+Yv*.6, 'fore.'+S)
+        bo('thigh.'+S, hp, kn, 'pelvis'); bo('shin.'+S, kn, an, 'thigh.'+S); bo('foot.'+S, an, an+Yv*.6, 'shin.'+S)
+        bo('hand_ik.'+S, wr, wr+Yv, 'root', False); bo('foot_ik.'+S, an, an+Yv, 'root', False)
+        bo('codo.'+S, el+Vector((0, .5, 0)), el+Vector((0, .6, 0)), 'root', False); bo('rodilla.'+S, kn+Vector((0, -.6, 0)), kn+Vector((0, -.5, 0)), 'root', False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    def pole_angle(bb, tip, pole):
+        n = (tip-bb.head_local).cross(pole-bb.head_local); ax = bb.tail_local-bb.head_local; pr = n.cross(ax); x = bb.x_axis
+        a = x.angle(pr); return -a if x.cross(pr).angle(ax) < 1 else a
+    for q in ar.pose.bones: q.rotation_mode = 'QUATERNION' if q.name.startswith('hand_ik') else 'ZXY'
+    for S in 'LR':
+        for base_, tip, ik, po in (('uparm.', 'fore.', 'hand_ik.', 'codo.'), ('thigh.', 'shin.', 'foot_ik.', 'rodilla.')):
+            c = ar.pose.bones[tip+S].constraints.new('IK'); c.target = ar; c.subtarget = ik+S; c.pole_target = ar; c.pole_subtarget = po+S; c.chain_count = 2; c.use_stretch = False
+            B = ad.bones; c.pole_angle = pole_angle(B[base_+S], B[tip+S].tail_local, B[po+S].head_local)
+        for a, k in (('hand.', 'hand_ik.'), ('foot.', 'foot_ik.')):
+            c = ar.pose.bones[a+S].constraints.new('COPY_ROTATION'); c.target = ar; c.subtarget = k+S
+    c = ar.pose.bones['head'].constraints.new('COPY_ROTATION'); c.target = ar; c.subtarget = 'head_ctrl'
+    ar.data.display_type = 'STICK'
+    for o in objs+[fc]:
+        o.parent = ar; md = o.modifiers.new('Armature', 'ARMATURE'); md.object = ar; md.use_deform_preserve_volume = True
+        if o is not fc:
+            if sub: ss = o.modifiers.new('Subdivision', 'SUBSURF'); ss.levels = ss.render_levels = sub
+            gm = o.modifiers.new('Contorno', 'NODES'); gm.node_group = G
+    # forma correctiva en el codo: engorda la manga cuando el antebrazo se dobla (driver por angulo)
+    body.shape_key_add(name='Basis')
+    for S in 'LR':
+        k = body.shape_key_add(name='codo_'+S); el = arms[S][1]
+        for v in body.data.vertices:
+            d = (v.co-el).length
+            if d < .13: k.data[v.index].co = v.co+(v.co-el).normalized()*.010*(1-d/.13)
+        k.value = .0; dr = k.driver_add('value').driver; dr.type = 'SCRIPTED'; va = dr.variables.new(); va.name = 'a'; va.type = 'ROTATION_DIFF'
+        va.targets[0].id = ar; va.targets[0].bone_target = 'uparm.'+S; va.targets[1].id = ar; va.targets[1].bone_target = 'fore.'+S; dr.expression = 'min(1,max(0,a/1.6))'
+    return Pers(name, ar, body, pu, ma, fc, H, arms, legs)
+
+class Pers:
+    def __init__(s, name, ar, body, pu, ma, fc, H, arms, legs):
+        s.name = name; s.ar = ar; s.body = body; s.pu = pu; s.ma = ma; s.fc = fc; s.H = H; s.arms = arms; s.legs = legs; s.shown = {}
+        s.st = {}
+    # --- control
+    def visible(s, f, on):
+        for o in (s.body, s.pu, s.ma, s.fc):
+            o.hide_render = o.hide_viewport = not on; o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
+        s.on = on
+    def start(s, f, loc, rz):
+        """loc = suelo (x,y); rz = giro en grados (0 mira a -Y)."""
+        s.ar.location = (loc[0], loc[1], 0); s.ar.rotation_euler = (0, 0, math.radians(rz)); s.ar.keyframe_insert('location', frame=f); s.ar.keyframe_insert('rotation_euler', frame=f)
+        s.M = Matrix.Translation((loc[0], loc[1], 0))@Matrix.Rotation(math.radians(rz), 4, 'Z'); s.rz = rz; s.visible(f, True)
+        s.st = dict(pel=(0, 0, 0), pelr=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), fL=(0, 0, 0), fR=(0, 0, 0), eL=(0, 0, 0), eR=(0, 0, 0), abierta=0)
+        for S, k in (('L', 1), ('R', -1)): s.st['h'+S] = ((k*.245, -.03, s.H-.02), (.9, k*.5, 0), (0, 0, 1))
+        for k in s.fc.data.shape_keys.key_blocks[1:]: s.st['k_'+k.name] = 0.0
+        s.qprev = {}
+    def loc(s, W): return s.M.inverted()@Vector(W)
+    def dir(s, D): return s.M.to_3x3().inverted()@Vector(D)
+    def key(s, f, **d):
+        s.st.update(d); st = s.st; pb = s.ar.pose.bones
+        def up(n, r=None, l=None):
+            if l is not None: pb[n].location = (l[0], l[2], -l[1]); pb[n].keyframe_insert('location', frame=f)
+            if r is not None: pb[n].rotation_euler = eul(*r); pb[n].keyframe_insert('rotation_euler', frame=f)
+        up('pelvis', st['pelr'], st['pel']); up('spine', st['spine']); up('chest', st['chest']); up('head_ctrl', st['head'])
+        for S in 'LR':
+            p, y, z = st['h'+S]; b = pb['hand_ik.'+S]; b.location = Vector(p)-s.arms[S][2]; b.keyframe_insert('location', frame=f)
+            y = Vector(y).normalized(); z = Vector(z); z = (z-y*z.dot(y)).normalized(); x = y.cross(z); q = Matrix((x, y, z)).transposed().to_quaternion()
+            if S in s.qprev and q.dot(s.qprev[S]) < 0: q.negate()
+            s.qprev[S] = q; b.rotation_quaternion = q; b.keyframe_insert('rotation_quaternion', frame=f)
+            pb['foot_ik.'+S].location = st['f'+S]; pb['foot_ik.'+S].keyframe_insert('location', frame=f)
+            pb['codo.'+S].location = st['e'+S]; pb['codo.'+S].keyframe_insert('location', frame=f)
+        for o, v in ((s.pu, not st['abierta']), (s.ma, bool(st['abierta']))):
+            o.hide_render = o.hide_viewport = not v; o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
+        s.cara(f, **{k[2:]: v for k, v in st.items() if k.startswith('k_')})
+    def cara(s, f, **d):
+        for k, v in d.items():
+            s.st['k_'+k] = v; b = s.fc.data.shape_keys.key_blocks[k]; b.value = v; b.keyframe_insert('value', frame=f)
