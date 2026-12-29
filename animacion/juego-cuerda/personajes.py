@@ -44,8 +44,9 @@ def personaje(name, sp, col, G, sub=1):
     hand = tela('Mano', '#F1E8F8', '#C9BAE2', '#FBF6FD', uvn=False)
     mshirt = tela('Tela '+shirt[0], *shirt) if isinstance(shirt, tuple) else tela('Tela '+shirt, shirt)
     base = shirt[0] if isinstance(shirt, tuple) else shirt
+    if sp.get('banda_torso'): mshirt = tela('Torso con reflejo '+(shirt[0] if isinstance(shirt, tuple) else shirt), *(shirt if isinstance(shirt, tuple) else (shirt,)), **({'stripe': (sp['hi'], sp['banda_torso'])}))
     st = sp.get('stripe'); hi = sp.get('hi', mixh(base, '#FFFFFF', .28))
-    msl = tela('Manga '+base, base, shirt[1] if isinstance(shirt, tuple) else None, None, (hi, ((.10, .035, .22, .74), (.93, .012, .34, .60))))
+    msl = tela('Manga '+base, base, shirt[1] if isinstance(shirt, tuple) else None, None, (hi, ((.10, .035, .22, .74), (.93, .012, .34, .60))+tuple(sp.get('bandas', ()))))
     if sp.get('sleevecol'): msl = tela('Manga '+sp['sleevecol'], sp['sleevecol'])
     pants = tela('Pantalon '+sp['pants'], sp['pants'], None, None, (mixh(sp['pants'], '#FFFFFF', .22), ((.08, .025, .2, .85), (.9, .012, .3, .7))))
     def wt(z):
@@ -74,8 +75,8 @@ def personaje(name, sp, col, G, sub=1):
     if sp.get('hood'):   # capucha recogida: rollo azul con borde indigo y cordones celestes
         ind = tela('Capucha borde', '#0A2B9C'); 
         for s in (1, -1):
-            b.tube([(s*.02, .085, H+.44), (s*.09, .07, H+.455), (s*.115, .0, H+.45), (s*.085, -.07, H+.425), (s*.03, -.105, H+.385)], [.034, .038, .034, .028, .016], mshirt, fw, seg=10, ref=(0, 0, 1))
-            b.tube([(s*.050, -.104, H+.385), (s*.058, -.122, H+.33), (s*.054, -.124, H+.28)], [.007, .008, .009], cm, fw, seg=8)
+            b.tube([(s*.02, .085, H+.44), (s*.09, .07, H+.455), (s*.115, .0, H+.45), (s*.085, -.07, H+.425), (s*.03, -.105, H+.385)], [.046, .054, .050, .040, .022], mshirt, fw, seg=10, ref=(0, 0, 1))
+            b.tube([(s*.052, -.118, H+.375), (s*.066, -.130, H+.31), (s*.056, -.130, H+.25), (s*.062, -.128, H+.20)], [.008, .009, .009, .013], cm, fw, seg=8)
     if sp.get('zip'):
         wz = tela('Cierre', '#EDE6F6'); 
         zz = [H-.05-lo+(.50+lo)*i/16 for i in range(17)]; yz = [-dep*float(np.interp(z, zs, [max(k, .86) if k >= .7 else k for k in ws]))-.003 for z in zz]
@@ -98,8 +99,10 @@ def personaje(name, sp, col, G, sub=1):
             if t < .2: return [('chest', .35), ('uparm.'+S, .65)]
             k = min(max((t-.84)/.32, 0), 1); return [('uparm.'+S, 1-k), ('fore.'+S, k)]
         if sp.get('sleeve') == 'long':
+            wv = lambda i, p, S=S: [('fore.'+S, 1.0)]
+            b.tube([wr-v*.075, wr-v*.03, wr+v*.005], [.036, .036, .034], skin, wv, seg=12); pts[-1] = el+(wr-v*.05-el)
             b.tube(pts, [.066, .074, .073, .071, .069, .068, .066, .064, .061, .057, .054], msl, wa, seg=14, round_ends=(True, False))
-            cu = tela('Puno '+base, mixh(base, '#0A3A40', .25)); b.tube([wr-v*.045, wr-v*.005], [.058, .058], cu, [('fore.'+S, 1.0)], seg=14, round_ends=(False, False))
+            cu = tela('Puno '+base, mixh(base, '#0A3A40', .25)); b.tube([wr-v*.088, wr-v*.046], [.058, .058], cu, [('fore.'+S, 1.0)], seg=14, round_ends=(False, False))
         else:
             b.tube(pts, [.040]*7+[.039, .038, .037, .036], skin, wa, seg=12)
             tt = [0, .25, .5, .72]; b.tube([sh+(el-sh)*t for t in tt], [.062, .072, .075, .076], msl, lambda i, p, S=S: [('chest', .35), ('uparm.'+S, .65)] if i == 0 else [('uparm.'+S, 1.0)], seg=14, round_ends=(True, False))

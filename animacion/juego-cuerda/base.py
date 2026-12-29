@@ -168,7 +168,7 @@ class MB:
         for i in range(rings+1):
             t = pi*i/rings; t = min(max(t, .02), pi-.02)
             P.append([c+R@Vector((r[0]*math.sin(t)*math.cos(2*pi*j/seg), r[1]*math.sin(t)*math.sin(2*pi*j/seg), -r[2]*math.cos(t))) for j in range(seg)])
-        s.grid(P, m, w)
+        o = s.grid(P, m, w); s.cap(o, seg, m, True); s.cap(o+rings*seg, seg, m)
     def tube(s, pts, rad, m, w=None, seg=12, ref=(0, -1, 0), round_ends=(True, True)):
         """tubo sobre pts con radios (a,b); extremos redondeados."""
         pts = [Vector(p) for p in pts]; P = []; n = len(pts); idx = []
@@ -208,7 +208,7 @@ class MB:
         return ob
 
 # ------------------------------------------------------------ rasgos de la cara (tiras proyectadas sobre la esfera)
-M_, K_ = 15, 5
+M_, K_ = 45, 5
 def s_ell(cx, cy, rx, ry, rot=0):
     o = []
     for i in range(M_):
@@ -219,9 +219,12 @@ def s_str(p, w):
     p = np.array(p, float); n = len(p); t = np.linspace(0, n-1, M_)
     if n == 3:  # bezier cuadratica que pasa por el punto medio
         c = 2*p[1]-(p[0]+p[2])/2; u = np.linspace(0, 1, M_)[:, None]; q = (1-u)**2*p[0]+2*u*(1-u)*c+u*u*p[2]
-    else: q = np.stack([np.interp(t, range(n), p[:, k]) for k in (0, 1)], 1)
+    elif n == 2: q = np.stack([np.interp(t, range(n), p[:, k]) for k in (0, 1)], 1)
+    else:  # Catmull-Rom: trazo suave por todos los puntos
+        e_ = np.vstack([2*p[0]-p[1], p, 2*p[-1]-p[-2]]); i = np.minimum(t.astype(int), n-2); u = (t-i)[:, None]; a, b, c, d_ = e_[i], e_[i+1], e_[i+2], e_[i+3]
+        q = .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d_)*u*u+(3*b-a-3*c+d_)*u**3)
     d = np.gradient(q, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]+1e-9; nn = np.stack([-d[:, 1], d[:, 0]], 1)
-    e = np.minimum(np.arange(M_), np.arange(M_)[::-1]); tp = np.sqrt(np.clip((e+.25)/2.2, 0, 1))[:, None]
+    e = np.minimum(np.arange(M_), np.arange(M_)[::-1])*14/(M_-1); tp = np.sqrt(np.clip((e+.25)/2.2, 0, 1))[:, None]
     return np.stack([q+nn*w/2*tp, q-nn*w/2*tp], 1)
 def s_mou(cx, cy, a, top, dep):
     x = np.linspace(-1, 1, M_); return np.array([[(cx+a*t, cy+top*t*t), (cx+a*t*.98, cy+top*t*t-dep*math.sqrt(max(0, 1-t*t))-.004)] for t in x])
