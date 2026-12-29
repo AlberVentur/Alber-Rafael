@@ -40,7 +40,7 @@ def casco(b, style, C, m, mline, R=R0, k=1.07):
 def personaje(name, sp, col, G, sub=1):
     """sp: H altura de cadera, colores y estilo. Devuelve objeto Pers."""
     H = sp.get('H', .6); C = (0, 0, H+.73); hd = [('head', 1.0)]
-    b = MB(); shirt = sp['shirt']; skin = tela('Piel', '#E4D8F2', '#BFB0DD', '#F1E9F8', uvn=False)
+    b = MB(); shirt = sp['shirt']; skin = tela('Piel', '#E4D8F2', '#BFB0DD', '#F1E9F8', uvn=False) if not sp.get('blanca') else tela('Piel blanca', '#F6F0FB', '#CDBFE6', '#FFFDFF', uvn=False)
     hand = tela('Mano', '#F1E8F8', '#C9BAE2', '#FBF6FD', uvn=False)
     mshirt = tela('Tela '+shirt[0], *shirt) if isinstance(shirt, tuple) else tela('Tela '+shirt, shirt)
     base = shirt[0] if isinstance(shirt, tuple) else shirt
@@ -181,6 +181,20 @@ def personaje(name, sp, col, G, sub=1):
     pu = hb['puno'].obj(name+' punos', col); ma = hb['mano'].obj(name+' manos abiertas', col); objs += [pu, ma]
     for o in objs:
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    if sp.get('rayo'):   # rayo amarillo de la camiseta (malla aparte, sigue la curva del pecho)
+        q = np.array([(560, 687), (637, 671), (583, 744), (640, 737), (510, 882), (553, 778), (502, 786), (560, 687)], float); q = np.stack([(q[:, 0]-565)*.00132, H-.07+(980-q[:, 1])*.00132], 1)
+        bd = np.concatenate([q[i]+(q[i+1]-q[i])*np.linspace(0, 1, 500)[:, None] for i in range(7)]); rb = MB()
+        fy = lambda x, z: -dep*max(.86, float(np.interp(z, zs, ws)))*max(0, 1-(abs(x)/(wb*float(np.interp(z, zs, ws))))**2.5)**.425
+        for r_, off, mt in ((.0075, .0035, plano('Contorno rayo', OUT)), (.0010, .0085, tela('Rayo', '#FFC20E', '#F2A900', '#FFD23C', uvn=False))):
+            Z = np.linspace(bd[:, 1].min()-r_*.9, bd[:, 1].max()+r_*.9, 64); G_ = []
+            for z in Z:
+                d2 = r_**2-(bd[:, 1]-z)**2; ok = d2 > 0
+                if ok.sum() == 0: d2 = -np.abs(bd[:, 1]-z); ok = d2 >= np.sort(d2)[-2]; ex_ = 0
+                else: ex_ = np.sqrt(d2[ok])
+                a_, c_ = (bd[ok, 0]-ex_).min(), (bd[ok, 0]+ex_).max(); G_.append([(x, fy(x, z)-off, z) for x in np.linspace(a_, c_, 9)])
+            rb.grid(G_, mt, lambda i, p: wt(p[2]), closed=False)
+        rayo = rb.obj(name+' rayo', col); 
+    else: rayo = None
     # rasgos
     eye = plano('Ojo', '#210062'); wh = plano('Brillo ojo', '#FFFFFF'); iris = plano('Iris', '#4A22A8'); ch = plano('Rubor', '#FAC3D8'); br = plano('Ceja', '#1C0850'); tg = plano('Lengua', '#C93A78'); pe = plano('Peca', '#F08FA8')
     ma_ = {'o': eye, 'w': wh, 'i': iris, 'c': ch, 'b': br, 't': tg, 'p': pe}; F = []; fs = sp.get('face', 'boy')
@@ -207,17 +221,17 @@ def personaje(name, sp, col, G, sub=1):
             for d in (-.05, .02, .08): F.append((s_ell(s*(.60+d), -.42+(.02 if d else -.03), .013, .013), 'p', .014, {}))
         # cejas
         if fs == 'azul':
-            if s < 0: F.append((s_str([(-.68, .165), (-.42, .205), (-.13, .19)], .085), 'b', .016, {'angry': s_str([(-.68, .21), (-.42, .21), (-.13, .14)], .085)}))
-            else: F.append((s_str([(.17, .17), (.28, .27), (.42, .375), (.53, .385), (.62, .33), (.66, .285)], .085), 'b', .016, {'angry': s_str([(.15, .125), (.27, .24), (.42, .355), (.53, .375), (.62, .325), (.66, .285)], .085)}))
+            if s < 0: F.append((s_str([(-.68, .165), (-.42, .205), (-.13, .19)], .085), 'b', .016, {'angry': s_str([(-.68, .21), (-.42, .21), (-.13, .14)], .085), 'susto': s_str([(-.68, .22), (-.44, .34), (-.17, .40)], .08)}))
+            else: F.append((s_str([(.17, .17), (.28, .27), (.42, .375), (.53, .385), (.62, .33), (.66, .285)], .085), 'b', .016, {'angry': s_str([(.15, .125), (.27, .24), (.42, .355), (.53, .375), (.62, .325), (.66, .285)], .085), 'susto': s_str([(.17, .40), (.27, .385), (.40, .35), (.52, .30), (.62, .245), (.68, .21)], .08)}))
         elif fs == 'chica': F.append((s_str([(s*.16, .30), (s*.36, .40), (s*.58, .33)], .068), 'b', .016, {'angry': s_str([(s*.14, .24), (s*.36, .33), (s*.58, .33)], .068), 'closed': s_str([(s*.16, .33), (s*.36, .43), (s*.58, .36)], .068)}))
-        elif fs == 'rojo': F.append((s_str([(s*.12, .235), (s*.38, .33), (s*.64, .36)], .105), 'b', .016, {'angry': s_str([(s*.11, .16), (s*.38, .29), (s*.64, .37)], .11)}))
-        else: F.append((s_str([(s*.15, .25), (s*.36, .31), (s*.58, .29)], .062), 'b', .016, {'angry': s_str([(s*.12, .19), (s*.36, .27), (s*.60, .33)], .075)}))
+        elif fs == 'rojo': F.append((s_str([(s*.12, .235), (s*.38, .33), (s*.64, .36)], .105), 'b', .016, {'angry': s_str([(s*.11, .16), (s*.38, .29), (s*.64, .37)], .11), 'susto': s_str([(s*.13, .40), (s*.38, .40), (s*.62, .31)], .10)}))
+        else: F.append((s_str([(s*.15, .25), (s*.36, .31), (s*.58, .29)], .062), 'b', .016, {'angry': s_str([(s*.12, .19), (s*.36, .27), (s*.60, .33)], .075), 'susto': s_str([(s*.14, .38), (s*.36, .37), (s*.58, .28)], .062)}))
     mx = 0.0; my = -.50 if fs in ('azul', 'chica') else -.46
     if fs == 'azul': sm_ = s_str([(-.18, -.505), (-.06, -.575), (.07, -.56), (.17, -.485), (.19, -.42)], .072); fl = s_str([(-.12, -.52), (0, -.525), (.13, -.51)], .068)
     elif fs == 'chica': sm_ = s_mou(0, -.50, .19, .055, .13); fl = s_str([(-.10, -.52), (0, -.54), (.10, -.52)], .06)
     else: sm_ = s_str([(-.14, my), (0, my-.055), (.14, my+.01)], .058); fl = s_str([(-.10, my-.02), (0, my-.015), (.10, my-.02)], .058)
     op = s_mou(0, my-.0, .165, .05, .27); fr = s_mou(.02, my-.10, .105, -.05, -.06)
-    F.append((sm_, 'o', .013, {'open': op, 'flat': fl, 'frown': s_str([(-.10, my-.09), (0, my-.02), (.10, my-.09)], .085)}))
+    F.append((sm_, 'o', .013, {'open': op, 'susto': s_ell(.0, my-.10, .085, .12), 'flat': fl, 'frown': s_str([(-.10, my-.09), (0, my-.02), (.10, my-.09)], .085)}))
     F.append((s_nil((0, my-.1)), 't', .020, {'open': s_ell(.01, my-.17, .062, .052)}))
     ma_['v'] = plano('Curita', '#F3B98C'); ma_['x'] = plano('Curita gasa', '#FFE3C4')
     if fs == 'rojo':
@@ -228,7 +242,7 @@ def personaje(name, sp, col, G, sub=1):
     if sp.get('gafas'):
         for s in (-1, 1): F.append((s_str([(s*.415+.24*math.cos(t), -.06+.26*math.sin(t)) for t in np.linspace(0, 2*pi, 15)], .035), 'b', .03, {}))
         F.append((s_str([(-.17, -.02), (.17, -.02)], .035), 'b', .03, {}))
-    keys = ['half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry']
+    keys = ['half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry', 'susto']
     fc = cara(name+' cara', col, F, keys, C, R0, ma_); fc.scale = (1, 1, 1)
     # ---------------- armature
     ad = bpy.data.armatures.new(name+' rig'); ar = bpy.data.objects.new(name+' rig', ad); col.objects.link(ar); bpy.context.view_layer.objects.active = ar
@@ -259,6 +273,7 @@ def personaje(name, sp, col, G, sub=1):
             c = ar.pose.bones[a+S].constraints.new('COPY_ROTATION'); c.target = ar; c.subtarget = k+S
     c = ar.pose.bones['head'].constraints.new('COPY_ROTATION'); c.target = ar; c.subtarget = 'head_ctrl'
     ar.data.display_type = 'STICK'
+    if rayo: rayo.parent = ar; md = rayo.modifiers.new('Armature', 'ARMATURE'); md.object = ar; md.use_deform_preserve_volume = True
     for o in objs+[fc]:
         o.parent = ar; md = o.modifiers.new('Armature', 'ARMATURE'); md.object = ar; md.use_deform_preserve_volume = True
         if o is not fc:
@@ -273,7 +288,7 @@ def personaje(name, sp, col, G, sub=1):
             if d < .13: k.data[v.index].co = v.co+(v.co-el).normalized()*.010*(1-d/.13)
         k.value = .0; dr = k.driver_add('value').driver; dr.type = 'SCRIPTED'; va = dr.variables.new(); va.name = 'a'; va.type = 'ROTATION_DIFF'
         va.targets[0].id = ar; va.targets[0].bone_target = 'uparm.'+S; va.targets[1].id = ar; va.targets[1].bone_target = 'fore.'+S; dr.expression = 'min(1,max(0,a/1.6))'
-    return Pers(name, ar, body, pu, ma, fc, H, arms, legs)
+    p_ = Pers(name, ar, body, pu, ma, fc, H, arms, legs); p_.rayo = rayo; return p_
 
 class Pers:
     def __init__(s, name, ar, body, pu, ma, fc, H, arms, legs):
@@ -281,7 +296,7 @@ class Pers:
         s.st = {}
     # --- control
     def visible(s, f, on):
-        for o in (s.body, s.pu, s.ma, s.fc):
+        for o in (s.body, s.pu, s.ma, s.fc)+((s.rayo,) if getattr(s, 'rayo', None) else ()):
             o.hide_render = o.hide_viewport = not on; o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
         s.on = on
     def start(s, f, loc, rz):
