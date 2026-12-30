@@ -58,6 +58,7 @@ def pose(acc, i, n):
         d.update({'corre': dict(k_angry=.8), 'corresusto': dict(k_susto=1), 'correfeliz': dict(k_open=.8), 'correh': dict(k_open=h), 'comecorre': dict(k_open=h, head=(4, 0, 3)), 'duermecorre': dict(k_closed=1, k_open=.4, head=(12, 0, 14)), 'trota': dict(k_flat=.3), 'camina': {}, 'lento': dict(k_half=1, k_flat=1)}[acc])
     else: raise SystemExit('accion desconocida '+acc)
     return d
+LENTAS = ('quieto', 'triste', 'serio', 'piensa', 'sostiene', 'jarras', 'abraza', 'cruza', 'arriba', 'manos', 'mira', 'duerme')   # gestos suaves: una imagen cada dos
 NF = dict(corre=8, corresusto=8, correfeliz=8, correh=16, comecorre=16, duermecorre=12, trota=10, camina=14, lento=20, salto=8, susto=4, manosusto=4, fiesta=12, aplaude=8, risa=14, mira=24)
 cd = bpy.data.cameras.new('Camara'); cam = bpy.data.objects.new('Camara', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36
 sl = bpy.data.lights.new('Sol', 'SUN'); sl.energy = pi; sl.angle = .02; sol = bpy.data.objects.new('Sol', sl); sc.collection.objects.link(sol); a = math.radians(-38); sol.rotation_mode = 'QUATERNION'; sol.rotation_quaternion = Vector((-math.sin(a)*.72, math.cos(a)*.72, -.70)).to_track_quat('-Z', 'Y')
@@ -71,15 +72,16 @@ def guarda(f):
 TOP = H+.98; f0 = 1
 from bpy_extras.object_utils import world_to_camera_view as wv
 for cl in clips:
-    acc, giro, enc = cl.split(':'); giro = int(giro); n = NF.get(acc, 16); D = os.path.join(sal, quien, f'{acc}_{giro}_{enc}')
+    acc, giro, enc = cl.split(':'); giro = int(giro); N0 = NF.get(acc, 16); ps = 2 if acc in LENTAS else 1; n = N0//ps; D = os.path.join(sal, quien, f'{acc}_{giro}_{enc}')
     if os.path.exists(D+'/datos.json'): continue
+    if ps == 2 and os.path.isdir(D): [os.remove(f'{D}/{f}') for f in os.listdir(D) if f.endswith('.png')]   # restos a medias de otra cadencia
     os.makedirs(D, exist_ok=True); an, al = (1.56, TOP+.42) if enc == 'e' else (1.36, 1.12); ppu = (600 if enc == 'e' else 1120)*K; cz = al/2-.12 if enc == 'e' else H+.55
     rd.resolution_x, rd.resolution_y = int(an*ppu), int(al*ppu); dist = 7; cd.lens = 36*dist/an; cam.location = (0, -dist, cz); cam.rotation_euler = (pi/2, 0, 0)
     G.nodes['px_por_distancia'].outputs[0].default_value = (.0085 if enc == 'e' else .0068)/dist
     if p.ar.animation_data: p.ar.animation_data_clear()
     p.start(f0, (0, 0), giro)
     for i in range(n+1):
-        d = pose(acc, i % n, n); ro = {S: d.pop('_r'+S, 0) for S in 'LR'}; p.key(f0+i, **d)
+        d = pose(acc, (i % n)*ps, N0); ro = {S: d.pop('_r'+S, 0) for S in 'LR'}; p.key(f0+i, **d)
         for S in 'LR': b_ = p.ar.pose.bones['foot_ik.'+S]; b_.rotation_euler = (ro[S], 0, 0); b_.keyframe_insert('rotation_euler', frame=f0+i)
     dat = []; t0 = time.time()
     for i in range(n):
@@ -87,5 +89,5 @@ for cl in clips:
         for nm, bo in (('mL', 'hand_ik.L'), ('mR', 'hand_ik.R'), ('cab', 'head'), ('pecho', 'chest')):
             b_ = p.ar.pose.bones[bo]; w = p.ar.matrix_world@(b_.head if nm != 'cab' else (b_.head+b_.tail)/2); u = wv(sc, cam, w); q[nm] = [round(u.x*rd.resolution_x, 1), round((1-u.y)*rd.resolution_y, 1), round(u.z, 2)]
         dat.append(q)
-    json.dump(dict(n=n, w=rd.resolution_x, h=rd.resolution_y, ppu=ppu, suelo=(al/2+cz)*ppu, alto=TOP*ppu, esc=E[quien][1], q=dat), open(D+'/datos.json', 'w')); print('CLIP', quien, cl, n, round((time.time()-t0)/n, 2), 's/cuadro', flush=True)
+    json.dump(dict(n=n, paso=ps, w=rd.resolution_x, h=rd.resolution_y, ppu=ppu, suelo=(al/2+cz)*ppu, alto=TOP*ppu, esc=E[quien][1], q=dat), open(D+'/datos.json', 'w')); print('CLIP', quien, cl, n, round((time.time()-t0)/n, 2), 's/cuadro', flush=True)
     f0 += 40

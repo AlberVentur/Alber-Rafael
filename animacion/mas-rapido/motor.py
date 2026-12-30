@@ -133,7 +133,7 @@ class Plano:
             for tq, c2 in a.get('luego', ()): cl = c2 if t >= tq else cl
             dr = s.carpeta(a['q'], cl, P); J2 = datos(dr); ppu = J2['ppu']; r = P/ppu; mip = 0
             while r < .5 and mip < 4: r *= 2; mip += 1
-            nf = int((t*15*a.get('rit', 1)+a.get('fase', n*5))) % J2['n']; Sx = sprite(dr, nf, mip); e = P/ppu*2**mip; hh, ww = Sx.shape[:2]; pie = J2['suelo']/2**mip; rot = math.radians(roll+a.get('rot', 0)+a.get('vrot', 0)*max(0, t-a.get('ts', 0))); fl = -1 if a.get('esp') else 1
+            nf = int((t*15*a.get('rit', 1)+a.get('fase', n*5))/J2.get('paso', 1)) % J2['n']; Sx = sprite(dr, nf, mip); e = P/ppu*2**mip; hh, ww = Sx.shape[:2]; pie = J2['suelo']/2**mip; rot = math.radians(roll+a.get('rot', 0)+a.get('vrot', 0)*max(0, t-a.get('ts', 0))); fl = -1 if a.get('esp') else 1
             m = np.float32([[e*math.cos(rot)*fl, -e*math.sin(rot), 0], [e*math.sin(rot)*fl, e*math.cos(rot), 0]]); an = np.float32([ww/2, pie if not a.get('rot') and not a.get('vrot') else pie*.6]); dsp = 0 if not a.get('rot') and not a.get('vrot') else -(pie*.4)*e; m[:, 2] = (X, Y+dsp)-m[:, :2]@an
             prep[n] = (a, Sx, m, e, X, Y, Yg, P, J2['q'][nf], mip, dr, ppu)
         # sombras de silueta en el suelo, primero todas
