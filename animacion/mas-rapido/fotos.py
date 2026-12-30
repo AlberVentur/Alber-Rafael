@@ -8,6 +8,7 @@ def marcos(x, izq=0):   # izq: a su izquierda esta el cartel de la carrera, que 
             b = cv2.boundingRect(k)
             if b[0]+b[2] >= x.shape[1]-2 and b[3] > 120: b = (b[0], b[1], int(b[3]*.83), b[3])   # marco cortado por el borde
             if b[2]*b[3] > 15000 and .7 < b[2]/b[3] < .92 and b[0] > izq: B.append(b)
+    B = [b for b in B if not any(o != b and o[0] <= b[0] and o[1] <= b[1] and o[1]+o[3] >= b[1]+b[3] and o[0]+o[2] >= b[0]+b[2]*.5 for o in B)]
     return sorted(B, key=lambda b: (b[1]//60, b[0]))
 def foto(k, w, h):
     rn = random.Random(k*7+1); F = np.zeros((h, w, 3), np.float32); y = np.linspace(0, 1, h)[:, None, None]; F[:] = np.float32([236, 190, 120])*(1-y)+np.float32([250, 232, 205])*y
