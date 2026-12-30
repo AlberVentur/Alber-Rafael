@@ -1,7 +1,7 @@
 """python narracion.py oir a,b   -> transcribe las tomas y las puntua        python narracion.py montar   -> une todo a ~15 min y guarda los tiempos de cada palabra"""
 import sys, os, json, re, glob, subprocess, difflib, numpy as np, soundfile as sf
 R = os.environ.get('LARGO', '/tmp/claude-0/s/458786104243/scratchpad/largo')+'/'; V = R+'voz/'; T = json.load(open(V+'texto.json')); SR = 48000
-NUM = {'27': 'vingt sept', '84': 'quatre vingt quatre', '75': 'soixante quinze', '50': 'cinquante', '30': 'trente', '10': 'dix', '40': 'quarante', '12': 'douze', '8': 'huit', '9': 'neuf', '7h58': 'sept heures cinquante huit', '7h59': 'sept heures cinquante neuf', '0': 'zéro', '3': 'trois', '2': 'deux', '1': 'un', '6': 'six', '5': 'cinq', '4': 'quatre', '58': 'cinquante huit', '59': 'cinquante neuf', '7': 'sept'}
+NUM = {'14': 'quatorze', '15': 'quinze', '16': 'seize', '17': 'dix sept', '200': 'deux cents', '27': 'vingt sept', '84': 'quatre vingt quatre', '75': 'soixante quinze', '50': 'cinquante', '30': 'trente', '10': 'dix', '40': 'quarante', '12': 'douze', '8': 'huit', '9': 'neuf', '7h58': 'sept heures cinquante huit', '7h59': 'sept heures cinquante neuf', '0': 'zéro', '3': 'trois', '2': 'deux', '1': 'un', '6': 'six', '5': 'cinq', '4': 'quatre', '58': 'cinquante huit', '59': 'cinquante neuf', '7': 'sept'}
 nz = lambda s: re.sub(r'[^\wàâäéèêëîïôöùûüçœ]+', ' ', s.lower()).split()
 def oir(tomas):
     from faster_whisper import WhisperModel
@@ -43,4 +43,4 @@ def montar(meta=898., tempo=.94):
             out[int(t*SR):int(t*SR)+len(x)] += x; W += [(i, t+xs[i]-B[j]/SR) for i in range(len(xs)) if (j == 0 or i >= cc[j-1][0]) and (j == len(cc) or i < cc[j][0])]; t += len(x)/SR
         S[k] = dict(ini=round(ini, 3), fin=round(t, 3), w=[round(max(ini, x), 3) for _, x in sorted(W)])
     tot = t+3.2; sf.write(R+'narracion.wav', out[:int(tot*SR)]*.8/abs(out).max(), SR); json.dump(dict(total=round(tot, 2), p=S), open(R+'tiempos.json', 'w')); print('total', round(tot/60, 2), 'min')
-if __name__ == '__main__': oir(sys.argv[2].split(',')) if sys.argv[1] == 'oir' else montar(tempo=float(os.environ.get('TEMPO', .94)))
+if __name__ == '__main__': oir(sys.argv[2].split(',')) if sys.argv[1] == 'oir' else montar(float(os.environ.get('META', 898)), float(os.environ.get('TEMPO', .94)))

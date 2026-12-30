@@ -5,7 +5,7 @@ Ejes de la mano: Z = dedos, -X = palma, pulgar hacia s*Y (s = 1 izquierda, -1 de
 import bpy, bmesh, math
 from mathutils import Vector
 from base import MB, plano, OUT
-RB = .0425   # radio de la linea de la muneca
+RB = .0345   # radio de la linea de la muneca
 E_ = 1.06   # tamano general
 SEP = .0440; RD = (.0190, .0198, .0186); LD = (.054, .060, .050)   # separacion, radio y largo de los dedos
 def _camino(b, W, P, R, piel, w, ref=(1, .2, .1)):
@@ -33,7 +33,7 @@ def _malla(arms, est, piel):
     for S, s in (('L', 1), ('R', -1)):
         W = arms[S][2]; w = [('hand.'+S, 1.0)]; E = EST[est.get(S, 'base')]; V = lambda *q: W+Vector(q)*E_
         b.ell(V(-.002, 0, .021), (.0420*E_, .0620*E_, .0520*E_), piel, w, seg=22, rings=14)          # palma
-        D = (W-arms[S][1]).normalized(); b.ell(W-D*.030, (RB, RB, .0050), ti, [('fore.'+S, 1.0)], rot=D.to_track_quat('Z', 'Y').to_matrix(), seg=20, rings=6)   # linea de la muneca, sigue al brazo
+        D = (W-arms[S][1]).normalized(); b.ell(W-D*.037, (RB, RB, .0036), ti, [('fore.'+S, 1.0)], rot=D.to_track_quat('Z', 'Y').to_matrix(), seg=20, rings=6)   # linea de la muneca, sigue al brazo
         pu = E[1][1]; b.ell(V(0, 0, .070 if not pu else .045), (.0060*E_, .0520*E_ if not pu else .03, .0180*E_), ti, w, seg=16, rings=6)              # tinta entre palma y dedos
         b.ell(V(-.004, s*.056, .014), (.0060*E_, .0200*E_, .0180*E_), ti, w, seg=12, rings=6)     # tinta entre palma y pulgar
         for k in range(3): _dedo(b, W, s, k, E[k], piel, w)

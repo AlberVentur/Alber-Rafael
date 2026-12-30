@@ -99,9 +99,9 @@ def reloj1158(b, c): _reloj(b, c, 11, 58)
 def reloj12(b, c): _reloj(b, c, 12, 0)
 def zapatillas(b, c):
     az, bl, am = T('#1D5FC4'), T('#FFFFFF'), T('#FFD23C')
-    for s in (-1, 1): x = s*.30; b.box((x, 0, -.20), (.42, .95, .10), bl); b.ell((x, -.10, -.06), (.20, .46, .16), az, seg=20); b.ell((x, .22, .06), (.19, .24, .20), az, seg=18); b.ell((x, -.50, -.13), (.17, .10, .08), bl, seg=14); [b.box((x, -.28+.13*i, .06+.045*i), (.22, .03, .03), bl) for i in range(4)]; b.ell((x+s*.19, .1, -.03), (.02, .12, .05), am, seg=12)
+    for s in (-1, 1): x = s*.30; [b.ell((x, y, -.19), (.215, r, .075), bl, seg=26) for y, r in ((-.20, .37), (.10, .40))]; b.ell((x, -.10, -.06), (.20, .46, .16), az, seg=20); b.ell((x, .22, .06), (.19, .24, .20), az, seg=18); b.ell((x, -.50, -.13), (.17, .10, .08), bl, seg=14); [b.box((x, -.28+.13*i, .06+.045*i), (.22, .03, .03), bl) for i in range(4)]; b.ell((x+s*.19, .1, -.03), (.02, .12, .05), am, seg=12)
 def zapato_roto(b, c):
-    m = T('#A8794F'); b.box((0, 0, -.22), (.42, 1.0, .09), T('#D9CFE0')); b.ell((0, -.05, -.05), (.21, .50, .18), m, seg=20); b.ell((0, .28, .10), (.20, .24, .24), m, seg=18); b.ell((0, -.48, -.05), (.13, .06, .10), plano('Hueco', '#3B2030'), seg=16); b.ell((0, -.56, -.05), (.075, .10, .075), T('#F6F0FB'), seg=14); b.ell((0, -.655, -.02), (.04, .01, .035), T('#FFD9E0'), seg=10)
+    m = T('#A8794F'); [b.ell((0, y, -.20), (.225, r, .07), T('#D9CFE0'), seg=26) for y, r in ((-.18, .40), (.12, .42))]; b.ell((0, -.05, -.05), (.21, .50, .18), m, seg=20); b.ell((0, .28, .10), (.20, .24, .24), m, seg=18); b.ell((0, -.48, -.05), (.13, .06, .10), plano('Hueco', '#3B2030'), seg=16); b.ell((0, -.56, -.05), (.075, .10, .075), T('#F6F0FB'), seg=14); b.ell((0, -.655, -.02), (.04, .01, .035), T('#FFD9E0'), seg=10)
 def felpudo(b, c): b.box((0, 0, 0), (1.5, .9, .05), T('#B98350')); b.box((0, 0, .02), (1.35, .75, .04), T('#D9A56C'))
 def saco(b, c): m = T('#B98350'); b.ell((0, 0, -.12), (.42, .34, .42), m, seg=24); b.tube([(0, 0, .2), (0, 0, .42)], [.16, .26], m, seg=16, round_ends=(False, False)); b.tube([(.19*math.cos(a), .16*math.sin(a), .24) for a in np.linspace(0, 2*pi, 18)], [.03]*18, T('#E8475E'), seg=6, ref=(0, 0, 1)); [b.ell((.13*math.cos(i*1.9), .10*math.sin(i*1.9), .42+.02*(i % 3)), (.09, .09, .025), plano('Oro cara', '#FFCB35'), seg=14) for i in range(7)]; txt(c, '$', (0, -.36, -.12), .42, '#FFE08A')
 def mochila(b, c): m = T('#E8603C'); b.ell((0, 0, 0), (.44, .30, .52), m, seg=24); b.ell((0, -.24, -.14), (.30, .12, .24), T('#C94A2A'), seg=18); b.tube([(-.1, 0, .5), (0, 0, .62), (.1, 0, .5)], [.03]*3, m, seg=8); [b.ell((.2*math.cos(i*2.1), -.1+.12*math.sin(i*2.1), .46+.03*(i % 3)), (.10, .10, .03), plano('Oro cara', '#FFCB35'), seg=14) for i in range(9)]
@@ -133,5 +133,31 @@ def pan(b, c): b.tube([(-.55, 0, 0), (-.2, 0, .05), (.2, 0, .05), (.55, 0, 0)], 
 def cartas(b, c): [b.box((-.1+.1*i, .03*i, .05*i), (.6, .03, .4), T('#FFFFFF')) or b.box((-.1+.1*i+.2, .03*i-.02, .05*i+.1), (.1, .01, .1), T('#E8475E')) for i in range(3)]
 def cana(b, c): b.tube([(0, 0, -.3), (.35, 0, .5), (.8, 0, 1.0)], [.03, .02, .01], T('#A8703E'), seg=8, ref=(0, 1, 0)); b.tube([(.8, 0, 1.0), (.95, 0, .3), (.95, 0, -.2)], [.006]*3, plano('Hilo', '#FFFFFF'), seg=4, ref=(0, 1, 0)); b.ell((.95, 0, -.22), (.05, .05, .06), T('#E8475E'))
 def nota(b, c): b.tube([(.1, 0, -.3), (.1, 0, .35)], [.03, .03], plano('Nota', '#FFD23C'), seg=6); b.ell((-.02, 0, -.32), (.15, .05, .11), plano('Nota', '#FFD23C'), seg=16)
+# ------------------------------------------------------------ el celular y la cuenta del banco
+def _cel(b, c, filas, mano=True, fondo='#F4F7FF'):
+    """celular grande de frente, sostenido por una mano como la de los personajes. filas: (z, texto, tamano, color)"""
+    m = T('#1B1F35'); b.box((0, 0, 0), (1.0, .10, 1.98), m)
+    for x in (-.5, .5): b.tube([(x, 0, -.94), (x, 0, .94)], [.05, .05], m, seg=12)
+    for z in (-.99, .99): b.tube([(-.45, 0, z), (.45, 0, z)], [.05, .05], m, seg=12, ref=(0, 0, 1))
+    b.box((0, -.052, 0), (.92, .012, 1.86), plano('Pantalla '+fondo, fondo)); b.ell((0, -.062, .86), (.055, .006, .018), plano('Tinta reloj', '#220A78'))
+    if len(filas) > 1:
+        b.box((0, -.060, .66), (.92, .008, .26), plano('Banco', '#1D5FE0')); txt(c, 'MA BANQUE', (0, -.070, .66), .12, '#FFFFFF')
+    for z, s, q, k in filas:
+        if s[0] == '|': b.box((0, -.060, z), (.84, .008, .20), plano('Fila', '#DDF6E4')); s = s[1:]
+        txt(c, s, (0, -.072, z), q, k)
+    if mano:
+        p = T('#F6F0FB')
+        for i in range(3): b.tube([(-.62, .06, -.30-.21*i), (-.60, -.06, -.29-.21*i), (-.47, -.12, -.28-.21*i)], [.085, .092, .088], p, seg=14)
+        b.tube([(.66, .10, -.62), (.63, -.06, -.42), (.50, -.13, -.22)], [.12, .115, .10], p, seg=14); b.ell((.10, .22, -.72), (.60, .16, .44), p, seg=26); b.tube([(.12, .24, -1.0), (.16, .26, -1.9)], [.27, .24], p, seg=18)
+VE = '#1E9E57'; AZ_ = '#1C2C6B'
+def cel_aviso(b, c): _cel(b, c, ((.36, 'Vous avez reçu', .115, AZ_), (.02, '+1 $', .42, VE), (-.38, '|à l\'instant', .10, VE)))
+def _saldo(n, k=3): return lambda b, c: _cel(b, c, ((.42, 'Votre compte', .11, AZ_), (.14, f'{n} $', .34 if n < 100 else .30, AZ_))+tuple((-.18-.25*i, '|un pas  +1 $', .10, VE) for i in range(k)))
+cel_12 = lambda b, c: _cel(b, c, ((.42, 'Votre compte', .11, AZ_), (.14, '12 $', .34, AZ_), (-.18, 'hier soir', .10, '#8D93A8')))
+cel_14, cel_15, cel_16, cel_17, cel_200 = _saldo(14, 2), _saldo(15), _saldo(16), _saldo(17), _saldo(200)
+def cel_suena(b, c): _cel(b, c, ((.30, 'DING !', .26, '#1D5FE0'), (-.05, '|1 nouveau message', .085, AZ_)), mano=False)
+def cel_negro(b, c): _cel(b, c, ((0, '0 %', .22, '#FF6B6B'),), fondo='#0B0D18')
+def celular(b, c): m = T('#2A3157'); b.box((0, 0, 0), (.50, .07, .98), m); b.ell((-.13, -.04, .33), (.07, .02, .07), T('#8FE3FF')); b.box((0, .037, 0), (.44, .012, .88), plano('Pantalla #F4F7FF', '#F4F7FF'))
+def manta(b, c): m = T('#2F6FE0'); b.ell((0, 0, 0), (.40, .66, .20), m, seg=30); b.tube([(-.36, .50, .04), (0, .54, .19), (.36, .50, .04)], [.07, .08, .07], T('#FFD23C'), seg=12, ref=(0, 1, 0))
 OBJS = {k: v for k, v in list(globals().items()) if callable(v) and not k.startswith('_') and k not in ('T', 'L_', 'txt', 'plaza', 'centro', 'garaje', 'bano', 'lago', 'tienda', 'disco', 'MB', 'plano', 'lin', 'Vector')}
+OBJS = {k: v for k, v in OBJS.items() if not isinstance(v, type)}
 for q in ('facteur', 'boulangere', 'rose', 'max', 'lina'): OBJS['cara_'+q] = (lambda k: lambda b, c: _cara(b, c, k))(q)

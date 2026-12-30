@@ -3,9 +3,15 @@
 ## 1. Cling
 Et si tu gagnais un dollar à chaque pas ? Un pas, cling, un dollar. Mille pas, mille dollars ! Tu cours, tu danses, tu es riche ! Et puis tu te retournes. Derrière toi, toute la ville est assise par terre. Et plus personne n'arrive à se lever.
 
-Mais attends. Pour comprendre, il faut revenir au lundi matin. Tu ouvres la porte de chez toi, et là, sur le paillasson, il y a une paire de baskets. Neuves. Bleues. Pile à ta taille. Pas de boîte, pas de carte, pas de prénom.
+Mais attends. Pour comprendre, il faut revenir au lundi matin. Ton réveil sonne. Tu ouvres un œil. Tu ouvres l'autre. Et là, au pied de ton lit, il y a une paire de baskets. Neuves. Bleues. Pile à ta taille. Pas de boîte, pas de carte, pas de prénom.
 
 Tes vieilles chaussures ont un trou. Dans le trou, il y a ton orteil. Et ton orteil a froid. Alors tu ne réfléchis pas. Tu enfiles les baskets. Sous la semelle, quelque chose est écrit, en tout, tout petit. Tu ne le lis pas. Personne ne lit jamais les petites lignes.
+
+Tu te lèves. Tu fais ton premier pas. Et là, ton téléphone sonne. Ding ! Tu le prends. Sur l'écran, il y a un message de ta banque. « Vous avez reçu un dollar. » Un dollar ? Mais de qui ? Tu fais un deuxième pas. Ding ! « Vous avez reçu un dollar. »
+
+Tu ouvres ton compte en banque. Hier soir, il y avait douze dollars. Ce matin, il y en a quatorze. Alors tu fais le tour de ta chambre, les yeux collés à l'écran. Ding ! Quinze. Ding ! Seize. Ding ! Dix-sept. Tu t'arrêtes. Le compte s'arrête. Tu repars. Le compte repart !
+
+Tu traverses la salle de bains, la cuisine, le salon. Deux cents dollars ! Ton téléphone vibre tellement qu'il te saute des mains. Et puis l'écran devient tout noir. Plus de batterie. Mais les dollars, eux, n'ont pas besoin de téléphone. Ils vont trouver un autre chemin. Tu sors dans la rue.
 
 Tu fais un pas. Cling ! Tu regardes par terre. Une pièce d'un dollar. Tu fais un deuxième pas. Cling ! Tu regardes à gauche. Tu regardes à droite. Tu fais un tout petit pas, comme ça, l'air de rien. Cling !
 

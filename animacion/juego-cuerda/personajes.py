@@ -98,14 +98,18 @@ def personaje(name, sp, col, G, sub=1):
             t = ts[i]
             if t < .2: return [('chest', .35), ('uparm.'+S, .65)]
             k = min(max((t-.84)/.32, 0), 1); return [('uparm.'+S, 1-k), ('fore.'+S, k)]
+        # antebrazo y brazo son piezas rigidas que se solapan en una bola: el codo dobla limpio, sin arrugas
+        wu = [('uparm.'+S, 1.0)]; wf = [('fore.'+S, 1.0)]; hom = lambda i, p, S=S: [('chest', .35), ('uparm.'+S, .65)] if i == 0 else [('uparm.'+S, 1.0)]
+        P_ = lambda t: sh+(el-sh)*t if t <= 1 else el+(wr-el)*(t-1)
         if sp.get('sleeve') == 'long':
-            wv = lambda i, p, S=S: [('fore.'+S, 1.0)]
-            b.tube([wr-v*.075, wr-v*.03, wr+v*.005], [.036, .036, .034], skin, wv, seg=12); pts[-1] = el+(wr-v*.05-el)
-            b.tube(pts, [.066, .074, .073, .071, .069, .068, .066, .064, .061, .057, .054], msl, wa, seg=14, round_ends=(True, False))
-            cu = tela('Puno '+base, mixh(base, '#0A3A40', .25)); b.tube([wr-v*.088, wr-v*.046], [.058, .058], cu, [('fore.'+S, 1.0)], seg=14, round_ends=(False, False))
+            b.tube([wr-v*.085, wr-v*.04, wr+v*.005], [.032, .031, .030], skin, wf, seg=12)
+            b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.064, .069, .066, .062, .058], msl, hom, seg=14); b.ell(el, (.0575,)*3, msl, wf, seg=16, rings=10)
+            b.tube([P_(t) for t in (1., 1.2, 1.45, 1.66)], [.058, .056, .053, .050], msl, wf, seg=14, round_ends=(True, False))
+            cu = tela('Puno '+base, mixh(base, '#0A3A40', .25)); b.tube([wr-v*.090, wr-v*.050], [.054, .054], cu, wf, seg=14, round_ends=(False, False))
         else:
-            b.tube(pts, [.040]*7+[.039, .038, .037, .036], skin, wa, seg=12)
-            tt = [0, .25, .5, .72]; b.tube([sh+(el-sh)*t for t in tt], [.062, .072, .075, .076], msl, lambda i, p, S=S: [('chest', .35), ('uparm.'+S, .65)] if i == 0 else [('uparm.'+S, 1.0)], seg=14, round_ends=(True, False))
+            b.tube([P_(t) for t in (.3, .5, .75, 1.)], [.036, .036, .036, .0355], skin, wu, seg=14); b.ell(el, (.0350,)*3, skin, wf, seg=16, rings=10)
+            b.tube([P_(t) for t in (1., 1.25, 1.5, 1.75, 2.)], [.0355, .0350, .0335, .0315, .0300], skin, wf, seg=14)
+            b.tube([P_(t) for t in (0, .25, .5, .66)], [.062, .069, .070, .070], msl, hom, seg=14, round_ends=(True, False))
     # piernas
     legs = {}
     for S, s in (('L', 1), ('R', -1)):
@@ -284,7 +288,7 @@ def personaje(name, sp, col, G, sub=1):
     for S in 'LR':
         k = body.shape_key_add(name='codo_'+S); el = arms[S][1]
         for v in body.data.vertices:
-            d = (v.co-el).length
+            d = 9   # el codo rigido ya no necesita correccion
             if d < .13: k.data[v.index].co = v.co+(v.co-el).normalized()*.010*(1-d/.13)
         k.value = .0; dr = k.driver_add('value').driver; dr.type = 'SCRIPTED'; va = dr.variables.new(); va.name = 'a'; va.type = 'ROTATION_DIFF'
         va.targets[0].id = ar; va.targets[0].bone_target = 'uparm.'+S; va.targets[1].id = ar; va.targets[1].bone_target = 'fore.'+S; dr.expression = 'min(1,max(0,a/1.6))'

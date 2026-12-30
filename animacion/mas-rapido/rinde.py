@@ -11,6 +11,8 @@ elif '-' in A_: q, pa = (A_.split('/')+['1'])[:2]; a, b = map(int, q.split('-'))
 else: L = [int(x) for x in A_.split(',')]
 if cual == 'f' and A_: L = [f for f in J['claves'] if any(f <= x and x-f < 40 or f > x and f-x < 40 for x in L)]
 def tira(o): rd.filepath = o+f'.{I_}'+os.path.splitext(o)[1]; bpy.ops.render.render(write_still=True); os.rename(rd.filepath, o)
+if cual != 'f':
+    ee = sc.eevee; ee.gi_cubemap_resolution = '128'; ee.gi_irradiance_pool_size = '16'; ee.volumetric_tile_size = '16'; ee.use_fast_gi = False; ee.shadow_pool_size = '32'
 print('abierta', round(time.time()-t0, 1), flush=True); L = L[I_::N_]
 for f in L:
     o = f'{sal}/c/{cual}{f:04d}.png'

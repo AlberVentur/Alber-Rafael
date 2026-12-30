@@ -5,7 +5,9 @@ def A(q, x, y, h='', **k): return dict(q=q, x=x, y=y, h=h, **k)
 def H(x, y, h='', **k): return A('heroe', x, y, h, **k)
 def L(x, y, h='', **k): return A('lina', x, y, h, **k)
 def G(n, tam=.55, xy=(0, 0), d=1.3, **k): return dict(n=n, tam=tam, cam=(xy[0], xy[1], d), **k)         # objeto grande delante de la camara
-def N(s, tam=.95, xy=(0, .55), col='#FFD23C', **k): return dict(n=f'txt:{s}|{col}', tam=tam, cam=(xy[0], xy[1], 1.6), **k)   # cifra flotante
+def N(s, tam=.95, xy=(0, .55), col='#FFD23C', **k):
+    if abs(xy[0]) < .3 and 0 < xy[1] < .65 and s not in ('LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'): xy = (xy[0], -.58)   # las cifras centradas van abajo: arriba taparian la cara
+    return dict(n=f'txt:{s}|{col}', tam=tam*(1 if xy[1] > 0 else .74), cam=(xy[0], xy[1], 1.6 if xy[1] > 0 else 1.1), **k)   # cifra flotante
 def M(n, en='heroe', tam=.24, **k): return dict(n=n, en=en, tam=tam, **k)                                   # objeto en la mano
 def W(n, x, y, z=.3, tam=.8, **k): return dict(n=n, w=(x, y, z), tam=tam, **k)                              # objeto en el decorado
 def O(**k): return k
@@ -19,21 +21,54 @@ P = {}
 # ================= 1
 P['01_0'] = [('', 'feria', 'pm fijo', [H(0, -3)], O())]     # apertura.py lo dibuja entero hasta «par terre»
 P['01_0'].append(("Et plus personne n'arrive", 'plaza', 'pe *maire+*rose baja a=8', [A('*maire', -.7, -.4, '0 sienta triste mira:cam; .4 intenta llora; 1.6 triste'), A('*rose', .6, -.2, '0 sienta enojo mira:cam; .9 intenta; 2 enojo'), *sentados([(-2.4, .9), (2.3, .8), (-1.2, 2.2), (1.4, 2.4), (3.4, 2.4)])], O(barre=1)))
+CAMA = (-1.6, 3.0)   # la cama del cuarto; se sienta al borde en BOR, con las zapatillas delante
+BOR = (-1.6, 1.98)
 P['01_1'] = [
  ('', 'lina', 'pp heroe golpe tc=.1', [H(0, 3.6, '0 cae susto mira:cam; .3 alto grita')], O()),
  ('Pour comprendre', 'lina', 'pe heroe in', [H(0, 4.4, '0 oferta habla; 1.2 rasca duda mira:cielo')], O()),
- ('lundi matin', 'lina', 'pg heroe grua', [H(0, 5.6, '0 arriba sueno; .8 rasca mira:suelo duda')], O(obj=[N('LUNDI', .85)], fx=['alba'])),
- ('sur le paillasson', 'lina', 'pe heroe suelo', [H(0, 5.3, '0 inclina rodillas mira:suelo susto')], O(obj=[W('felpudo', 0, 4.55, .03, 1.1, pop=0, yaw=0), W('zapatillas', 0, 4.55, .22, .62, pop=0, yaw=20)])),
- ('Neuves', 'lina', 'pm heroe fijo', [H(0, 5.0, '0 dos feliz')], O(obj=[G('zapatillas', .62, gira=360)], fx=['rad'])),
- ('Pas de boîte', 'lina', 'pm heroe orb', [H(0, 5.0, '0 oferta mira:izq duda; .7 rasca mira:der; 1.4 oferta mira:cam')], O(obj=[W('zapatillas', .0, 4.35, .22, .6, pop=0, yaw=20)]))]
+ ('lundi matin', 'dormitorio', 'pe x=-1.5 y=3.0 grua h=.35 a=38', [H(-1.6, 2.95, '0 z:.62 tumbado duerme yaw:0')], O(obj=[W('manta', -1.6, 2.25, .72, 1.15, pop=0, yaw=0), W('despertador', -.35, 3.62, .78, .34, pop=0), N('LUNDI', .85)], fx=['alba'])),
+ ('Ton réveil sonne', 'dormitorio', 'pm x=-.35 y=3.4 golpe h=.1', [], O(obj=[G('despertador', .72, osc=14)], fx=['alba', 'rad'])),
+ ('Tu ouvres un œil', 'dormitorio', 'pp heroe in', [H(-1.6, 3.1, '0 z:.50 sienta duerme mira:cam; .5 sueno rasca; 1.3 susto mira:suelo')], O(obj=[W('manta', -1.6, 2.72, .78, 1.45, pop=0, yaw=0)], fx=['alba'])),
+ ('Et là au pied', 'dormitorio', 'pe heroe suelo', [H(*BOR, '0 z:.50 sienta susto mira:suelo; .7 mejillas')], O(obj=[W('zapatillas', -1.6, 1.15, .22, .62, pop=0, yaw=20)], fx=['alba'])),
+ ('Neuves', 'dormitorio', 'pm heroe fijo', [H(*BOR, '0 z:.50 sienta feliz')], O(obj=[G('zapatillas', .62, gira=360)], fx=['rad'])),
+ ('Pas de boîte', 'dormitorio', 'pm heroe orb', [H(*BOR, '0 z:.50 sienta oferta mira:izq duda; .7 rasca mira:der; 1.4 oferta mira:cam')], O(obj=[W('zapatillas', -1.6, 1.15, .22, .6, pop=0, yaw=20)]))]
 P['01_2'] = [
- ('', 'lina', 'pm heroe fijo', [H(0, 5.0, '0 rodillas serio mira:suelo')], O(obj=[G('zapato_roto', .58, osc=4)])),
- ("Et ton orteil a froid", 'lina', 'pe heroe suelo', [H(0, 4.6, '0 tiembla triste abraza mira:suelo')], O()),
- ('Alors tu ne réfléchis', 'lina', 'pm heroe in', [H(0, 4.6, '0 salta feliz mira:cam arriba; .9 jarras risa')], O()),
- ('Sous la semelle', 'lina', 'pm heroe in', [H(0, 4.6, '0 jarras')], O(obj=[G('suela0', .85)])),
- ('Tu ne le lis pas', 'lina', 'pp heroe golpe', [H(0, 4.6, '0 jarras duda mira:der; .5 oferta sonrie mira:cam')], O()),
- ('Personne ne lit jamais', 'lina', 'pd orb', [H(-.55, 4.2, '0 oferta habla'), L(.65, 4.3, '0 cruza duda; .8 oferta serio mira:heroe')], O())]
+ ('', 'dormitorio', 'pm heroe fijo', [H(*BOR, '0 z:.50 sienta serio mira:suelo')], O(obj=[G('zapato_roto', .58, osc=4)])),
+ ("Et ton orteil a froid", 'dormitorio', 'pe heroe suelo', [H(*BOR, '0 z:.50 sienta tiembla triste abraza mira:suelo')], O()),
+ ('Alors tu ne réfléchis', 'dormitorio', 'pm heroe in', [H(*BOR, '0 z:.50 sienta feliz mira:cam arriba; .9 rodillas z:.50 sienta risa')], O()),
+ ('Sous la semelle', 'dormitorio', 'pm heroe in', [H(*BOR, '0 z:.50 sienta')], O(obj=[G('suela0', .85)])),
+ ('Tu ne le lis pas', 'dormitorio', 'pp heroe golpe', [H(*BOR, '0 z:.50 sienta duda mira:der; .5 oferta sonrie mira:cam')], O()),
+ ('Personne ne lit jamais', 'dormitorio', 'px heroe in', [H(*BOR, '0 z:.50 sienta dedo pillo dice mira:cam')], O())]
+def cel(n, tam=1.02, xy=(.05, -.27), **k): return dict(G(n, tam, xy, osc=1.5, **k), cam=(xy[0], xy[1], 1.12))
 P['01_3'] = [
+ ('', 'dormitorio', 'pe heroe suelo', [H(-.4, 1.5, '0 agacha feliz; .35 recto arriba sueno; .8 jarras sonrie mira:suelo')], O(fx=['alba'], barre=1)),
+ ('Tu fais ton premier pas', 'dormitorio', 'pe heroe suelo', [H(-.4, 1.5, '0 pie equilibrio mira:suelo; .75 pisa sonrie')], O(fx=['alba'])),
+ ('Et là ton téléphone', 'dormitorio', 'pm x=-.35 y=3.4 golpe h=.1', [], O(obj=[G('cel_suena', .80, osc=20)], fx=['rad'])),
+ ('Tu le prends', 'dormitorio', 'pm heroe in', [H(.3, 1.6, '0 telefono duda mira:cam; .5 susto')], O(obj=[M('celular', tam=.30, sube=.10)])),
+ ("Sur l'écran", 'dormitorio', 'pm heroe fijo', [H(.3, 1.6, '0 telefono')], O(obj=[cel('cel_aviso', t0=.0)])),
+ ('Un dollar Mais', 'dormitorio', 'pp heroe golpe', [H(.3, 1.6, '0 telefono susto mira:cam; .7 rasca duda mira:der')], O()),
+ ('Tu fais un deuxième', 'dormitorio', 'pe heroe suelo', [H(.3, 1.6, '0 telefono serio mira:suelo', va=[(.2, .3, 1.6), (.9, .8, 1.6)], manos=1)], O(obj=[M('celular', tam=.28, sube=.10), N('DING !', .55, (-.45, .58), col='#8FE3FF', rot=-10, t0=.95)])),
+ ('Vous avez reçu', 'dormitorio', 'pm heroe fijo', [H(.8, 1.6, '0 telefono')], O(obj=[cel('cel_aviso')], fx=['rad']))]
+P['01_4'] = [
+ ('', 'dormitorio', 'pd heroe orb', [H(.6, 1.6, '0 telefono serio mira:cam')], O(obj=[M('celular', tam=.30, sube=.10)])),
+ ('Hier soir', 'dormitorio', 'pm heroe fijo', [H(.6, 1.6, '0 telefono')], O(obj=[cel('cel_12')])),
+ ('Ce matin', 'dormitorio', 'pm heroe in', [H(.6, 1.6, '0 telefono')], O(obj=[cel('cel_14')])),
+ ('Alors tu fais le tour', 'dormitorio', 'pe heroe vuelta', [H(1.6, 1.8, '0 telefono pillo', va=[(0, 1.6, 1.8), (1.0, .6, 1.2), (2.0, -.5, 1.2), (3.4, .7, 2.2)], manos=1)], O(obj=[M('celular', tam=.28, sube=.10)])),
+ ('Ding Quinze', 'dormitorio', 'pm heroe fijo', [H(.6, 1.6, '0 telefono')], O(obj=[cel('cel_15')])),
+ ('Ding Seize', 'dormitorio', 'pm heroe fijo', [H(.6, 1.6, '0 telefono')], O(obj=[cel('cel_16', pop=0)])),
+ ('Ding Dix sept', 'dormitorio', 'pm heroe fijo', [H(.6, 1.6, '0 telefono')], O(obj=[cel('cel_17', pop=0)], fx=['rad'])),
+ ("Tu t'arrêtes", 'dormitorio', 'pd heroe fijo', [H(.4, 1.5, '0 telefono cae susto mira:cam; .5 telefono duda')], O(obj=[M('celular', tam=.28, sube=.10)])),
+ ('Tu repars', 'dormitorio', 'pe heroe sigue', [H(-.4, 1.5, '0 telefono risa', va=[(0, -.4, 1.5), (2.2, 1.6, 1.5)], manos=1)], O(obj=[M('celular', tam=.28, sube=.10), N('+1 $', .5, (-.45, .58), col='#7CE08A', t0=.2), N('+1 $', .5, (.45, .60), col='#7CE08A', t0=.75)]))]
+P['01_5'] = [
+ ('', 'bano', 'pe heroe sigue', [H(-1.4, 1.2, '0 telefono risa', va=[(0, -1.4, 1.2), (1.6, .4, 1.2)], manos=1)], O(barre=1, obj=[M('celular', tam=.28, sube=.10), N('+1 $', .5, (.45, .58), col='#7CE08A', t0=.4)])),
+ ('la cuisine', 'salon', 'pe heroe sigue', [H(-1.2, .6, '0 victoria risa', va=[(0, -1.2, .6), (2.4, 1.3, .6)], manos=1)], O(barre=1, obj=[M('celular', tam=.28), N('+1 $', .5, (-.45, .58), col='#7CE08A', t0=.2), N('+1 $', .5, (.45, .6), col='#7CE08A', t0=.8)])),
+ ('Deux cents dollars', 'salon', 'pm heroe fijo', [H(.6, .6, '0 telefono')], O(obj=[cel('cel_200')], fx=['rad'])),
+ ('Ton téléphone vibre', 'salon', 'pd heroe in', [H(.4, .6, '0 dos tiembla susto mira:cam; 1.2 arriba grita mira:cielo')], O(obj=[M('celular', tam=.32, sube=.12, osc=24, t1=1.3), dict(n='celular', tam=.32, t0=1.3, pop=0, va=[(0, .3, .2, .9), (.35, .2, -.1, 1.7), (.8, .0, -.4, .35), (3, .0, -.5, .1)], gira=500)])),
+ ("Et puis l'écran", 'salon', 'pm heroe fijo', [H(.4, .6, '0 telefono')], O(obj=[cel('cel_negro')])),
+ ('Plus de batterie', 'salon', 'pp heroe in', [H(.4, .6, '0 oferta triste mira:cam')], O()),
+ ('Mais les dollars', 'salon', 'pp heroe golpe', [H(.4, .6, '0 dedo pillo dice mira:cam')], O(obj=[G('moneda1', .30, (.62, .3), t0=.8, gira=360)])),
+ ('Tu sors dans la rue', 'calle', 'pg heroe grua', [H(0, .6, '0 arriba feliz mira:cam', va=[(0, 0, 1.4), (1.6, 0, .2)], manos=1)], O(barre=1))]
+P['01_6'] = [
  ('', 'calle', 'pe heroe suelo', [H(0, 0, '0 equilibrio pie serio mira:suelo; .45 pisa susto')], O()),
  ('Cling', 'calle', 'pe heroe suelo', [H(0, 0, '0 pisa equilibrio susto mira:suelo; .5 recto mejillas feliz')], O(llueve=[(1, .15, -.55, .5, .02, 0)])),
  ("Une pièce d'un dollar", 'calle', 'pm fijo', [H(0, 0, '0 mejillas susto mira:suelo')], O(obj=[G('moneda1', .72, gira=540)], fx=['rad'])),
@@ -68,7 +103,7 @@ P['02_3'] = [
  ('', 'recreo', 'pe lina+heroe in', [L(-.4, -2.5, '0 dos serio; .8 gafa'), H(.8, -2.4, '0 jarras duda mira:lina')], O(obj=[M('cuad_a', 'lina', .34, S='L', t0=.3)])),
  ('Parce que Lina', 'recreo', 'pp lina orb', [L(0, -2.5, '0 piensa serio mira:cielo; 1.6 dedo feliz mira:cam')], O(obj=[N('+ × =', .5, (-.45, .55), col='#8FE3FF', osc=5)])),
  ('Dix mille pas', 'recreo', 'pm lina fijo', [L(0, -2.5, '0 gafa serio')], O(obj=[G('cuad_a', .95)])),
- ('En cent jours', 'recreo', 'pm heroe golpe', [H(0, -2.5, '0 mejillas susto mira:cam; .8 salta arriba feliz')], O(obj=[N('1 000 000 $', 1.3, (0, .62))], llueve=[(16, 0, -2.4, 2, 1.2, .4)], fx=['rad'])),
+ ('En cent jours', 'recreo', 'pe heroe golpe', [H(0, -2.5, '0 mejillas susto mira:cam; .8 salta arriba feliz')], O(obj=[N('1 000 000 $', 1.05, (0, .60))], llueve=[(16, 0, -2.4, 2, 1.2, .4)], fx=['rad'])),
  ('Elle repose', 'recreo', 'pp lina in', [L(0, -2.5, '0 serio cruza; .8 pillo mira:cam')], O()),
  ("Aujourd'hui c'est toi", 'feria', 'pd lina+heroe orb', [L(-.55, 6.9, '0 senala risa dice mira:heroe'), H(.6, 6.9, '0 oferta feliz mira:lina; 1 carga')], O(barre=1, obj=[M('crepe', 'lina', .3, t0=.9, S='L')]))]
 # ================= 3
@@ -96,11 +131,11 @@ P['03_2'] = [
  ('Tu réponds', 'centro', 'pp heroe in', [H(-.6, 1.2, '0 tipi jarras serio; .5 cruza pillo dice mira:cam')], O())]
 P['03_3'] = [
  ('', 'dormitorio', 'pe heroe baja', [H(-.1, 1.9, '0 dos feliz mira:suelo; .8 arriba risa')], O(fx=['noche'], llueve=[(26, -1.5, 2.6, 1.4, .6, 0)], monton=[(50, -1.6, 2.5, .8, .5)], barre=1)),
- ('Six mille dollars', 'dormitorio', 'pm heroe golpe', [H(.2, 1.5, '0 victoria risa mira:cam')], O(fx=['noche'], monton=[(70, -1.6, 2.5, .85, .8)], obj=[N('6 000 $', 1.1)])),
- ('Le lit fait crac', 'dormitorio', 'pe heroe golpe tc=.2', [H(.3, 1.6, '0 mejillas susto mira:izq')], O(fx=['noche'], monton=[(70, -1.6, 2.5, .9, .5)], obj=[N('CRAC !', .8, (-.35, .5), col='#FF6B6B', rot=-10)])),
+ ('Six mille dollars', 'dormitorio', 'pe heroe golpe', [H(.2, 1.5, '0 victoria risa mira:cam')], O(fx=['noche'], monton=[(70, -1.6, 2.5, .85, .8)], obj=[N('6 000 $', 1.0, (0, .62))])),
+ ('Le lit fait crac', 'dormitorio', 'pe heroe golpe tc=.2', [H(.3, 1.6, '0 mejillas susto mira:izq')], O(fx=['noche'], monton=[(70, -1.6, 2.5, .9, .5)], obj=[N('CRAC !', .8, (-.55, .3), col='#FF6B6B', rot=-10)])),
  ('Tu dors par terre', 'dormitorio', 'pm heroe baja', [H(.4, 1.3, '0 tumbado duerme yaw:30')], O(fx=['noche'], suelo=[(24, -1, 1.6, .2, 2)])),
- ('Et dehors', 'plaza', 'pg rose in', [A('rose', -9, 5.6, '0 sienta triste apoya mira:cam; 1 mira:der')], O(fx=['noche'], barre=1)),
- ('Il est minuit', 'plaza', 'pm rose in', [A('rose', -9, 5.6, '0 sienta sueno apoya mira:cielo; .8 intenta triste')], O(fx=['noche'], obj=[G('reloj00', .36, (.62, .42))])),
+ ('Et dehors', 'plaza', 'pg rose in', [A('rose', -5.2, 4.2, '0 sienta triste apoya mira:cam; 1 mira:der')], O(fx=['noche'], barre=1)),
+ ('Il est minuit', 'plaza', 'pm rose in', [A('rose', -5.2, 4.2, '0 sienta sueno apoya mira:cielo; .8 intenta triste')], O(fx=['noche'], obj=[G('reloj00', .36, (.62, .42))])),
  ('Tu te dis tiens', 'dormitorio', 'pp heroe in', [H(1.2, 2.6, '0 rasca duda mira:der; .8 oferta sonrie mira:cam')], O(fx=['noche']))]
 # ================= 4
 P['04_0'] = [
@@ -122,9 +157,9 @@ P['04_1'] = [
 P['04_2'] = [
  ('', 'salon', 'pe heroe orb', [H(0, .6, '0 cae mira:cam; .4 tipi jarras serio')], O(suelo=[(14, -1.2, 1.2, -.2, 1.2)], fx=['noche'], llueve=[(8, 0, .4, .5, .4, .4)])),
  ('Tu te brosses', 'bano', 'pm heroe in', [H(0, 1.0, '0 mano tipi feliz mira:cam')], O(obj=[M('cepillo', tam=.34)], suelo=[(16, -1.2, 1.2, .2, 1.6)])),
- ('Le chat te suit', 'salon', 'pm x=0 y=.8 fijo h=-.35', [], O(obj=[W('gato', 0, .8, .36, .7, pop=0, osc=2)], fx=['noche'])),
+ ('Le chat te suit', 'salon', 'pm x=0 y=.8 fijo h=-.68', [], O(obj=[W('gato', 0, .8, .36, .7, pop=0, osc=2)], fx=['noche'])),
  ('Gauche droite', 'salon', 'pe heroe suelo', [H(0, 1.0, '0 tipi victoria pillo mira:cam')], O(obj=[W('gato', .9, .3, .25, .5, pop=0, osc=16)], suelo=[(16, -1.2, 1.2, -.2, 1.2)], fx=['noche'])),
- ('Le chat finit', 'salon', 'pm x=0 y=.8 golpe h=-.35', [H(1.0, 1.3, '0 mejillas susto mira:suelo')], O(obj=[W('gato2', 0, .8, .36, .7, pop=0, osc=9), N('BEURK', .5, (-.45, .55), col='#9BE36B', rot=-10, t0=.5)], fx=['noche']))]
+ ('Le chat finit', 'salon', 'pm x=0 y=.8 golpe h=-.55', [H(1.0, 1.3, '0 mejillas susto mira:suelo')], O(obj=[W('gato2', 0, .8, .36, .7, pop=0, osc=9), N('BEURK', .5, (-.45, .55), col='#9BE36B', rot=-10, t0=.5)], fx=['noche']))]
 P['04_3'] = [
  ('', 'garaje', 'pg heroe grua', [H(1.3, .8, '0 victoria risa mira:cam')], O(monton=[(120, -.8, 2.2, 1.5, 1.2)], obj=[N('56 000 $', 1.2, (0, .66), t0=1.0)], barre=1)),
  ('Papa ne peut plus', 'garaje', 'pe papa+heroe orb', [A('papa', -.9, .3, '0 mejillas susto mira:der; .8 oferta duda'), H(1.2, .7, '0 jarras pillo mira:papa')], O(monton=[(90, 0, 2.6, 1.7, 1.2)])),
@@ -134,9 +169,9 @@ P['04_3'] = [
  ("J'ai les jambes", 'salon', 'pd papa+heroe orb', [A('papa', -.4, .6, '0 intenta triste dice mira:heroe'), H(.8, .8, '0 cae duda mira:papa; 1.2 rasca')], O())]
 # ================= 5
 P['05_0'] = [
- ('', 'plaza', 'pe heroe sigue', [H(-1.8, -1.6, '0 jarras feliz', va=[(0, -1.8, -1.6), (3.0, 1.0, -1.6)], oro=1, manos=1), A('*facteur', 1.4, .2, '0 sienta triste apoya mira:heroe')], O(obj=[N('JEUDI', .8, t1=1.4)], barre=1)),
+ ('', 'plaza', 'pg heroe sigue', [H(-1.8, .4, '0 jarras feliz', va=[(0, -1.8, .4), (3.0, 1.0, .4)], oro=1, manos=1), A('*facteur', 1.7, 1.9, '0 sienta triste apoya mira:heroe')], O(obj=[N('JEUDI', .7, (-.52, .55), t1=1.6)], barre=1)),
  ('Le facteur est', 'plaza', 'pm facteur in', [A('facteur', 0, 0, '0 sienta triste mano mira:cam; .8 intenta duda')], O(obj=[W('cartas', .55, -.3, .25, .4, pop=0)])),
- ('Le boulanger', 'plaza', 'pm boulanger orb', [A('boulanger', -9, 5.6, '0 sienta susto oferta mira:cam; .8 llora')], O(obj=[W('pan', -8.4, 5.3, .2, .5, pop=0)], fx=['polvo'])),
+ ('Le boulanger', 'plaza', 'pm boulanger in', [A('boulanger', -5.2, 4.2, '0 sienta susto oferta mira:cam; .8 llora')], O(obj=[W('pan', -4.6, 3.9, .2, .5, pop=0)], fx=['polvo'])),
  ('Un monsieur', 'calle', 'pe directeur grua', [A('directeur', 0, 3.2, '0 sienta serio cruza mira:cam')], O(obj=[dict(n='coche', tam=2.4, pop=0, va=[(0, 5.5, 4.8, .5), (3.0, -4.5, 4.8, .5)], yaw=0)])),
  ('et les voitures', 'calle', 'pg directeur orb', [A('directeur', 0, 3.2, '0 sienta oferta duda mira:cam')], O(obj=[dict(n='coche', tam=2.4, pop=0, va=[(0, 2.6, 4.8, .5), (2.4, -4.5, 4.8, .5)], yaw=0), dict(n='coche', tam=2.4, pop=0, va=[(0, -5.5, 1.5, .5), (2.4, 2.5, 1.5, .5)], yaw=180)]))]
 P['05_1'] = [
@@ -177,7 +212,7 @@ P['06_1'] = [
 P['06_2'] = [
  ('', 'recreo', 'pe heroe suelo', [H(0, -2.5, '0 pie equilibrio susto'), L(.8, -2.7, '0 rodillas gafa serio mira:heroe')], O()),
  ('Et cette fois', 'recreo', 'pm lina in', [L(0, -2.5, '0 gafa serio')], O(obj=[G('suela0', .8, osc=2)])),
- ('Un pas gagné', 'recreo', 'pm fijo x=0 y=-2.5', [], O(obj=[G('suela1', 1.02)])),
+ ('Un pas gagné', 'recreo', 'pm fijo x=0 y=-2.5', [], O(obj=[G('suela1', .84)])),
  ('Lina pâlit', 'recreo', 'pp lina in', [L(0, -2.5, '0 mejillas susto mira:cam; .7 triste')], O()),
  ('Et sans les premiers', 'recreo', 'pd lina+heroe orb', [L(.5, -2.5, '0 oferta triste dice mira:heroe'), H(-.5, -2.5, '0 cae susto mira:lina; 1.4 mejillas triste')], O())]
 P['06_3'] = [
@@ -186,7 +221,7 @@ P['06_3'] = [
  ("C'est la tournée", 'plaza', 'pm facteur orbi', [A('facteur', .4, 0, '0 sienta triste mano mira:suelo')], O(obj=[M('cartas', 'facteur', .3)])),
  ("C'est papa", 'salon', 'pm papa in', [A('papa', 0, .6, '0 sienta triste mano mira:suelo; 1 mira:cam')], O(obj=[M('cana', 'papa', .6)])),
  ('Tu portes toute', 'plaza', 'pg heroe grua', [H(0, -1.8, '0 carga cansado triste', va=[(0, 0, -1.8), (3, .5, -1.8)], modo='arrastra', manos=1), *sentados(CIU+[(-2.9, .1), (3.2, .0)])], O(obj=[M('saco', tam=1.0, S='L', sube=-.1, d=(0, .35, .45))])),
- ('Et tout à coup', 'plaza', 'pp heroe baja', [H(0, -1.8, '0 cansado triste mira:suelo; 1.2 llora')], O())]
+ ('Et tout à coup', 'plaza', 'pm heroe suelo h=.10', [H(0, -1.8, '0 cansado triste mira:suelo; 1.2 llora')], O())]
 # ================= 7
 P['07_0'] = [
  ('', 'recreo', 'pp lina golpe', [L(0, -2.5, '0 senala grita dice mira:cam')], O(barre=1)),
@@ -197,10 +232,10 @@ P['07_0'] = [
 P['07_1'] = [
  ('', 'bano', 'pd heroe+lina in', [H(-.4, .9, '0 sienta feliz apoya'), L(.6, .9, '0 busca serio mira:heroe')], O(obj=[G('jabon', .4, (.55, .4))], barre=1)),
  ('Vous essayez le beurre', 'salon', 'pd heroe+lina orb', [H(-.4, .6, '0 sienta duda apoya'), L(.7, .6, '0 busca enojo mira:heroe')], O(obj=[G('mantequilla', .42, (-.52, .42))])),
- ('Le chat est', 'salon', 'pm x=0 y=.8 in h=-.35', [], O(obj=[W('gato', 0, .8, .36, .7, pop=0, osc=5), W('mantequilla', .55, .5, .15, .4, pop=0)])),
+ ('Le chat est', 'salon', 'pm x=0 y=.8 in h=-.65', [], O(obj=[W('gato', 0, .8, .36, .7, pop=0, osc=5), W('mantequilla', .55, .5, .15, .4, pop=0)])),
  ('Vous essayez de demander', 'salon', 'pd heroe+lina in', [H(-.45, .6, '0 rodillas sonrie mira:suelo dice'), L(.6, .6, '0 dos sonrie mira:suelo')], O()),
  ('Rien Alors', 'salon', 'pp heroe golpe tc=.2', [H(0, .6, '0 cae serio mira:suelo; .4 cruza enojo mira:cam')], O()),
- ('Tu ne marches plus', 'salon', 'pe heroe in', [H(0, .6, '0 alto grita dice; 1.2 cruza serio')], O(obj=[N('0 PAS', .7, (.0, .66), col='#FF6B6B', t0=.8)]))]
+ ('Tu ne marches plus', 'salon', 'pe heroe in', [H(0, .6, '0 alto grita dice; 1.2 cruza serio')], O(obj=[N('0 PAS', .7, (.0, -.58), col='#FF6B6B', t0=.8)]))]
 P['07_2'] = [
  ('', 'salon', 'pm heroe orb', [H(0, .4, '0 cruza pillo; 1.2 cae sueno; 2 mejillas triste')], O()),
  ('La salle de bains', 'salon', 'pg heroe suelo', [H(-.8, .2, '0 sienta susto mira:der; .8 senalad')], O(obj=[N('9 PAS', .7, (.3, .6), t0=1.0)])),
@@ -220,11 +255,11 @@ P['08_0'] = [
  ('', 'lina', 'pe heroe sigue', [H(-2.4, 3.6, '0 arriba grita', va=[(0, -2.4, 3.6), (1.8, 2.6, 3.6)], manos=1, oro=1, modo='corre')], O(fx=['noche'], barre=1)),
  ('Elles te font faire', 'estadio', 'pg heroe sigue', [H(-4, -1, '0 arriba susto', va=[(0, -4, -1), (3, 7, -1)], modo='corre', manos=1, oro=1)], O(fx=['noche', 'vel'])),
  ('Tu cries', 'estadio', 'pm heroe sigue', [H(-3, -1, '0 alto grita dice; 1.2 empuja', va=[(0, -3, -1), (2.6, 5, -1)], modo='corre', manos=1)], O(fx=['noche', 'vel'])),
- ('Un chien au loin', 'plaza', 'pm x=1 y=0 in h=-.35', [], O(fx=['noche'], obj=[W('gato3', 1, 0, .34, .7, pop=0, osc=3)])),
+ ('Un chien au loin', 'plaza', 'pm x=1 y=0 in h=-.66', [], O(fx=['noche'], obj=[W('gato3', 1, 0, .34, .7, pop=0, osc=3)])),
  ('Les chaussures elles', 'estadio', 'pe heroe suelo', [H(-3, -1, '0 arriba grita', va=[(0, -3, -1), (2, 6, -1)], modo='corre', manos=1, oro=1)], O(fx=['noche', 'vel'])),
  ('Derrière toi', 'estadio', 'pgg heroe grua', [H(0, -1, '0 arriba susto', va=[(0, 0, -1), (3, 6, -1)], modo='corre', manos=1, oro=1)], O(fx=['noche'], suelo=[(90, -7, 1, -2.4, .4)]))]
 P['08_1'] = [
- ('', 'plaza', 'pe heroe sigue', [H(-2.6, -2.2, '0 cansado sueno', va=[(0, -2.6, -2.2), (2.4, .6, -2.2)], manos=1, oro=1)], O(obj=[N('VENDREDI', .95, t1=1.3)], fx=['alba'], barre=1)),
+ ('', 'plaza', 'pe heroe sigue', [H(-2.6, .2, '0 cansado sueno', va=[(0, -2.6, .2), (2.4, .6, .2)], manos=1, oro=1)], O(obj=[N('VENDREDI', .8, (-.42, .62), t1=1.5)], fx=['alba'], barre=1)),
  ('Tu passes devant la mairie', 'plaza', 'pg heroe orb', [H(-2, -1, '0 cansado susto mira:cam', va=[(0, -2, -1), (3, 2, -1)], manos=1, oro=1), A('*maire', .3, 6.9, '0 sienta triste apoya')], O()),
  ('Le maire', 'plaza', 'pm maire in', [A('maire', 0, 6.4, '0 sienta triste apoya mira:cam; .8 oferta duda')], O()),
  ('Tu passes devant la caserne', 'calle', 'pe pompier orb', [A('pompier', -.2, 5.2, '0 sienta triste mira:cam; 1 intenta'), A('gente3', .8, 5.2, '0 sienta serio cruza'), H(-2, 1.5, '0 cansado susto', va=[(0, -2, 1.5), (3, 2, 1.5)], manos=1, oro=1)], O(obj=[W('escalera', 1.8, 6.3, 1.6, 3.0, pop=0, yaw=0)])),
@@ -239,7 +274,7 @@ P['08_2'] = [
  ('Et toi tu es déjà', 'calle', 'pg heroe out', [H(0, 1, '0 da llora mira:cam', va=[(0, 0, 1), (3, 3.4, 1)], manos=1, oro=1)], O())]
 P['08_3'] = [
  ('', 'plaza', 'pe heroe suelo', [H(-1, -1.4, '0 cansado susto', va=[(0, -1, -1.4), (.9, -.2, -1.4)], manos=1, oro=1)], O(fx=['tarde'], barre=1)),
- ('Il y a quatre vingt', 'plaza', 'pg heroe grua', [H(0, -1.4, '0 oferta triste mira:cam')], O(fx=['tarde'], suelo=[(110, -4, 4, -2.8, 2.5)], obj=[N('99 900 $', 1.2, (0, .68))])),
+ ('Il y a quatre vingt', 'plaza', 'pg heroe grua', [H(0, -1.4, '0 oferta triste mira:cam')], O(fx=['tarde'], suelo=[(110, -4, 4, -2.8, 2.5)], obj=[N('99 900 $', 1.2, (0, -.60))])),
  ('La ville compte', 'plaza', 'pgg heroe orb', [H(0, -1.4, '0 cae triste mira:izq; 1.4 mira:der'), *sentados(CIU+[(-2.9, .1), (3.2, .0), (0, 3.6)])], O(fx=['tarde'], suelo=[(40, -4, 4, -2.8, 2.5)])),
  ('Il ne reste que', 'plaza', 'pm lina in', [L(.4, -1.4, '0 cae triste mira:heroe'), *sentados([(-1.2, 1), (1.6, 1.4)])], O(fx=['tarde'])),
  ('Elle te regarde', 'plaza', 'pd lina+heroe in', [L(.55, -1.4, '0 alto serio dice mira:heroe'), H(-.6, -1.4, '0 equilibrio susto mira:lina')], O(fx=['tarde']))]
@@ -249,7 +284,7 @@ P['09_0'] = [
  ('', 'plaza', 'pd heroe+lina in', [H(*FA, '0 abraza triste mira:lina'), L(.42, -1.3, '0 da serio mira:heroe')], O(fx=['noche'])),
  ('Toi tu tiens', 'plaza', 'pm heroe orb', [H(*FA, '0 abraza susto mira:lina; .8 mira:suelo'), L(.42, -1.3, '0 da serio mira:heroe')], O(fx=['noche'])),
  ('La nuit passe', 'plaza', 'pg heroe+lina fijo', [H(*FA, '0 abraza sueno; .8 duerme'), L(.42, -1.3, '0 da sueno mira:heroe; .9 duerme')], O(fx=['noche'])),
- ('Le samedi passe', 'plaza', 'pg heroe+lina grua', [H(*FA, '0 abraza triste mira:cielo'), L(.42, -1.3, '0 da cansado sueno')], O(obj=[N('SAMEDI', .85)])),
+ ('Le samedi passe', 'plaza', 'pg heroe+lina grua', [H(*FA, '0 abraza triste mira:cielo'), L(.42, -1.3, '0 da cansado sueno')], O(obj=[N('SAMEDI', .85, (0, -.62))])),
  ('Une crampe', 'plaza', 'pe heroe suelo', [H(*FA, '0 abraza grita; .6 pie llora')], O(obj=[N('AÏE !', .5, (.45, .5), col='#FF6B6B', t0=.3)])),
  ('Raconte moi', 'plaza', 'pd lina+heroe orb', [L(.42, -1.3, '0 sonrie dice mira:heroe'), H(*FA, '0 abraza duda mira:lina; 1.6 triste mira:suelo')], O())]
 P['09_1'] = [
@@ -312,7 +347,7 @@ P['11_1'] = [
  ('Le facteur se lève', 'plaza', 'pe facteur sube', [A('facteur', 0, -1, '0 sienta susto; .3 agacha; .7 recto arriba feliz'), *sentados([(-1.8, .8), (1.8, 1.2)])], O(fx=['noche'])),
  ('Il regarde ses jambes', 'plaza', 'pm facteur in', [A('facteur', 0, -1, '0 saluda sonrie dice mira:suelo; 1.2 baila risa')], O(fx=['noche'])),
  ('Madame Rose se lève', 'plaza', 'pe rose sigue', [A('rose', 1.4, -1.3, '0 jarras enojo mira:heroe', va=[(0, 1.4, -1.3), (1.8, -.1, -1.3)], manos=1), H(-.8, -1.4, '0 cansado susto mira:rose')], O(fx=['noche'], obj=[M('paraguas', 'rose', .7)])),
- ('elle te donne', 'plaza', 'pd rose+heroe golpe tc=.5', [A('rose', .25, -1.4, '0 arriba enojo mira:heroe; .45 da grita dice'), H(-.6, -1.4, '0 cae susto mira:rose; .6 agacha llora mejillas')], O(fx=['noche'], obj=[M('paraguas', 'rose', .7)])),
+ ('elle te donne', 'plaza', 'pd rose+heroe golpe tc=.5', [A('rose', .45, -1.4, '0 arriba enojo mira:heroe; .45 da grita dice'), H(-.95, -1.4, '0 cae susto mira:rose; .6 agacha llora mejillas')], O(fx=['noche'], obj=[M('paraguas', 'rose', .7)])),
  ("Et puis elle t'embrasse", 'plaza', 'pp rose+heroe in', [A('rose', .15, -1.4, '0 da sonrie mira:heroe; .8 dice'), H(-.4, -1.4, '0 cae susto mira:rose; .8 sonrie')], O(fx=['noche']))]
 P['11_2'] = [
  ('', 'calle', 'pe heroe sigue', [H(1.4, .4, '0 cansado sueno', va=[(0, 1.4, .4), (3, -.9, .4)], modo='atras', manos=1)], O(fx=['noche'], obj=[G('reloj03', .32, (.64, .42))])),
@@ -343,7 +378,7 @@ P['12_1'] = [
 P['12_2'] = [
  ('', 'plaza', 'pe heroe sigue', [H(1.6, -1.5, '0 cansado enojo', va=[(0, 1.6, -1.5), (2.4, -.6, -1.5)], modo='atras', manos=1), *gente([(-1, .6), (.4, 1.0), (1.8, .7)], '0 aplaude feliz mira:heroe')], O(obj=[G('reloj11', .32, (.64, .42))])),
  ('Les pompiers', 'plaza', 'pe pompier sube', [A('pompier', -5.0, 3.9, '0 sienta feliz; .3 agacha; .7 recto victoria')], O()),
- ('et le chat descend', 'plaza', 'pm x=-6 y=4.2 baja h=.1', [A('pompier', -5.0, 4.6, '0 mejillas susto mira:izq')], O(obj=[dict(n='gato', tam=.7, pop=0, va=[(0, -6.2, 4.6, 2.6), (.7, -6.1, 4.2, .4), (4, -6.1, 4.2, .4)])])),
+ ('et le chat descend', 'plaza', 'pe x=-5.6 y=4.2 fijo h=.1', [A('pompier', -5.0, 4.6, '0 mejillas susto mira:izq')], O(obj=[dict(n='gato', tam=.7, pop=0, va=[(0, -6.2, 4.6, 2.6), (.7, -6.1, 4.2, .4), (4, -6.1, 4.2, .4)])])),
  ('Max se lève', 'plaza', 'pd max+heroe in', [A('max', .6, -1.4, '0 agacha serio; .3 recto cae mira:heroe'), H(-.5, -1.4, '0 cansado susto mira:max')], O()),
  ("Tu as peur", 'plaza', 'pp heroe in', [H(-.4, -1.4, '0 mejillas triste mira:der')], O()),
  ('Il se met derrière', 'calle', 'pe heroe+max sigue', [H(1.4, .4, '0 victoria feliz', va=[(0, 1.4, .4), (2.6, -.8, .4)], modo='atras', manos=1), A('max', .4, .5, '0 empuja enojo', va=[(0, .4, .5), (2.6, -1.8, .5)], manos=1)], O(obj=[dict(n='cubo', tam=.9, pop=0, va=[(0, -.6, .5, .45), (.8, -.6, .5, .45), (1.6, -2.4, 2.2, 1.2), (3, -3.4, 3, .3)], gira=160)], barre=1))]

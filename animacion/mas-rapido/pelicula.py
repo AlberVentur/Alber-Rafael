@@ -77,7 +77,7 @@ GES = dict(
  victoria=lambda H, r: manos(AR(1, H, .06, .1), AR(-1, H, .06, .1), PU, PU, spine=(-6, 0, 0), chest=(-4, 0, 0)), mejillas=lambda H, r: manos(CA(1, H), CA(-1, H), (0, 0, 0, 0), (0, 0, 0, 0)), cruza=lambda H, r: manos(((-.07, -.17, H+.21), (.3, .9, 0), (-1, 0, .2)), ((.07, -.20, H+.17), (.3, -.9, 0), (1, 0, .2)), (0, .45, 0, 0), (0, .45, 0, 0), spine=(-3, 0, 0)),
  senala=lambda H, r: manos(L=JA(1, H), R=((-.26, -.48, H+.40), (0, 0, 1), (-.10, -1, .12)), mL=PU, mR=IN, chest=(3, 9, 0)), senalad=lambda H, r: manos(L=((.46, -.24, H+.42), (0, 0, 1), (1, -.45, .1)), R=JA(-1, H), mR=PU, mL=IN), senalai=lambda H, r: manos(R=((-.46, -.24, H+.42), (0, 0, 1), (-1, -.45, .1)), L=JA(1, H), mL=PU, mR=IN), dedo=lambda H, r: manos(R=((-.27, -.20, H+.50), (1, 0, 0), (0, -.1, 1)), L=JA(1, H), mL=PU, mR=IN),
  piensa=lambda H, r: manos(((.03, -.21, H+.17), (.3, .9, 0), (-1, 0, .1)), ((-.07, -.33, H+.36), (.3, -1, 0), (.1, .3, 1)), (0, .45, 0, 0), (.6, 0, 0, 0)), rasca=lambda H, r: [(.16*i, manos(R=((-.30, .02, H+.80+.03*(i % 2)), (1, 0, .3), (.7, 0, .8)), L=JA(1, H), mL=PU, mR=(0, .4, .2, 0))) for i in range(9)], boca=lambda H, r: manos(((.09, -.36, H+.40), (-.4, 1, 0), (-.2, .3, 1)), ((-.09, -.36, H+.40), (-.4, -1, 0), (.2, .3, 1)), (0, .2, 0, 0), (0, .2, 0, 0)),
- mano=lambda H, r: manos(R=((-.17, -.36, H+.38), (.2, -.5, .8), (-.1, -.7, .8)), mR=(.45, 0, 0, 0)), manoi=lambda H, r: manos(L=((.17, -.36, H+.38), (.2, .5, .8), (.1, -.7, .8)), mL=(.45, 0, 0, 0)), alto=lambda H, r: manos(R=((-.22, -.34, H+.62), (1, -.2, 0), (0, -.1, 1)), mR=CU), da=lambda H, r: manos(R=((-.12, -.50, H+.34), (.2, -.2, 1), (0, -1, .15)), mR=(.3, 0, 0, 0), spine=(6, 0, 0)), dos=lambda H, r: manos(((.13, -.35, H+.30), (.1, .2, 1), (-.25, -1, .2)), ((-.13, -.35, H+.30), (.1, -.2, 1), (.25, -1, .2)), (.2, 0, 0, 0), (.2, 0, 0, 0)),
+ telefono=lambda H, r: manos(R=((-.12, -.40, H+.30), (.3, -.6, .7), (-.1, -.5, .9)), mR=(.55, 0, 0, 0), spine=(5, 0, 0), chest=(5, 0, 0), head=(16, -6, 0)), mano=lambda H, r: manos(R=((-.17, -.36, H+.38), (.2, -.5, .8), (-.1, -.7, .8)), mR=(.45, 0, 0, 0)), manoi=lambda H, r: manos(L=((.17, -.36, H+.38), (.2, .5, .8), (.1, -.7, .8)), mL=(.45, 0, 0, 0)), alto=lambda H, r: manos(R=((-.22, -.34, H+.62), (1, -.2, 0), (0, -.1, 1)), mR=CU), da=lambda H, r: manos(R=((-.12, -.50, H+.34), (.2, -.2, 1), (0, -1, .15)), mR=(.3, 0, 0, 0), spine=(6, 0, 0)), dos=lambda H, r: manos(((.13, -.35, H+.30), (.1, .2, 1), (-.25, -1, .2)), ((-.13, -.35, H+.30), (.1, -.2, 1), (.25, -1, .2)), (.2, 0, 0, 0), (.2, 0, 0, 0)),
  carga=lambda H, r: manos(((.12, -.28, H+.16), (.3, .5, 1), (-.6, -1, 0)), ((-.12, -.28, H+.16), (.3, -.5, 1), (.6, -1, 0)), (.4, 0, 0, 0), (.4, 0, 0, 0), spine=(-9, 0, 0), pelr=(-4, 0, 0), pel=(0, .03, -.06)), empuja=lambda H, r: manos(((.14, -.42, H+.36), (0, -.2, -1), (.05, -1, .3)), ((-.14, -.42, H+.36), (0, .2, -1), (-.05, -1, .3)), AB, AB, spine=(14, 0, 0), pelr=(8, 0, 0)), abraza=lambda H, r: manos(((.26, -.40, H+.34), (-.8, .2, 0), (-.7, -.8, .1)), ((-.26, -.40, H+.30), (.8, .2, 0), (.7, -.8, .1)), (0, .2, 0, 0), (0, .2, 0, 0), spine=(9, 0, 0)),
  apoya=lambda H, r: manos(((.24, .02, .12), (0, -1, .1), (.35, -.9, -.1)), ((-.24, .02, .12), (0, 1, .1), (-.35, -.9, -.1)), (0, 0, 0, 0), (0, 0, 0, 0)), gafa=lambda H, r: manos(R=((-.10, -.44, H+.60), (.2, -1, 0), (0, .1, 1)), mR=CU, spine=(10, 0, 0)), equilibrio=lambda H, r: manos(((.44, -.04, H+.40), (-.2, 1, .2), (1, -.2, .3)), ((-.42, .04, H+.34), (-.2, -1, .2), (-1, -.1, .3)), AB, AB), rodillas=lambda H, r: manos(((.13, -.24, H-.06), (0, .4, 1), (-.1, -.7, -.8)), ((-.13, -.24, H-.06), (0, -.4, 1), (.1, -.7, -.8)), (0, .3, 0, 0), (0, .3, 0, 0), spine=(26, 0, 0), pelr=(14, 0, 0), pel=(0, .08, -.10), head=(-18, 0, 0)),
  recto=lambda H, r: dict(pel=(0, 0, 0), pelr=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), fL=(.03, 0, 0), fR=(-.03, 0, 0), pasoL=0, pasoR=0), inclina=lambda H, r: dict(spine=(15, 0, 0), chest=(6, 0, 0), pelr=(6, 0, 0), pel=(0, .04, -.03)), atras=lambda H, r: dict(spine=(-11, 0, 0), chest=(-6, 0, 0), pelr=(-5, 0, 0), pel=(0, .05, -.02), fR=(-.04, .16, 0)), agacha=lambda H, r: dict(pel=(0, .08, -.20), pelr=(22, 0, 0), spine=(18, 0, 0), chest=(6, 0, 0), fL=(.06, -.06, 0), fR=(-.06, .06, 0)),
@@ -86,6 +86,12 @@ GES = dict(
  habla=habla, saluda=saluda, rie=rie, baila=baila, salta=salta_, tipi=tipi, tiembla=tiembla, aplaude=aplaude, busca=busca, tira=tira)
 CARA = dict(normal={}, sonrie={}, feliz=dict(open=1), risa=dict(open=1, closed=1), susto=dict(susto=1), triste=dict(frown=1), enojo=dict(angry=1, frown=.6), serio=dict(flat=1), sueno=dict(half=1, flat=.6), duerme=dict(closed=1, open=.25), pillo=dict(half=.6), grita=dict(open=1, angry=1), llora=dict(closed=1, frown=1), duda=dict(flat=.8, half=.3))
 CARA['habla'] = None
+def sentado(d, H, k):   # el mismo gesto, hecho desde el suelo: las manos bajan con el cuerpo y las piernas no se tocan
+    d = {q: v for q, v in d.items() if q not in ('pel', 'pelr', 'fL', 'fR', 'pasoL', 'pasoR')}
+    if k != 'apoya':
+        for S in ('hL', 'hR'):
+            if S in d: p, y, z = d[S]; d[S] = ((p[0], p[1]-.02, max(.10, p[2]-(H-.135))), y, z)
+    return d
 # ------------------------------------------------------------ caminar: la fase sigue la distancia, los pies no patinan
 MOD = dict(camina=(.17, .09, 2, .15, 6.), corre=(.25, .19, 15, .25, 8.), atras=(.13, .08, -4, .12, 5.), puntitas=(.06, .05, 0, .04, 3.), lento=(.13, .06, 12, .05, 5.), arrastra=(.10, .03, 16, .03, 4.))   # amplitud del pie, altura, inclinacion, brazo, giro
 def anda(va, modo, x0, y0, libre, fase=0.):
@@ -128,7 +134,7 @@ for i, (f, g, p, pl) in enumerate(BL):
 for i, (f, g, p, pl) in enumerate(BL):
     w = W_(i)
     for a in pl[3]:
-        P_ = persona(a['q']); Hp = H_ = P_.H; r = hs(p, pl[0], a['q']); G_ = []; yaw0 = None; hab = []; ult = {}; toc = False; cur_y = AZ[i]
+        P_ = persona(a['q']); Hp = H_ = P_.H; r = hs(p, pl[0], a['q']); G_ = []; yaw0 = None; hab = []; ult = {}; toc = False; sen = False; cur_y = AZ[i]
         for m in [q.strip() for q in (a['h'] or '0 cae').split(';') if q.strip()]:
             tk = m.split(); t = float(tk[0][:-1])/100*w if tk[0].endswith('%') else float(tk[0]) if re.match(r'^[\d.]+%?$', tk[0]) else 0.; tk = tk[1:] if re.match(r'^[\d.]+%?$', tk[0]) else tk; K = {}; seq = []; mira = None; lad = 0
             for k in tk:
@@ -140,6 +146,9 @@ for i, (f, g, p, pl) in enumerate(BL):
                 elif k == 'calla': hab[-1] = (hab[-1][0], t)
                 elif k in GES:
                     v = GES[k](Hp, r); toc |= k not in ('recto', 'inclina', 'atras', 'cansado', 'encoge')
+                    if k in ('sienta', 'intenta'): sen = True
+                    elif k in ('recto', 'agacha', 'salta', 'pie', 'pisa', 'baila', 'tumbado'): sen = False
+                    elif sen: v = [(u, sentado(z, Hp, k)) for u, z in v] if isinstance(v, list) else sentado(v, Hp, k)
                     if isinstance(v, list): seq += [(t+u*r.uniform(.96, 1.04), z) for u, z in v]
                     else: K.update(v)
                 else: raise KeyError(k)
@@ -149,7 +158,7 @@ for i, (f, g, p, pl) in enumerate(BL):
                 elif mira in ('suelo', 'cielo'): b = K.get('yaw', cur_y)
                 elif mira in ('izq', 'der'): b = AZ[i]+(-62 if mira == 'izq' else 62)
                 elif mira == 'espalda': b = AZ[i]+180
-                else: q = next((z for z in (mira, '*'+mira) if (i, z) in POS), None); assert q, (p, pl[0], mira); q = pose_en(i, q, t+.2); b = mirar_a((x, y), q)
+                else: q = next((z for z in (mira, '*'+mira) if (i, z) in POS), None); b = mirar_a((x, y), pose_en(i, q, t+.2)) if q else AZ[i]+50
                 if 'yaw' not in K: K['yaw'] = b if mira in ('cam', 'espalda') else cur_y+rel(b-cur_y) if mira in ('suelo', 'cielo') else AZ[i]+rel(b-AZ[i])*.55
                 h0 = K.get('head', (0, 0, 0)); dy = max(-52, min(52, rel(b-K['yaw']))); K['head'] = (h0[0]+dict(suelo=22, cielo=-22).get(mira, 0)+r.uniform(-3, 2), dy, h0[2]+r.uniform(-7, 7)); cur_y = K['yaw']
             G_.append((t, K)); G_ += seq
