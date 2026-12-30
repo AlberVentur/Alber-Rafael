@@ -158,6 +158,18 @@ def cel_suena(b, c): _cel(b, c, ((.30, 'DING !', .26, '#1D5FE0'), (-.05, '|1 nou
 def cel_negro(b, c): _cel(b, c, ((0, '0 %', .22, '#FF6B6B'),), fondo='#0B0D18')
 def celular(b, c): m = T('#2A3157'); b.box((0, 0, 0), (.50, .07, .98), m); b.ell((-.13, -.04, .33), (.07, .02, .07), T('#8FE3FF')); b.box((0, .037, 0), (.44, .012, .88), plano('Pantalla #F4F7FF', '#F4F7FF'))
 def manta(b, c): m = T('#2F6FE0'); b.ell((0, 0, 0), (.40, .66, .20), m, seg=30); b.tube([(-.36, .50, .04), (0, .54, .19), (.36, .50, .04)], [.07, .08, .07], T('#FFD23C'), seg=12, ref=(0, 1, 0))
+# ------------------------------------------------------------ la pausa: signos de pausa y play, boton de seguir, pulgar y corazon
+def _ficha(b, c, col, cb): b.tube([(0, .09, 0), (0, -.05, 0)], [.62, .62], T(cb), seg=40, ref=(0, 0, 1), round_ends=(False, False)); b.tube([(0, .0, 0), (0, -.08, 0)], [.54, .54], T(col), seg=40, ref=(0, 0, 1), round_ends=(False, False))
+def pausa(b, c): _ficha(b, c, '#E8475E', '#FFFFFF'); [b.box((x, -.11, 0), (.15, .08, .52), T('#FFFFFF')) for x in (-.15, .15)]
+def seguir_play(b, c): _ficha(b, c, '#3DBB6B', '#FFFFFF'); [b.poly([(-.17, y, .29), (-.17, y, -.29), (.32, y, 0)], T('#FFFFFF')) for y in (-.10, -.12)]
+def boton_suivre(b, c):
+    for r, y, k in ((.33, .02, '#FFFFFF'), (.27, -.05, '#E8294B')): b.tube([(-.62, y, 0), (.62, y, 0)], [r, r], T(k), seg=26)
+    txt(c, '+ SUIS-MOI', (0, -.335, 0), .27, '#FFFFFF')
+def pulgar(b, c):
+    p = T('#FFFFFF'); _ficha(b, c, '#2F7BF0', '#FFFFFF'); [b.tube([(-.10, -.13, .06-.105*i), (.25-.02*abs(i-1), -.13, .06-.105*i)], [.066, .066], p, seg=14) for i in range(4)]; b.ell((-.02, -.12, -.09), (.16, .07, .23), p, seg=22); b.tube([(-.06, -.13, .06), (.0, -.13, .22), (.03, -.13, .36)], [.10, .085, .068], p, seg=16, ref=(0, 1, 0)); b.box((-.27, -.12, -.10), (.13, .09, .42), T('#CFE2FF'))
+def corazon(b, c):
+    r = T('#E8294B'); P_ = [(.040*16*math.sin(a)**3, .040*(13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a))) for a in np.linspace(0, 2*pi, 48, endpoint=False)]
+    b.poly([(x, -.06, z) for x, z in P_], r); b.tube([(x*.93, 0, z*.93) for x, z in P_+P_[:1]], [.085]*49, r, seg=12, ref=(0, 1, 0)); b.ell((-.30, -.075, .30), (.11, .02, .07), T('#FFFFFF'), seg=16)
 OBJS = {k: v for k, v in list(globals().items()) if callable(v) and not k.startswith('_') and k not in ('T', 'L_', 'txt', 'plaza', 'centro', 'garaje', 'bano', 'lago', 'tienda', 'disco', 'MB', 'plano', 'lin', 'Vector')}
 OBJS = {k: v for k, v in OBJS.items() if not isinstance(v, type)}
 for q in ('facteur', 'boulangere', 'rose', 'max', 'lina'): OBJS['cara_'+q] = (lambda k: lambda b, c: _cara(b, c, k))(q)
