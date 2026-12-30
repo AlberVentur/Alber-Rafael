@@ -22,10 +22,16 @@ U=[]
 for k in falta:   # mitades por final de frase
     fr=re.findall(r'[^.!?…]+[.!?…»  ]*',P[k]); n=len(P[k]); c=0; j=min(range(1,len(fr)),key=lambda q:abs(len(''.join(fr[:q]))-n/2)) if len(fr)>1 else len(fr)
     U+=[(k,0,''.join(fr[:j]).strip()),(k,1,''.join(fr[j:]).strip())]
-U=[u for u in U if u[2]]; U.sort(key=lambda u:len(u[2])); H={}
-for a in range(0,len(U),8):
-    K=U[a:a+8]; mx=int(max(len(u[2]) for u in K)/14*12.5*1.35)+25
+U=[u for u in U if u[2]]; U.sort(key=lambda u:len(u[2])); H={}; os.makedirs(D+'mit',exist_ok=True)
+for k,h,_ in U:
+    f=D+f'mit/{k}_{h}_{toma}.wav'
+    if os.path.exists(f): H[k,h]=sf.read(f)[0]
+def junta(k):
+    if all((k,g) in H for kk,g,_ in U if kk==k): sf.write(D+f'{k}_{toma}.wav',np.concatenate([H[k,0],np.zeros(int(.12*24000))]+([H[k,1]] if (k,1) in H else [])),24000); print(k,'ok',flush=True)
+PE=[u for u in U if u[:2] not in H]
+for a in range(0,len(PE),8):
+    K=PE[a:a+8]; mx=int(max(len(u[2]) for u in K)/14*12.5*1.35)+25
     o,s=m.generate_voice_clone(text=[limpio(u[2]) for u in K],language=['French']*len(K),voice_clone_prompt=p,max_new_tokens=mx,temperature=.8,subtalker_temperature=.8)
     for (k,h,_),w in zip(K,o):
         H[k,h]=w; print('mitad',k,h,round(len(w)/s,1),'tope',round(mx/12.5,1),round(time.time()-t),flush=True)
-        if all((k,g) in H for kk,g,_ in U if kk==k): sf.write(D+f'{k}_{toma}.wav',np.concatenate([H[k,0],np.zeros(int(.12*s))]+([H[k,1]] if (k,1) in H else [])),s); print(k,'ok',flush=True)
+        assert s==24000; sf.write(D+f'mit/{k}_{h}_{toma}.wav',w,s); junta(k)

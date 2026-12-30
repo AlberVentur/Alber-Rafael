@@ -97,6 +97,14 @@ class Plano:
         c, q = math.cos(math.radians(roll)), math.sin(math.radians(roll)); D = 9.; ox = -p[0]*Z-w*.55; oy = -p[1]*Z; v = d.get('vel', 0)
         # fondo: cubre siempre el cuadro
         bx = ox-s.fp*Z*tx/D; mg = 1.0; mx = max(0, (W*S-AN)/2-14*Z); my = max(0, (H*S-AL)/2-10*Z); cx = min(max(bx, -mx), mx) if not (v or w) else bx; cy = min(max(oy, -my), my); dx, dy = cx-bx, cy-oy
+        ne = 0   # los bustos no deben ensenar su corte inferior
+        for a_ in A:
+            if not a_.get('t0', 0) <= t < a_.get('t1', 1e9) or 'ruta' in a_ or a_.get('vuela'): continue
+            pz = s.fp*Z/max(.4, a_['z']+a_.get('vz', 0)*(t-a_.get('t0', 0))); pe_ = pz*ESC.get(a_['q'], 1); cl = a_['c']
+            for tq, c2 in a_.get('luego', ()): cl = c2 if t >= tq else cl
+            dr = s.carpeta(a_['q'], cl, pe_)
+            if dr[-2:] == '_b': j_ = datos(dr); ne = max(ne, AL+24+abs(roll)*9-(AL/2+oy+dy+s.hy*Z+pz*(J['hc']-a_.get('y', 0))-(j_['suelo']-j_['h'])/j_['ppu']*pe_))
+        if ne > 0: ne = min(ne, .2*AL); oy += ne; o2 = min(max(oy, -my), my); cy, dy = o2, o2-oy; dy += max(0, oy-o2); cy = o2
         M = np.float32([[S*c, -S*q, 0], [S*q, S*c, 0]]); M[:, 2] = (AN/2+cx, AL/2+cy)-M[:, :2]@np.float32([W/2, H/2])
         if v:   # fondo que corre (cinta infinita en espejo)
             M[0, 2] -= v*t*s.fp*Z/D % (2*W*S)
@@ -156,10 +164,10 @@ class Plano:
             if 'borra' in a:
                 ta, r0, r1, du = a['borra']; ra = r0+(r1-r0)*min(1, max(0, (t-ta)/du))
                 if t >= ta or r0 > 0:
-                    pt = [((np.append(np.float32(qd[u][:2])/2**mip, 1)@m.T)-r[:2]) for u in a.get('donde', ('mL', 'mR'))]; xs, ys = borra(qq, m, pt, P, ra, max(.5, e))
+                    pt = [((np.float32([*(np.float32(qd[u][:2])/2**mip), 1])@m.T)-r[:2]) for u in a.get('donde', ('mL', 'mR'))]; xs, ys = borra(qq, m, pt, P, ra, max(.5, e))
                     if len(xs):
                         rr = random.Random(i*31+n)
-                        for _ in range(5 if r1 > r0 or a.get('chispa') else 2): j = rr.randrange(len(xs)); s.part.append([xs[j]+r[0], ys[j]+r[1], rr.uniform(-60, 190), rr.uniform(-330, -110), t, rr.uniform(.35, .8), rr.uniform(.018, .036)*P, qq[ys[j], xs[j], :3].copy()])
+                        for _ in range(5 if r1 > r0 or a.get('chispa') else 2): j = rr.randrange(len(xs)); s.part.append([xs[j]+r[0], ys[j]+r[1], rr.uniform(-60, 190), rr.uniform(-330, -110), t, rr.uniform(.35, .8), rr.uniform(.012, .027)*P, qq[ys[j], xs[j], :3].copy()])
             if g and 'gris' in g and a.get('gris'): y = qq[..., :3]@np.float32([.2, .55, .25]); qq[..., :3] = qq[..., :3]*.3+(y[..., None]*.75+qq[..., 3:]*np.float32([75, 52, 44]))*.7
             if a.get('estela'):   # rastro de velocidad
                 x0, y0, x1, y1 = r; b_ = cv2.blur(qq, (int(P*.55)|1, 1)); ds = int(P*.30)*(-1 if a['estela'] > 0 else 1); m2 = m.copy(); m2[0, 2] += ds; r2 = pega(F, Sx, m2)
@@ -197,7 +205,7 @@ class Plano:
         if o.get('en'):
             i, u = o['en']
             if i not in prep: return
-            a, Sx, m, e, X, Y, Yg, P, qd, mip, dr, ppu = prep[i]; c = np.append(np.float32(qd[u][:2])/2**mip, 1)@m.T; ox, oy = o.get('d', (0, 0)); x, y = c[0]+ox*P, c[1]-oy*P; h = o['tam']*P
+            a, Sx, m, e, X, Y, Yg, P, qd, mip, dr, ppu = prep[i]; c = np.float32([*(np.float32(qd[u][:2])/2**mip), 1])@m.T; ox, oy = o.get('d', (0, 0)); x, y = c[0]+ox*P, c[1]-oy*P; h = o['tam']*P
         elif 'xy' in o:
             x, y = o['xy'][0]*AN, o['xy'][1]*AL; h = o['tam']*AL*(1+.05*math.sin(t*1.3) if not o.get('quieto') else 1)
             if 'xy2' in o: u = sm((t-t0)/o.get('dt', .6)); x += (o['xy2'][0]-o['xy'][0])*AN*u; y += (o['xy2'][1]-o['xy'][1])*AL*u
