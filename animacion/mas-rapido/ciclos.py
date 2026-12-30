@@ -59,9 +59,13 @@ def pose(acc, i, n):
 NF = dict(corre=8, corresusto=8, correfeliz=8, correh=16, comecorre=16, duermecorre=12, trota=10, camina=14, lento=20, salto=8, susto=4, manosusto=4, fiesta=12, aplaude=8, risa=14, mira=24)
 cd = bpy.data.cameras.new('Camara'); cam = bpy.data.objects.new('Camara', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36
 sl = bpy.data.lights.new('Sol', 'SUN'); sl.energy = pi; sl.angle = .02; sol = bpy.data.objects.new('Sol', sl); sc.collection.objects.link(sol); a = math.radians(-38); sol.rotation_mode = 'QUATERNION'; sol.rotation_quaternion = Vector((-math.sin(a)*.72, math.cos(a)*.72, -.70)).to_track_quat('-Z', 'Y')
-rd = sc.render; rd.engine = 'BLENDER_EEVEE'; rd.film_transparent = True; rd.use_persistent_data = True; sc.view_settings.view_transform = 'Standard'; rd.dither_intensity = 0; sc.view_layers[0].samples = 6; rd.use_compositing = False
+rd = sc.render; rd.engine = 'BLENDER_EEVEE'; rd.film_transparent = True; rd.use_persistent_data = True; sc.view_settings.view_transform = 'Standard'; rd.dither_intensity = 0; sc.view_layers[0].samples = 1; rd.resolution_percentage = 200   # 1 muestra a doble tamano = 4 por pixel, mitad de tiempo; rd.use_compositing = False
 for k, v in (('use_raytracing', False), ('use_shadows', True), ('shadow_ray_count', 1), ('shadow_step_count', 4)): hasattr(sc.eevee, k) and setattr(sc.eevee, k, v)
-rd.image_settings.file_format = 'PNG'; rd.image_settings.color_mode = 'RGBA'; rd.image_settings.compression = 20
+rd.image_settings.file_format = 'PNG'; rd.image_settings.color_mode = 'RGBA'; rd.image_settings.compression = 0
+def guarda(f):
+    if os.path.exists(f): return
+    tm = f[:-4]+'_x.png'; rd.filepath = tm; bpy.ops.render.render(write_still=True); x = cv2.imread(tm, -1).astype('f4'); x[..., :3] *= x[..., 3:]/255; x = cv2.resize(x, (rd.resolution_x, rd.resolution_y), interpolation=cv2.INTER_AREA); x[..., :3] /= np.maximum(x[..., 3:]/255, 1e-4)
+    cv2.imwrite(tm, np.clip(x+.5, 0, 255).astype('u1'), [cv2.IMWRITE_PNG_COMPRESSION, 2]); os.rename(tm, f)
 TOP = H+.98; f0 = 1
 from bpy_extras.object_utils import world_to_camera_view as wv
 for cl in clips:
@@ -77,7 +81,7 @@ for cl in clips:
         for S in 'LR': b_ = p.ar.pose.bones['foot_ik.'+S]; b_.rotation_euler = (ro[S], 0, 0); b_.keyframe_insert('rotation_euler', frame=f0+i)
     dat = []; t0 = time.time()
     for i in range(n):
-        sc.frame_set(f0+i); rd.filepath = f'{D}/{i:02d}.png'; bpy.ops.render.render(write_still=True); q = {}
+        sc.frame_set(f0+i); guarda(f'{D}/{i:02d}.png'); q = {}
         for nm, bo in (('mL', 'hand_ik.L'), ('mR', 'hand_ik.R'), ('cab', 'head'), ('pecho', 'chest')):
             b_ = p.ar.pose.bones[bo]; w = p.ar.matrix_world@(b_.head if nm != 'cab' else (b_.head+b_.tail)/2); u = wv(sc, cam, w); q[nm] = [round(u.x*rd.resolution_x, 1), round((1-u.y)*rd.resolution_y, 1), round(u.z, 2)]
         dat.append(q)
