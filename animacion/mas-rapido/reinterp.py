@@ -4,7 +4,7 @@ from interp import *; from interp import _pre
 src = open('ciclos.py').read(); lista = lambda v: re.findall(r"'(\w+)'", re.search(rf'^{v} = .*$', src, re.M).group(0)); VL, VV = lista('LENTAS'), lista('VIVAS'); R = '/tmp/claude-0/s/458786104243/scratchpad/largo/'
 I, N_ = int(sys.argv[1]), int(sys.argv[2])
 while True:
-    fin = '\nciclos ' in open(R+'cadena.log', errors='ignore').read() or not subprocess.run(['pgrep', '-f', 'cadena.sh'], capture_output=True).stdout; hubo = 0
+    fin = '\nciclos ' in open(R+'cadena.log', errors='ignore').read() or not subprocess.run(['pgrep', '-f', 'resto.sh'], capture_output=True).stdout; hubo = 0
     for d in sorted(glob.glob(R+'sp/*/*/datos.json')):
         if zlib.crc32(d.encode()) % N_ != I: continue
         J = json.load(open(d)); a = d.split('/')[-2].split('_')[0]
