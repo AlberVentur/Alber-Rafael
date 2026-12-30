@@ -293,7 +293,7 @@ P['11_3'] = [
  ('Une goutte de pluie', 'estadio', 'pp', 0, [L('sostiene:15', 0, 3.3, rit=0, gris=1)], dict(fx=['gris', 'lluvia'], obj=[O('gota', en=(0, 'cab'), d=(.30, .02), tam=.16)])),
  ('Et derrière toi', 'estadio', 'pp', 0, [H('susto:0', 0, 3.2)], dict(fx=['gris', 'lluvia'], cam='golpe', tc=.7)),
  ('Salut', 'estadio', 'pm', 0, [A('theo', 'habla:-25', 0, 3.4)], dict(fx=['gris'])),
- ("T'aurais pas", 'estadio', 'pd', [0, 1], [H('quieto:25', -.7, 3.4), A('theo', 'hablados:-25', .7, 3.5)], dict(fx=['gris'], obj=[G('sandwich', .28, (.86, .22), t0=.4)]))]
+ ("T'aurais pas", 'estadio', 'pd', [0, 1], [H('quieto:25', -.7, 3.4), A('theo', 'hablados:-25', .7, 3.5)], dict(fx=['gris'], obj=[G('sandwich', .26, (.50, .20), t0=.4)]))]
 # ================= 12
 TD = [A('num', 'quieto:0', -2.0, 5.0), A('frere', 'quieto:0', -.9, 4.7), A('gente6', 'serio:0', .3, 5.2), A('gente1', 'triste:0', 1.5, 4.9), A('gente5', 'serio:0', 2.6, 5.3)]
 P['12_0'] = [
@@ -308,7 +308,7 @@ P['12_1'] = [
  ('Premiers à la cantine', 'cantina', 'pg', None, [A('theo', 'quieto:0', 0, 5.0)], dict(fx=['gris'], cam='out')),
  ("Mais il n'y a jamais", 'cantina', 'pm', 0, [A('theo', 'triste:0', 0, 3.6)], dict(fx=['gris'])),
  ('Au début', 'estadio', 'pp', 0, [A('theo', 'hablados:-25', 0, 3.3)], dict(fx=['gris'])),
- ('Au bout de dix', 'calle', 'pg', None, [A('theo', 'hablados:25', 1.9, 4.9)], dict(fx=['gris'], z=1.35, ox=0))]
+ ('Au bout de dix', 'calle', 'pg', None, [A('theo', 'hablados:25', 1.0, 4.9)], dict(fx=['gris'], z=1.35, ox=0))]
 P['12_2'] = [
  ('', 'estadio', 'pm', 0, [H('hablados:25', 0, 3.3)], dict(fx=['gris'], cam='golpe', tc=.6)),
  ('Tu prends Théo', 'estadio', 'pd', [0, 1], [A('theo', f'corresusto:{D}', -.6, 3.6), H(f'corre:{D}', .6, 3.4)], dict(fx=['gris', 'vel'], vel=5)),
