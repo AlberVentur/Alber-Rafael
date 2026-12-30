@@ -107,7 +107,8 @@ class Plano:
             for tq, c2 in a_.get('luego', ()): cl = c2 if t >= tq else cl
             dr = s.carpeta(a_['q'], cl, pe_)
             if dr[-2:] == '_b': j_ = datos(dr); ne = max(ne, AL+24+abs(roll)*9-(AL/2+oy+dy+s.hy*Z+pz*(J['hc']-a_.get('y', 0))-(j_['suelo']-j_['h'])/j_['ppu']*pe_))
-        if ne > 0: ne = min(ne, .34*AL); oy += ne; o2 = min(max(oy, -my), my); cy, dy = o2, o2-oy; dy += max(0, oy-o2); cy = o2
+        s.falta = max(0, ne-.34*AL)
+        if ne > 0: ne = min(ne, .34*AL); viejo = oy+dy+ne; oy = viejo; o2 = min(max(oy, -my), my); cy, dy = o2, o2-oy; dy += max(0, oy-o2); cy = o2; s.falta = max(s.falta, viejo-oy-dy)
         M = np.float32([[S*c, -S*q, 0], [S*q, S*c, 0]]); M[:, 2] = (AN/2+cx, AL/2+cy)-M[:, :2]@np.float32([W/2, H/2])
         if v:   # fondo que corre (cinta infinita en espejo)
             M[0, 2] -= v*t*s.fp*Z/D % (2*W*S)
@@ -146,12 +147,14 @@ class Plano:
                 if n not in prep or A[n].get('sinsombra'): continue
                 a, Sx, m, e, X, Y, Yg, P, qd, mip, dr, ppu = prep[n]
                 if Yg > AL+260 or '_b' == dr[-2:]: continue
-                hh, ww = Sx.shape[:2]; pie = datos(dr)['suelo']/2**mip; al = max(0, 1-(Yg-Y)/P*.55)
+                hh, ww = Sx.shape[:2]; pie = datos(dr)['suelo']/2**mip; al = max(0, 1-(Yg-Y)/P*.55); av = a.get('alfa', 1)
+                if 'alfa2' in a: av += (a['alfa2']-av)*sm((t-a.get('ta', 0))/a.get('da', .8))   # la sombra se va con su dueno
+                if 'borra' in a and a['borra'][2] > 1: av *= 1-sm((t-a['borra'][0])/a['borra'][3])
                 ms = np.float32([[e*.98, -e*.60, 0], [e*.10, e*.30, 0]]); ms[:, 2] = (X+(Yg-Y)*.5, Yg)-ms[:, :2]@np.float32([ww/2, pie-.03*P/e]); r_ = pega(F, Sx[..., 3:4].copy(), ms)
                 if r_ is None: continue
                 qs, r = r_; qs = qs if qs.ndim == 2 else qs[..., 0]
                 if K is None: K = np.zeros((AL, AN), np.float32)
-                x0, y0, x1, y1 = r; K[y0:y1, x0:x1] = np.maximum(K[y0:y1, x0:x1], qs*al*a.get('alfa', 1))
+                x0, y0, x1, y1 = r; K[y0:y1, x0:x1] = np.maximum(K[y0:y1, x0:x1], qs*al*av)
             if K is not None: K = cv2.GaussianBlur(K, (0, 0), 1.6)[..., None]*.86; F *= 1-K*(1-SOM)
         for n in orden:
             if n not in prep: 
@@ -160,7 +163,7 @@ class Plano:
             if 'alfa2' in a: al = al+(a['alfa2']-al)*sm((t-a.get('ta', 0))/a.get('da', .8))
             if a.get('parpadea'): al *= .55+.45*(math.sin(t*17+n) > -.2)
             for o in d.get('obj', ()):
-                if o.get('tras') == n: s.pon(F, o, t, prep, roll, Z)
+                if o.get('tras') == n: s.pon(F, o, t, prep, roll, Z, (AN/2+ox+dx, AL/2+oy+dy+s.hy*Z, s.fp*Z, tx))
             r_ = pega(F, Sx, m)
             if r_ is None: continue
             qq, r = r_
