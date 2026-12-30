@@ -3,6 +3,8 @@ clip = accion:giro:encuadre   giro: 0 de frente, + mira a la derecha de la panta
 Cada ciclo: carpeta personaje/accion_giro_enc/NN.png + datos.json (manos, cabeza y pecho en px)."""
 import sys, os, json, time
 from elenco import *
+import cv2, numpy as np
+cv2.setNumThreads(1)
 quien, sal, clips = sys.argv[1], sys.argv[2], sys.argv[3].split(','); K = float(sys.argv[4]) if len(sys.argv) > 4 else 1
 sc, col = escena_vacia(); G = grupo_contorno(6, .017, 'C', sombra=False); spec = dict(E[quien][0]); p = personaje(quien, spec, col, G); H = p.H; A = H/.6 if H > .6 else 1
 s2 = lambda t: math.sin(2*pi*t); c2 = lambda t: math.cos(2*pi*t)

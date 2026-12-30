@@ -1,7 +1,7 @@
 #!/bin/bash
 # encadena: fin de la voz -> escenarios -> manifiesto -> ciclos (4 a la vez; primero los del capitulo 1) -> publico
 S=$1; L=$S/largo; PY=$S/venv/bin/python; cd "$(dirname "$0")"
-echo "voz $(ls $L/voz/*_a.wav | wc -l) $(date +%T)"
+echo "voz $(ls $L/voz/*_f.wav | wc -l) $(date +%T)"
 $PY laminas.py $L/lam todo >> $L/lam.log 2>&1; echo "laminas $(ls $L/lam/*.json | wc -l) $(date +%T)"
 $PY preparar.py manifiesto || exit 1
 $PY - <<P
