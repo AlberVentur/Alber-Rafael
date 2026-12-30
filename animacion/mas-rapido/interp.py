@@ -11,5 +11,5 @@ def medios(a, b, us):
     """a, b premultiplicados float32; devuelve los cuadros en las fracciones us."""
     h, w = a.shape[:2]; f, g = flujo(a, b), flujo(b, a); X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); R = []
     for u in us:
-        A = cv2.remap(a, X-u*f[..., 0], Y-u*f[..., 1], cv2.INTER_LINEAR); B = cv2.remap(b, X-(1-u)*g[..., 0], Y-(1-u)*g[..., 1], cv2.INTER_LINEAR); R.append(A*(1-u)+B*u)
+        A = cv2.remap(a, X-u*f[..., 0], Y-u*f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); B = cv2.remap(b, X-(1-u)*g[..., 0], Y-(1-u)*g[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); R.append(A*(1-u)+B*u)
     return R

@@ -19,7 +19,7 @@ for (p,q),v in sorted(T.items()):
     for i in range(0,len(v),8): L.append((p,q,','.join(v[i:i+8])))
 open('$L/tareas.txt','w').write(''.join(f'{q} {c}\n' for p,q,c in L)); print(len(L),'tareas')
 P
-xargs -P 4 -L 1 sh -c "LP_NUM_THREADS=1 $PY ciclos.py \$0 $L/sp \$1 2>&1 | grep -E 'CLIP|Error:|line ' >> $L/sp.log" < $L/tareas.txt
-xargs -P 2 -L 1 sh -c "LP_NUM_THREADS=2 $PY ciclos.py \$0 $L/sp \$1 2>&1 | grep -E 'CLIP|Error:|line ' >> $L/sp.log" < $L/tareas.txt   # repaso de lo que faltara
+xargs -P 4 -L 1 sh -c "LP_NUM_THREADS=1 $PY ciclos.py \$0 $L/sp \$1 2>&1 | grep --line-buffered -E 'CLIP|Error:|line ' >> $L/sp.log" < $L/tareas.txt
+xargs -P 2 -L 1 sh -c "LP_NUM_THREADS=2 $PY ciclos.py \$0 $L/sp \$1 2>&1 | grep --line-buffered -E 'CLIP|Error:|line ' >> $L/sp.log" < $L/tareas.txt   # repaso de lo que faltara
 echo "ciclos $(date +%T)"
 for n in estadio pista_larga pista_atras gradas estadio_meta; do $PY preparar.py publico $n & [ $(jobs -r | wc -l) -ge 3 ] && wait -n; done; wait; $PY preparar.py publico gradas gan; echo "publico $(date +%T)"
