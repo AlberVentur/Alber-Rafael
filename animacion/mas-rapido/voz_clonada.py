@@ -1,8 +1,8 @@
 """narracion por parrafos; guarda cada uno y retoma donde quedo. args: toma semilla [ids]"""
 import sys,os,re,json,time,torch,soundfile as sf
-D='/tmp/claude-0/s/458786104243/scratchpad/largo/voz/'; toma,sem=sys.argv[1],int(sys.argv[2]); solo=sys.argv[3].split(',') if len(sys.argv)>3 else None
+D=os.environ.get('VOZ','/tmp/claude-0/s/458786104243/scratchpad/largo/voz/'); toma,sem=sys.argv[1],int(sys.argv[2]); solo=sys.argv[3].split(',') if len(sys.argv)>3 else None
 P={}
-for c in open('/home/user/Alber-Rafael/animacion/mas-rapido/guion_fr.md').read().split('\n## ')[1:]:
+for c in open(os.environ.get('GUION','/home/user/Alber-Rafael/animacion/mas-rapido/guion_fr.md')).read().split('\n## ')[1:]:
     cab,cu=c.split('\n',1); n=int(cab.split('.')[0])
     for i,p in enumerate([x.strip() for x in cu.strip().split('\n\n') if x.strip()]): P[f'{n:02d}_{i}']=p
 json.dump(P,open(D+'texto.json','w'),ensure_ascii=False,indent=1)
