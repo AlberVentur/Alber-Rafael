@@ -29,7 +29,7 @@ def hoja(b, c, t, ex=()):
 def cuad1(b, c): hoja(b, c, ((.42, "Aujourd'hui,", .16, '#1C3FA8'), (.20, "j'ai gagné", .19, '#1C3FA8'), (-.03, 'la course !', .19, '#1C3FA8'), (-.45, 'Théo', .22, '#E0304A')))
 def cuad2(b, c): hoja(b, c, ((.42, "Maman m'a", .16, '#1C3FA8'), (.20, 'appelé par', .16, '#1C3FA8'), (-.02, 'le prénom de', .15, '#1C3FA8'), (-.24, 'mon frère.', .16, '#1C3FA8')))
 def cuad3(b, c): hoja(b, c, ((.40, 'Mon chien', .18, '#4A63B8'), (.16, "m'a grogné", .17, '#4A63B8'), (-.08, 'dessus.', .18, '#4A63B8')))
-def cuad4(b, c): hoja(b, c, ((.42, "Si quelqu'un", .16, '#9FB0E0'), (.20, 'lit ça, surtout,', .14, '#A9B9E6'), (-.06, 'NE GAGNEZ', .19, '#8FA2DC'), (-.32, 'P…', .26, '#B4C2EA')))
+def cuad4(b, c): hoja(b, c, ((.42, "Si quelqu'un", .16, '#9FB0E0'), (.20, 'lit ça, surtout,', .14, '#A9B9E6'), (-.06, 'NE GAGNEZ', .155, '#8FA2DC'), (-.32, 'P…', .26, '#B4C2EA')))
 def cuad5(b, c): hoja(b, c, ())
 def basket(b, c, k='#3FC45A'): b.box((0, 0, -.18), (1.0, .4, .12), T('#FFFFFF')); b.ell((.08, 0, -.05), (.46, .2, .17), T(k), seg=20); b.ell((-.22, 0, .10), (.25, .2, .25), T(k), seg=20); b.ell((-.24, 0, .27), (.17, .15, .06), T('#33205A'), seg=16); b.ell((.42, 0, -.08), (.16, .19, .11), T('#FFFFFF'), seg=14); [b.box((.06+.09*i, -.13, .14-.035*i), (.03, .14, .10), T('#FFFFFF'), RY(-25)) for i in range(3)]
 def banana(b, c):
@@ -63,7 +63,7 @@ def palma2(b, c): palma(b, c, ('THÉO', 'TOI !'))
 def ficha(b, c): b.box((0, .02, 0), (1.0, .06, 1.35), T('#C98B52')); b.box((0, -.03, -.04), (.88, .04, 1.18), T('#FFFFFF')); b.box((0, -.05, .62), (.34, .08, .12), T('#C9CED9'))
 def fotofam(b, c, quien=False):
     b.box((0, .02, 0), (1.9, .08, 1.35), T('#C98B52')); b.box((0, -.03, 0), (1.7, .04, 1.15), T('#CFE9FA')); b.box((0, -.05, -.42), (1.7, .01, .32), T('#8CC765'))
-    def mono(x, co, pelo, h, br=0): b.tube([(x, -.07, -.45), (x, -.07, -.10+h)], [(.15, .03), (.11, .03)], T(co)); b.ell((x, -.09, .12+h), (.17, .04, .17), T('#F6EDFA'), seg=20); b.ell((x, -.075, .19+h), (.18, .04, .13), T(pelo), seg=20); [b.ell((x+s*.06, -.13, .11+h), (.018, .01, .03), PL('#210062')) for s in (1, -1)]; b.box((x, -.135, .035+h), (.06, .01, .014), PL('#210062'))
+    def mono(x, co, pelo, h, br=0): b.tube([(x, -.07, -.45), (x, -.07, -.10+h)], [(.15, .03), (.11, .03)], T(co), ref=(1, 0, 0)); b.ell((x, -.09, .12+h), (.17, .04, .17), T('#F6EDFA'), seg=20); b.ell((x, -.075, .19+h), (.18, .04, .13), T(pelo), seg=20); [b.ell((x+s*.06, -.13, .11+h), (.018, .01, .03), PL('#210062')) for s in (1, -1)]; b.box((x, -.135, .035+h), (.06, .01, .014), PL('#210062'))
     mono(-.48, '#E0607E', '#7A3B1E', .06); mono(.10, '#3F8F8A', '#2A1A14', .12); b.tube([(.18, -.10, .06), (.38, -.11, .08), (.60, -.11, .0)], [.035]*3, T('#3F8F8A'))
 def orteil(b, c):   # pie de Max: cuatro dedos y uno que se borra
     m = tela('Mano', '#F1E8F8'); b.ell((0, 0, -.1), (.42, .2, .42), m, seg=24); b.tube([(0, .05, -.1), (0, .1, -.8)], [.28, .24], m); [b.ell((-.30+.17*i, -.04, .34-.045*abs(i-1)), (.085, .10, .13), m) for i in range(4)]
@@ -85,11 +85,11 @@ for n in O:
     if (solo and n not in solo) or os.path.exists(f'{sal}/{n}.png'): continue
     t = time.time(); sc, col = escena_vacia(); G = grupo_contorno(6, .05, 'C', sombra=False); b = MB(); globals()[n](b, col); o = b.obj(n, col, True); 
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
-    m = o.modifiers.new('E', 'EDGE_SPLIT'); m.split_angle = math.radians(50)
+    o.data.set_sharp_from_angle(angle=math.radians(50))
     if n in ('crono3',): pass
     P = np.array([v.co for v in o.data.vertices]); x0, x1, z0, z1 = P[:, 0].min()-.12, P[:, 0].max()+.12, P[:, 2].min()-.12, P[:, 2].max()+.12; an, al = x1-x0, z1-z0; ppu = 900/max(an, al)
     # contorno: copia invertida (cascara) para que las cajas no se abran en las aristas
-    G2 = o.modifiers.new('Contorno', 'SOLIDIFY'); o.modifiers.remove(m); o.data.materials.append(contorno_mat()); G2.thickness = -.0; G2.use_flip_normals = True; G2.material_offset = 50; G2.thickness = 7.5/ppu*-1; G2.offset = -1; G2.use_rim = False
+    G2 = o.modifiers.new('Contorno', 'SOLIDIFY'); o.data.materials.append(contorno_mat()); G2.thickness = -.0; G2.use_flip_normals = True; G2.material_offset = 50; G2.thickness = 7.5/ppu*-1; G2.offset = -1; G2.use_rim = False
     cd = bpy.data.cameras.new('C'); cam = bpy.data.objects.new('C', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.type = 'ORTHO'; cd.ortho_scale = max(an, al); cam.location = ((x0+x1)/2, -10, (z0+z1)/2+1.2); cam.rotation_euler = (pi/2-math.atan2(1.2, 10), 0, 0)
     sl = bpy.data.lights.new('S', 'SUN'); sl.energy = pi; s = bpy.data.objects.new('S', sl); sc.collection.objects.link(s); s.rotation_mode = 'QUATERNION'; s.rotation_quaternion = Vector((.45, .72, -.70)).to_track_quat('-Z', 'Y')
     rd = sc.render; rd.engine = 'BLENDER_EEVEE'; rd.film_transparent = True; rd.resolution_x, rd.resolution_y = int(an*ppu), int(al*ppu); sc.view_settings.view_transform = 'Standard'; sc.view_layers[0].samples = 8; rd.image_settings.file_format = 'PNG'; rd.image_settings.color_mode = 'RGBA'; rd.filepath = f'{sal}/{n}.png'; bpy.ops.render.render(write_still=True); borde(f'{sal}/{n}.png'); json.dump(dict(w=float(an), h=float(al)), open(f'{sal}/{n}.json', 'w')); print('OBJ', n, round(time.time()-t, 1), flush=True)
