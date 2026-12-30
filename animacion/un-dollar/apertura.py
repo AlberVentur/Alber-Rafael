@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 mirar_a = lambda p, q: math.degrees(math.atan2(q[0]-p[0], -(q[1]-p[1])))
 # 0 · «Et si tu gagnais un dollar a chaque pas ?»: se encoge de hombros, mira su pie y lo levanta ----------------
 HX, HY = 0., -3.0
-acto(0, h, [(0, dict(x=HX, y=HY, yaw=30, head=(2, 12, 4), hL=FL(1, H), hR=FL(-1, H), cara={})), (.10, dict(yaw=4, head=(-6, 4, 9), spine=(-3, 0, 0), chest=(-2, 0, 0), pel=(-.02, 0, .01), hL=OF(1, H, .10, .10), hR=OF(-1, H, .10, .10), mL=(0, -.1, .3, 0), mR=(0, -.1, .3, 0), cara=dict(open=.6))),
+acto(0, h, [(0, dict(x=HX, y=HY, yaw=-22, head=(2, -10, 4), hL=OF(1, H, .02, .0), hR=OF(-1, H, .02, .0), cara=dict(open=.5))), (.10, dict(yaw=4, head=(-6, 4, 9), spine=(-3, 0, 0), chest=(-2, 0, 0), pel=(-.02, 0, .01), hL=OF(1, H, .10, .10), hR=OF(-1, H, .10, .10), mL=(0, -.1, .3, 0), mR=(0, -.1, .3, 0), cara=dict(open=.6))),
              (.62, dict(head=(-3, -6, -9), hL=OF(1, H, .12, .20), hR=OF(-1, H, .12, .20), pel=(.02, 0, -.03), cara=dict(open=.3))), (1.02, dict(yaw=-6, head=(25, -14, -3), spine=(9, 0, 0), chest=(4, 0, 0), hL=((.38, -.02, H+.24), (-.2, 1, .2), (1, -.2, .1)), hR=((-.36, .02, H+.20), (-.2, -1, .2), (-1, -.2, .1)), mL=(0, -.1, .2, 0), mR=(0, -.1, -.2, 0), cara=dict(flat=1))),
              (1.36, dict(pel=(.05, .03, -.03), pelr=(-6, 0, -4), fR=(-.03, -.26, .24), pasoR=-.45, spine=(4, 0, 0), head=(20, -10, 5), hL=((.42, -.04, H+.38), (-.2, 1, .2), (1, -.2, .3)), hR=((-.40, .06, H+.32), (-.2, -1, .2), (-1, -.1, .3)))),
              (1.80, dict(pel=(.05, .00, -.05), fR=(-.03, -.32, .16), pasoR=-.35, head=(22, -9, 1)))], sem=2, parp=(.5,), habla=())

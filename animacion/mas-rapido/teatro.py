@@ -1,20 +1,20 @@
 """Teatro 3D: motor comun de las escenas donde los personajes actuan. Lo cargan los guiones de planos con exec."""
 import sys, os, json, time
-sal = os.path.abspath(sys.argv[1])
+if 'TI' not in globals(): sal = os.path.abspath(sys.argv[1]); TI = json.load(open(os.environ['TIEMPOS']))   # segundos de cada plano
 from elenco import *
 from elenco import E
 import laminas as LA, decorado as DE
 from manos import manos_nuevas
 from actua import Actor, trenzas_vivas
-FPS = 30; TI = json.load(open(os.environ['TIEMPOS']))   # segundos de cada plano
+FPS = 30
 T = TI['t']; NF = round(T[-1]*FPS); INI = [round(x*FPS) for x in T]
 bpy.ops.wm.read_factory_settings(use_empty=True); base.MATS.clear(); sc = bpy.context.scene
 def coleccion(n): c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
 SET, EXTRA, ACT, CTRL = [coleccion(n) for n in ('Decorado', 'Publico', 'Actores', 'Camara')]
-DE.decorado(SET, EXTRA)
+MONTA(SET, EXTRA) if 'MONTA' in globals() else DE.decorado(SET, EXTRA)
 PXA, PXB = 7.0, 4.6; G = grupo_contorno(PXA, .017, 'Contorno actores'); GB = grupo_contorno(PXB, .014, 'Contorno publico'); GRUPOS = [(G, PXA), (GB, PXB)]
 def esp(q, **k): d = dict(E[q][0]); d.update(k); return d
-h = manos_nuevas(personaje('Heroe', esp('heroe'), ACT, G, 2)); l = manos_nuevas(personaje('Lina', esp('lina'), ACT, G, 2)); print('trenzas', trenzas_vivas(l))
+if 'MONTA' not in globals(): h = manos_nuevas(personaje('Heroe', esp('heroe'), ACT, G, 2)); l = manos_nuevas(personaje('Lina', esp('lina'), ACT, G, 2)); print('trenzas', trenzas_vivas(l))
 NP = len(T)-1
 sm = lambda t: (lambda q: q*q*(3-2*q))(min(1., max(0., t)))
 def cur(t, pts):
@@ -23,7 +23,8 @@ def cur(t, pts):
         if t <= b: return x+(y-x)*sm((t-a)/(b-a))
     return pts[-1][1]
 # ------------------------------------------------------------ poses
-H, HL = h.H, l.H; PU, IN = (1, 0, 0, 0), (0, 0, 0, 1); AG = (.55, 0, 0, 0)
+if 'MONTA' not in globals(): H, HL = h.H, l.H
+PU, IN = (1, 0, 0, 0), (0, 0, 0, 1); AG = (.55, 0, 0, 0)
 FL = lambda s, H, f=0: ((s*.235, -.03+f, H-.02), (-.55, -.85*s, 0), (s*.10, -.05, -1))
 JA = lambda s, H: ((s*.275, -.03, H+.06), (.6, s*.8, 0), (0, -.3, 1))
 AR = lambda s, H, dx=0, g=0: ((s*(.29+dx), -.05, H+.70), (-1, .1*s, 0), (s*(.16+g), 0, 1))
@@ -36,9 +37,9 @@ def corre_en(cam, ciclo, lean=17, amp=.25, brazo=.25, **ca):
     def fn(t):
         x, y, yaw = cam(t); ph = 2*pi*t*FPS/ciclo; d = dict(x=x, y=y, yaw=yaw)
         for S, s in (('L', 1), ('R', -1)):
-            a = ph+(0 if s > 0 else pi); y_ = -amp*math.cos(a); up = max(0, math.sin(a)); k = math.cos(a)
+            a = ph+(0 if s > 0 else pi); y_ = amp*math.cos(a); up = max(0, math.sin(a)); k = -math.cos(a)   # en el aire el pie va de atras hacia delante
             d['f'+S] = (-s*.03, y_+.03, .19*up*(1.15 if y_ > 0 else .8)); d['paso'+S] = .95*up*max(0, .35+y_/amp); d['h'+S] = ((s*(.235-.05*max(0, -k)), -.14+brazo*k, H+.19+.13*max(0, -k)-.02*k), (s*.9, .25, .2), (0, -.6, .8)); d['e'+S] = (s*.15, -.05, -.15); d['m'+S] = PU
-        d.update(pel=(0, 0, -.045+.05*abs(math.sin(ph))), pelr=(lean*.5, 6*math.cos(ph), 0), spine=(lean*.5, 0, 0), chest=(0, -13*math.cos(ph), 0), head=(-6+2*math.sin(2*ph), 0, 0)); d.update({'k_'+k: v for k, v in ca.items()}); return d
+        d.update(pel=(0, 0, -.045+.05*abs(math.sin(ph))), pelr=(lean*.5, -6*math.cos(ph), 0), spine=(lean*.5, 0, 0), chest=(0, 13*math.cos(ph), 0), head=(-6+2*math.sin(2*ph), 0, 0)); d.update({'k_'+k: v for k, v in ca.items()}); return d
     return fn
 SENT = lambda H, s=1: dict(pel=(0, 0, .135-H), pelr=(-8, 0, 0), spine=(10, 0, 0), chest=(4, 0, 0), fL=(.06, -H*.86, .055), fR=(-.05, -H*.80, .055), pasoL=-1.15, pasoR=-1.15, hL=((.30, -.02, .075), (0, -1, .1), (.35, -.9, -.12)), hR=((-.30, -.02, .075), (0, 1, .1), (-.35, -.9, -.12)), mL=(0, 0, 0, 0), mR=(0, 0, 0, 0))   # sentado en el suelo con las piernas estiradas
 CC = (0.2, -.2)   # centro de la cancha
@@ -54,6 +55,7 @@ rn = random.Random(5)
 # ------------------------------------------------------------ camara y luz
 cd = bpy.data.cameras.new('Camara'); cam = bpy.data.objects.new('Camara', cd); CTRL.objects.link(cam); sc.camera = cam; cd.sensor_width = 36; cd.sensor_fit = 'HORIZONTAL'; cd.clip_start = .03; cd.clip_end = 400
 sl = bpy.data.lights.new('Sol', 'SUN'); sl.energy = pi; sl.angle = .02; sol = bpy.data.objects.new('Sol', sl); CTRL.objects.link(sol); sol.rotation_mode = 'QUATERNION'
+mirar_a = lambda p, q: math.degrees(math.atan2(q[0]-p[0], -(q[1]-p[1])))
 BARR = []   # giro de camara por cuadro (el montaje lo usa para el desenfoque del barrido)
 def camara(mirada, entra=(), sale=()):
     YAWL = {}

@@ -4,7 +4,7 @@ el movimiento queda encadenado, sin poses congeladas ni bucles."""
 import math, random
 import numpy as np
 from mathutils import Vector
-MU = dict(yaw=(1.75, .82), x=(2.2, .9), y=(2.2, .9), head=(3.1, .66), chest=(2.4, .62), spine=(2.1, .64), pelr=(2.0, .70), pel=(2.5, .58),
+MU = dict(yaw=(1.75, .82), z=(2.6, .75), x=(2.2, .9), y=(2.2, .9), head=(3.1, .66), chest=(2.4, .62), spine=(2.1, .64), pelr=(2.0, .70), pel=(2.5, .58),
           hL=(2.35, .62), hR=(2.35, .62), mL=(3.4, .8), mR=(3.4, .8), eL=(2.2, .8), eR=(2.2, .8), fL=(3.4, .85), fR=(3.4, .85), k_=(6.5, 1.0), pasoL=(3.4, .85), pasoR=(3.4, .85), roll=(2.4, .7))
 RET = dict(head=0, k_=0, yaw=.05, chest=.05, spine=.04, pelr=.03, pel=.02, hL=.07, hR=.05, mL=.13, mR=.10, eL=.07, eR=.05)   # retraso en segundos
 CARAS = ('open', 'flat', 'susto', 'frown', 'angry', 'half', 'closed', 'slit')
@@ -25,7 +25,7 @@ class Actor:
         habla: [(ta, tb)] tramos en los que mueve la boca. camino: f(t) -> dict que manda sobre los muelles (carreras)."""
         H = p.H; rn = random.Random(sem); s.p = p; s.fps = fps
         L = lambda k: ((k*.235, -.03, H-.02), (-.55, -.85*k, 0), (k*.10, -.05, -1))
-        base = dict(x=0., y=0., yaw=0., pel=(0, 0, 0), pelr=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), fL=(.03, 0, 0), fR=(-.03, 0, 0), hL=L(1), hR=L(-1),
+        base = dict(x=0., y=0., z=0., yaw=0., pel=(0, 0, 0), pelr=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), fL=(.03, 0, 0), fR=(-.03, 0, 0), hL=L(1), hR=L(-1),
                     mL=(0, .5, 0, 0), mR=(0, .5, 0, 0), eL=(0, 0, 0), eR=(0, 0, 0), pasoL=0., pasoR=0., **{'k_'+c: 0. for c in CARAS})
         pl = lambda v: np.array([w for q in v for w in q], float) if isinstance(v, tuple) and isinstance(v[0], tuple) else np.atleast_1d(np.array(v, float))
         G = {c: [(-1e9, pl(v))] for c, v in base.items()}
@@ -69,10 +69,10 @@ class Actor:
         """escribe una clave por cuadro."""
         p = s.p
         for f, d in s.C.items():
-            ar = p.ar; ar.location = (float(d['x'][0]), float(d['y'][0]), 0); ar.rotation_euler = (0, 0, math.radians(float(d['yaw'][0]))); ar.keyframe_insert('location', frame=f); ar.keyframe_insert('rotation_euler', frame=f)
+            ar = p.ar; ar.location = (float(d['x'][0]), float(d['y'][0]), float(d['z'][0])); ar.rotation_euler = (0, 0, math.radians(float(d['yaw'][0]))); ar.keyframe_insert('location', frame=f); ar.keyframe_insert('rotation_euler', frame=f)
             k = {}
             for c, v in d.items():
-                if c in ('x', 'y', 'yaw', 'tr', 'pasoL', 'pasoR'): continue
+                if c in ('x', 'y', 'z', 'yaw', 'tr', 'pasoL', 'pasoR'): continue
                 if c in ('hL', 'hR'): k[c] = tuple(tuple(float(q) for q in v[i:i+3]) for i in (0, 3, 6))
                 elif c.startswith('k_'): k[c] = min(1., max(0., float(v[0])))
                 elif c in MIN: k[c] = tuple(min(1.3, max(-1., float(q))) for q in v)

@@ -1,11 +1,10 @@
 """python monta3d.py carpeta i n [cuadros]   junta decorado reproyectado + publico + protagonistas, con halo azul, desenfoque de fondo y barridos -> carpeta/m/NNNN.jpg|png"""
-import os; os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
-import sys, json, numpy as np, cv2
+import os, sys, json, numpy as np, cv2, OpenEXR
 cv2.setNumThreads(2); sal, I_, N_ = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); J = json.load(open(sal+'/datos.json')); K, CAM, INI = J['claves'], J['cam'], J['INI']; W, H = 1920, 1080; HALO = np.array([255, 70, 45], np.float32); mem = {}
 def clave(f):
     if f not in mem:
         for k in sorted(mem)[:-5]: del mem[k]
-        z = cv2.imread(f'{sal}/c/z{f:04d}.exr', cv2.IMREAD_UNCHANGED)[..., 0].astype(np.float32); z[(z < .01) | (z > 200)] = 200; mem[f] = (cv2.imread(f'{sal}/c/f{f:04d}.png').astype(np.float32), z)
+        z = OpenEXR.File(f'{sal}/c/z{f:04d}.exr').channels(); z = next(iter(z.values())).pixels.astype(np.float32); z = (z[..., 0] if z.ndim == 3 else z).copy(); z[(z < .01) | (z > 200)] = 200; mem[f] = (cv2.imread(f'{sal}/c/f{f:04d}.png').astype(np.float32), z)
     return mem[f]
 yy, xx = np.mgrid[0:H//2, 0:W//2].astype(np.float32); xx = xx*2+.5; yy = yy*2+.5
 def lleva(f, k):
@@ -33,7 +32,7 @@ def capa(c, f):
     return q if q.shape[1] == W else cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA)
 sobre = lambda F, q: F*(1-q[..., 3:])+q[..., :3]
 def halo(F, a, s, fu):
-    p = cv2.resize(a, (W//4, H//4), interpolation=cv2.INTER_AREA); p = cv2.GaussianBlur(p, (0, 0), s/4); p = np.clip(cv2.resize(p, (W, H))[..., None]*1.15, 0, 1)*fu; return F*(1-p)+HALO*p
+    p = cv2.resize(np.clip((a-.75)*4, 0, 1), (W//4, H//4), interpolation=cv2.INTER_AREA); p = cv2.GaussianBlur(p, (0, 0), s/4); p = np.clip(cv2.resize(p, (W, H))[..., None]*1.15, 0, 1)*fu; return F*(1-p)+HALO*p
 def barrido(F, n, dy=0):
     n = int(abs(n))
     if n < 5: return F
