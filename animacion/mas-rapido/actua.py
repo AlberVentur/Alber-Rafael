@@ -5,11 +5,20 @@ import math, random
 import numpy as np
 from mathutils import Vector
 MU = dict(yaw=(1.75, .82), x=(2.2, .9), y=(2.2, .9), head=(3.1, .66), chest=(2.4, .62), spine=(2.1, .64), pelr=(2.0, .70), pel=(2.5, .58),
-          hL=(2.35, .62), hR=(2.35, .62), mL=(3.4, .8), mR=(3.4, .8), eL=(2.2, .8), eR=(2.2, .8), fL=(3.4, .85), fR=(3.4, .85), k_=(6.5, 1.0), roll=(2.4, .7))
+          hL=(2.35, .62), hR=(2.35, .62), mL=(3.4, .8), mR=(3.4, .8), eL=(2.2, .8), eR=(2.2, .8), fL=(3.4, .85), fR=(3.4, .85), k_=(6.5, 1.0), pasoL=(3.4, .85), pasoR=(3.4, .85), roll=(2.4, .7))
 RET = dict(head=0, k_=0, yaw=.05, chest=.05, spine=.04, pelr=.03, pel=.02, hL=.07, hR=.05, mL=.13, mR=.10, eL=.07, eR=.05)   # retraso en segundos
 CARAS = ('open', 'flat', 'susto', 'frown', 'angry', 'half', 'closed', 'slit')
 MIN = {'mL', 'mR'}
 def _mu(d, c): return d.get(c, d.get('k_') if c.startswith('k_') else None)
+def fuera_cabeza(d, H):
+    """las manos no atraviesan la cabeza: si la muneca o los dedos entran, se empujan hacia fuera."""
+    a = math.radians(d['pelr'][0]+.8*d['spine'][0]+.6*d['chest'][0]); b = math.radians(d['pelr'][2]+.8*d['spine'][2]+.6*d['chest'][2]); c = np.array([d['pel'][0]+math.sin(b)*.6, d['pel'][1]-math.sin(a)*.6, d['pel'][2]+H+.13+math.cos(a)*math.cos(b)*.6])
+    for S in ('hL', 'hR'):
+        h = d[S]; z = h[6:9]/(np.linalg.norm(h[6:9])+1e-9)
+        for _ in range(3):
+            for u, r in ((.02, .335), (.09, .345), (.15, .315)):
+                q = h[:3]+z*u-c; n = np.linalg.norm(q)
+                if n < r: h[:3] += q/(n+1e-9)*(r-n)
 class Actor:
     def __init__(s, p, t0, t1, guion, sem=1, fps=30, vivo=1.0, parp=(), habla=(), prerrollo=.0, camino=None):
         """guion: [(t, dict(pose))]; t en segundos absolutos. Canales: x, y, yaw, los de Pers.key y las caras k_*.
@@ -17,7 +26,7 @@ class Actor:
         H = p.H; rn = random.Random(sem); s.p = p; s.fps = fps
         L = lambda k: ((k*.235, -.03, H-.02), (-.55, -.85*k, 0), (k*.10, -.05, -1))
         base = dict(x=0., y=0., yaw=0., pel=(0, 0, 0), pelr=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), fL=(.03, 0, 0), fR=(-.03, 0, 0), hL=L(1), hR=L(-1),
-                    mL=(0, .5, 0, 0), mR=(0, .5, 0, 0), eL=(0, 0, 0), eR=(0, 0, 0), **{'k_'+c: 0. for c in CARAS})
+                    mL=(0, .5, 0, 0), mR=(0, .5, 0, 0), eL=(0, 0, 0), eR=(0, 0, 0), pasoL=0., pasoR=0., **{'k_'+c: 0. for c in CARAS})
         pl = lambda v: np.array([w for q in v for w in q], float) if isinstance(v, tuple) and isinstance(v[0], tuple) else np.atleast_1d(np.array(v, float))
         G = {c: [(-1e9, pl(v))] for c, v in base.items()}
         for t, d in sorted(guion, key=lambda q: q[0]):
@@ -54,7 +63,7 @@ class Actor:
                 ob = np.clip(np.array([-lx*.35-(d['head'][2]-ant['head'][2])*fps*.004-d['head'][2]*.016, -ly*.35+(d['pel'][2]-ant['pel'][2])*fps*-.3]), -1.3, 1.3); tw = gc*.0032
                 for _ in range(4): vt += (170*(ob-tr)-9*vt)/fps/4; tr += vt/fps/4
                 d['tr'] = np.array([*np.clip(tr, -1.6, 1.6), max(-1.3, min(1.3, tw))])
-            ant = d; s.C[f] = d; s.pos[f] = (float(d['x'][0]), float(d['y'][0]), float(d['yaw'][0]))
+            fuera_cabeza(d, H); ant = d; s.C[f] = d; s.pos[f] = (float(d['x'][0]), float(d['y'][0]), float(d['yaw'][0]))
         s.n0, s.n1 = n0, n1
     def fija(s):
         """escribe una clave por cuadro."""
