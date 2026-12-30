@@ -28,12 +28,18 @@ if __name__ == '__main__':
         import time, glob; os.makedirs(R+'v', exist_ok=True); caps = sys.argv[4].split(',') if len(sys.argv) > 4 else None; PEN = [d for d in L if not caps or d['id'][:2] in caps]
         MAN = {}
         for q, c, e, _ in json.load(open(R+'manifiesto.json')): MAN.setdefault((q, c), set()).add(e)
+        HE = set()
+        def v3(f):
+            if f in HE: return True
+            if os.path.exists(f) and json.load(open(f)).get('v') == 3: HE.add(f); return True
+            return False
         def listo(d):
             if '+' in d['lam'] and not os.path.exists(R+f"lam/{d['lam']}_5.jpg"): return False
+            if any(o['n'] == 'fotofam' for o in d.get('obj', ())) and not os.path.exists(R+'obj/fotofam_ok'): return False
             for a in d['act']:
                 for c in [a['c']]+[c for _, c in a.get('luego', ())]:
                     c = ':'.join(c.split(':')[:2])
-                    if not all(os.path.exists(R+f"sp/{a['q']}/{c.replace(':', '_')}_{e}/datos.json") for e in MAN.get((a['q'], c), 'e')): return False
+                    if not all(v3(R+f"sp/{a['q']}/{c.replace(':', '_')}_{e}/datos.json") for e in MAN.get((a['q'], c), 'e')): return False
             return True
         while PEN:
             hubo = False

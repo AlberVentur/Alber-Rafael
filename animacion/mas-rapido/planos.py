@@ -239,7 +239,7 @@ P['09_2'] = [
  ('', 'calle', 'pe', 0, [H(f'trota:{D}', 0, 3.4)], dict(vel=2.2, tiembla=3)),
  ('Tu ralentis', 'calle', 'pm', 0, [H(f'corresusto:{D}', 0, 3.3, borra=(.4, -.05, .28, 1.2), chispa=1)], dict(vel=1.6)),
  ('Lina court à côté', 'calle', 'pd', [0, 1], [H(f'corre:{D}', -.8, 3.3), L(f'correh:{D}', .7, 4.0, y=.16)], dict(vel=3.4, obj=[O('bici', tras=1, w=(.7, 4.0, .02), tam=1.05, pop=0)])),
- ("Dimanche, c'est la finale", 'estadio', 'pg', None, [], dict(cam='in', barre0=1)),
+ ("Dimanche, c'est la finale", 'estadio+pub', 'pg', None, [], dict(cam='in', barre0=1)),
  ('Il faut trouver', 'calle', 'pm', 0, [L(f'correh:{D}', 0, 3.5)], dict(vel=3.2)),
  ('Tous les autres', 'estadio', 'pg', None, [A(q, 'quieto:0', -2.2+1.1*i, 5.2, alfa=.42, parpadea=1) for i, q in enumerate(('theo', 'num', 'frere', 'gente3', 'gente6'))], dict(fx=['gris']))]
 # ================= 10
@@ -248,7 +248,7 @@ P['10_0'] = [
  ('Elle a quatre-vingt', 'mesa', 'pm', 0, [A('rose', 'habla:15', 0, 3.4)], {}),
  ('et elle tient le chrono', 'mesa', 'pm', 0, [A('rose', 'muestra:15', 0, 3.4)], dict(obj=[O('cronov', en=(0, 'mR'), d=(0, .16), tam=.34)])),
  ('Tu tournes autour', 'oficina', 'pg', None, [A('rose', 'quieto:0', 0, 4.8), H(f'corre:{D}', 0, 4, ruta=[(0, -1.7, 4), (.7, 1.7, 4), (.72, 1.7, 6.0), (1.2, -1.7, 6.0), (1.22, -1.7, 4), (1.8, 1.7, 4), (1.82, 1.7, 6), (2.3, -1.7, 6), (2.32, -1.7, 4), (2.9, 1.7, 4)], estela=1)], dict(fx=['vel'])),
- ('Son thé tourne', 'mesa', 'pg', None, [], dict(obj=[G('taza', .62, (.5, .56), osc=9)], z=1.4))]
+ ('Son thé tourne', 'mesa', 'pg', None, [], dict(obj=[G('taza', .62, (.5, .66), osc=5)], z=1.4))]
 P['10_1'] = [
  ('', 'mesa', 'pp', 0, [A('rose', 'triste:0', 0, 3.4)], {}),
  ('Elle ouvre un tiroir', 'cajones', 'pm', 0, [A('rose', 'sostiene:15', .3, 3.3)], {}),
@@ -265,9 +265,9 @@ P['10_2'] = [
  ('Mais quand vous', 'oficina', 'pg', None, [A('frere', 'quieto:0', 0, 4.2, alfa=.5, alfa2=0, ta=.6, da=.6)], dict(cam='in'))]
 P['10_3'] = [
  ('', 'oficina', 'pg', None, [], dict(z=1.35, cam='in')),
- ('Il y a une deuxième', 'mesa', 'pg', None, [], dict(obj=[O('taza', xy=(.5, .58), tam=.60, pop=0)], z=1.4, cam='in')),
+ ('Il y a une deuxième', 'mesa', 'pg', None, [], dict(obj=[O('taza', xy=(.5, .66), tam=.60, pop=0)], z=1.4, cam='in')),
  ('Elle est encore', 'mesa', 'pd', [0, 1], [H('piensa:20', -.6, 3.3), L('susto:-25', .65, 3.4)], {}),
- ('Et tout doucement', 'mesa', 'pg', None, [], dict(obj=[O('taza', xy=(.5, .58), tam=.85, pop=0, osc=5)], z=1.7, cam='in', fx=['noche']))]
+ ('Et tout doucement', 'mesa', 'pg', None, [], dict(obj=[O('taza', xy=(.5, .60), tam=.85, pop=0, osc=5)], z=1.7, cam='in', fx=['noche']))]
 # ================= 11
 P['11_0'] = [
  ('', 'oficina', 'pm', 0, [H('correh:25', 0, 3.3)], dict(vel=1.6)),
@@ -374,10 +374,10 @@ P['14_2'] = [
  ('huit paires', 'estadio+pub', 'pe', 3, fila(z=3.9), dict(vel=5, oy=.16, z=1.3)),
  ('Le ruban touche', 'pista_atras+pub', 'pg', None, FT, dict(obj=[O('cinta', w=(-1.55+3.1*i, 3.6, .62), tam=.17, sombra=0, pop=0) for i in range(2)], z=1.25, fx=['flash:.5', 'rad'], cam='golpe', tc=.5)),
  ('Madame Rose appuie', 'gradas+pub', 'pm', 0, [A('rose', 'muestra:15', 0, 3.4)], dict(obj=[O('cronov', en=(0, 'mR'), d=(0, .16), tam=.34)])),
- ('Et pour la première', 'gradas', 'pg', None, [], dict(obj=[G('cronov', .92)], z=1.4, cam='in'))]
+ ('Et pour la première', 'gradas+pub', 'pg', None, [], dict(obj=[G('cronov', .92)], z=1.4, cam='in'))]
 P['14_3'] = [
  ('', 'estadio+pub', 'pg', None, [H('mira:0', 0, 4.0), A('max', 'mira:0', -1.0, 4.2)], dict(fx=['gris'], cam='in')),
- ("elle s'ouvre comme", 'estadio', 'pg', None, [], dict(fx=['luz', 'rad'], cam='in')),
+ ("elle s'ouvre comme", 'estadio+pub', 'pg', None, [], dict(fx=['luz', 'rad'], cam='in')),
  ("D'abord, une basket", 'estadio+pub', 'pg', None, [], dict(obj=[O('basket', w=(0, 3.4, 0), tam=.42, cae=2.4)], z=1.4)),
  ('Et puis Théo', 'estadio+pub', 'pm', 0, [A('theo', 'susto:0', 0, 3.4, luego=[(.8, 'fiesta:0')], alfa=0, alfa2=1, da=.35)], dict(fx=['flash'])),
  ('Et puis la fille', 'estadio+pub', 'pm', 0, [A('num', 'fiesta:0', 0, 3.4, alfa=0, alfa2=1, da=.35)], dict(fx=['flash'])),

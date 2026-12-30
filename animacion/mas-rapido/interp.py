@@ -13,3 +13,18 @@ def medios(a, b, us):
     for u in us:
         A = cv2.remap(a, X-u*f[..., 0], Y-u*f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); B = cv2.remap(b, X-(1-u)*g[..., 0], Y-(1-u)*g[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); R.append(A*(1-u)+B*u)
     return R
+PARPADEAN = ('quieto', 'habla', 'piensa', 'jarras', 'serio', 'cruza', 'triste')
+def completa(X, cab, ppu, acc, m):
+    """todos los cuadros de un ciclo: X[i] dibujos reales (premultiplicados), m-1 intermedios entre cada par.
+    Cuando los ojos se abren o cierran, la zona de los ojos sale entera del dibujo mas cercano, movida con la cabeza."""
+    n = len(X); paso = 16//n; cer = [acc in PARPADEAN and i*paso >= 14 for i in range(n)]
+    for i in range(n):
+        j = (i+1) % n; us = [k/m for k in range(1, m)]; Q = medios(X[i], X[j], us)
+        if cer[i] != cer[j]:
+            h, w = X[i].shape[:2]
+            for u, q in zip(us, Q):
+                ci, cj = np.float32(cab[i][:2]), np.float32(cab[j][:2]); c = ci+(cj-ci)*u; s, cs = (X[i], ci) if u <= .5 else (X[j], cj); d = c-cs
+                T = cv2.warpAffine(s, np.float32([[1, 0, d[0]], [0, 1, d[1]]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                y, x = np.mgrid[0:h, 0:w].astype(np.float32); e = np.hypot((x-c[0])/(.235*ppu), (y-c[1]-.0*ppu)/(.165*ppu)); k = np.clip((1.12-e)/.12, 0, 1)[..., None]; q[:] = q*(1-k)+T*k
+        yield i*m, X[i]
+        for k, q in enumerate(Q): yield i*m+k+1, q

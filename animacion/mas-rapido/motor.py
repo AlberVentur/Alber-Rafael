@@ -107,7 +107,7 @@ class Plano:
             for tq, c2 in a_.get('luego', ()): cl = c2 if t >= tq else cl
             dr = s.carpeta(a_['q'], cl, pe_)
             if dr[-2:] == '_b': j_ = datos(dr); ne = max(ne, AL+24+abs(roll)*9-(AL/2+oy+dy+s.hy*Z+pz*(J['hc']-a_.get('y', 0))-(j_['suelo']-j_['h'])/j_['ppu']*pe_))
-        if ne > 0: ne = min(ne, .2*AL); oy += ne; o2 = min(max(oy, -my), my); cy, dy = o2, o2-oy; dy += max(0, oy-o2); cy = o2
+        if ne > 0: ne = min(ne, .34*AL); oy += ne; o2 = min(max(oy, -my), my); cy, dy = o2, o2-oy; dy += max(0, oy-o2); cy = o2
         M = np.float32([[S*c, -S*q, 0], [S*q, S*c, 0]]); M[:, 2] = (AN/2+cx, AL/2+cy)-M[:, :2]@np.float32([W/2, H/2])
         if v:   # fondo que corre (cinta infinita en espejo)
             M[0, 2] -= v*t*s.fp*Z/D % (2*W*S)

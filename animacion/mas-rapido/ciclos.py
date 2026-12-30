@@ -5,7 +5,7 @@ import sys, os, json, time
 from elenco import *
 from manos import manos_nuevas
 import cv2, numpy as np
-from interp import medios, _pre
+from interp import completa, _pre
 cv2.setNumThreads(1)
 quien, sal, clips = sys.argv[1], sys.argv[2], sys.argv[3].split(','); K = float(sys.argv[4]) if len(sys.argv) > 4 else 1
 sc, col = escena_vacia(); G = grupo_contorno(6, .017, 'C', sombra=False); spec = dict(E[quien][0]); p = manos_nuevas(personaje(quien, spec, col, G)); H = p.H; A = H/.6 if H > .6 else 1
@@ -44,6 +44,7 @@ def pose(acc, i, n):
     elif acc == 'manosusto': q = .006*(-1)**i; d.update(mL=(0, -.02, .10*(-1)**i, 0), mR=(0, -.02, -.10*(-1)**i, 0), hL=PE(1, q, .02), hR=PE(-1, -q, .02), head=(6, 1.5*(-1)**i, 0), k_susto=1, spine=(-2, 0, 0), **CJ)
     elif acc == 'senala': d.update(mR=IN, mL=PU, hR=((-.40, -.20, H+.42+.012*b), (0, 0, -1), (-1, -.4, .15)), hL=JA(1), eL=(.3, 0, 0), k_open=h, head=(-2, -16, 2*b))
     elif acc == 'mira': d.update(head=(-3, 38*s2(t), 0), k_flat=1)
+    elif acc == 'posa': d.update(k_open=.35, hL=((.40, -.10, H+.30), (-.3, -.9, 0), (.75, -.1, -.6)), mL=(0, .55, 0, 0), eL=(.25, 0, .1), head=(0, -8, 0))   # brazo sobre unos hombros que ya no estan
     elif acc == 'arriba': d.update(head=(-20, 5*b, 4), k_flat=.6)
     elif acc == 'sostiene': d.update(mL=PU, mR=PU, hL=PE(1, -.02+.004*b, -.09), hR=PE(-1, -.02+.004*b, -.09), head=(14, 2*b, 0), k_flat=1, **CJ)
     elif acc == 'muestra': d.update(mR=PU, hR=((-.24, -.34, H+.42+.008*b), (1, 0, 0), (0, -.2, 1)), eR=(-.2, -.1, -.3), k_open=h*.7, head=(-3, 4*b, 3))
@@ -64,7 +65,7 @@ def pose(acc, i, n):
     else: raise SystemExit('accion desconocida '+acc)
     return d
 VIVAS = ('corre', 'corresusto', 'correfeliz', 'correh', 'comecorre', 'duermecorre', 'trota', 'camina', 'lento', 'salto', 'aplaude')   # 30 cuadros reales por segundo; el resto se completa con cuadros intermedios
-LENTAS = ('quieto', 'triste', 'serio', 'piensa', 'sostiene', 'jarras', 'abraza', 'cruza', 'arriba', 'manos', 'mira', 'duerme')   # gestos suaves: una imagen cada dos
+LENTAS = ('posa', 'quieto', 'triste', 'serio', 'piensa', 'sostiene', 'jarras', 'abraza', 'cruza', 'arriba', 'manos', 'mira', 'duerme')   # gestos suaves: una imagen cada dos
 NF = dict(corre=8, corresusto=8, correfeliz=8, correh=16, comecorre=16, duermecorre=12, trota=10, camina=14, lento=20, salto=8, susto=4, manosusto=4, fiesta=12, aplaude=8, risa=14, mira=24)
 cd = bpy.data.cameras.new('Camara'); cam = bpy.data.objects.new('Camara', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36
 sl = bpy.data.lights.new('Sol', 'SUN'); sl.energy = pi; sl.angle = .02; sol = bpy.data.objects.new('Sol', sl); sc.collection.objects.link(sol); a = math.radians(-38); sol.rotation_mode = 'QUATERNION'; sol.rotation_quaternion = Vector((-math.sin(a)*.72, math.cos(a)*.72, -.70)).to_track_quat('-Z', 'Y')
@@ -97,10 +98,9 @@ for cl in clips:
         dat.append(q)
     m = 1 if acc in VIVAS else 4 if ps == 2 else 2   # todo acaba a 30 por segundo
     if m > 1:
-        X = [_pre(cv2.imread(f'{D}/{i:02d}.png', -1)) for i in range(n)]; dn = []
-        for i in range(n):
-            j = (i+1) % n; Y = [X[i]]+medios(X[i], X[j], [k/m for k in range(1, m)])
-            for k, y in enumerate(Y): y = y.copy(); y[..., :3] /= np.maximum(y[..., 3:]/255, 1e-4); cv2.imwrite(f'{D}/{i*m+k:02d}.png', np.clip(y+.5, 0, 255).astype('u1'), [cv2.IMWRITE_PNG_COMPRESSION, 2]); dn.append({q: [round(u+(v-u)*k/m, 2) for u, v in zip(dat[i][q], dat[j][q])] for q in dat[i]})
+        X = [_pre(cv2.imread(f'{D}/{i:02d}.png', -1)) for i in range(n)]
+        for f, y in completa(X, [q['cab'] for q in dat], ppu, acc, m): y = y.copy(); y[..., :3] /= np.maximum(y[..., 3:]/255, 1e-4); cv2.imwrite(f'{D}/{f:02d}.png', np.clip(y+.5, 0, 255).astype('u1'), [cv2.IMWRITE_PNG_COMPRESSION, 2])
+        dn = [{q: [round(u+(v-u)*k/m, 2) for u, v in zip(dat[i][q], dat[(i+1) % n][q])] for q in dat[i]} for i in range(n) for k in range(m)]
         dat = dn
-    json.dump(dict(n=n*m, fps=30, w=rd.resolution_x, h=rd.resolution_y, ppu=ppu, suelo=(al/2+cz)*ppu, alto=TOP*ppu, esc=E[quien][1], q=dat), open(D+'/datos.json', 'w')); print('CLIP', quien, cl, n, round((time.time()-t0)/n, 2), 's/cuadro', flush=True)
+    json.dump(dict(v=3, n=n*m, fps=30, w=rd.resolution_x, h=rd.resolution_y, ppu=ppu, suelo=(al/2+cz)*ppu, alto=TOP*ppu, esc=E[quien][1], q=dat), open(D+'/datos.json', 'w')); print('CLIP', quien, cl, n, round((time.time()-t0)/n, 2), 's/cuadro', flush=True)
     f0 += 40
