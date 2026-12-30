@@ -46,7 +46,7 @@ FX = {}
 try:
     n_ = int(os.path.basename(os.path.normpath(sal))[1:]); b_ = [b for b in json.load(open(os.environ['LARGO']+'/bloques.json')) if b['i'] == n_][0]; FX = {q[0]-b_['f0']: q[2] for q in b_['fx']}
 except (KeyError, ValueError, IndexError, FileNotFoundError): pass
-TON = dict(noche=((.80, .50, .40), (.97, .80, .72)), lluvia=((.80, .70, .64), (.95, .90, .87)), tarde=((.70, .90, 1.08), (.86, .97, 1.05)), alba=((.92, .95, 1.04), (.97, .98, 1.02)))   # BGR: fondo, personajes
+TON = dict(luna=((.90, .64, .53), (1.0, .89, .82)), lampara=((.80, .92, 1.02), (.91, .97, 1.01)), noche=((.80, .50, .40), (.97, .80, .72)), lluvia=((.80, .70, .64), (.95, .90, .87)), tarde=((.70, .90, 1.08), (.86, .97, 1.05)), alba=((.92, .95, 1.04), (.97, .98, 1.02)))   # BGR: fondo, personajes
 def tono(F, fx, k):
     for n in fx:
         if n in TON: F = F*np.array(TON[n][k], np.float32)

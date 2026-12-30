@@ -2,6 +2,7 @@
 import sys, os, json, re, glob, subprocess, difflib, numpy as np, soundfile as sf
 R = os.environ.get('LARGO', '/tmp/claude-0/s/458786104243/scratchpad/largo')+'/'; V = R+'voz/'; T = json.load(open(V+'texto.json')); SR = 48000
 NUM = {'14': 'quatorze', '15': 'quinze', '16': 'seize', '17': 'dix sept', '200': 'deux cents', '27': 'vingt sept', '84': 'quatre vingt quatre', '75': 'soixante quinze', '50': 'cinquante', '30': 'trente', '10': 'dix', '40': 'quarante', '12': 'douze', '8': 'huit', '9': 'neuf', '7h58': 'sept heures cinquante huit', '7h59': 'sept heures cinquante neuf', '0': 'zéro', '3': 'trois', '2': 'deux', '1': 'un', '6': 'six', '5': 'cinq', '4': 'quatre', '58': 'cinquante huit', '59': 'cinquante neuf', '7': 'sept'}
+if os.environ.get('LENGUA') == 'es': NUM = {'1': 'una', '2': 'dos', '3': 'tres', '5': 'cinco', '10': 'diez', '14': 'catorce', '32': 'treinta y dos', '40': 'cuarenta'}
 nz = lambda s: re.sub(r'[^\wàâäéèêëîïôöùûüçœ]+', ' ', s.lower()).split()
 def oir(tomas):
     from faster_whisper import WhisperModel
@@ -10,7 +11,7 @@ def oir(tomas):
         for t in tomas:
             w = V+f'{k}_{t}.wav'
             if not os.path.exists(w) or f'{k}_{t}' in J: continue
-            a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', w, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, 'f4').copy(); s, _ = m.transcribe(a, language='fr', word_timestamps=True, beam_size=2, condition_on_previous_text=False); W = [(x.word.strip(), round(x.start, 2), round(x.end, 2)) for q in s for x in q.words]; h = []
+            a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', w, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, 'f4').copy(); s, _ = m.transcribe(a, language=os.environ.get('LENGUA', 'fr'), word_timestamps=True, beam_size=2, condition_on_previous_text=False); W = [(x.word.strip(), round(x.start, 2), round(x.end, 2)) for q in s for x in q.words]; h = []
             for p, x, y in W:
                 q = nz(p); q = sum([NUM.get(z, z).split() for z in q], []); h += [(z, x+(y-x)*i/len(q), x+(y-x)*(i+1)/len(q)) for i, z in enumerate(q)]
             g = nz(T[k]); sq = difflib.SequenceMatcher(None, g, [z[0] for z in h], autojunk=False); ok = sum(b.size for b in sq.get_matching_blocks())/len(g); J[f'{k}_{t}'] = dict(w=h, ok=round(ok, 3), dur=len(a)/16000, vel=round(len(g)/(len(a)/16000), 2)); print(k, t, round(ok, 2), J[f'{k}_{t}']['vel'], ' '.join(g[b] for b in range(len(g)) if not any(m_.a <= b < m_.a+m_.size for m_ in sq.get_matching_blocks()))[:110], flush=True); json.dump(J, open(f, 'w'))

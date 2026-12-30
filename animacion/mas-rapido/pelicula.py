@@ -227,7 +227,7 @@ def camopt(i):
     if i in PAR: return PAR[i]
     f, g, p, pl = BL[i]; c = pl[2].split(); r = hs(p, pl[0], 'cam'); o = dict(q.split('=') for q in c if '=' in q); res = [q for q in c if '=' not in q]; tam = res[0]; S = res[1].split('+') if len(res) > 1 and res[1] not in MOVS else [a['q'] for a in pl[3] if not a['q'].startswith('*')][:2]; mv = next((q for q in res if q in MOVS), None) or r.choice(('in', 'orb', 'orbi', 'in', 'sube')); PAR[i] = (tam, S, mv, o, r.random(), r.choice((-1, 1))); return PAR[i]
 MOVS = ('in', 'out', 'orb', 'orbi', 'sube', 'baja', 'golpe', 'fijo', 'grua', 'suelo', 'ots', 'sigue', 'vuelta')
-LIM = dict(dormitorio=(3.0, -3.9, 4.0, 2.85), salon=(3.6, -3.9, 4.4, 2.85), pasillo=(5.3, -3.9, 4.2, 3.05), casier=(5.3, -3.9, 4.2, 3.05), cantina=(5.3, -3.9, 5.2, 3.15), oficina=(3.2, -3.9, 3.8, 2.75), linain=(3.2, -3.9, 4.0, 2.75))
+LIM = dict(dormitorio=(3.0, -3.9, 4.0, 2.85), salon=(3.6, -3.9, 4.4, 2.85), pasillo=(5.3, -3.9, 4.2, 3.05), casier=(5.3, -3.9, 4.2, 3.05), cantina=(5.3, -3.9, 5.2, 3.15), oficina=(3.2, -3.9, 3.8, 2.75), linain=(3.2, -3.9, 4.0, 2.75)); LIM.update(getattr(sys.modules.get('cosas'), 'LIMITES', {}))
 def sujeto(i, S, t):
     q = [pose_en(i, s, max(0, t-T[i]-.05)) for s in S if (i, s) in POS]; o = camopt(i)[3]
     if 'x' in o: return Vector((float(o['x']), float(o.get('y', 0)), 0)), 1.
