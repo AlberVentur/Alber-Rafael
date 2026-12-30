@@ -67,7 +67,7 @@ P['02_3'] = [
 P['03_0'] = [
  ('', 'affiche', 'pg', None, [], dict(obj=[G('cartel', .84)])),
  ('Jeudi, grande course', 'pasillo', 'pd', [0, 1], [H('arriba:-25', -.6, 3.6), L('habla:-25', .7, 3.6)], {}),
- ('Le gagnant ira', 'estadio', 'pg', None, [H('fiesta:0', 0, 4.4)], dict(fx=['confeti'], barre0=1)),
+ ('Le gagnant ira', 'estadio+pub', 'pg', None, [H('fiesta:0', 0, 4.4)], dict(fx=['confeti'], barre0=1)),
  ('Lina te donne', 'pasillo', 'pd', [0, 1], [H('quieto:25', -.55, 3.4), L('risa:-25', .5, 3.4)], dict(tiembla=8, tt=.2)),
  ('Tu souris', 'pasillo', 'pp', 0, [H('quieto:25', 0, 3.2)], {}),
  ('Tu te vois déjà', 'patio', 'pe', 0, [H('fiesta:0', 0, 3.6)]+gente(5.6), dict(fx=['confeti', 'luz'], obj=[O('medalla', en=(0, 'pecho'), d=(0, -.08), tam=.36)]))]
