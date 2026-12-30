@@ -9,9 +9,9 @@ import json
 import sys; sys.path.insert(0,'.')
 import planos as PL
 M=json.load(open('$L/manifiesto.json')); uno={(a['q'],c) for k in ('01_0','01_1','01_2','01_3') for s in PL.P[k] for a in s[4] for c in [a['c']]+[c for _,c in a.get('luego',())]}
-pub={('gente%d'%i,c) for i in range(8) for c in ('fiesta:0','aplaude:25','salto:15','quieto:0','triste:0','serio:0')}
+pub={('gente%d'%i,c) for i in range(8) for c in ('fiesta:0','aplaude:25','quieto:0','triste:0')}
 T={}
-for q,c,e,_ in M: T.setdefault((0 if (q,c) in uno else 1,q),set()).add(c+':'+e)
+for q,c,e,_ in M: T.setdefault((1,q),set()).add(c+':'+e)
 for q,c in pub: T.setdefault((1,q),set()).add(c+':e')
 L=[]
 for (p,q),v in sorted(T.items()):
