@@ -56,4 +56,5 @@ def publico(nm, gan=False):
         if gan: [cv2.imwrite(R+f'lam/{nm}+gan_{j}.jpg', np.clip(F, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94]) for j in range(1, 6)]
 if __name__ == '__main__':
     if sys.argv[1] == 'manifiesto': N = manifiesto(); print(len(N), 'ciclos'); json.dump([list(k)+[v] for k, v in N.items()], open(R+'manifiesto.json', 'w'))
+    elif os.path.exists(R+f"lam/{sys.argv[2]}+{'gan' if len(sys.argv) > 3 else 'pub'}_5.jpg"): print(sys.argv[2], 'ya hecho')
     else: publico(sys.argv[2], len(sys.argv) > 3)
