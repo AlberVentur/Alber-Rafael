@@ -1,7 +1,7 @@
-"""Banda sonora completa sintetizada: musica por escena, ambiente y sonido de cada objeto o gesto, bajo la voz."""
+"""Efectos de sonido sintetizados (sin musica): ambiente y sonido de cada objeto o gesto, bajo la voz."""
 import numpy as np, json, os, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
-R_ = os.environ.get('LARGO', '/tmp/claude-0/s/458786104243/scratchpad/largo')+'/'; sr = 48000; R = np.random.default_rng(5); P = json.load(open(R_+'planos.json')); v, _ = sf.read(R_+'narracion.wav'); N = len(v); M = np.zeros((N, 2), np.float32); MU = np.zeros((N, 2), np.float32)
+R_ = os.environ.get('LARGO', '/tmp/claude-0/s/458786104243/scratchpad/largo')+'/'; sr = 48000; R = np.random.default_rng(5); P = json.load(open(R_+'planos.json')); v, _ = sf.read(R_+'narracion.wav'); N = len(v); M = np.zeros((N, 2), np.float32)
 T = lambda d: np.arange(int(d*sr))/sr
 def pon(x, t, g=1, pan=0, B=None):
     B = M if B is None else B; i = int(t*sr)
@@ -72,46 +72,7 @@ for d in P:
     if d['id'] == '06_2_0': pon(silbato(), t0-.35, .28)
     if d['id'] == '14_0_0': pon(disparo(), t0-.05, .6)
     if d['id'] == '14_2_3': pon(tela(), t0+.5, .55)
-# ---------------- musica: pequena orquesta sintetica, un caracter por capitulo
-nota = lambda n: 440*2**((n-69)/12)
-def cuerda(n, d=.5): t = T(d); f = nota(n); return sum(np.sin(2*np.pi*f*k*t)*a*np.exp(-t*(7+3*k)) for k, a in ((1, 1), (2, .45), (3, .22), (4, .1)))*np.minimum(1, t/.004)
-def marimba(n, d=.5): t = T(d); f = nota(n); return (np.sin(2*np.pi*f*t)*np.exp(-t*9)+.35*np.sin(2*np.pi*f*3.93*t)*np.exp(-t*26))*np.minimum(1, t/.002)
-def colchon(ns, d): t = T(d); e = np.minimum(1, t/.6)*np.minimum(1, (d-t)/.7); return sum(np.sin(2*np.pi*nota(n)*t*(1+.0015*k)+.3*np.sin(2*np.pi*4.5*t+k)) for n in ns for k in (-1, 1))/len(ns)/2*e
-def bajo(n, d=.45): t = T(d); return np.sin(2*np.pi*nota(n)*t)*np.exp(-t*4)*np.minimum(1, t/.006)
-def bombo(): t = T(.25); return np.sin(2*np.pi*(50*t+3*(1-np.exp(-t*40))))*np.exp(-t*14)
-def plato(): return bp(ru(.06), 6000, 12000)*np.exp(-T(.06)*70)
-MAY = [(48, (60, 64, 67)), (45, (57, 60, 64)), (41, (57, 60, 65)), (43, (59, 62, 67))]; MEN = [(45, (57, 60, 64)), (41, (57, 60, 65)), (38, (57, 62, 65)), (40, (56, 59, 64))]; TRI = [(45, (57, 60, 64)), (48, (55, 60, 64)), (41, (53, 57, 60)), (43, (55, 59, 62))]
-EST = {1: ('comico', MAY, 126), 2: ('comico', MAY, 118), 3: ('misterio', MEN, 96), 4: ('misterio', MEN, 92), 5: ('comico', MAY, 108), 6: ('accion', MEN, 144), 7: ('triste', TRI, 76), 8: ('misterio', MEN, 112), 9: ('comico', MAY, 138), 10: ('misterio', MEN, 88), 11: ('accion', MEN, 128), 12: ('triste', TRI, 80), 13: ('comico', MAY, 124), 14: ('accion', TRI, 148), 15: ('feliz', MAY, 104)}
-ini = {}
-for d in P: ini.setdefault(int(d['id'][:2]), d['f0']/30)
-C = sorted(ini); fin = {c: (ini[C[i+1]] if i+1 < len(C) else N/sr) for i, c in enumerate(C)}
-for c in C:
-    m, A, bpm = EST[c]; q = 60/bpm; t = ini[c]+.05; i = 0; rn = np.random.default_rng(c); BU = np.zeros((N, 2), np.float32)
-    while t < fin[c]-.2:
-        b, ac = A[(i//8) % 4]; e = i % 8
-        if m in ('comico', 'feliz'):
-            if e % 2 == 0: pon(cuerda(b-(0 if e % 4 == 0 else 5) if e % 4 == 0 else b+7-12*(b > 45)), t, .5, -.2, BU)
-            else: [pon(cuerda(n, .3), t, .16, .2, BU) for n in ac]
-            if rn.random() < .55: pon(marimba(ac[rn.integers(3)]+12*rn.integers(1, 3)), t, .22, .35, BU)
-            if e in (2, 6): pon(plato(), t, .10, .1, BU)
-            if m == 'feliz' and e == 0: pon(colchon(ac, q*4.2), t, .20, 0, BU)
-        elif m == 'accion':
-            pon(bajo(b-12 if b > 43 else b, .3), t, .50, 0, BU); pon(cuerda(ac[i % 3]+(12 if e > 3 else 0), .25), t, .22, .25, BU)
-            if e % 4 == 0: pon(bombo(), t, .7, 0, BU)
-            if e % 2: pon(plato(), t, .16, -.2, BU)
-            if e == 0: pon(colchon([n-12 for n in ac], q*4.1), t, .22, 0, BU)
-        elif m == 'misterio':
-            if e == 0: pon(colchon([b]+list(ac), q*4.3), t, .28, 0, BU); pon(bajo(b, 1.2), t, .45, 0, BU)
-            if e in (1, 4, 6) and rn.random() < .75: pon(marimba(ac[(i//2) % 3]+12), t, .24, .3*(-1)**e, BU)
-        else:
-            if e == 0: pon(colchon([b]+list(ac), q*4.4), t, .34, 0, BU)
-            pon(cuerda(([b+12]+list(ac)+[ac[1]+12, ac[2], ac[1], ac[0]])[e], 1.0), t, .24, .15*(-1)**e, BU)
-        t += q/2; i += 1
-    a, z = int(ini[c]*sr), int(min(N/sr, fin[c]+.3)*sr); x = BU[a:z]; x = x/(np.sqrt((x**2).mean())+1e-9)*.055; k = min(len(x)//3, int(.8*sr)); x[:int(.03*sr)] *= np.linspace(0, 1, int(.03*sr))[:, None]; x[-k:] *= np.linspace(1, 0, k)[:, None]; MU[a:z] += x
-# silencio dramatico en la meta y al cruzar el tiempo
-for d in P:
-    if d['id'] in ('11_2_3', '11_2_4', '14_3_0', '08_0_2', '06_4_1', '15_4_6'): a = int(d['f0']/30*sr); b = a+int(d['n']/30*sr); MU[a:b] *= .15
-ir = ru(1.1)*np.exp(-T(1.1)*6); MU = MU+.10*np.stack([fftconvolve(MU[:, c], ir)[:N] for c in (0, 1)], 1)/np.sqrt((ir**2).sum())
+# sin musica, a peticion: solo voz y efectos
 e = np.sqrt(lp(v**2, 5).clip(0)); e = np.minimum(1, e/.05)
-O = np.tanh(M*.9)*(1-.45*e)[:, None]*.72+MU*(1-.48*e)[:, None]*.85+v[:, None]*.95; O = np.tanh(O*1.05)*.93; k = int(.6*sr); O[-k:] *= np.linspace(1, 0, k)[:, None]; sf.write(R_+'mezcla0.wav', O, sr)
+O = np.tanh(M*.9)*(1-.45*e)[:, None]*.72+v[:, None]*.95; O = np.tanh(O*1.05)*.93; k = int(.6*sr); O[-k:] *= np.linspace(1, 0, k)[:, None]; sf.write(R_+'mezcla0.wav', O, sr)
 os.system(f'ffmpeg -v error -y -i {R_}mezcla0.wav -af loudnorm=I=-15:TP=-1.2:LRA=11 -ar 48000 {R_}mezcla.wav'); f = O-v[:, None]*.95; q = e > .8; print('voz sobre efectos dB', round(20*np.log10(np.sqrt((v[q]**2).mean())*.95/np.sqrt((f[q]**2).mean())), 1), 'dur', round(N/sr, 1))
