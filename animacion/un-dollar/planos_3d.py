@@ -310,7 +310,7 @@ P['09_3'] = [
 P['10_0'] = [
  ('', 'plaza', 'pe heroe+lina baja', [H(-.4, -1.5, '0 agacha triste; .3 sienta apoya llora'), L(.5, -1.4, '0 sienta apoya triste mira:heroe')], O(fx=['noche', 'lluvia'])),
  ('Tu as tellement', 'plaza', 'pe heroe suelo', [H(-.2, -1.6, '0 mejillas llora', va=[(.4, -.2, -1.6), (1.6, -.6, -1.5)], modo='atras', manos=1), L(.7, -1.4, '0 sienta triste mira:heroe')], O(fx=['noche', 'lluvia'])),
- ('Et là gnilc', 'plaza', 'pp heroe golpe tc=.4', [H(-.5, -1.5, '0 cae susto mira:suelo; .6 duda mira:der')], O(fx=['noche', 'lluvia'], obj=[N('GNILC', .8, (0, .62), col='#8FE3FF', t0=.45)])),
+ ('Et là gnilc', 'plaza', 'pm heroe golpe tc=.4', [H(-.5, -1.5, '0 cae susto mira:suelo; .6 duda mira:der')], O(fx=['noche', 'lluvia'], obj=[N('GNILC', .8, (0, .62), col='#8FE3FF', t0=.45)])),
  ('Tu as entendu', 'plaza', 'pd lina+heroe orb', [L(.5, -1.4, '0 sienta susto senalai dice mira:heroe'), H(-.5, -1.5, '0 oferta susto mira:lina')], O(fx=['noche', 'lluvia'])),
  ('Tu recules encore', 'plaza', 'pe heroe sigue', [H(0, -1.5, '0 equilibrio susto', va=[(0, 0, -1.5), (1.2, -.7, -1.5)], modo='atras', manos=1)], O(fx=['noche', 'lluvia'], obj=[N('GNILC !', .7, (.35, .6), col='#8FE3FF', t0=.7)])),
  ('Dans ton sac', 'plaza', 'pm fijo x=0 y=-1.4', [], O(fx=['noche', 'lluvia'], obj=[G('saco', .7), G('moneda1', .28, (.0, .62), t1=.9, gira=700)]))]
@@ -339,11 +339,11 @@ P['11_0'] = [
  ('', 'calle', 'pe heroe sigue', [H(1.6, .4, '0 jarras risa mira:cam', va=[(0, 1.6, .4), (3, -1.4, .4)], modo='atras', manos=1)], O(fx=['noche'], barre=1)),
  ('Après il y a une poubelle', 'calle', 'pe heroe golpe tc=.7', [H(.8, .4, '0 equilibrio feliz; .7 arriba grita', va=[(0, .8, .4), (.8, .1, .4)], modo='atras', manos=1)], O(fx=['noche'], obj=[W('cubo', -.45, .4, .45, .9, pop=0, rot=0)])),
  ('Après il y a une autre', 'calle', 'pe heroe suelo', [H(.6, .4, '0 equilibrio duda; .7 sienta llora', va=[(0, .6, .4), (.7, 0, .4)], modo='atras', manos=1)], O(fx=['noche'], obj=[W('cubo', -.55, .4, .3, .9, pop=0, rot=80)])),
- ('Lina te guide', 'plaza', 'pm lina in', [L(.4, -1.4, '0 sienta gafa grita dice mira:cam')], O(fx=['noche'], obj=[M('megafono', 'lina', .42, sube=.10)])),
+ ('Lina te guide', 'plaza', 'pm lina in', [L(.4, -1.4, '0 sienta gafa grita dice mira:der')], O(fx=['noche'], obj=[M('megafono', 'lina', .42, sube=.10)])),
  ('Ton autre gauche', 'plaza', 'pe heroe orb', [H(1.6, .8, '0 oferta duda', va=[(0, 1.6, .8), (1.4, 2.6, 1.9)], modo='atras', manos=1)], O(fx=['noche'])),
  ('Tu fais la connaissance', 'plaza', 'pe x=3.6 y=2.6 golpe tc=.2', [H(3.6, 3.2, '0 z:.4 sienta susto arriba mira:cam; .9 triste')], O(fx=['noche', 'flash'], obj=[N('PLOUF !', .7, (0, .62), col='#8FE3FF')]))]
 P['11_1'] = [
- ('', 'plaza', 'pg fijo x=0 y=8 h=5.4', [], O(fx=['noche'], obj=[G('reloj00', .75), N('15 000', .8, (0, .72), col='#8FE3FF', t0=.7)])),
+ ('', 'plaza', 'pg fijo x=0 y=8 h=5.4', [], O(fx=['noche'], obj=[G('reloj00', .75), N('15 000', .8, (0, -.70), col='#8FE3FF', t0=.7)])),
  ('Le facteur se lève', 'plaza', 'pe facteur sube', [A('facteur', 0, -1, '0 sienta susto; .3 agacha; .7 recto arriba feliz'), *sentados([(-1.8, .8), (1.8, 1.2)])], O(fx=['noche'])),
  ('Il regarde ses jambes', 'plaza', 'pm facteur in', [A('facteur', 0, -1, '0 saluda sonrie dice mira:suelo; 1.2 baila risa')], O(fx=['noche'])),
  ('Madame Rose se lève', 'plaza', 'pe rose sigue', [A('rose', 1.4, -1.3, '0 jarras enojo mira:heroe', va=[(0, 1.4, -1.3), (1.8, -.1, -1.3)], manos=1), H(-.8, -1.4, '0 cansado susto mira:rose')], O(fx=['noche'], obj=[M('paraguas', 'rose', .7)])),
@@ -402,7 +402,7 @@ P['13_1'] = [
  ('Tu recules encore', 'plaza', 'pm heroe golpe tc=.8', [H(-.2, -1.5, '0 cae serio; .8 susto mira:suelo')], O(obj=[N('?', .45, col='#FF6B6B', t0=.9)])),
  ('Tu fouilles', 'plaza', 'pm heroe baja', [H(0, -1.5, '0 busca susto; 1.0 oferta grita mira:cam')], O(obj=[W('saco', .5, -1.7, .40, .8, pop=0)])),
  ('Il manque une pièce', 'plaza', 'pd heroe+lina in', [H(-.5, -1.5, '0 dedo susto dice mira:lina'), L(.5, -1.4, '0 sienta susto mira:heroe'), *DEP[:4]], O()),
- ("Et sur l'horloge", 'plaza', 'pg fijo x=0 y=8 h=5.4', [], O(obj=[G('reloj1158', .7), N('30 s', .6, (0, .72), col='#FF6B6B', t0=.8)]))]
+ ("Et sur l'horloge", 'plaza', 'pg fijo x=0 y=8 h=5.4', [], O(obj=[G('reloj1158', .7), N('30 s', .6, (0, -.70), col='#FF6B6B', t0=.8)]))]
 P['13_2'] = [
  ('', 'plaza', 'pgg heroe grua', [H(0, -1.5, '0 busca susto'), *gente([(-2.2, .6), (-1.1, 1.3), (.2, 1.0), (1.4, 1.2), (2.5, .5)], '0 busca susto')], O()),
  ('On cherche sous', 'plaza', 'pe facteur+boulanger suelo', [A('facteur', -3.9, 3.7, '0 busca susto'), A('boulanger', -3.0, 3.8, '0 busca grita')], O()),
