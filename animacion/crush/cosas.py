@@ -72,6 +72,7 @@ def _pts(z):
 Q1 = _ella(.30, '¿Estás', 'despierto?')
 def chat_lina(b, c): _chat(b, c, (Q1,))
 def chat_vibra(b, c): _chat(b, c, (_ella(.22, '1 mensaje', 'nuevo', q=.15),), mano=False)
+def chat_vibra2(b, c): _chat(b, c, (_ella(.22, '1 mensaje', 'nuevo', q=.15),), quien='Desconocido', cab='#5B4A9C', mano=False)
 def chat_si(b, c): _chat(b, c, (Q1,), escribe=('Sí',))
 def chat_siii(b, c): _chat(b, c, (Q1,), escribe=('Siiiiiií',))
 def chat_estimada(b, c): _chat(b, c, (Q1,), escribe=('Buenas noches,', 'estimada Lina'))
@@ -104,6 +105,7 @@ def _lapiz(b, c, col, mord=0, cara=0, pies=0):
         for s in (1, -1): b.ell((s*.062, -.125, .22), (.045, .02, .062), plano('Ojo lapiz', '#210062'), seg=14); b.ell((s*.062-.012, -.144, .245), (.015, .008, .02), plano('Avatar', '#FFFFFF'), seg=8)
         b.tube([(-.05, -.128, .10), (0, -.135, .075), (.05, -.128, .10)], [.011]*3, plano('Ojo lapiz', '#210062'), seg=6)
     if pies: [b.tube([(s*.07, 0, -.60), (s*.12, -.02, -.98), (s*.18, -.10, -1.0)], [.028]*3, T('#33205A'), seg=8) for s in (1, -1)]; [b.tube([(s*.12, 0, -.05), (s*.34, -.03, .10+.12*s)], [.026]*2, T('#33205A'), seg=8) for s in (1, -1)]
+def reloj0310(b, c): _reloj(b, c, 3, 10)
 def lapiz(b, c): _lapiz(b, c, '#FFCB35')
 def lapiz_viejo(b, c): _lapiz(b, c, '#3F8FE0', mord=1)
 def lapiz_vivo(b, c): _lapiz(b, c, '#FFCB35', cara=1, pies=1)
@@ -125,7 +127,7 @@ def fantasma(b, c): m = T('#F1EAFA'); b.tube([(0, 0, -.62), (0, 0, -.1), (0, 0, 
 def ojos(b, c): [(b.ell((s*.24, 0, 0), (.17, .05, .13), plano('Ojo brillo', '#FFE14D'), seg=20), b.ell((s*.24, -.05, 0), (.035, .02, .12), plano('Ojo lapiz', '#210062'), seg=10)) for s in (1, -1)]
 def bloque(b, c): m = T('#E8294B'); b.box((0, 0, 0), (1.0, .55, .34), m); [b.tube([(-.36+.24*i, y, .16), (-.36+.24*i, y, .27)], [.085, .085], m, seg=16, round_ends=(False, False)) for i in range(4) for y in (-.13, .13)]
 def cargador(b, c): w = T('#FFFFFF'); b.box((-.50, 0, .18), (.42, .30, .46), w); [b.box((-.50+s*.09, 0, .48), (.05, .10, .16), T('#C9CED9')) for s in (1, -1)]; t_ = np.linspace(0, 1, 28); C_ = [(float(np.interp(u, [0, .2, .45, .7, 1], [-.50, -.42, .02, .34, .56])), 0, float(-.06-.52*math.sin(pi*u)**1.2+.42*u)) for u in t_]; b.tube(C_, [.032]*28, w, seg=8, ref=(0, 1, 0)); b.box((.56, 0, .44), (.12, .08, .20), w)
-def pantufla(b, c): m = T('#D9577B'); b.ell((0, 0, -.18), (.58, .24, .09), T('#FFF6E4'), seg=24); b.ell((-.17, 0, .0), (.38, .25, .22), m, seg=24); b.ell((.02, -.02, .04), (.13, .20, .15), T('#8E3454'), seg=16); b.ell((-.46, 0, .12), (.11, .10, .10), T('#FFFFFF'), seg=12)
+def pantufla(b, c): m = T('#D9577B'); b.ell((0, 0, -.14), (.55, .21, .07), T('#8E3454'), seg=24); b.ell((-.17, 0, .0), (.38, .25, .22), m, seg=24); b.ell((.02, -.02, .04), (.13, .20, .15), T('#8E3454'), seg=16); b.ell((-.46, 0, .12), (.11, .10, .10), T('#FFFFFF'), seg=12)
 def planta_falsa(b, c):
     b.tube([(0, 0, -.62), (0, 0, -.18)], [.24, .33], T('#E0602F'), seg=18, round_ends=(False, False))
     for i in range(9): a = i*2.4; b.tube([(0, 0, -.2), (.18*math.cos(a), .18*math.sin(a), .22), (.46*math.cos(a), .46*math.sin(a), .40+.05*(i % 4))], [.03, .10, .02], T('#4FA03A'), seg=8)

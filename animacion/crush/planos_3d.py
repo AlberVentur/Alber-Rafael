@@ -51,7 +51,7 @@ P['02_1'] = [
  ('Qué eres', 'cine', 'pd heroe in', [H(0, -.6, '0 jarras serio dice mira:cam')], O(obj=[M('maletin', S='L', tam=.42, sube=-.16)], barre=1)),
  ('También lo borras', C, 'pp heroe in', [H(.3, 1.5, '0 mejillas triste mira:cam')], O(fx=LU))]
 P['02_2'] = [
- ('', C, 'pm x=-.35 y=3.4 in h=.1', [], O(obj=[G('reloj03', .62, gira=360)], fx=LU)),
+ ('', C, 'pm x=-.35 y=3.4 in h=.1', [], O(obj=[G('reloj0310', .62, gira=360)], fx=LU)),
  ('llevas cuarenta', C, 'pe heroe orb', [H(.3, 1.4, '0 sienta telefono sueno mira:cam')], O(obj=[N('40 ESCRITOS', .75)], fx=LU)),
  ('Y cero', C, 'pd heroe golpe', [H(.3, 1.4, '0 sienta oferta triste mira:cam')], O(obj=[N('0 ENVIADOS', .75, col='#FF8FA3')], fx=LU)),
  ('Pero por fin', C, 'pd heroe golpe', [H(.3, 1.5, '0 dedo feliz mira:cam')], O(fx=LU+['rad'])),
@@ -191,10 +191,10 @@ P['08_0'] = [
  ('Contesta', C, 'pm heroe golpe', [H(.3, 1.5, '0 telefono pillo mira:cam')], O(obj=[MC], fx=['lampara'])),
  ('mira bien', C, 'px heroe in', [H(.3, 1.5, '0 dedo susto dice mira:cam')], O(fx=['lampara', 'rad']))]
 P['08_1'] = [
- ('', C, 'pe x=-1.5 y=3.0 grua h=.35 a=38', [H(-1.6, 2.95, DORM)], O(obj=[manta(), N('Zzz', .5, (.45, .5), col='#8FE3FF', t0=1.5)], fx=LU, barre=1)),
+ ('', C, 'pe x=-1.5 y=3.0 grua h=.35 a=38', [H(-1.6, 2.95, DORM)], O(obj=[manta(), W('lapiz_vivo', -.16, 3.50, .84, .48, pop=0), N('Zzz', .5, (.45, .5), col='#8FE3FF', t0=1.5)], fx=LU, barre=1)),
  ('Son las tres', C, 'pm x=-.35 y=3.4 golpe h=.1', [], O(obj=[G('reloj03', .62)], fx=LU)),
- ('Y tu celular', C, 'pm x=-.35 y=3.4 golpe h=.1', [], O(obj=[G('chat_vibra', .86, osc=18)], fx=LU+['rad'])),
+ ('Y tu celular', C, 'pm x=-.35 y=3.4 golpe h=.1', [], O(obj=[G('chat_vibra2', .86, osc=18)], fx=LU+['rad'])),
  ('Es un número', C, 'pm heroe in', [H(-1.6, 3.1, '0 z:.50 sienta telefono sueno; 1.0 duda')], O(obj=[W('manta', -1.6, 2.72, .78, 1.45, pop=0, yaw=0), MC], fx=LU)),
  tel('El mensaje dice', 'chat_roberto', fx=['rad']),
  ('Miras la mesa', C, 'pp heroe golpe', [H(-1.6, 3.1, '0 z:.50 sienta apoya susto mira:der')], O(obj=[W('manta', -1.6, 2.72, .78, 1.45, pop=0, yaw=0)], fx=LU)),
- ('El lápiz', C, 'pm x=-.35 y=3.5 in h=.12', [], O(obj=[N('¡¿ROBERTO?!', .85, t0=1.3)], fx=['noche']))]
+ ('El lápiz', C, 'pm x=-.35 y=3.5 in h=-.72', [], O(obj=[N('¡¿ROBERTO?!', .8, (0, .68), t0=1.3)], fx=['noche']))]
