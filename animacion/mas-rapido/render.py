@@ -24,14 +24,31 @@ if __name__ == '__main__':
         for d in L:
             if d['id'] in Q or (Q[0].startswith('%') and d['sem'] % int(Q[0][1:].split('+')[0]) == int(Q[0].split('+')[1])):
                 p = saca(d, d['sem']); f = int(d['n']*u); [p.cuadro(g) for g in range(max(0, f-3), f)] if any('borra' in a for a in d['act']) else 0; cv2.imwrite(R+f"m/{d['id']}.jpg", p.cuadro(f)); print(d['id'], flush=True)
-    elif m == 'video':
-        i, n = int(sys.argv[2]), int(sys.argv[3]); os.makedirs(R+'v', exist_ok=True); import time
-        for d in L[i::n]:
-            o = R+f"v/{d['id']}.mp4"
-            if os.path.exists(o): continue
-            t = time.time(); p = saca(d, d['sem']); ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{AN}x{AL}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-threads', '1', '-f', 'mp4', o+'.tmp'], stdin=subprocess.PIPE)
-            for f in range(d['n']): ff.stdin.write(p.cuadro(f).tobytes())
-            ff.stdin.close(); assert ff.wait() == 0; os.rename(o+'.tmp', o); print('PLANO', d['id'], d['n'], round((time.time()-t)/d['n'], 2), 's/cuadro', flush=True)
+    elif m == 'video':   # video i n [caps]: monta cada plano en cuanto existan sus dibujos; varios procesos a la vez se reparten con un candado
+        import time, glob; os.makedirs(R+'v', exist_ok=True); caps = sys.argv[4].split(',') if len(sys.argv) > 4 else None; PEN = [d for d in L if not caps or d['id'][:2] in caps]
+        MAN = {}
+        for q, c, e, _ in json.load(open(R+'manifiesto.json')): MAN.setdefault((q, c), set()).add(e)
+        def listo(d):
+            if '+' in d['lam'] and not os.path.exists(R+f"lam/{d['lam']}_5.jpg"): return False
+            for a in d['act']:
+                for c in [a['c']]+[c for _, c in a.get('luego', ())]:
+                    c = ':'.join(c.split(':')[:2])
+                    if not all(os.path.exists(R+f"sp/{a['q']}/{c.replace(':', '_')}_{e}/datos.json") for e in MAN.get((a['q'], c), 'e')): return False
+            return True
+        while PEN:
+            hubo = False
+            for d in list(PEN):
+                o = R+f"v/{d['id']}.mp4"
+                if os.path.exists(o): PEN.remove(d); continue
+                if not listo(d): continue
+                try: os.close(os.open(o+'.lock', os.O_CREAT | os.O_EXCL))
+                except FileExistsError: continue
+                hubo = True; t = time.time(); p = saca(d, d['sem']); ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{AN}x{AL}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-threads', '1', '-f', 'mp4', o+'.tmp'], stdin=subprocess.PIPE)
+                for f in range(d['n']): ff.stdin.write(p.cuadro(f).tobytes())
+                ff.stdin.close(); assert ff.wait() == 0; os.rename(o+'.tmp', o); os.remove(o+'.lock'); PEN.remove(d); print('PLANO', d['id'], d['n'], round((time.time()-t)/d['n'], 2), 's/cuadro', flush=True)
+            if not hubo: time.sleep(8)
+        print('FIN', flush=True)
     elif m == 'une':
-        with open(R+'v/lista.txt', 'w') as g: [g.write(f"file '{R}v/{d['id']}.mp4'\n") for d in L]
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', R+'v/lista.txt', '-i', R+'mezcla.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', sys.argv[2]], check=True)
+        caps = sys.argv[3].split(',') if len(sys.argv) > 3 else None; Q = [d for d in L if not caps or d['id'][:2] in caps]; t0 = Q[0]['f0']/FPS; du = sum(d['n'] for d in Q)/FPS
+        with open(R+'v/lista.txt', 'w') as g: [g.write(f"file '{R}v/{d['id']}.mp4'\n") for d in Q]
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', R+'v/lista.txt', '-ss', str(t0), '-t', str(du), '-i', R+'mezcla.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', sys.argv[2]], check=True)

@@ -17,7 +17,7 @@ def manifiesto():
     return need
 # publico real en las gradas -------------------------------------------------
 def tine(S, dh):   # otra camiseta: gira el tono de lo que no es piel ni contorno
-    a = np.maximum(S[..., 3:], 1e-4); c = np.clip(S[..., :3]/a, 0, 255).astype(np.uint8); h = cv2.cvtColor(c, cv2.COLOR_BGR2HSV); y = np.arange(S.shape[0])[:, None]/S.shape[0]; m = (h[..., 1] > 90) & (h[..., 2] > 95) & (y > .52); h[..., 0] = np.where(m, (h[..., 0].astype(int)+dh) % 180, h[..., 0]).astype(np.uint8); r = S.copy(); r[..., :3] = cv2.cvtColor(h, cv2.COLOR_HSV2BGR).astype(np.float32)*S[..., 3:]; return r
+    S = S.astype(np.float32); S[..., 3] /= 255; a = np.maximum(S[..., 3:], 1e-4); c = np.clip(S[..., :3]/a, 0, 255).astype(np.uint8); h = cv2.cvtColor(c, cv2.COLOR_BGR2HSV); y = np.arange(S.shape[0])[:, None]/S.shape[0]; m = (h[..., 1] > 90) & (h[..., 2] > 95) & (y > .52); h[..., 0] = np.where(m, (h[..., 0].astype(int)+dh) % 180, h[..., 0]).astype(np.uint8); r = S.copy(); r[..., :3] = cv2.cvtColor(h, cv2.COLOR_HSV2BGR).astype(np.float32)*S[..., 3:]; r[..., 3] *= 255; return np.clip(r+.5, 0, 255).astype(np.uint8)
 def publico(nm, gan=False):
     base = cv2.imread(R+f'lam/{nm}.png').astype(np.float32); J = json.load(open(R+f'lam/{nm}.json')); H, W = base.shape[:2]; f, psi = J['f'], math.radians(J['giro']); fw = np.array([-math.sin(psi), math.cos(psi)]); rt = np.array([math.cos(psi), math.sin(psi)]); rn = random.Random(4); L = []
     for r in range(9):

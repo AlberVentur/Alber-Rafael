@@ -9,19 +9,19 @@ alto = lambda q: ALTO.get(q, 1.58)
 sm = lambda t: (lambda u: u*u*(3-2*u))(min(1., max(0., t)))
 rebote = lambda t: 1 if t >= 1 else 0 if t <= 0 else 1-math.exp(-6*t)*math.cos(9*t)
 def lee(f): return cv2.imread(f, -1)
-@functools.lru_cache(400)
+@functools.lru_cache(90)
 def sprite(d, i, mip):
     x = lee(f'{d}/{i:02d}.png')
     for _ in range(mip): x = cv2.pyrDown(x) if False else cv2.resize(x, (x.shape[1]//2, x.shape[0]//2), interpolation=cv2.INTER_AREA)
-    a = x[..., 3:].astype(np.float32)/255; return np.dstack([x[..., :3]*a, a]).astype(np.float32)   # premultiplicado
+    a = x[..., 3:].astype(np.float32)/255; return np.dstack([x[..., :3]*a+.5, x[..., 3:]]).astype(np.uint8)   # premultiplicado, 8 bits
 @functools.lru_cache(400)
 def datos(d): return json.load(open(d+'/datos.json'))
-@functools.lru_cache(60)
+@functools.lru_cache(16)
 def objeto(n, mip):
     x = lee(R+f'obj/{n}.png')
     for _ in range(mip): x = cv2.resize(x, (max(1, x.shape[1]//2), max(1, x.shape[0]//2)), interpolation=cv2.INTER_AREA)
-    a = x[..., 3:].astype(np.float32)/255; return np.dstack([x[..., :3]*a, a]).astype(np.float32)
-@functools.lru_cache(6)
+    a = x[..., 3:].astype(np.float32)/255; return np.dstack([x[..., :3]*a+.5, x[..., 3:]]).astype(np.uint8)
+@functools.lru_cache(7)
 def lamina(n, k=0):
     base = n.split('+')[0]; j = json.load(open(R+f'lam/{base}.json')); f = R+(f'lam/{n}_{k}.jpg' if '+' in n else f'lam/{n}.png'); x = cv2.imread(f)
     return cv2.GaussianBlur(x, (0, 0), j['bl']*1.25) if j['bl'] > .35 else x, j
@@ -30,7 +30,10 @@ def pega(F, S, M, alfa=1., recorte=None):
     h, w = S.shape[:2]; c = np.array([[0, 0, 1], [w, 0, 1], [w, h, 1], [0, h, 1]], np.float32)@M.T; x0, y0 = np.floor(c.min(0)).astype(int)-1; x1, y1 = np.ceil(c.max(0)).astype(int)+2
     x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, F.shape[1]), min(y1, F.shape[0])
     if x1 <= x0 or y1 <= y0: return None
-    m = M.copy(); m[0, 2] -= x0; m[1, 2] -= y0; q = cv2.warpAffine(S, m, (x1-x0, y1-y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return q, (x0, y0, x1, y1)
+    m = M.copy(); m[0, 2] -= x0; m[1, 2] -= y0; q = cv2.warpAffine(S, m, (x1-x0, y1-y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(np.float32)
+    if q.ndim == 2 or q.shape[2] == 1: q /= 255
+    else: q[..., 3] /= 255
+    return q, (x0, y0, x1, y1)
 def funde(F, q, r, alfa=1.):
     x0, y0, x1, y1 = r; a = q[..., 3:]*alfa; F[y0:y1, x0:x1] = F[y0:y1, x0:x1]*(1-a)+q[..., :3]*alfa
 SOM = np.array([99, 93, 102], np.float32)/np.array([169, 190, 229], np.float32)   # BGR: #665D63 sobre #E5BEA9
@@ -66,7 +69,7 @@ def confeti(F, t, sem, n=90, z=1.):
         cv2.fillConvexPoly(F, np.int32(P*16), CONF[i % 7], cv2.LINE_AA, 4)
 class Plano:
     """d: lamina, foco, talla, cam, actores, objs, fx, dur"""
-    def __init__(s, d, sem): s.d = d; s.sem = sem; s.J = lamina(d['lam'])[1]; s.dur = d['dur']; s.part = []; s.prep()
+    def __init__(s, d, sem): sprite.cache_clear(); s.d = d; s.sem = sem; s.J = lamina(d['lam'])[1]; s.dur = d['dur']; s.part = []; s.prep()
     def prep(s):
         d = s.d; J = s.J; s.s0 = AN/J['w']*1.10; s.fp = J['f']*s.s0; s.hy = (J['hz']-J['h']/2)*s.s0; A = d.get('act', [])
         def enc(foco, talla):
