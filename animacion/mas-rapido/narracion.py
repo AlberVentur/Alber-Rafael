@@ -43,4 +43,4 @@ def montar(meta=898., tempo=.94):
             out[int(t*SR):int(t*SR)+len(x)] += x; W += [(i, t+xs[i]-B[j]/SR) for i in range(len(xs)) if (j == 0 or i >= cc[j-1][0]) and (j == len(cc) or i < cc[j][0])]; t += len(x)/SR
         S[k] = dict(ini=round(ini, 3), fin=round(t, 3), w=[round(max(ini, x), 3) for _, x in sorted(W)])
     tot = t+3.2; sf.write(R+'narracion.wav', out[:int(tot*SR)]*.8/abs(out).max(), SR); json.dump(dict(total=round(tot, 2), p=S), open(R+'tiempos.json', 'w')); print('total', round(tot/60, 2), 'min')
-if __name__ == '__main__': oir(sys.argv[2].split(',')) if sys.argv[1] == 'oir' else montar()
+if __name__ == '__main__': oir(sys.argv[2].split(',')) if sys.argv[1] == 'oir' else montar(tempo=float(os.environ.get('TEMPO', .94)))
