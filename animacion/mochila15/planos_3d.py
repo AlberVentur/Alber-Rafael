@@ -5,7 +5,7 @@ import cosas; PERS, OBJS, CUARTOS = cosas.PERS, cosas.OBJS, cosas.CUARTOS
 import importlib, un; HI = importlib.import_module(os.environ.get('HISTORIA', 'historia'))
 _D = os.environ['LARGO']; GO = json.load(open(_D+'/golpes.json')); TOT = json.load(open(_D+'/tiempos.json'))['total']; P = {}; SON = []
 HAB = dict(h='hc', k='kKj', d='dD', l=('l', 'lk'), x=('x', 'xk'), p=('p2', 'p'), m='m', b='b', t=('t', 'as')); HAB.update(getattr(HI, 'HAB', {})); LOM = dict(c=(.86, .52, 1.15), T=(.88, .52, 1.15), j=(.80, .51, 1.15), k=(.74, .50, 1.15), D=(.74, .50, 1.15), U=(.74, .50, 1.15))
-CAMS = dict(px=(1.45, 36, .66), cu=(2.30, 36, .60), ms=(3.4, 33, .42), fs=(3.95, 31, .24), ws=(5.6, 29, .28)); ROOM = {k: v for k, v in dict(dormitorio=3.0, salon=3.6, pasillo=5.3, cantina=5.3, oficina=3.2, linain=3.2, cuarto3=3.0, sala3=3.6, cine=3.8, garaje=3.2, tienda=3.2, bano=3.2, secreto=3.4, centro=5).items()}
+CAMS = dict(px=(1.45, 36, .66), cu=(2.30, 36, .60), ms=(3.4, 33, .42), fs=(3.95, 31, .24), ws=(5.6, 29, .28)); ROOM = {k: v for k, v in dict(dormitorio=3.0, salon=3.6, pasillo=5.3, cantina=5.3, oficina=3.2, linain=3.2, cuarto3=3.0, sala3=3.6, cine=3.8, garaje=3.2, tienda=3.2, bano=3.2, secreto=3.4, centro=5, **getattr(cosas, 'ROOM_', {})).items()}
 _PE = PERS; PERS = type('Reparto', (dict,), dict(__missing__=lambda s, k: s[k.lstrip('*')]))(_PE)
 MASA = dict(GEN='g0 -1.9 .7 cae feliz m:h; .3 aplaude feliz | g3 1.9 .8 cae feliz m:h; .4 aplaude feliz | g1 -1.0 1.5 cae feliz m:h; .2 aplaude feliz | g4 1.0 1.6 cae feliz m:h; .5 aplaude feliz', GEN2='g0 -2.0 .7 arriba grita m:cam | g3 1.9 .6 arriba grita m:cam | g1 -1.0 1.4 arriba grita m:cam | g4 .9 1.3 arriba grita m:cam')
 def tt(x, fi):   # 'F+.2' -> segundos dentro de la toma

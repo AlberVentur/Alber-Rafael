@@ -191,7 +191,8 @@ def cosa(n, tam):
         for dz, of, ex, c in ((0, .030, .030, col), (.03, .075, .012, OUT)): o = LA.texto(ACT, q, (0, dz, 0), 1.0, c, ex=ex); o.data.offset = of; o.data.font = letra()
     else:
         fn(b, ACT); 
-        if b.v: o = b.obj('Cosa', ACT); m = o.modifiers.new('Contorno', 'NODES'); m.node_group = GO
+        if b.v: o = b.obj('Cosa', ACT)
+        if b.v and not n.startswith('sombra_'): m = o.modifiers.new('Contorno', 'NODES'); m.node_group = GO
     N_ = [o for o in bpy.data.objects if o not in antes]; tr = getattr(sys.modules.get('cosas'), 'SIGN', {}); [setattr(o.data, 'body', tr[o.data.body]) for o in N_ if o.type == 'FONT' and o.data.body in tr]; bpy.context.view_layer.update(); V = [o.matrix_world@Vector(c) for o in N_ for c in o.bound_box]; lo = Vector([min(v[k] for v in V) for k in range(3)]); hi = Vector([max(v[k] for v in V) for k in range(3)]); s = tam/max(hi.x-lo.x, (hi.z-lo.z)); ce = (lo+hi)/2
     for o in N_: M_ = o.matrix_world.copy(); o.parent = e; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_basis = Matrix.Scale(s, 4)@Matrix.Translation(-ce)@M_
     return e, N_

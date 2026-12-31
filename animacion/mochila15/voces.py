@@ -4,7 +4,7 @@ import os, sys, json, re, glob, subprocess, difflib
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import importlib, un; HI = importlib.import_module(os.environ.get('HISTORIA', 'historia'))
 D = os.environ['LARGO']; SR = 48000; nz = lambda s: re.sub(r'[^\w]+', ' ', s.lower()).split(); F = un.frases(); CA = D+'/oido.json'; O = json.load(open(CA)) if os.path.exists(CA) else {}
-TONO = dict(n=(0, 1.04), h=(1.2, 1.02), k=(5, 1.02), d=(-3, 1.0), l=(2.6, 1.06), x=(.6, 1.06), m=(4.6, 1.0), p=(-1.6, 1.05), b=(-4, 1.04), t=(1, 1.08), g=(-6.5, .86), G=(-9, .86)); TONO.update(getattr(HI, 'TONO', {}))
+TONO = dict(n=(0, 1.04), h=(1.2, 1.02), k=(5, 1.02), d=(-3, 1.0), l=(2.6, 1.06), x=(.6, 1.06), m=(4.6, 1.0), p=(-1.6, 1.05), b=(-4, 1.04), t=(1, 1.08), g=(-6.5, .86), G=(-9, .86)); TONO.update(getattr(HI, 'TONO', {})); FIL = getattr(HI, 'FILTRO', {})   # p. ej. voz de telefono
 NU = {'1000': 'one thousand', '100': 'one hundred', '300': 'three hundred', '120': 'one hundred and twenty', '10000': 'ten thousand', '10': 'ten', '30': 'thirty', '12': 'twelve', '16': 'sixteen', '8': 'eight', '3': 'three', '2': 'two', '50': 'fifty', '1': 'one', '4': 'four', '5': 'five', '6': 'six', '9': 'nine'}
 def nor(s): s = re.sub(r'(\d),(\d)', r'\1\2', s.lower()); s = re.sub(r'\d+', lambda m: ' '+NU.get(m[0], m[0])+' ', s); return nz(s.replace("we're", 'we are').replace('okay', 'ok'))
 def nota(i, v):
@@ -26,7 +26,7 @@ if sys.argv[1] == 'oye':
 FIJA = json.load(open(D+'/fija.json')) if os.path.exists(D+'/fija.json') else {}; ESP = float(os.environ.get('PAUSA', 1)); t = 0; W = {}; TX = {}; B = []; X = []; bt = []; k = 0
 for i, (par, q, pau, tx) in enumerate(F):
     w = nz(tx); vs = tomas(i); rit = lambda v: O[f'{i}_{v}']['d']/len(w); v = FIJA.get(str(i)) if str(i) in FIJA else max(vs, key=lambda v: round(nota(i, v), 2)*3-.25*abs(rit(v)-min(map(rit, vs))-.02)); to, ve = TONO[q]; ve *= float(os.environ.get('VEL', 1)); r = 2**(to/12); nom = f'{D}/tomas/{i:03d}_{v}.wav'
-    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', nom, '-af', f'aresample={SR},asetrate={int(SR*r)},aresample={SR},atempo={ve/r:.4f}', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').copy(); on = np.nonzero(np.abs(a) > .02)[0]; i0 = max(0, on[0]-int(.03*SR)); a = a[i0:on[-1]+int(.09*SR)]; n = int(.012*SR); a[:n] *= np.linspace(0, 1, n); a[-n*3:] *= np.linspace(1, 0, n*3); a *= 10**(-17/20)/np.sqrt((a[np.abs(a) > .01]**2).mean())*1.12; a = np.tanh(a*1.05)/1.05; L = len(a)/SR
+    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', nom, '-af', f'aresample={SR},asetrate={int(SR*r)},aresample={SR},atempo={ve/r:.4f}'+(','+FIL[q] if q in FIL else ''), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').copy(); on = np.nonzero(np.abs(a) > .02)[0]; i0 = max(0, on[0]-int(.03*SR)); a = a[i0:on[-1]+int(.09*SR)]; n = int(.012*SR); a[:n] *= np.linspace(0, 1, n); a[-n*3:] *= np.linspace(1, 0, n*3); a *= 10**(-17/20)/np.sqrt((a[np.abs(a) > .01]**2).mean())*1.12; a = np.tanh(a*1.05)/1.05; L = len(a)/SR
     # comienzo de cada palabra: las que coinciden mandan, las demas se reparten entre ellas
     oi = [(z, s, e) for p_, s, e in O[f'{i}_{v}']['w'] for z in nz(p_)]; A = [None]*len(w); E = [None]*len(w)
     for b in difflib.SequenceMatcher(None, w, [z for z, _, _ in oi]).get_matching_blocks():

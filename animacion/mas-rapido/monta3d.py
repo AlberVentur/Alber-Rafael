@@ -102,12 +102,12 @@ def azul(F): l = np.clip(F@np.array([.114, .587, .299], np.float32)/255*1.12, 0,
 def pausa(F, fx, u):
     """el mundo parado, en azul; 'onda:s' = se vuelve azul en un circulo que crece desde el segundo s de la toma."""
     if 'pausa' in fx: return azul(F)
-    o = next((q for q in fx if q.startswith('onda:')), None)
+    o = next((q for q in fx if q.startswith(('onda:', 'vuelta:', 'renace:'))), None)
     if o is None: return F
-    k = u-float(o[5:])*30
-    if k < 0: return F
+    k = u-float(o.split(':')[1])*30; ti = o[0]; fu_ = azul if ti != 'r' else (lambda A: A*.10+np.array([252, 250, 246], np.float32)*.90)   # onda: se para (azul); vuelta: vuelve a correr; renace: del blanco al color
+    if k < 0: return F if ti == 'o' else fu_(F)
     r = 40+k*78+k*k*1.6; cx, cy = W*.40, H*.50; dx, dy = xx2-cx, yy2-cy; d = np.hypot(dx, dy)+1e-3; q = np.exp(-((d-r)/95)**2)*62*math.exp(-k*.035); F = cv2.remap(F.astype(np.float32), xx2-dx/d*q, yy2-dy/d*q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)   # la onda deforma lo que toca
-    m = np.clip((r-d)/60+.5, 0, 1)[..., None]; a = np.clip(1-np.abs(d-r)/85, 0, 1)[..., None]**1.6; F = F*(1-m)+azul(F)*m+np.array([255, 240, 165], np.float32)*a*1.05
+    m = np.clip((r-d)/60+.5, 0, 1)[..., None]; a = np.clip(1-np.abs(d-r)/85, 0, 1)[..., None]**1.6; m = m if ti == 'o' else 1-m; F = F*(1-m)+fu_(F)*m+np.array([255, 240, 165], np.float32)*a*1.05
     an = np.arctan2(dy, dx); ra = (np.clip(np.sin(an*17+1.3)*np.sin(an*7+.4), 0, 1)**2*np.clip(1-d/(r+700), 0, 1)*max(0, 1-k/16))[..., None]; F = F+np.array([255, 235, 170], np.float32)*ra*.75; fl = max(0, 1-k/5)**1.5*.55; return F*(1-fl)+255*fl
 def resplandor(F, p, u):
     """la esfera de los cronometros (celeste o rosa) ilumina lo que tiene alrededor."""
@@ -115,11 +115,43 @@ def resplandor(F, p, u):
     for co in ((230, 207, 34), (168, 70, 255)): m = np.clip(1-np.abs(c[..., :3]-np.array(co, np.float32)).max(-1)/58, 0, 1)*(c[..., 3] > .9); G += np.array(co, np.float32)*(cv2.GaussianBlur(m, (0, 0), 7)*.55+cv2.GaussianBlur(m, (0, 0), 30)*1.25)[..., None]
     return F+cv2.resize(G, (W, H))*(.95+.15*math.sin(u*.35))
 def separa(F, n): return F if n < 1 else np.stack([np.roll(F[..., 0], n, 1), F[..., 1], np.roll(F[..., 2], -n, 1)], -1)
+def nada(F):
+    """donde el decorado es magenta puro no hay nada: es la linea blanca que se come el mundo."""
+    m = ((F[..., 2] > 185) & (F[..., 1] < 70) & (F[..., 0] > 185)).astype(np.float32); return cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (0, 0), 1.6) if m.mean() > .0004 else None
+def blanco(F, m, f):
+    g = cv2.resize(m, (W//8, H//8), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 5)*.40+cv2.GaussianBlur(g, (0, 0), 17)*.50, (W, H))*(1+.10*math.sin(f*.21)); m = m[..., None]; F = F*(1-m)+255*m; return F+np.array([255, 244, 232], np.float32)*(g[..., None]*(1-m))*.75
+_LE = {}
+def letrero(t, tam, col, x, y):
+    k = (t, tam, col, x, y)
+    if k not in _LE:
+        from PIL import Image, ImageDraw, ImageFont; import glob
+        A = Image.new('L', (W, H)); fu = [q for n in ('Poppins-Bold', 'DejaVuSansMono-Bold', 'DejaVuSans-Bold', 'LiberationSans-Bold') for q in glob.glob('/usr/share/fonts/**/'+n+'.ttf', recursive=True)][0]; ImageDraw.Draw(A).text((x, y), t, 255, ImageFont.truetype(fu, tam)); q = np.asarray(A, np.float32)/255; so = cv2.GaussianBlur(np.roll(q, (3, 3), (0, 1)), (0, 0), 2)
+        if len(_LE) > 12: _LE.clear()
+        _LE[k] = (q[..., None], so[..., None])
+    return _LE[k]
+def pinta(F, *a): q, so = letrero(*a); F = F*(1-so*.6); return F*(1-q)+np.array(a[2], np.float32)*q
+def seguridad(F, f):   # camara de vigilancia vieja
+    l = F@np.array([.114, .587, .299], np.float32); F = F*.38+l[..., None]*np.array([.62, .70, .58], np.float32); F = separa(F, 3); F = F*(1-.13*((yy2//3) % 2))[..., None]; y = (f*9) % (H+300)-150; F = F*(1+.16*np.exp(-((yy2-y)/60)**2))[..., None]; r = np.random.default_rng(f); F = F+cv2.resize(r.normal(0, 9, (H//3, W//3)).astype(np.float32), (W, H))[..., None]
+    F = pinta(F, 'CAM 03', 46, (235, 255, 235), 70, 52); F = pinta(F, f'JUEVES  11:59:{(f//30) % 60:02d}', 46, (235, 255, 235), 70, H-118)
+    if f//15 % 2 == 0: F = pinta(F, 'REC', 46, (60, 60, 255), W-190, 52); cv2.circle(F := np.ascontiguousarray(F, np.float32), (W-222, 82), 17, (50, 50, 245), -1, cv2.LINE_AA)
+    return F
+_GRI = None
+def grabado(F, f):   # video de un telefono con la pantalla rota
+    global _GRI
+    if _GRI is None:
+        M = np.zeros((H, W), np.uint8); r = np.random.default_rng(4); L = lambda P, g: cv2.polylines(M, [np.int32(P)], False, 255, g, cv2.LINE_AA)
+        for a in (.35, .95, 1.45, 2.1, 2.75, 3.6): p = np.array([W-250., 190.]); P = [p.copy()]; [P.append(P[-1]+np.array([math.cos(a+r.uniform(-.35, .35)), math.sin(a+r.uniform(-.35, .35))])*r.uniform(70, 170)) for _ in range(4)]; L(P, 3); L([P[2], P[2]+r.uniform(-90, 90, 2)], 2)
+        for x, y, sx, sy in ((60, 60, 1, 1), (W-60, 60, -1, 1), (60, H-60, 1, -1), (W-60, H-60, -1, -1)): L([(x+90*sx, y), (x, y), (x, y+90*sy)], 6)
+        _GRI = cv2.GaussianBlur(M, (0, 0), .8).astype(np.float32)[..., None]/255*.80
+    F = F*np.array([1.06, 1.0, .95], np.float32)*(1-.05*((yy2//4) % 2))[..., None]; F = F*(1-_GRI)+255*_GRI; F = pinta(F, f'00:{(f//30) % 60:02d}', 44, (255, 255, 255), W//2-60, H-116)
+    if f//15 % 2 == 0: cv2.circle(F := np.ascontiguousarray(F, np.float32), (112, 118), 19, (50, 50, 245), -1, cv2.LINE_AA)
+    return pinta(F, 'REC', 44, (255, 255, 255), 144, 88)
 def cuadro2(f):
-    fx = FX.get(max((k for k in FX if k <= f), default=-1), []); i = max(k for k in INI if k <= f); j = min(k for k in INI if k > f); g = f+1 if f+1 < j else f-1; F = decorado(f); F = cv2.GaussianBlur(F, (0, 0), 6.5 if 'cerca' in fx else 2.6)
+    fx = FX.get(max((k for k in FX if k <= f), default=-1), []); i = max(k for k in INI if k <= f); j = min(k for k in INI if k > f); g = f+1 if f+1 < j else f-1; F = decorado(f); nd = nada(F); F = cv2.GaussianBlur(F, (0, 0), 6.5 if 'cerca' in fx else 2.6)
     F = curva(F*np.array([.68, .79, .88], np.float32), .55); F = tono(F, fx, 0); c = capa('c', f); p = capa('p', f); tp = np.array([.985, 1.0, 1.035], np.float32)
     def m_(z0): x, y, z, _ = ve(np.array([np.array(CAM[f]['C'])-np.array(CAM[f]['R'])[:, 2]*z0]), g); return (x[0]-W/2)*.45, (y[0]-H/2)*.45
-    F = muevete(F, *m_(7.))
+    F = muevete(F, *m_(7.)); F = blanco(F, nd, f) if nd is not None else F; fa_ = next((q for q in fx if q.startswith('fan:')), None)
+    if fa_ and c is not None: a_, b_ = map(float, fa_[4:].split(',')); u_ = (f-i)/max(1, j-i-1); c = c*np.float32(a_+(b_-a_)*u_*u_*(3-2*u_))   # se vuelve transparente
     if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.) if 'nitido' not in fx else c; c[..., :3] = tono(c[..., :3]*tp*np.array([.88, .93, .97], np.float32), fx, 1); F = sobre(F, c)
     F = F+np.array([120, 200, 255], np.float32)*RAY[..., None]*(.15 if {'luna', 'noche', 'agua', 'lampara'} & set(fx) else 1)
     F = pausa(F, fx, f-i)
@@ -133,6 +165,8 @@ def cuadro2(f):
     if 'confeti' in fx: F = confeti(np.ascontiguousarray(F, np.float32), f)
     F = polvo(F, f) if os.environ.get('POLVO') else F; F = F*VI2   # sin motas en el aire, salvo que se pidan
     if 'aper' in fx: q = max(0., 1-(f-i)/22)**1.7; b_ = cv2.resize(cv2.GaussianBlur(cv2.resize(F, (W//8, H//8), interpolation=cv2.INTER_AREA), (0, 0), 14), (W, H)); F = F+b_*q*.8+255*q*np.clip(1.25-yy2/H*.75, 0, 1)[..., None]*.70
+    if 'seg' in fx: F = seguridad(F, f)
+    if 'grab' in fx: F = grabado(F, f)
     if 'flash' in fx and f-i < 5: q = (1-(f-i)/5)*.8; F = F*(1-q)+np.array([215, 240, 255], np.float32)*q
     return np.clip(F, 0, 255).astype(np.uint8)
 if os.environ.get('ESTILO') == '2': cuadro = cuadro2

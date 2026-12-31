@@ -41,3 +41,4 @@ def tiza_azul(b, c): b.tube([(-.3, 0, 0), (.3, 0, 0)], [.075, .075], PL('#E6F7FF
 def pupitre(b, c):
     b.box((0, 0, 0), (1.5, .62, .075), T('#F0A350')); b.box((0, -.02, -.055), (1.42, .56, .05), T('#C9793A')); b.box((0, -.24, -.24), (1.30, .05, .34), T('#5D86C9')); [b.tube([(x, y, -.06), (x*1.04, y, -.66)], [.028, .028], T('#6C7390'), seg=10) for x in (-.64, .64) for y in (-.22, .22)]
 def cuaderno(b, c): b.box((0, 0, 0), (.5, .34, .035), T('#FFFFFF')); b.box((0, 0, -.02), (.53, .37, .02), T('#E8475E'))
+exec(open(next(q+'/luna_mundo.py' for q in __import__('sys').path if os.path.exists(q+'/luna_mundo.py'))).read())
