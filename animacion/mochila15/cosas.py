@@ -7,14 +7,15 @@ SIGN = {'ÉCOLE': 'SCHOOL', 'ESCUELA': 'SCHOOL', 'CHAMPIONS': 'CHAMPIONS', 'GRAN
 def _ingles(f):
     def g(col, LA):
         f(col, LA)
+        if any(o.name.startswith('Cielo') for o in col.objects): b = MB(); q = 138; c = '#7DB956' if any(o.name.startswith('Lago') for o in col.objects) else '#6FA35A'; b.poly([(-q, -q, -.0105), (q, -q, -.0105), (q, q, -.0105), (-q, q, -.0105)], LA.F(c)); b.obj('Campo', col, False)   # suelo hasta el horizonte
         for o in col.objects:
             if o.type == 'FONT' and o.data.body in SIGN: o.data.body = SIGN[o.data.body]
     return g
 def _s(n): return lambda col, LA: getattr(LA, 's_'+n)(col)
 def _feria(col, LA): LA.DE.decorado(col, col)
-def _noche_lago(col, LA): CUARTOS_['lago'](col, LA); _sin_nubes(col); _estrellas(col)
+def _noche_lago(col, LA): CUARTOS['lago'](col, LA); _sin_nubes(col); _estrellas(col)
 def _piedra(col, LA):   # encima del pecho del gigante, de noche
-    LA.DE.cielo(col); _sin_nubes(col); _estrellas(col); F = LA.F; b = MB(); r = random.Random(4); b.ell((0, 2.5, -3.0), (9, 7, 3.0), F('#8E93A8'), seg=48, rings=24); b.box((0, -6, -.6), (40, 14, 1.0), F('#8E93A8'))
+    LA.DE.cielo(col); _sin_nubes(col); _estrellas(col); F = LA.F; b = MB(); r = random.Random(4); b.ell((0, 2.5, -3.0), (9, 7, 3.0), F('#8E93A8'), seg=48, rings=24); b.box((0, 40, -.5), (240, 190, 1.0), F('#8E93A8'))
     for i in range(34): x, y = r.uniform(-8, 8), r.uniform(1.4, 7); s = r.uniform(.2, .8); b.box((x, y, .02), (s*1.6, s*1.2, s*.5), F('#7B8098' if i % 2 else '#A3A8BC'), rot=Matrix.Rotation(r.uniform(0, 3), 3, 'Z'))
     for i in range(16): x, y = r.uniform(-8, 8), r.uniform(1.6, 6); b.ell((x, y, .02), (r.uniform(.4, 1), r.uniform(.3, .7), .14), F('#5FA84A'), seg=14)
     for s in (1, -1): b.ell((s*11, 9, 1), (4, 4, 4.4), F('#7B8098'), seg=26)
@@ -31,7 +32,7 @@ def _retrato(b, c, x, y, z, an, tipo, w=.95, h=1.15):
         b.ell((x, yy-.004, z+.13), (.23, .012, .22), plano('Foto pelo '+pelo, pelo), seg=22); b.ell((x, yy-.02, z+.06), (.20, .012, .19), plano('Avatar', '#FFFFFF'), seg=22); [b.ell((x+s*.075, yy-.034, z+.07), (.025, .008, .04), t, seg=10) for s in (1, -1)]; b.tube([(x-.05, yy-.034, z-.045), (x, yy-.034, z-.03), (x+.05, yy-.034, z-.045)], [.010]*3, t, seg=6, ref=(0, 1, 0))
     txt(c, an, (x, y-.07, z-h/2+.10), .10, '#6B3A20')
 def _espacio(col, LA):
-    LA.DE.cielo(col); _sin_nubes(col); _estrellas(col); b = MB(); b.box((0, 40, 0), (200, .5, 120), plano('Espacio', '#141A4E')); r = random.Random(8); [b.ell((r.uniform(-36, 36), 39.4, r.uniform(-18, 24)), ((lambda q: (q, .05, q))(r.uniform(.04, .16))), plano('Estrella e', '#FFF6D8'), seg=8) for _ in range(170)]; b.obj('Espacio', col, False)
+    LA.DE.cielo(col); _sin_nubes(col); _estrellas(col); b = MB(); b.box((0, 40, 0), (200, .5, 120), plano('Espacio', '#141A4E')); b.poly([(-100, -60, -.005), (100, -60, -.005), (100, 40, -.005), (-100, 40, -.005)], plano('Espacio', '#141A4E')); r = random.Random(8); [b.ell((r.uniform(-36, 36), 39.4, r.uniform(-18, 24)), ((lambda q: (q, .05, q))(r.uniform(.04, .16))), plano('Estrella e', '#FFF6D8'), seg=8) for _ in range(170)]; b.obj('Espacio', col, False)
 def _secreto(col, LA):
     F = LA.F; LA.cuarto(col, 6.8, 4.0, 2.9, F('#A98E78', LA.papel('#B59A84', 1.6)), F('#8A5E42', LA.lama('#754D34', 4)), '#5E3E2C'); b = MB()
     for x, an, t in ((-1.15, '1996', 'dad'), (0, '1966', 'gra'), (1.15, '1936', 'bis'), (2.15, '1906', 'dib')): _retrato(b, col, x, 3.92, 1.52, an, t, *((.80, 1.0) if t == 'dib' else ()))

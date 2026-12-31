@@ -209,7 +209,7 @@ for i, (f, g, p, pl) in enumerate(BL):
             for z_, val in ((q1, 0), (q2, 1)):
                 e, N_ = cosa(z_['n'], q['tam']); e.location = q['w']; [kv(o, 0, False) or [kv(o, f_, fb[f_] == val) for f_ in fb if f_ == INI[i] or fb[f_] != fb[f_-1]] or kv(o, INI[i+1], False) for o in N_]
             continue
-        e, N_ = cosa(q['n'], q.get('tam', .3)); ta = T[i]+q.get('t0', 0); tb = min(T[i+1], T[i]+q['t1'] if 't1' in q else 1e9); [kv(o, 0, False) or kv(o, round(ta*FPS), True) or kv(o, round(tb*FPS), False) for o in N_]; az = math.radians(AZ[i])
+        e, N_ = cosa(q['n'], q.get('tam', .3)); ta = T[i]+q.get('t0', 0); tb = min(T[i+1], T[i]+q['t1'] if 't1' in q else 1e9); [kv(o, 0, False) or ta < tb-.02 and (kv(o, round(ta*FPS), True) or kv(o, round(tb*FPS), False)) for o in N_]; az = math.radians(AZ[i])
         if 'cam' in q: OBJ_CAM.append((e, q, i, ta, tb)); continue
         for f_ in range(round(ta*FPS), round(tb*FPS)+1):
             u = f_/FPS-ta
