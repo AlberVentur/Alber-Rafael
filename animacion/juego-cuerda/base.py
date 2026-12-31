@@ -139,8 +139,9 @@ def grupo_contorno(px=6.0, cap=.0125, name='Contorno violeta', sombra=True):
         inv = n('FunctionNodeInvertRotation'); L.new(so.outputs['Rotation'], inv.inputs[0])
         rv = n('FunctionNodeRotateVector'); L.new(cv.outputs[0], rv.inputs[0]); L.new(inv.outputs[0], rv.inputs[1])
         s = n('ShaderNodeSeparateXYZ'); L.new(pos.outputs[0], s.inputs[0])
-        s2 = n('ShaderNodeVectorMath', operation='SCALE'); L.new(rv.outputs[0], s2.inputs[0]); L.new(s.outputs[2], s2.inputs['Scale'])
-        c0 = n('ShaderNodeCombineXYZ'); L.new(s.outputs[0], c0.inputs[0]); L.new(s.outputs[1], c0.inputs[1]); c0.inputs[2].default_value = .008
+        s2 = n('ShaderNodeVectorMath', operation='SCALE'); L.new(rv.outputs[0], s2.inputs[0]); lo = n('ShaderNodeSeparateXYZ'); L.new(so.outputs['Location'], lo.inputs[0]); mx = n('ShaderNodeMath', operation='MAXIMUM'); L.new(lo.outputs[2], mx.inputs[0]); mx.inputs[1].default_value = 0   # si el personaje salta, la sombra se queda en el suelo
+        su = n('ShaderNodeMath', operation='ADD'); L.new(s.outputs[2], su.inputs[0]); L.new(mx.outputs[0], su.inputs[1]); L.new(su.outputs[0], s2.inputs['Scale']); zs = n('ShaderNodeMath', operation='SUBTRACT'); zs.inputs[0].default_value = .008; L.new(mx.outputs[0], zs.inputs[1])
+        c0 = n('ShaderNodeCombineXYZ'); L.new(s.outputs[0], c0.inputs[0]); L.new(s.outputs[1], c0.inputs[1]); L.new(zs.outputs[0], c0.inputs[2])
         ad = n('ShaderNodeVectorMath', operation='ADD'); L.new(c0.outputs[0], ad.inputs[0]); L.new(s2.outputs[0], ad.inputs[1])
         p2 = n('GeometryNodeSetPosition'); L.new(gi.outputs[0], p2.inputs[0]); L.new(ad.outputs[0], p2.inputs['Position'])
         m2 = n('GeometryNodeSetMaterial'); L.new(p2.outputs[0], m2.inputs[0]); m2.inputs['Material'].default_value = plano('Sombra suelo', '#75606A')

@@ -46,7 +46,7 @@ FX = {}
 try:
     n_ = int(os.path.basename(os.path.normpath(sal))[1:]); b_ = [b for b in json.load(open(os.environ['LARGO']+'/bloques.json')) if b['i'] == n_][0]; FX = {q[0]-b_['f0']: q[2] for q in b_['fx']}
 except (KeyError, ValueError, IndexError, FileNotFoundError): pass
-TON = dict(luna=((.90, .64, .53), (1.0, .89, .82)), lampara=((.80, .92, 1.02), (.91, .97, 1.01)), noche=((.80, .50, .40), (.97, .80, .72)), lluvia=((.80, .70, .64), (.95, .90, .87)), tarde=((.70, .90, 1.08), (.86, .97, 1.05)), alba=((.92, .95, 1.04), (.97, .98, 1.02)))   # BGR: fondo, personajes
+TON = dict(luna=((.90, .64, .53), (1.0, .89, .82)), lampara=((.80, .92, 1.02), (.91, .97, 1.01)), noche=((.80, .50, .40), (.97, .80, .72)), lluvia=((.80, .70, .64), (.95, .90, .87)), tarde=((.70, .90, 1.08), (.86, .97, 1.05)), alba=((.92, .95, 1.04), (.97, .98, 1.02)), agua=((1.75, .88, .22), (1.18, 1.0, .70)))   # BGR: fondo, personajes
 def tono(F, fx, k):
     for n in fx:
         if n in TON: F = F*np.array(TON[n][k], np.float32)
@@ -99,15 +99,16 @@ RAY = cv2.GaussianBlur((np.abs(((xx2+yy2*.75)/W*2.1) % 1-.35) < .13).astype(np.f
 VI2 = (1-.50*np.clip(np.hypot((xx2-W/2)/(W/2), (yy2-H/2)/(H/2))-.42, 0, 1)**1.4)[..., None]
 def cuadro2(f):
     fx = FX.get(max((k for k in FX if k <= f), default=-1), []); i = max(k for k in INI if k <= f); j = min(k for k in INI if k > f); g = f+1 if f+1 < j else f-1; F = decorado(f); F = cv2.GaussianBlur(F, (0, 0), 6.5 if 'cerca' in fx else 2.6)
-    F = curva(F*np.array([.68, .79, .88], np.float32), .55); c = capa('c', f); p = capa('p', f); tp = np.array([.985, 1.0, 1.035], np.float32)
+    F = curva(F*np.array([.68, .79, .88], np.float32), .55); F = tono(F, fx, 0); c = capa('c', f); p = capa('p', f); tp = np.array([.985, 1.0, 1.035], np.float32)
     def m_(z0): x, y, z, _ = ve(np.array([np.array(CAM[f]['C'])-np.array(CAM[f]['R'])[:, 2]*z0]), g); return (x[0]-W/2)*.45, (y[0]-H/2)*.45
     F = muevete(F, *m_(7.))
-    if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.); c[..., :3] *= tp*np.array([.88, .93, .97], np.float32); F = sobre(F, c)
-    F = F+np.array([120, 200, 255], np.float32)*RAY[..., None]
+    if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.); c[..., :3] = tono(c[..., :3]*tp*np.array([.88, .93, .97], np.float32), fx, 1); F = sobre(F, c)
+    F = F+np.array([120, 200, 255], np.float32)*RAY[..., None]*(.15 if {'luna', 'noche', 'agua', 'lampara'} & set(fx) else 1)
     if p is not None:
         al = p[..., 3]; so = cv2.GaussianBlur(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 7); so = cv2.resize(np.roll(so, (3, 5), (0, 1)), (W, H))[..., None]*.42; F = F*(1-so)+np.array([48, 18, 26], np.float32)*so   # sombra suave detras del personaje
-        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = curva(p[..., :3]/a_*tp, .22)*p[..., 3:]; F = F*(1-p[..., 3:])+co
+        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = tono(curva(p[..., :3]/a_*tp, .22), fx, 1)*p[..., 3:]; F = F*(1-p[..., 3:])+co
     if 'vel' in fx: F = lineas(F, f, 1)
+    if 'confeti' in fx: F = confeti(np.ascontiguousarray(F, np.float32), f)
     F = polvo(F, f); F = F*VI2
     if 'aper' in fx: q = max(0., 1-(f-i)/22)**1.7; b_ = cv2.resize(cv2.GaussianBlur(cv2.resize(F, (W//8, H//8), interpolation=cv2.INTER_AREA), (0, 0), 14), (W, H)); F = F+b_*q*.8+255*q*np.clip(1.25-yy2/H*.75, 0, 1)[..., None]*.70
     if 'flash' in fx and f-i < 5: q = (1-(f-i)/5)*.8; F = F*(1-q)+np.array([215, 240, 255], np.float32)*q

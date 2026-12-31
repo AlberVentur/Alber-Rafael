@@ -6,11 +6,11 @@ def _bulto(b, c, r, m, seg=36):   # caja muy redondeada
     P = []; se = lambda v, e: math.copysign(abs(v)**e, v)
     for i in range(15): t = -pi/2+pi*i/14; t = max(-1.54, min(1.54, t)); P.append([(c[0]+r[0]*se(math.cos(t), .45)*se(math.cos(a), .5), c[1]+r[1]*se(math.cos(t), .45)*se(math.sin(a), .5), c[2]+r[2]*se(math.sin(t), .55)) for a in (2*pi*j/seg for j in range(seg))])
     o = len(b.v); b.grid(P, m); b.cap(o, seg, m, True); b.cap(o+14*seg, seg, m)
-def _mochila(b, c, txt_=None):   # el bolsillo mira a -y
+def _mochila(b, c, txt_=None, q_=.150):   # el bolsillo mira a -y
     m = T('#C8302E'); m2 = T('#8E1F2B'); cu = T('#6B3A20'); oro = T('#FFCB35'); _bulto(b, (0, 0, 0), (.62, .40, .80), m); _bulto(b, (0, -.36, -.30), (.46, .18, .36), m2); [_bulto(b, (s*.62, -.02, -.34), (.16, .26, .34), m2) for s in (1, -1)]; _bulto(b, (0, -.06, .66), (.58, .42, .22), m2)
     b.tube([(-.66, 0, .92), (0, 0, .96), (.66, 0, .92)], [.17, .19, .17], T('#2F6FE0'), seg=18, ref=(0, 1, 0)); [b.tube([(s*.40, 0, .945), (s*.44, 0, .945)], [.205, .205], cu, seg=18, ref=(0, 1, 0)) for s in (1, -1)]
     for s in (1, -1): b.box((s*.28, -.50, .40), (.11, .04, .52), cu); b.box((s*.28, -.53, .22), (.17, .04, .13), oro)
-    if txt_: b.box((0, -.565, -.26), (.70, .03, .36), plano('Avatar', '#FFFFFF')); txt(c, txt_, (0, -.60, -.26), .150, '#C8302E')
+    if txt_: b.box((0, -.565, -.26), (.70, .03, .36), plano('Avatar', '#FFFFFF')); txt(c, txt_, (0, -.60, -.26), q_, '#C8302E')
 def mochilon(b, c): _mochila(b, c)
 def mochilon_kg(b, c): _mochila(b, c, '1000 KG')
 def crater(b, c):
