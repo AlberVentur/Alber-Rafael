@@ -64,3 +64,4 @@ def escena_vacia():
 if E2:   # el publico tambien con sudadera y mochila
     for i_, (k_, v_) in enumerate(E.items()):
         if k_.startswith('gente'): v_[0].update(sudadera=['#FFF1DC', '#D8FFF8', '#FFE3EA'][i_ % 3], long=1, stripe=None); i_ % 2 and v_[0].update(mochila=['#6A3FA0', '#D9577B', '#2F9A9C', '#C8302E'][i_//2 % 4])
+    HEROE.clear(); HEROE.update(H=.46, shirt=('#0B3BD6', '#062DA5', '#0F46E4'), chaqueta='#252C60', pants='#20265A', long=1, face='azul', shoe='#1F66D0', zapa=1, w=(.172, 0), low=.02, blanca=1, rayo=1)   # chaqueta marino abierta, camiseta azul con el rayo
