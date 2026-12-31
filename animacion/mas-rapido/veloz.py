@@ -85,24 +85,29 @@ def malla(o, dg):
         me.calc_loop_triangles(); nt = len(me.loop_triangles); tl = np.empty(nt*3, 'i'); me.loop_triangles.foreach_get('loops', tl); mi = np.empty(nt, 'i'); me.loop_triangles.foreach_get('material_index', mi); lv = np.empty(nl, 'i'); me.loops.foreach_get('vertex_index', lv); uv = np.zeros(nl*2, 'f')
         u = me.uv_layers.get('UV') or (me.uv_layers[0] if len(me.uv_layers) else None)
         if u: u.data.foreach_get('uv', uv)
-        ms = [m.name if m else None for m in me.materials]; tl = tl.reshape(-1, 3); TOP[k] = (lv, uv.reshape(-1, 2), [(ms[j] if j < len(ms) else None, tl[mi == j].ravel()) for j in np.unique(mi)])
-    lv, uv, G = TOP[k]; Mw = np.array(ev.matrix_world, 'f'); R = Mw[:3, :3]; p = (v@R.T+Mw[:3, 3])[lv]; q = no@np.linalg.inv(R)
-    if np.linalg.det(R) < 0: G = [(m, t.reshape(-1, 3)[:, ::-1].ravel()) for m, t in G]
+        ms = [m.name if m else None for m in me.materials]; tl = tl.reshape(-1, 3); uv = uv.reshape(-1, 2)
+        K_ = np.column_stack([lv, np.round(no*500).astype('i')+0, np.round(uv*8192).astype('i')]).astype(np.int64); h = (K_*np.array([73856093, 19349663, 83492791, 1299709, 15485863, 32452843], np.int64)).sum(1); _, rep, inv = np.unique(h, return_index=True, return_inverse=True); GG = []   # cada vertice una sola vez, con indices
+        for j in np.unique(mi):
+            u_, t_ = np.unique(inv[tl[mi == j].ravel()], return_inverse=True); GG.append((ms[j] if j < len(ms) else None, rep[u_], t_.astype('i4').ravel()))
+        TOP[k] = (lv, uv, GG)
+    lv, uv, G = TOP[k]; Mw = np.array(ev.matrix_world, 'f'); R = Mw[:3, :3]; p = v@R.T+Mw[:3, 3]; Ri = np.linalg.inv(R)
+    if np.linalg.det(R) < 0: G = [(m, e, t.reshape(-1, 3)[:, ::-1].ravel()) for m, e, t in G]
     if o.type != 'MESH': ev.to_mesh_clear()
-    return [(m, p[t], q[t], uv[t]) for m, t in G if m]
+    return [(m, p[lv[e]], no[e]@Ri, uv[e], t) for m, e, t in G if m]
 def persp(cam):   # misma camara que Blender (sensor horizontal de 36 mm)
     c = cam.data; n, f = max(c.clip_start, .02), c.clip_end; a = 2*c.lens/c.sensor_width; P = np.zeros((4, 4), 'f'); P[0, 0] = a; P[1, 1] = a*W/H; P[2, 2] = -(f+n)/(f-n); P[2, 3] = -2*f*n/(f-n); P[3, 2] = -1; P[0, 2] = 2*c.shift_x; P[1, 2] = 2*c.shift_y*W/H; return P
 def dibuja(TR, VP, VR, sol):
     D = [(m, t) for m, t in TR.items()]; FB.use(); gl.viewport = (0, 0, W*SS, H*SS); FB.clear(0, 0, 0, 0, 1)
     if not D: return np.zeros((H, W, 4), np.uint8)
-    J_ = {m: np.concatenate([np.hstack(x) for x in t]).astype('f') for m, t in D}; vb = {m: gl.buffer(d.tobytes()) for m, d in J_.items()}
+    J_ = {m: np.concatenate([np.hstack(x[:3]) for x in t]).astype('f') for m, t in D}; vb = {m: gl.buffer(d.tobytes()) for m, d in J_.items()}; ib = {}
+    for m, t in D: of = np.cumsum([0]+[len(x[0]) for x in t]); ib[m] = gl.buffer(np.concatenate([x[3]+o for x, o in zip(t, of)]).astype('i4').tobytes())
     so = [d[:, :3] for m, d in J_.items() if not sin_som(m)]; z = np.array(sol, 'f')
     if so:   # mapa de sombras ajustado a lo que se ve
         a = np.concatenate(so); ay = np.array([0, 0, 1.] if abs(z[2]) < .9 else [0, 1., 0], 'f'); x = np.cross(ay, z); x /= np.linalg.norm(x); y = np.cross(z, x); R = np.stack([x, y, z]); s = a@R.T; clip = a@VP[:3, :3].T+VP[:3, 3]; w = a@VP[3, :3]+VP[3, 3]; vis = (w > .05) & (np.abs(clip[:, 0]) < 1.6*w) & (np.abs(clip[:, 1]) < 1.6*w); s_ = s[vis] if vis.sum() > 50 else s; lo, hi = s_.min(0)-.1, s_.max(0)+.1; zl, zh = s[:, 2].min()-.5, s[:, 2].max()+.5
         S = np.eye(4, dtype='f'); S[0, :3] = R[0]*2/(hi[0]-lo[0]); S[0, 3] = -(hi[0]+lo[0])/(hi[0]-lo[0]); S[1, :3] = R[1]*2/(hi[1]-lo[1]); S[1, 3] = -(hi[1]+lo[1])/(hi[1]-lo[1]); S[2, :3] = -R[2]*2/(zh-zl); S[2, 3] = (zh+zl)/(zh-zl); shf.use(); gl.viewport = (0, 0, SM, SM); shf.clear(depth=1.); SOMP['VP'].write(S.T.astype('f').tobytes())
         gl.disable(moderngl.CULL_FACE)
         for m in vb:
-            if not sin_som(m): va = gl.vertex_array(SOMP, [(vb[m], '3f 20x', 'P')]); va.render(); va.release()
+            if not sin_som(m): va = gl.vertex_array(SOMP, [(vb[m], '3f 20x', 'P')], index_buffer=ib[m]); va.render(); va.release()
     else: S = np.eye(4, dtype='f')
     FB.use(); gl.viewport = (0, 0, W*SS, H*SS); sht.use(0)
     for m, b in vb.items():
@@ -114,11 +119,11 @@ def dibuja(TR, VP, VR, sol):
         if 'SH' in p: p['SH'].value = 0
         for i, u in enumerate(U):
             if f'U{i}' in p: p[f'U{i}'].value = u
-        n = [q for q in ('P', 'Nn', 'T') if q in p]; fm = ' '.join({'P': '3f', 'Nn': '3f', 'T': '2f'}[q] if q in p else {'P': '12x', 'Nn': '12x', 'T': '8x'}[q] for q in ('P', 'Nn', 'T')); va = gl.vertex_array(p, [(b, fm, *n)]); va.render(); va.release()
+        n = [q for q in ('P', 'Nn', 'T') if q in p]; fm = ' '.join({'P': '3f', 'Nn': '3f', 'T': '2f'}[q] if q in p else {'P': '12x', 'Nn': '12x', 'T': '8x'}[q] for q in ('P', 'Nn', 'T')); va = gl.vertex_array(p, [(b, fm, *n)], index_buffer=ib[m]); va.render(); va.release()
     x0, y0, x1, y1 = 0, 0, W, H; a = np.concatenate([d[:, :3] for d in J_.values()]); w = a@VP[3, :3]+VP[3, 3]; R_ = np.zeros((H, W, 4), np.uint8)   # solo se lee el rectangulo donde hay algo
     if w.min() > .05: u = (a@VP[0, :3]+VP[0, 3])/w; v = (a@VP[1, :3]+VP[1, 3])/w; x0, x1 = [int(min(W, max(0, k))) for k in ((u.min()+1)*W/2-3, (u.max()+1)*W/2+4)]; y0, y1 = [int(min(H, max(0, k))) for k in ((v.min()+1)*H/2-3, (v.max()+1)*H/2+4)]
-    if x1 <= x0 or y1 <= y0: gl.finish(); [b.release() for b in vb.values()]; return R_
-    q = np.frombuffer(FB.read(viewport=(x0*SS, y0*SS, (x1-x0)*SS, (y1-y0)*SS), components=4, alignment=1), np.uint8).reshape((y1-y0)*SS, (x1-x0)*SS, 4)[::-1]; [b.release() for b in vb.values()]
+    if x1 <= x0 or y1 <= y0: gl.finish(); [b.release() for b in (*vb.values(), *ib.values())]; return R_
+    q = np.frombuffer(FB.read(viewport=(x0*SS, y0*SS, (x1-x0)*SS, (y1-y0)*SS), components=4, alignment=1), np.uint8).reshape((y1-y0)*SS, (x1-x0)*SS, 4)[::-1]; [b.release() for b in (*vb.values(), *ib.values())]
     q = cv2.resize(q, (x1-x0, y1-y0), interpolation=cv2.INTER_AREA).astype(np.float32); q[..., :3] /= np.maximum(q[..., 3:]/255, 1e-3); R_[H-y1:H-y0, x0:x1] = np.clip(q[..., [2, 1, 0, 3]]+.5, 0, 255).astype(np.uint8); return R_   # recto (sin premultiplicar), como los PNG de Blender
 SM2 = 4096; sh2 = gl.depth_texture((SM2, SM2)); sh2.compare_func = ''; sh2.repeat_x = sh2.repeat_y = False; sh2.filter = (moderngl.NEAREST, moderngl.NEAREST); sf2 = gl.framebuffer(depth_attachment=sh2); FIJO = {}
 def orto(sol, w, prof):   # mapa de sombras para los puntos w (lo visible); prof: rango a lo largo del sol
@@ -131,7 +136,7 @@ def decorado(f):
         TR = {}
         for o in DECO:
             if o.type in ('MESH', 'FONT', 'CURVE'):
-                for m, p, n, u in malla(o, dg): TR.setdefault(m, []).append((p, n, u))
+                for m, p, n, u, t in malla(o, dg): TR.setdefault(m, []).append((p[t], n[t], u[t]))
         for m, t in TR.items(): FIJO[m] = gl.buffer(np.concatenate([np.hstack(x) for x in t]).astype('f').tobytes())
         TOP.clear()
     Ci = np.linalg.inv(VP); w = []; C = np.array(cam.matrix_world.translation, 'f')
@@ -154,13 +159,27 @@ def decorado(f):
         n = [q for q in ('P', 'Nn', 'T') if q in p]; fm = ' '.join({'P': '3f', 'Nn': '3f', 'T': '2f'}[q] if q in p else {'P': '12x', 'Nn': '12x', 'T': '8x'}[q] for q in ('P', 'Nn', 'T')); va = gl.vertex_array(p, [(b, fm, *n)]); va.render(); va.release()
     q = np.frombuffer(FB.read(components=3, alignment=1), np.uint8).reshape(H*SS, W*SS, 3)[::-1, :, ::-1]; z = np.frombuffer(FB.depth_attachment.read(alignment=1), 'f').reshape(H*SS, W*SS)[::-1][2::4, 2::4]*2-1; z = P[2, 3]/(z+P[2, 2]); z = np.where(z > 200, 200, z)
     cv2.imwrite(f'{sal}/c/f{f:04d}.png', cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 1]); np.save(f'{sal}/c/tmz{I_}.npy', z.astype(np.float16)); os.rename(f'{sal}/c/tmz{I_}.npy', f'{sal}/c/z{f:04d}.npy')
+def _curva_v(o):   # la animacion de visibilidad de un objeto
+    a = o.animation_data
+    if not a or not a.action: return None
+    try: L_ = [c for l in a.action.layers for s_ in l.strips for b in s_.channelbags if b.slot == a.action_slot for c in b.fcurves]
+    except AttributeError: L_ = a.action.fcurves
+    return next((c for c in L_ if c.data_path == 'hide_render'), None)
+VIS = None
+def solo_visibles(f):
+    """lo que no sale en esta toma se apaga antes de calcular el cuadro."""
+    global VIS
+    if VIS is None: VIS = [(o, c) for n in ('Publico', 'Actores') for o in bpy.data.collections[n].objects if o.type in ('MESH', 'FONT', 'CURVE') for c in [_curva_v(o)] if c]
+    for o, c in VIS:
+        h = c.evaluate(f) > .5
+        if o.hide_viewport != h: o.hide_viewport = h
 def cuadro(f):
-    sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); cam = sc.camera.evaluated_get(dg); V = np.array(cam.matrix_world.normalized().inverted(), 'f'); VP = persp(cam)@V; sol = next(o for o in sc.objects if o.type == 'LIGHT').evaluated_get(dg).matrix_world.to_3x3()@Vector((0, 0, 1)); R = {}
+    solo_visibles(f); sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); cam = sc.camera.evaluated_get(dg); V = np.array(cam.matrix_world.normalized().inverted(), 'f'); VP = persp(cam)@V; sol = next(o for o in sc.objects if o.type == 'LIGHT').evaluated_get(dg).matrix_world.to_3x3()@Vector((0, 0, 1)); R = {}
     for col, k in (('Publico', 'c'), ('Actores', 'p')):
         TR = {}
         for o in bpy.data.collections[col].objects:
-            if o.type not in ('MESH', 'FONT', 'CURVE') or o.evaluated_get(dg).hide_render: continue
-            for m, p, n, u in malla(o, dg): TR.setdefault(m, []).append((p, n, u))
+            if o.type not in ('MESH', 'FONT', 'CURVE') or o.hide_viewport or o.evaluated_get(dg).hide_render: continue
+            for m, p, n, u, t in malla(o, dg): TR.setdefault(m, []).append((p, n, u, t))
         if TR or k == 'p': R[k] = dibuja(TR, VP, V[:3, :3], sol.normalized())
     return R
 if __name__ == '__main__':

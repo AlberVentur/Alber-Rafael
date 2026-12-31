@@ -80,7 +80,8 @@ def cuadro(f):
 # ---------------- segundo acabado (ESTILO=2): luz calida con contraste, polvo en el aire, barrido segun la camara y destello
 _r = np.random.default_rng(3); PO = _r.uniform((-6, -7, 0), (6, 6, 3.6), (1500, 3)); PR = _r.uniform(.005, .017, 1500); PV = _r.uniform(-.05, .05, (1500, 3)); PA = _r.uniform(.30, .80, 1500)
 def ve(P, f): c = CAM[f]; q = (P-np.array(c['C']))@np.array(c['R']); z = -q[:, 2]; fo = c['mm']/36*W; zz = np.maximum(z, .05); return q[:, 0]/zz*fo+W/2, -q[:, 1]/zz*fo+H/2, z, fo
-def curva(F, k=.34): x = np.clip(F, 0, 255)/255; return 255*((1-k)*x+k*(x*x*(3-2*x)))
+def curva(F, k=.34):
+    x = np.clip(F, 0, 255); x *= np.float32(1/255); y = x*np.float32(-2*k); y += np.float32(3*k); y *= x; y += np.float32(1-k); y *= x; y *= np.float32(255); return y
 def polvo(F, f):
     x, y, z, fo = ve(PO+PV*f/30, f); M = np.zeros((H, W), np.float32)
     for lo, hi, sg in ((.35, 1.2, 5.), (1.2, 7, 1.3)):
@@ -98,7 +99,8 @@ import math
 RAY = cv2.GaussianBlur((np.abs(((xx2+yy2*.75)/W*2.1) % 1-.35) < .13).astype(np.float32), (0, 0), 60)*np.clip(1.15-yy2/H, 0, 1)*.16
 VI2 = (1-.50*np.clip(np.hypot((xx2-W/2)/(W/2), (yy2-H/2)/(H/2))-.42, 0, 1)**1.4)[..., None]
 _AX = np.array([0, .22, .5, .78, 1.]); _AZ = np.array([[92, 34, 10], [168, 84, 22], [232, 158, 66], [255, 216, 150], [255, 248, 226]], np.float32)   # del negro al blanco, en azules (BGR)
-def azul(F): l = np.clip(F@np.array([.114, .587, .299], np.float32)/255*1.12, 0, 1); return np.stack([np.interp(l, _AX, _AZ[:, k]) for k in range(3)], -1).astype(np.float32)
+_LA = np.stack([np.interp(np.linspace(0, 1, 8192), _AX, _AZ[:, k]) for k in range(3)], -1).astype(np.float32)   # tabla
+def azul(F): l = cv2.transform(F, np.array([[.114, .587, .299]], np.float32)*(1.12/255*8191)); return _LA[np.clip(l, 0, 8191).astype(np.uint16)]
 def pausa(F, fx, u):
     """el mundo parado, en azul; 'onda:s' = se vuelve azul en un circulo que crece desde el segundo s de la toma."""
     if 'pausa' in fx: return azul(F)
@@ -160,7 +162,10 @@ def cuadro2(f):
         p0_ = p.copy() if 'crono' in fx else None
         if 'pausa' in fx: h_ = cv2.GaussianBlur(cv2.resize(np.clip((p[..., 3]-.75)*4, 0, 1), (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 3.2); h_ = np.clip(cv2.resize(h_, (W, H))[..., None]*1.3, 0, 1)*.55; F = F*(1-h_)+np.array([255, 246, 214], np.float32)*h_   # filo de luz de los que siguen en movimiento
         al = p[..., 3]; so = cv2.GaussianBlur(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 7); so = cv2.resize(np.roll(so, (3, 5), (0, 1)), (W, H))[..., None]*.42; F = F*(1-so)+np.array([48, 18, 26], np.float32)*so   # sombra suave detras del personaje
-        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = tono(curva(p[..., :3]/a_*tp, .22), fx, 1)*p[..., 3:]; F = F*(1-p[..., 3:])+co; F = resplandor(F, p0_, f-i) if 'crono' in fx else F
+        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; 
+        ys = np.nonzero(p[..., 3].max(1) > 0)[0]; xs = np.nonzero(p[..., 3].max(0) > 0)[0]
+        if len(ys): z_ = np.s_[ys[0]:ys[-1]+1, xs[0]:xs[-1]+1]; q_ = p[z_]; F[z_] = F[z_]*(1-q_[..., 3:])+tono(curva(q_[..., :3]/np.maximum(q_[..., 3:], 1e-3)*tp, .22), fx, 1)*q_[..., 3:]   # solo donde hay personaje
+        F = resplandor(F, p0_, f-i) if 'crono' in fx else F
         o_ = next((q for q in fx if q.startswith('onda:')), None); F = separa(F, int(13*math.exp(-(f-i-float(o_[5:])*30)*.22))) if o_ and f-i >= float(o_[5:])*30 else F
     if 'vel' in fx: F = lineas(F, f, 1)
     if 'confeti' in fx: F = confeti(np.ascontiguousarray(F, np.float32), f)
