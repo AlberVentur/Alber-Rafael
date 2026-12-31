@@ -241,7 +241,8 @@ def sujeto(i, S, t):
 def mirada(t):
     i = max(k for k in range(NP) if T[k] <= t+1e-6); u = t-T[i]; w = W_(i); k = u/w; ru = BL[i][3][4].get('ruta')
     if ru:   # camara volada a mano: [(t, x, y, z, mira x, y, z, mm, ladeo), ...] con curva suave y pulso de camara en mano
-        ts = [q[0] for q in ru]; A_ = np.array([q[1:] for q in ru], float); n = len(ts); m = np.array([(A_[min(j+1, n-1)]-A_[max(j-1, 0)])/max(1e-6, ts[min(j+1, n-1)]-ts[max(j-1, 0)]) for j in range(n)]); j = min(n-2, max(0, sum(u >= q for q in ts)-1)); h = ts[j+1]-ts[j]; q = min(1., max(0., (u-ts[j])/h))
+        ts = [q[0] for q in ru]; A_ = np.array([q[1:] for q in ru], float); n = len(ts); m = np.array([(A_[min(j+1, n-1)]-A_[max(j-1, 0)])/max(1e-6, ts[min(j+1, n-1)]-ts[max(j-1, 0)]) for j in range(n)]); m[0] *= .4; m[-1] *= .4   # arranca y frena suave
+        j = min(n-2, max(0, sum(u >= q for q in ts)-1)); h = ts[j+1]-ts[j]; q = min(1., max(0., (u-ts[j])/h))
         v = (2*q**3-3*q*q+1)*A_[j]+(q**3-2*q*q+q)*h*m[j]+(3*q*q-2*q**3)*A_[j+1]+(q**3-q*q)*h*m[j+1]; g = BL[i][3][4].get('pulso', 1.); te = Vector((math.sin(t*2.9)*.010+math.sin(t*6.1)*.004, math.sin(t*2.1+1)*.008, math.sin(t*3.6+2)*.009+math.sin(t*7.3)*.003))*g
         for tg, fz in BL[i][3][4].get('golpes', []):
             if u > tg: te += Vector((math.sin(u*70), 0, math.cos(u*83)))*.03*fz*math.exp(-9*(u-tg))
