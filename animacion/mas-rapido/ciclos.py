@@ -18,7 +18,7 @@ CA = lambda s, dz=0: ((s*.285, -.16, H+.50+dz), (-1, 0, 0), (s*.12, 0, 1))      
 PU = (1, 0, 0, 0); IN = (0, 0, 0, 1)   # puno, indice
 CJ = dict(eL=(.16, -.1, -.25), eR=(-.16, -.1, -.25)); C0 = dict(eL=(0, 0, 0), eR=(0, 0, 0))
 OF = lambda s, dz=0, dx=0, g=0: ((s*(.215+dx), -.27, H+.25+dz), (1, 0, 0), (s*(.38+g), -.45, .85))   # palma ofrecida, al hablar
-CARA = dict(k_open=0, k_flat=0, k_susto=0, k_frown=0, k_angry=0, k_half=0, k_closed=0, k_slit=0)
+CARA = dict(k_open=0, k_flat=0, k_susto=0, k_frown=0, k_angry=0, k_half=0, k_closed=0, k_slit=0, k_pena=0, k_lagr=0)
 HAB = [.9, .35, .8, .1, .95, .5, .15, .85, .3, .9, .2, .7, .0, .8, .45, .9]
 def pose(acc, i, n):
     """pose completa del cuadro i de n (ciclo cerrado)."""

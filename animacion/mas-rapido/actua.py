@@ -8,7 +8,7 @@ RECTO = os.environ.get('ESTILO') == '2'   # brazos en reposo rectos: cuelgan del
 MU = dict(yaw=(1.75, .82), z=(2.6, .75), x=(2.2, .9), y=(2.2, .9), head=(3.1, .66), chest=(2.4, .62), spine=(2.1, .64), pelr=(2.0, .70), pel=(2.5, .58),
           hL=(2.35, .62), hR=(2.35, .62), mL=(3.4, .8), mR=(3.4, .8), eL=(2.2, .8), eR=(2.2, .8), fL=(3.4, .85), fR=(3.4, .85), k_=(6.5, 1.0), pasoL=(3.4, .85), pasoR=(3.4, .85), roll=(2.4, .7))
 RET = dict(head=0, k_=0, yaw=.05, chest=.05, spine=.04, pelr=.03, pel=.02, hL=.07, hR=.05, mL=.13, mR=.10, eL=.07, eR=.05)   # retraso en segundos
-CARAS = ('open', 'flat', 'susto', 'frown', 'angry', 'half', 'closed', 'slit')
+CARAS = ('open', 'flat', 'susto', 'frown', 'angry', 'half', 'closed', 'slit', 'pena', 'lagr')
 MIN = {'mL', 'mR'}
 BOCA = []   # apertura de la boca por cuadro sacada de la voz (boca.json); sin ella la boca se mueve sola
 def _mu(d, c): return d.get(c, d.get('k_') if c.startswith('k_') else None)
@@ -62,10 +62,10 @@ class Actor:
                 d['head'] = d['head']+np.array([1.3*r(3, .43), 2.2*r(4, .23), 1.5*r(5, .37)])*vivo; d['hL'][:3] += np.array([.006*r(2, .5), .006*r(3, .41), .010*r(1, .62)])*vivo; d['hR'][:3] += np.array([.006*r(4, .5), .006*r(5, .41), .010*r(1, .62)])*vivo
             if any(a <= t < b for a, b in habla):   # boca y cabeceo de quien habla
                 if BOCA:
-                    e = BOCA[f] if 0 <= f < len(BOCA) else 0.; d['k_open'] = np.array([e]); d.update({q: d[q]*(1-min(1., e*2.2)) for q in ('k_flat', 'k_frown', 'k_susto')}); d['head'] = d['head']+np.array([-3.5*e, 0, 1.5*math.sin(t*7)*e]); d['chest'] = d['chest']+np.array([-1.5*e, 0, 0])
+                    e = BOCA[f] if 0 <= f < len(BOCA) else 0.; d['k_open'] = np.array([e]); d.update({q: d[q]*(1-min(1., e*2.2)) for q in ('k_flat', 'k_frown', 'k_susto', 'k_pena')}); d['head'] = d['head']+np.array([-3.5*e, 0, 1.5*math.sin(t*7)*e]); d['chest'] = d['chest']+np.array([-1.5*e, 0, 0])
                 else: d['k_open'] = np.array([max(0, .52+.48*math.sin(t*31+ph[0])*math.sin(t*13.7+ph[1]))]); d['head'] = d['head']+np.array([2.2*math.sin(t*15), 0, 1.6*math.sin(t*9)])
             for b in parp:
-                if b <= t < b+.13: d['k_closed'] = np.array([1.]); d['k_half'] = np.array([0.])
+                if b <= t < b+.13: d['k_closed'] = np.array([1.]); d['k_half'] = np.array([0.]); d['k_slit'] = np.array([0.])
             # pasitos al girar: los pies se turnan
             giro = 0 if ant is None else (d['yaw'][0]-ant['yaw'][0])*fps; vx = 0 if ant is None else math.hypot(d['x'][0]-ant['x'][0], d['y'][0]-ant['y'][0])*fps
             if 'fL' not in cam:

@@ -92,7 +92,7 @@ if E2:   # brazos largos: o caen rectos o hacen un gesto amplio, nunca encogidos
         muestra=lambda H, r: manos(L=((.45, -.20, H+.42), (.2, .5, .8), (.05, -.3, 1)), R=FL(-1, H), mR=SU, mL=(.45, 0, 0, 0)),
         mano=lambda H, r: manos(R=((-.33, -.38, H+.30), (.2, -.5, .8), (-.15, -.8, .7)), L=FL(1, H), mL=SU, mR=(.45, 0, 0, 0)), arriba=lambda H, r: [(.16*i, manos(((.41, -.08, H+.75-.03*(i % 2)), (-1, .1, 0), (.42-.20*(i % 2), 0, 1)), ((-.41, -.08, H+.72+.03*(i % 2)), (1, .1, 0), (-.22-.20*(i % 2), 0, 1)), AB, AB, spine=(-3, 0, 0))) for i in range(12)])
 CARA = dict(normal={}, sonrie={}, feliz=dict(open=1), risa=dict(open=1, closed=1), susto=dict(susto=1), triste=dict(frown=1), enojo=dict(angry=1, frown=.6), serio=dict(flat=1), sueno=dict(half=1, flat=.6), duerme=dict(closed=1, open=.25), pillo=dict(half=.6), grita=dict(open=1, angry=1), llora=dict(closed=1, frown=1), duda=dict(flat=.8, half=.3))
-CARA['habla'] = None
+CARA['habla'] = None; CARA.update(getattr(sys.modules.get('cosas'), 'CARAS_', {}))
 def sentado(d, H, k):   # el mismo gesto, hecho desde el suelo: las manos bajan con el cuerpo y las piernas no se tocan
     d = {q: v for q, v in d.items() if q not in ('pel', 'pelr', 'fL', 'fR', 'pasoL', 'pasoR')}
     if k != 'apoya':

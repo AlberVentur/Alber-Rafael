@@ -10,7 +10,7 @@ sl = bpy.data.lights.new('Sol', 'SUN'); sl.energy = pi; so = bpy.data.objects.ne
 cd = bpy.data.cameras.new('K'); cam = bpy.data.objects.new('K', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.lens = 80; cam.rotation_euler = (pi/2, 0, 0); rd = sc.render; rd.engine = 'BLENDER_EEVEE'; rd.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.eevee.taa_render_samples = 16
 import numpy as np, cv2; O = []
 for i, (n, c, g) in enumerate(VI):
-    k = {'k_'+q: c.get(q, 0) for q in ('half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry', 'susto')}
+    k = {'k_'+q: c.get(q, 0) for q in ('half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry', 'susto', 'pena', 'lagr')}
     p.ar.rotation_euler = (0, 0, math.radians(g)); p.ar.keyframe_insert('rotation_euler', frame=i+1); p.key(i+1, fL=(.05, -.02, 0), fR=(-.04, .01, 0), hR=((-.32, -.02, H-.05), (-.6, .78, 0), (-.18, 0, -1)), hL=((.32, -.02, H-.05), (-.6, -.78, 0), (.18, 0, -1)), **k); sc.frame_set(i+1)
     ent = i < 3; rd.resolution_x, rd.resolution_y = (760, 1100) if ent else (760, 620); cam.location = (0, -5.2 if ent else -3.4, H+.29 if ent else H+.70); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36*760/1100; rd.filepath = f'{sal}.{i}.png'; bpy.ops.render.render(write_still=True); a = cv2.imread(rd.filepath, -1).astype(float); al = a[..., 3:]/255; O.append((a[..., :3]*al+np.array([214, 233, 246.])*(1-al)).astype('uint8')); os.remove(rd.filepath)
 cv2.imwrite(sal, np.vstack([np.hstack(O[:3]), np.hstack(O[3:6]), np.hstack(O[6:9])]))

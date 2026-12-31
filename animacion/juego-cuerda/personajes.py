@@ -50,26 +50,30 @@ def cara_comic(sp, ma_):
     ma_.update(N=plano('Tinta cara', '#160A12'), W=plano('Blanco cara', '#FFFFFF'), B=plano('Boca dentro', '#3D1216'), T=plano('Lengua comic', '#FF7C7C'), R=plano('Rubor', '#FAC3D8')); F = []; ex, ey, rx, ry, g = .375, -.045, .270, .290, .036; mira = sp.get('mira', .10); la = sp.get('pestanas')
     for s in (-1, 1):
         x = s*ex; ni = s_nil((x, ey)); arco = lambda w: s_str([(x-.23, ey-.10), (x, ey+.13), (x+.23, ey-.10)], w); t0 = .165; an = -s*-.55
-        F.append((s_corte(x, ey, rx+g, ry+g, t0+g*1.3), 'N', .010, dict(half=s_corte(x, ey, rx+g, ry+g, .035+g*1.5), closed=arco(.095), slit=s_corte(x, ey, rx+g, ry+g, -.07+g), angry=s_corte(x, ey, rx+g, ry+g, .06+g*1.4, s*.55), susto=s_corte(x, ey+.02, rx+g+.025, ry+g+.055, 9))))
-        F.append((s_corte(x, ey, rx, ry, t0), 'W', .016, dict(half=s_corte(x, ey, rx, ry, .035), closed=ni, slit=s_corte(x, ey, rx, ry, -.07), angry=s_corte(x, ey, rx, ry, .06, s*.55), susto=s_corte(x, ey+.02, rx+.025, ry+.055, 9))))
-        px = x+mira; F.append((s_ell(px, ey-.015, .082, .118), 'N', .022, dict(half=s_corte(px, ey-.030, .082, .112, .062), closed=s_nil((px, ey)), slit=s_corte(px, ey-.08, .08, .07, .03), angry=s_corte(px-s*.03, ey-.045, .080, .105, .09), susto=s_ell(px-.02, ey+.01, .052, .074))))
-        F.append((s_ell(px-.024, ey+.035, .022, .030), 'W', .027, dict(half=s_ell(px-.024, ey-.010, .018, .020), closed=s_nil((px, ey)), slit=s_nil((px, ey)), angry=s_ell(px-s*.03-.02, ey-.01, .020, .024), susto=s_ell(px-.034, ey+.03, .014, .020))))
+        F.append((s_corte(x, ey, rx+g, ry+g, t0+g*1.3), 'N', .010, dict(half=s_corte(x, ey, rx+g, ry+g, .035+g*1.5), closed=arco(.095), slit=s_corte(x, ey, rx+g, ry+g, .11+g*1.4, -s*.42), angry=s_corte(x, ey, rx+g, ry+g, .06+g*1.4, s*.55), susto=s_corte(x, ey+.02, rx+g+.025, ry+g+.055, 9))))
+        F.append((s_corte(x, ey, rx, ry, t0), 'W', .016, dict(half=s_corte(x, ey, rx, ry, .035), closed=ni, slit=s_corte(x, ey, rx, ry, .11, -s*.42), angry=s_corte(x, ey, rx, ry, .06, s*.55), susto=s_corte(x, ey+.02, rx+.025, ry+.055, 9))))
+        px = x+mira; F.append((s_ell(px, ey-.015, .082, .118), 'N', .022, dict(half=s_corte(px, ey-.030, .082, .112, .062), closed=s_nil((px, ey)), slit=s_ell(px-.02, ey-.075, .098, .122), angry=s_corte(px-s*.03, ey-.045, .080, .105, .09), susto=s_ell(px-.02, ey+.01, .052, .074))))
+        F.append((s_ell(px-.024, ey+.035, .022, .030), 'W', .027, dict(half=s_ell(px-.024, ey-.010, .018, .020), closed=s_nil((px, ey)), slit=s_ell(px-.052, ey-.030, .036, .042), angry=s_ell(px-s*.03-.02, ey-.01, .020, .024), susto=s_ell(px-.034, ey+.03, .014, .020))))
         if la:
             for q, (dx, dy) in enumerate(((.10, .135), (.145, .085), (.15, .02))):
                 y0 = ey+(.170, .115, .03)[q]; x0 = x+s*(rx+g*.6)*(.76, .92, 1.0)[q]; F.append((s_str([(x0, y0), (x0+s*dx*.55, y0+dy*.25), (x0+s*dx, y0+dy)], .046), 'N', .012, dict(half=s_str([(x0, y0-.10*(q < 2)), (x0+s*dx*.55, y0+dy*.25-.10*(q < 2)), (x0+s*dx, y0+dy-.10*(q < 2))], .046), closed=s_str([(x+s*(.15+.05*q), ey-.0-.045*q), (x+s*(.21+.05*q), ey+.01-.045*q), (x+s*(.27+.05*q), ey+.03-.045*q)], .036))))
         if sp.get('rubor'): F.append((s_ell(s*.66, -.44, .125, .070), 'R', .007, {}))
-    F.append((s_str([(-.62, .235), (-.42, .300), (-.16, .275)], .098), 'N', .034, dict(angry=s_str([(-.64, .36), (-.40, .24), (-.10, .10)], .112), susto=s_str([(-.62, .30), (-.40, .43), (-.17, .50)], .088), closed=s_str([(-.62, .27), (-.40, .39), (-.17, .36)], .098), half=s_str([(-.62, .20), (-.42, .225), (-.14, .17)], .098))))
-    F.append((s_str([(.13, .275), (.35, .455), (.62, .335)], .098), 'N', .034, dict(angry=s_str([(.10, .10), (.40, .24), (.64, .36)], .112), susto=s_str([(.17, .50), (.40, .43), (.62, .30)], .088), closed=s_str([(.17, .36), (.40, .39), (.62, .27)], .098), half=s_str([(.12, .235), (.34, .420), (.62, .315)], .098))))
+    F.append((s_str([(-.62, .235), (-.42, .300), (-.16, .275)], .098), 'N', .034, dict(angry=s_str([(-.64, .36), (-.40, .24), (-.10, .10)], .112), susto=s_str([(-.62, .30), (-.40, .43), (-.17, .50)], .088), closed=s_str([(-.62, .27), (-.40, .39), (-.17, .36)], .098), half=s_str([(-.62, .20), (-.42, .225), (-.14, .17)], .098), slit=s_str([(-.64, .21), (-.40, .31), (-.16, .47)], .092))))
+    F.append((s_str([(.13, .275), (.35, .455), (.62, .335)], .098), 'N', .034, dict(angry=s_str([(.10, .10), (.40, .24), (.64, .36)], .112), susto=s_str([(.17, .50), (.40, .43), (.62, .30)], .088), closed=s_str([(.17, .36), (.40, .39), (.62, .27)], .098), half=s_str([(.12, .235), (.34, .420), (.62, .315)], .098), slit=s_str([(.16, .47), (.40, .31), (.64, .21)], .092))))
     # boca: tinta, fondo, dientes, lengua
     y = -.50; bo = lambda k: s_mou(.02, y+.03+.0*k, .285+k, .055, .36+k*1.9); ab = lambda k: s_mou(.0, y-.36-k, .285+k, -.09, -.335-k*2)
     son = lambda k: np.array([[(.02+t*(.245+k), y-.035+.055*t+.085*t*t+(.022+k)*(1-t*t)**.5), (.02+t*(.245+k), y-.035+.055*t+.085*t*t-(.062+k)*max(0, 1-t*t)**.5)] for t in np.linspace(-1, 1, M_)])
     rec = lambda k, a=.21, h=.052, i=.03: np.array([[(.02+t*(a+k), y-.03+i*t+(h+k)*(1-t**6)**.5), (.02+t*(a+k), y-.03+i*t-(h+k)*(1-t**6)**.5)] for t in np.linspace(-1, 1, M_)])
-    F.append((son(.030), 'N', .012, dict(open=bo(.032), susto=ab(.034), flat=rec(.030, .15, .030), frown=rec(.032, .20, .062, -.02))))
-    F.append((son(-.01), 'B', .017, dict(open=bo(0), susto=ab(0), flat=rec(-.01, .15, .030), frown=rec(-.01, .20, .062, -.02))))
-    F.append((son(0), 'W', .024, dict(open=s_mou(.02, y+.030, .262, .050, .085), susto=s_mou(0, y-.085, .175, -.045, -.045), flat=rec(0, .15, .030), frown=rec(0, .20, .062, -.02))))
+    pen = lambda h: np.array([[(.02+t*.18, y-.02-.085*t*t+h*(1-t**4)**.5), (.02+t*.18, y-.02-.085*t*t-h*(1-t**4)**.5)] for t in np.linspace(-1, 1, M_)])   # boca de pena
+    F.append((son(.030), 'N', .012, dict(pena=pen(.030), open=bo(.032), susto=ab(.034), flat=rec(.030, .15, .030), frown=rec(.032, .20, .062, -.02))))
+    F.append((son(-.01), 'B', .017, dict(pena=pen(.0004), open=bo(0), susto=ab(0), flat=rec(-.01, .15, .030), frown=rec(-.01, .20, .062, -.02))))
+    F.append((son(0), 'W', .024, dict(pena=pen(.0004), open=s_mou(.02, y+.030, .262, .050, .085), susto=s_mou(0, y-.085, .175, -.045, -.045), flat=rec(0, .15, .030), frown=rec(0, .20, .062, -.02))))
     F.append((s_nil((.03, y-.12)), 'T', .022, dict(open=s_ell(.04, y-.235, .150, .075), susto=s_ell(0, y-.315, .185, .062))))
     F.append((s_nil((.02, y-.03)), 'N', .030, dict(frown=s_str([(-.16, y-.027), (.02, y-.030), (.20, y-.035)], .018))))
     for x in (-.08, .02, .12): F.append((s_nil((x, y-.03)), 'N', .030, dict(frown=s_str([(x, y+.025), (x, y-.03), (x, y-.085)], .016))))
+    ma_['A'] = plano('Lagrima', '#9ADFFF')
+    for x, y_, e in ((-.50, -.42, 1.), (.52, -.40, 1.), (-.42, -.60, .62)):   # lagrimas
+        for k, mt, h in ((.020, 'N', .030), (0, 'A', .036)): q = s_ell(x, y_, .052*e+k, .080*e+k); q[:, 0, :] = [(x+(a-x)*max(.12, 1-(b-y_)/(.105*e+k)), y_+(b-y_)*1.4) for a, b in q[:, 0, :]]; F.append((s_nil((x, y_)), mt, h, dict(lagr=q)))
     if sp.get('pecas'):
         for dx, dy in ((0, 0), (.075, .035), (.07, -.05), (.145, -.01)): F.append((s_ell(.64+dx, -.335+dy, .017, .017), 'N', .012, {}))
     for x, y_ in ((-.86, -.26), (.90, -.12), (-.70, .33)):   # gotas de susto
@@ -430,7 +434,7 @@ def personaje(name, sp, col, G, sub=1):
     if sp.get('gafas'):
         for s in (-1, 1): F.append((s_str([(s*.415+.24*math.cos(t), -.06+.26*math.sin(t)) for t in np.linspace(0, 2*pi, 15)], .035), 'b', .03, {}))
         F.append((s_str([(-.17, -.02), (.17, -.02)], .035), 'b', .03, {}))
-    keys = ['half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry', 'susto']
+    keys = ['half', 'closed', 'slit', 'open', 'flat', 'frown', 'angry', 'susto', 'pena', 'lagr']
     fc = cara(name+' cara', col, F, keys, C, R0, ma_); fc.scale = (1, 1, 1)
     # ---------------- armature
     ad = bpy.data.armatures.new(name+' rig'); ar = bpy.data.objects.new(name+' rig', ad); col.objects.link(ar); bpy.context.view_layer.objects.active = ar
