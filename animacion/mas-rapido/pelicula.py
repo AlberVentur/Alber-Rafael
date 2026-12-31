@@ -40,7 +40,7 @@ def MONTA(SET, EXTRA):
     elif SETN in CUARTOS: CUARTOS[SETN](SET, LA)
     else: getattr(LA, 's_'+SETN)(SET)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teatro.py')).read()); E.update(PERS); import objetos as OB
-rn = random.Random(NB); hs = lambda *a: random.Random(zlib.crc32(repr(a).encode()))
+import actua; actua.BOCA = json.load(open(LA_+'boca.json'))['boca'][F0:] if os.path.exists(LA_+'boca.json') else []; rn = random.Random(NB); hs = lambda *a: random.Random(zlib.crc32(repr(a).encode()))
 # ------------------------------------------------------------ gestos: nombre -> f(H, rn) = pose, o lista [(dt, pose)]
 def d_(**k): return k
 def manos(L=None, R=None, mL=None, mR=None, **k):

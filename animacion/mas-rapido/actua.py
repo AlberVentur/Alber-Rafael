@@ -10,6 +10,7 @@ MU = dict(yaw=(1.75, .82), z=(2.6, .75), x=(2.2, .9), y=(2.2, .9), head=(3.1, .6
 RET = dict(head=0, k_=0, yaw=.05, chest=.05, spine=.04, pelr=.03, pel=.02, hL=.07, hR=.05, mL=.13, mR=.10, eL=.07, eR=.05)   # retraso en segundos
 CARAS = ('open', 'flat', 'susto', 'frown', 'angry', 'half', 'closed', 'slit')
 MIN = {'mL', 'mR'}
+BOCA = []   # apertura de la boca por cuadro sacada de la voz (boca.json); sin ella la boca se mueve sola
 def _mu(d, c): return d.get(c, d.get('k_') if c.startswith('k_') else None)
 def fuera_cabeza(d, H):
     """las manos no atraviesan la cabeza: si la muneca o los dedos entran, se empujan hacia fuera."""
@@ -60,7 +61,9 @@ class Actor:
                 d['pel'] = d['pel']+np.array([.010*r(0, .31), 0, .005*r(1, .62)-.004])*vivo; d['chest'] = d['chest']+np.array([1.4*r(1, .62), 1.2*r(2, .27), .8*r(0, .31)])*vivo
                 d['head'] = d['head']+np.array([1.3*r(3, .43), 2.2*r(4, .23), 1.5*r(5, .37)])*vivo; d['hL'][:3] += np.array([.006*r(2, .5), .006*r(3, .41), .010*r(1, .62)])*vivo; d['hR'][:3] += np.array([.006*r(4, .5), .006*r(5, .41), .010*r(1, .62)])*vivo
             if any(a <= t < b for a, b in habla):   # boca y cabeceo de quien habla
-                d['k_open'] = np.array([max(0, .52+.48*math.sin(t*31+ph[0])*math.sin(t*13.7+ph[1]))]); d['head'] = d['head']+np.array([2.2*math.sin(t*15), 0, 1.6*math.sin(t*9)])
+                if BOCA:
+                    e = BOCA[f] if 0 <= f < len(BOCA) else 0.; d['k_open'] = np.array([e]); d.update({q: d[q]*(1-min(1., e*2.2)) for q in ('k_flat', 'k_frown', 'k_susto')}); d['head'] = d['head']+np.array([-3.5*e, 0, 1.5*math.sin(t*7)*e]); d['chest'] = d['chest']+np.array([-1.5*e, 0, 0])
+                else: d['k_open'] = np.array([max(0, .52+.48*math.sin(t*31+ph[0])*math.sin(t*13.7+ph[1]))]); d['head'] = d['head']+np.array([2.2*math.sin(t*15), 0, 1.6*math.sin(t*9)])
             for b in parp:
                 if b <= t < b+.13: d['k_closed'] = np.array([1.]); d['k_half'] = np.array([0.])
             # pasitos al girar: los pies se turnan
