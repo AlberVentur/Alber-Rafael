@@ -39,9 +39,10 @@ fru = lambda d=.4: barrido(d, 500, 3500)
 puerta = lambda: ruido_sordo(.35)
 zumba = lambda: zumbido(.5)
 def sube(d=1.15): t = T(d); return no(bp(ru(d), 350, 5200)[:len(t)]*(t/d)**2.6+.5*np.sin(fa(160+900*(t/d)**2.2))*(t/d)**2)*np.minimum(1, (d-t)/.02)
+def congela(): t = T(.9); return no(np.pad(tic(), (0, len(t)))[:len(t)]*1.2+ven(sum(np.sin(2*np.pi*h*t)*g*np.exp(-t*d) for h, g, d in ((1320, .30, 5), (1980, .18, 6), (2640, .10, 7))), .004, .3))   # clic del cronometro con campanita, sin soplido
 def pausa(): t = T(.75); return no(np.pad(tic(), (0, len(t)))[:len(t)]*1.2+ven(np.sin(fa(1500*np.exp(-5.5*t)+45))*np.exp(-t*3.2), .01, .2)*.8+.35*ven(bp(ru(.75), 300, 3000)[:len(t)]*np.exp(-t*6), .005, .2))
 def gota(): t = T(.25); return np.sin(fa(700+1500*t*4))*np.exp(-t*22)
-G_ = dict(sube=.16, pausa=.34, gota=.16, zumba=.08, boom=.56, paso=.24, golpe=.30, crac=.34, brillo=.09, tic=.22, trueno=.44, boing=.14, pop=.17, cohete=.24, palmas=.10, latido=.32, clic=.16, gente=.07, viento=.10, grillo=.03, yunque=.26, rueda=.22, papel=.18, fru=.20, aviso=.10, motor=.10, cuerda=.13, burbuja=.18, vidrio=.18, splash=.24, campanita=.07, rugido=.34, risas=.10, rasca=.18, pitido=.10, gritos=.09, campana=.12, caida=.10, toc=.32, tela=.16, tecla=.13, sirena=.045, rasga=.16, puerta=.20, paloma=.12, palmada=.28, hojas=.12, frenazo=.07, cierre=.16, caidita=.14, achis=.26)
+G_ = dict(congela=.30, sube=.16, pausa=.34, gota=.16, zumba=.08, boom=.56, paso=.24, golpe=.30, crac=.34, brillo=.09, tic=.22, trueno=.44, boing=.14, pop=.17, cohete=.24, palmas=.10, latido=.32, clic=.16, gente=.07, viento=.10, grillo=.03, yunque=.26, rueda=.22, papel=.18, fru=.20, aviso=.10, motor=.10, cuerda=.13, burbuja=.18, vidrio=.18, splash=.24, campanita=.07, rugido=.34, risas=.10, rasca=.18, pitido=.10, gritos=.09, campana=.12, caida=.10, toc=.32, tela=.16, tecla=.13, sirena=.045, rasga=.16, puerta=.20, paloma=.12, palmada=.28, hojas=.12, frenazo=.07, cierre=.16, caidita=.14, achis=.26)
 BO = 1; import planos_3d as PL_, un
 def hace(f, w):
     if f == 'paso': return golpe(.55)
@@ -52,7 +53,6 @@ def hace(f, w):
     return globals()[f]()
 _mal = {q[0] for q in PL_.SON if q[0] not in G_ or q[0] not in globals()}; assert not _mal, _mal
 for f, t, q, n in PL_.SON: pon(hace(f, un.T[n]['w']), max(0, t), G_[f]*(1 if f in ('boom', 'trueno') else 1.1), R.uniform(-.25, .25) if f not in ('boom', 'trueno', 'latido') else 0)
-for i, b in enumerate(un.T):   # aire al cambiar de escena
-    if i and b['set'] != un.T[i-1]['set'] and b['w'] > .9 and i % 2: pon(barrido(.38, 500, 2600, pico=.6), b['t0']-.20, .055)
+for i, b in enumerate(un.T):   # sin soplido al cambiar de escena
     if any('txt:' in o['n'] for o in b['obj']): pon(pop(), b['t0']+max([o.get('t0', 0) if not isinstance(o.get('t0', 0), str) else 0 for o in b['obj'] if 'txt:' in o['n']]), .07)
 exec(_s[_s.index('x = M[:N]'):].replace("print('clings', n, 'no encontrados', malos)", 'pass'))
