@@ -117,7 +117,8 @@ def resplandor(F, p, u):
 def separa(F, n): return F if n < 1 else np.stack([np.roll(F[..., 0], n, 1), F[..., 1], np.roll(F[..., 2], -n, 1)], -1)
 def nada(F):
     """donde el decorado es magenta puro no hay nada: es la linea blanca que se come el mundo."""
-    m = ((F[..., 2] > 185) & (F[..., 1] < 70) & (F[..., 0] > 185)).astype(np.float32); return cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (0, 0), 1.6) if m.mean() > .0004 else None
+    if ((F[..., 2] > 185) & (F[..., 1] < 70) & (F[..., 0] > 185)).mean() < .0004: return None
+    m = np.clip((np.minimum(F[..., 0], F[..., 2])-F[..., 1]-26)/150, 0, 1).astype(np.float32); q = m[..., None]; F[:] = np.where(q < .92, np.clip((F-q*np.array([255, 0, 255], np.float32))/np.maximum(1-q, .08), 0, 255), 255); return cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (0, 0), 1.6)
 def blanco(F, m, f):
     g = cv2.resize(m, (W//8, H//8), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 5)*.40+cv2.GaussianBlur(g, (0, 0), 17)*.50, (W, H))*(1+.10*math.sin(f*.21)); m = m[..., None]; F = F*(1-m)+255*m; return F+np.array([255, 244, 232], np.float32)*(g[..., None]*(1-m))*.75
 _LE = {}

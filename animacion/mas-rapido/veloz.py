@@ -115,8 +115,11 @@ def dibuja(TR, VP, VR, sol):
         for i, u in enumerate(U):
             if f'U{i}' in p: p[f'U{i}'].value = u
         n = [q for q in ('P', 'Nn', 'T') if q in p]; fm = ' '.join({'P': '3f', 'Nn': '3f', 'T': '2f'}[q] if q in p else {'P': '12x', 'Nn': '12x', 'T': '8x'}[q] for q in ('P', 'Nn', 'T')); va = gl.vertex_array(p, [(b, fm, *n)]); va.render(); va.release()
-    q = np.frombuffer(FB.read(components=4, alignment=1), np.uint8).reshape(H*SS, W*SS, 4)[::-1]; [b.release() for b in vb.values()]
-    q = cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32); q[..., :3] /= np.maximum(q[..., 3:]/255, 1e-3); return np.clip(q[..., [2, 1, 0, 3]]+.5, 0, 255).astype(np.uint8)   # recto (sin premultiplicar), como los PNG de Blender
+    x0, y0, x1, y1 = 0, 0, W, H; a = np.concatenate([d[:, :3] for d in J_.values()]); w = a@VP[3, :3]+VP[3, 3]; R_ = np.zeros((H, W, 4), np.uint8)   # solo se lee el rectangulo donde hay algo
+    if w.min() > .05: u = (a@VP[0, :3]+VP[0, 3])/w; v = (a@VP[1, :3]+VP[1, 3])/w; x0, x1 = [int(min(W, max(0, k))) for k in ((u.min()+1)*W/2-3, (u.max()+1)*W/2+4)]; y0, y1 = [int(min(H, max(0, k))) for k in ((v.min()+1)*H/2-3, (v.max()+1)*H/2+4)]
+    if x1 <= x0 or y1 <= y0: gl.finish(); [b.release() for b in vb.values()]; return R_
+    q = np.frombuffer(FB.read(viewport=(x0*SS, y0*SS, (x1-x0)*SS, (y1-y0)*SS), components=4, alignment=1), np.uint8).reshape((y1-y0)*SS, (x1-x0)*SS, 4)[::-1]; [b.release() for b in vb.values()]
+    q = cv2.resize(q, (x1-x0, y1-y0), interpolation=cv2.INTER_AREA).astype(np.float32); q[..., :3] /= np.maximum(q[..., 3:]/255, 1e-3); R_[H-y1:H-y0, x0:x1] = np.clip(q[..., [2, 1, 0, 3]]+.5, 0, 255).astype(np.uint8); return R_   # recto (sin premultiplicar), como los PNG de Blender
 SM2 = 4096; sh2 = gl.depth_texture((SM2, SM2)); sh2.compare_func = ''; sh2.repeat_x = sh2.repeat_y = False; sh2.filter = (moderngl.NEAREST, moderngl.NEAREST); sf2 = gl.framebuffer(depth_attachment=sh2); FIJO = {}
 def orto(sol, w, prof):   # mapa de sombras para los puntos w (lo visible); prof: rango a lo largo del sol
     z = np.array(sol, 'f'); ay = np.array([0, 0, 1.] if abs(z[2]) < .9 else [0, 1., 0], 'f'); x = np.cross(ay, z); x /= np.linalg.norm(x); y = np.cross(z, x); R = np.stack([x, y, z]); s = w@R.T; lo, hi = s.min(0)-.2, s.max(0)+.2; S = np.eye(4, dtype='f')
