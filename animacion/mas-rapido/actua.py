@@ -1,9 +1,10 @@
 """Actuacion por muelles: cada personaje recibe una lista de intenciones (segundo, pose) y cada parte del cuerpo
 persigue la suya a su ritmo. La cabeza sale antes, el tronco la sigue, las manos llegan tarde y se pasan un poco:
 el movimiento queda encadenado, sin poses congeladas ni bucles."""
-import math, random
+import math, random, os
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
+RECTO = os.environ.get('ESTILO') == '2'   # brazos en reposo rectos: cuelgan del hombro, siga lo que siga el cuerpo
 MU = dict(yaw=(1.75, .82), z=(2.6, .75), x=(2.2, .9), y=(2.2, .9), head=(3.1, .66), chest=(2.4, .62), spine=(2.1, .64), pelr=(2.0, .70), pel=(2.5, .58),
           hL=(2.35, .62), hR=(2.35, .62), mL=(3.4, .8), mR=(3.4, .8), eL=(2.2, .8), eR=(2.2, .8), fL=(3.4, .85), fR=(3.4, .85), k_=(6.5, 1.0), pasoL=(3.4, .85), pasoR=(3.4, .85), roll=(2.4, .7))
 RET = dict(head=0, k_=0, yaw=.05, chest=.05, spine=.04, pelr=.03, pel=.02, hL=.07, hR=.05, mL=.13, mR=.10, eL=.07, eR=.05)   # retraso en segundos
@@ -19,6 +20,17 @@ def fuera_cabeza(d, H):
             for u, r in ((.02, .335), (.09, .345), (.15, .315)):
                 q = h[:3]+z*u-c; n = np.linalg.norm(q)
                 if n < r: h[:3] += q/(n+1e-9)*(r-n)
+def _giro(q): return Matrix.Rotation(math.radians(q[1]), 3, 'Z')@Matrix.Rotation(math.radians(q[0]), 3, 'X')@Matrix.Rotation(math.radians(q[2]), 3, 'Y')
+def cuelga(p, d, vai, anda):
+    """si la mano mira al suelo y esta baja, el brazo cae estirado desde el hombro; al andar se balancea al reves que la pierna."""
+    B = p.ar.data.bones; a, b, c = [B[n].head_local for n in ('pelvis', 'spine', 'chest')]; ss = lambda x, u, v: (lambda k: k*k*(3-2*k))(min(1., max(0., (x-u)/(v-u)))); H = p.H
+    if d['pel'][2] < -.22: return
+    for S, s in (('L', 1), ('R', -1)):
+        h = d['h'+S]; z = h[6:9]/(np.linalg.norm(h[6:9])+1e-9); w = ss(-z[2], .30, .80)*(1-ss(h[2], H+.08, H+.20))
+        if w < .001: continue
+        sh = p.arms[S][0]; q = a+Vector(d['pel'])+_giro(d['pelr'])@(b-a+_giro(d['spine'])@(c-b+_giro(d['chest'])@(Vector(sh)-c)))
+        dy = vai[S]+(-1.15*d['f'+S][1] if anda else 0); u = Vector((s*.20, dy/.44-.03, -1)).normalized(); L = (p.arms[S][1]-sh).length+(p.arms[S][2]-p.arms[S][1]).length; g = q+u*L*.998
+        h[:3] = h[:3]*(1-w)+np.array(g)*w; h[6:9] = z*(1-w)+np.array(u)*w; h[3:6] = h[3:6]*(1-w)+np.array((-.62, -.78*s, 0))*w; d['e'+S] = d['e'+S]*(1-w)
 class Actor:
     def __init__(s, p, t0, t1, guion, sem=1, fps=30, vivo=1.0, parp=(), habla=(), prerrollo=.0, camino=None):
         """guion: [(t, dict(pose))]; t en segundos absolutos. Canales: x, y, yaw, los de Pers.key y las caras k_*.
@@ -63,6 +75,7 @@ class Actor:
                 ob = np.clip(np.array([-lx*.35-(d['head'][2]-ant['head'][2])*fps*.004-d['head'][2]*.016, -ly*.35+(d['pel'][2]-ant['pel'][2])*fps*-.3]), -1.3, 1.3); tw = gc*.0032
                 for _ in range(4): vt += (170*(ob-tr)-9*vt)/fps/4; tr += vt/fps/4
                 d['tr'] = np.array([*np.clip(tr, -1.6, 1.6), max(-1.3, min(1.3, tw))])
+            if RECTO: cuelga(p, d, {'L': .022*r(2, .45), 'R': .022*r(4, .41)}, 'fL' in cam)
             fuera_cabeza(d, H); ant = d; s.C[f] = d; s.pos[f] = (float(d['x'][0]), float(d['y'][0]), float(d['yaw'][0]))
         s.n0, s.n1 = n0, n1
     def fija(s):
