@@ -66,7 +66,7 @@ def _pasillo(x0):
 CUARTOS.update(escalera=_escalera, rellano=_rellano, teatro=_teatro, ventanal=_ventanal, pasillo_b=_pasillo(3.0), pasillo_c=_pasillo(1.7))
 # ------------------------------------------------------------ reparto
 _so = {k: v for k, v in _heroe.items() if k not in ('rayo', 'chaqueta')}
-PERS['P'] = (dict(PERS['P'][0], face='comic', pestanas=0), 1.); PERS['x'] = (dict(_so, H=.50, shirt='#E4572E', pants='#3A4270', shoe='#FFFFFF', hair=['corto', 'copete'], hc='#C8641E', zip=1, face='comic'), 1.)
+PERS['P'] = (dict(PERS['P'][0], face='comic', pestanas=0), 1.); PERS['x'] = (dict(_so, H=.50, shirt='#F7C93A', pants='#3A4270', shoe='#FFFFFF', hair=['corto', 'copete'], hc='#C8641E', zip=1, face='comic'), 1.)
 PERS['t'] = ({k: v for k, v in dict(_so, H=.34, shirt='#FFFFFF', chaqueta='#3D2C8C', pants='#2A2250', shoe='#33205A', hair=['corto', 'rizos'], hc='#5A3020', rubor=1, face='comic').items()}, 1.)
 PERS['s'] = ({k: v for k, v in dict(PERS['m'][0], shirt='#F2A03C', hc='#7A2E1E', hair=['largo', 'mono'], face='comic', pestanas=1, rubor=1).items()}, 1.); PERS['Lq'] = (dict(PERS['L'][0], hair=['puas', 'puas']), 1.)
 for _k in range(8): PERS[f'b{_k}'] = (dict(PERS[f'a{_k}'][0], face='comic', mira=(.08, -.08)[_k % 2]), 1.)
