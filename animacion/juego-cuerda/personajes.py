@@ -13,6 +13,7 @@ HL = {
  'largo':  lambda a: _lerp(abs(a), [0, 35, 60, 75, 100, 180], [30, 28, 10, -30, -55, -62]),
  'corto':  lambda a: _lerp(abs(a), [0, 35, 60, 80, 105, 180], [40, 37, 10, -10, -26, -30]),
  'gorra':  lambda a: _lerp(abs(a), [0, 35, 55, 80, 105, 180], [24, 22, 2, -16, -28, -32]),
+ 'visera': lambda a: _lerp(a, [-180, -110, -80, -60, -40, 0, 35, 55, 72, 95, 120, 180], [-34, -34, -18, 6, 28, 38, 32, 12, -10, -28, -32, -34]),
  'coleta': lambda a: _lerp(a, [-180, -110, -88, -66, -40, 0, 30, 58, 74, 92, 112, 180], [-30, -24, -12, 8, 30, 46, 40, 16, -4, -14, -24, -30]),
 }
 def casco(b, style, C, m, mline, R=R0, k=1.07):
@@ -38,11 +39,47 @@ def casco(b, style, C, m, mline, R=R0, k=1.07):
             b.grid([[pt(a, z-h*.8, R*(k+.004)), pt(a, z+h*.8, R*(k+.004))] for a, z, h in q], plano('Reflejo '+mline.name, '#D98A50'), w, closed=False)
     return pt
 
+def s_corte(cx, cy, rx, ry, top, inc=0., suelo=None):
+    """ovalo con el parpado de arriba recto: top = altura del parpado sobre el centro, inc = inclinacion."""
+    o = []
+    for i in range(M_):
+        t = pi*(1-i/(M_-1)); x, y = rx*math.cos(t), ry*math.sin(t); L = top+inc*x; d = -y if suelo is None else max(-y, suelo); a = max(min(y, L), d); o.append([(cx+x, cy+a), (cx+x, cy+d)])
+    return np.array(o)
+def cara_comic(sp, ma_):
+    """cara de tebeo: ojos blancos grandes con aro negro, pupila pequena, parpados rectos, cejas gruesas y boca con dientes."""
+    ma_.update(N=plano('Tinta cara', '#160A12'), W=plano('Blanco cara', '#FFFFFF'), B=plano('Boca dentro', '#3D1216'), T=plano('Lengua comic', '#FF7C7C'), R=plano('Rubor', '#FAC3D8')); F = []; ex, ey, rx, ry, g = .375, -.045, .270, .290, .036; mira = sp.get('mira', .10); la = sp.get('pestanas')
+    for s in (-1, 1):
+        x = s*ex; ni = s_nil((x, ey)); arco = lambda w: s_str([(x-.23, ey-.10), (x, ey+.13), (x+.23, ey-.10)], w); t0 = .165; an = -s*-.55
+        F.append((s_corte(x, ey, rx+g, ry+g, t0+g*1.3), 'N', .010, dict(half=s_corte(x, ey, rx+g, ry+g, .035+g*1.5), closed=arco(.095), slit=s_corte(x, ey, rx+g, ry+g, -.07+g), angry=s_corte(x, ey, rx+g, ry+g, .06+g*1.4, s*.55), susto=s_corte(x, ey+.02, rx+g+.025, ry+g+.055, 9))))
+        F.append((s_corte(x, ey, rx, ry, t0), 'W', .016, dict(half=s_corte(x, ey, rx, ry, .035), closed=ni, slit=s_corte(x, ey, rx, ry, -.07), angry=s_corte(x, ey, rx, ry, .06, s*.55), susto=s_corte(x, ey+.02, rx+.025, ry+.055, 9))))
+        px = x+mira; F.append((s_ell(px, ey-.015, .082, .118), 'N', .022, dict(half=s_corte(px, ey-.030, .082, .112, .062), closed=s_nil((px, ey)), slit=s_corte(px, ey-.08, .08, .07, .03), angry=s_corte(px-s*.03, ey-.045, .080, .105, .09), susto=s_ell(px-.02, ey+.01, .052, .074))))
+        F.append((s_ell(px-.024, ey+.035, .022, .030), 'W', .027, dict(half=s_ell(px-.024, ey-.010, .018, .020), closed=s_nil((px, ey)), slit=s_nil((px, ey)), angry=s_ell(px-s*.03-.02, ey-.01, .020, .024), susto=s_ell(px-.034, ey+.03, .014, .020))))
+        if la:
+            for q, (dx, dy) in enumerate(((.10, .135), (.145, .085), (.15, .02))):
+                y0 = ey+(.170, .115, .03)[q]; x0 = x+s*(rx+g*.6)*(.76, .92, 1.0)[q]; F.append((s_str([(x0, y0), (x0+s*dx*.55, y0+dy*.25), (x0+s*dx, y0+dy)], .046), 'N', .012, dict(half=s_str([(x0, y0-.10*(q < 2)), (x0+s*dx*.55, y0+dy*.25-.10*(q < 2)), (x0+s*dx, y0+dy-.10*(q < 2))], .046), closed=s_str([(x+s*(.15+.05*q), ey-.0-.045*q), (x+s*(.21+.05*q), ey+.01-.045*q), (x+s*(.27+.05*q), ey+.03-.045*q)], .036))))
+        if sp.get('rubor'): F.append((s_ell(s*.66, -.44, .125, .070), 'R', .007, {}))
+    F.append((s_str([(-.62, .235), (-.42, .300), (-.16, .275)], .098), 'N', .034, dict(angry=s_str([(-.64, .36), (-.40, .24), (-.10, .10)], .112), susto=s_str([(-.62, .30), (-.40, .43), (-.17, .50)], .088), closed=s_str([(-.62, .27), (-.40, .39), (-.17, .36)], .098), half=s_str([(-.62, .20), (-.42, .225), (-.14, .17)], .098))))
+    F.append((s_str([(.13, .275), (.35, .455), (.62, .335)], .098), 'N', .034, dict(angry=s_str([(.10, .10), (.40, .24), (.64, .36)], .112), susto=s_str([(.17, .50), (.40, .43), (.62, .30)], .088), closed=s_str([(.17, .36), (.40, .39), (.62, .27)], .098), half=s_str([(.12, .235), (.34, .420), (.62, .315)], .098))))
+    # boca: tinta, fondo, dientes, lengua
+    y = -.50; bo = lambda k: s_mou(.02, y+.03+.0*k, .285+k, .055, .36+k*1.9); ab = lambda k: s_mou(.0, y-.36-k, .285+k, -.09, -.335-k*2)
+    son = lambda k: np.array([[(.02+t*(.245+k), y-.035+.055*t+.085*t*t+(.022+k)*(1-t*t)**.5), (.02+t*(.245+k), y-.035+.055*t+.085*t*t-(.062+k)*max(0, 1-t*t)**.5)] for t in np.linspace(-1, 1, M_)])
+    rec = lambda k, a=.21, h=.052, i=.03: np.array([[(.02+t*(a+k), y-.03+i*t+(h+k)*(1-t**6)**.5), (.02+t*(a+k), y-.03+i*t-(h+k)*(1-t**6)**.5)] for t in np.linspace(-1, 1, M_)])
+    F.append((son(.030), 'N', .012, dict(open=bo(.032), susto=ab(.034), flat=rec(.030, .15, .030), frown=rec(.032, .20, .062, -.02))))
+    F.append((son(-.01), 'B', .017, dict(open=bo(0), susto=ab(0), flat=rec(-.01, .15, .030), frown=rec(-.01, .20, .062, -.02))))
+    F.append((son(0), 'W', .024, dict(open=s_mou(.02, y+.030, .262, .050, .085), susto=s_mou(0, y-.085, .175, -.045, -.045), flat=rec(0, .15, .030), frown=rec(0, .20, .062, -.02))))
+    F.append((s_nil((.03, y-.12)), 'T', .022, dict(open=s_ell(.04, y-.235, .150, .075), susto=s_ell(0, y-.315, .185, .062))))
+    F.append((s_nil((.02, y-.03)), 'N', .030, dict(frown=s_str([(-.16, y-.027), (.02, y-.030), (.20, y-.035)], .018))))
+    for x in (-.08, .02, .12): F.append((s_nil((x, y-.03)), 'N', .030, dict(frown=s_str([(x, y+.025), (x, y-.03), (x, y-.085)], .016))))
+    if sp.get('pecas'):
+        for dx, dy in ((0, 0), (.075, .035), (.07, -.05), (.145, -.01)): F.append((s_ell(.64+dx, -.335+dy, .017, .017), 'N', .012, {}))
+    for x, y_ in ((-.86, -.26), (.90, -.12), (-.70, .33)):   # gotas de susto
+        for k, mt, h in ((.022, 'N', .014), (0, 'W', .020)): q = s_ell(x, y_, .036+k, .062+k); q[:, 0, :] = [(x+(a-x)*max(.12, 1-(b-y_)/(.085+k)), y_+(b-y_)*1.35) for a, b in q[:, 0, :]]; F.append((s_nil((x, y_)), mt, h, dict(susto=q)))
+    return F
 def personaje(name, sp, col, G, sub=1):
     """sp: H altura de cadera, colores y estilo. Devuelve objeto Pers."""
     H = sp.get('H', .6); C = (0, 0, H+.73+(.030 if sp.get('chaqueta') else 0)); hd = [('head', 1.0)]
-    b = MB(); shirt = sp['shirt']; skin = tela('Piel', '#E4D8F2', '#BFB0DD', '#F1E9F8', uvn=False) if not sp.get('blanca') else tela('Piel blanca', '#F6F0FB', '#CDBFE6', '#FFFDFF', uvn=False)
-    hand = tela('Mano', '#F1E8F8', '#C9BAE2', '#FBF6FD', uvn=False)
+    b = MB(); shirt = sp['shirt']; skin = tela('Piel', '#E4D8F2', '#BFB0DD', '#F1E9F8', uvn=False) if not sp.get('blanca') else tela('Piel blanca lila', '#FCF9FE', uvn=False) if sp.get('face') == 'comic' else tela('Piel blanca', '#F6F0FB', '#CDBFE6', '#FFFDFF', uvn=False)
+    hand = tela('Mano', '#F1E8F8', '#C9BAE2', '#FBF6FD', uvn=False) if sp.get('face') != 'comic' else tela('Mano lila', '#FCF9FE', uvn=False)
     mshirt = tela('Tela '+shirt[0], *shirt) if isinstance(shirt, tuple) else tela('Tela '+shirt, shirt)
     base = shirt[0] if isinstance(shirt, tuple) else shirt
     if sp.get('banda_torso'): mshirt = tela('Torso con reflejo '+(shirt[0] if isinstance(shirt, tuple) else shirt), *(shirt if isinstance(shirt, tuple) else (shirt,)), **({'stripe': (sp['hi'], sp['banda_torso'])}))
@@ -50,7 +87,9 @@ def personaje(name, sp, col, G, sub=1):
     msl = tela('Manga '+base, base, shirt[1] if isinstance(shirt, tuple) else None, None, (hi, ((.10, .035, .22, .74), (.93, .012, .34, .60))+tuple(sp.get('bandas', ()))))
     if sp.get('sleevecol'): msl = tela('Manga '+sp['sleevecol'], sp['sleevecol'])
     cha = sp.get('chaqueta')
-    if cha: msl = tela('Chaqueta '+cha, cha, mixh(cha, '#0B0B34', .55), mixh(cha, '#5A6BC0', .25))
+    vr = sp.get('varsity'); mja = None
+    if cha: msl = mja = tela('Chaqueta '+cha, cha, mixh(cha, '#0B0B34', .55), mixh(cha, '#5A6BC0' if not vr else '#F6FF9A', .25))
+    if vr: msl = tela('Manga '+vr, vr)
     pants = tela('Pantalon '+sp['pants'], sp['pants'], None, None, (mixh(sp['pants'], '#FFFFFF', .22), ((.08, .025, .2, .85), (.9, .012, .3, .7))))
     def wt(z):
         xs = [H+.04, H+.16, H+.30]; 
@@ -76,7 +115,7 @@ def personaje(name, sp, col, G, sub=1):
     fw = [('chest', 1.0)]
     # cuello
     cm = tela('Cuello '+sp.get('collar', base), sp.get('collar', base)) 
-    b.ell((0, 0, H+.468), (.085, .072, .034), cm, [('neck', 1.0)]); b.ell((0, 0, H+.50), (.05, .045, .05), skin, [('neck', 1.0)])
+    None if sp.get('varsity') else b.ell((0, 0, H+.468), (.085, .072, .034), cm, [('neck', 1.0)]); b.ell((0, 0, H+.50), (.05, .045, .05), skin, [('neck', 1.0)])
     if sp.get('hood'):   # capucha recogida: rollo azul con borde indigo y cordones celestes
         ind = tela('Capucha borde', '#0A2B9C'); 
         for s in (1, -1):
@@ -92,21 +131,32 @@ def personaje(name, sp, col, G, sub=1):
         P = []
         for z, k in zip(zj, kj):
             q0 = a0(z); an = np.linspace(q0, q0-(2*q0+pi)+0, 2)[0:1]; an = np.linspace(q0, -pi-(q0), 41); R_ = [pj(a, k, z) for a in an]; x, y = R_[0][:2]; P.append([(x*.93, y+.050, z), (x*.95, y+.012, z)]+R_+[(-x*.95, y+.012, z), (-x*.93, y+.050, z)])
-        b.grid(P, msl, lambda i, p: wt(p[2]), closed=False)
+        b.grid(P, mja, lambda i, p: wt(p[2]), closed=False)
         sup = lambda x, z, o=.004: (x, -(dj+o)*max(float(np.interp(z, zj[1:], kj[1:])), .80)*max(0, 1-min(1., abs(x)/(wj*float(np.interp(z, zj[1:], kj[1:]))))**2.5)**.425, z)
         def lin_(Q, r_, m, o=.004): b.tube([sup(x, z, o) for x, z in Q], [r_]*len(Q), m, lambda i, p: wt(p[2]), seg=6)
         z = H-.022; q0 = a0(z); b.tube([pj(a, float(np.interp(z, zj[1:], kj[1:])), z, .002) for a in np.linspace(q0, -pi-q0, 41)], [.0045]*41, ti, wt(z), seg=6, ref=(0, 0, 1))
-        for a in np.linspace(q0-.10, -pi-q0+.10, 46): b.tube([pj(a, .965, z_, .0012) for z_ in (H-.064, H-.030)], [.0021]*2, ac, wt(z), seg=5, ref=(0, 1, 0))   # canale del bajo
+        if vr:
+            for z_, r_, mt in ((H-.050, (.022, .006), tela('Canale', '#241A1E')), (H-.060, (.0052, .0100), tela('Canale crema', '#FBEFD8')), (H-.041, (.0052, .0100), tela('Canale crema', '#FBEFD8'))): b.tube([pj(a, .965, z_, .001) for a in np.linspace(q0, -pi-q0, 41)], [r_]*41, mt, wt(H-.05), seg=8, ref=(0, 0, 1))
+        else:
+          for a in np.linspace(q0-.10, -pi-q0+.10, 46): b.tube([pj(a, .965, z_, .0012) for z_ in (H-.064, H-.030)], [.0021]*2, ac, wt(z), seg=5, ref=(0, 1, 0))   # canale del bajo
         for s in (1, -1):
-            zz = np.linspace(H-.066, H+.375, 24); X_ = [(s*(AP(z_)-.002), z_) for z_ in zz]; lin_(X_, .0105, ti, .000); lin_(X_, .0062, pl_, .0062)
+            zz = np.linspace(H-.066, H+.375, 24); X_ = [(s*(AP(z_)-.002), z_) for z_ in zz]; lin_(X_, .0105 if not vr else .0052, ti, .000)
+            if vr:
+                for z_ in (H+.015, H+.105, H+.195, H+.285): p_ = Vector(sup(s*(AP(z_)+.022), z_, .004)); b.ell(p_, (.0135, .0050, .0135), ti, wt(z_), seg=14, rings=8); b.ell(p_+Vector((0, -.004, 0)), (.0098, .0040, .0098), plano('Boton', '#FFFFFF'), wt(z_), seg=14, rings=8)
+                lin_([(s*.128, H+.030), (s*.168, H+.105)], .0125, ti, .001); lin_([(s*.129, H+.033), (s*.167, H+.102)], .0085, tela('Canale crema', '#FBEFD8'), .006); continue
+            lin_(X_, .0062, pl_, .0062)
             for z_ in np.arange(H-.060, H+.372, .0125): p_ = sup(s*(AP(z_)-.002), z_, .0125); b.box(p_, (.0095, .0020, .0036), pg, None, wt(z_))
             p_ = Vector(sup(s*(AP(H-.06)-.002), H-.062, .016)); b.ell(p_, (.0150, .0060, .0190), ti, wt(H-.06), seg=14, rings=8); b.ell(p_+Vector((0, -.0035, 0)), (.0105, .0045, .0145), pl_, wt(H-.06), seg=14, rings=8); b.ell(p_+Vector((0, -.0080, -.003)), (.0050, .0020, .0050), ti, wt(H-.06), seg=10, rings=6)
             for d_, r_ in ((0, .0046), (.016, .0026)):
                 t_ = np.linspace(0, 1, 14); lin_([(s*x, z_) for x, z_ in [(AP(H+.13)+.012, H+.132-d_*.6), (.142-d_, H+.132-d_*.6)]], r_, ti if d_ == 0 else ac)
                 lin_([(s*float((1-t)**2*(.142-d_)+2*t*(1-t)*(.150-d_*.7)+t*t*.2005), H+float((1-t)**2*(.132-d_*.6)+2*t*(1-t)*(.052-d_)+t*t*(.030-d_))) for t in t_], r_, ti if d_ == 0 else ac)
-            b.tube([(s*.02, .128, H+.470), (s*.110, .100, H+.468), (s*.152, .008, H+.452), (s*.140, -.072, H+.428), (s*.106, -.118, H+.388)], [.046, .053, .050, .040, .024], msl, fw, seg=12, ref=(0, 0, 1))
-        b.ell((0, .150, H+.375), (.170, .085, .115), msl, fw, seg=22, rings=14); b.tube([(-.11, .230, H+.41), (0, .240, H+.38), (.11, .230, H+.41)], [.0035]*3, ti, fw, seg=6)
-        b.tube([(0, 0, H+.43), (0, 0, H+.55)], [.066, .062], skin, [('neck', 1.0)], seg=18); b.ell((0, -.004, H+.438), (.108, .102, .036), mshirt, fw, seg=24, rings=12); b.tube([(.103*math.cos(a), -.004-.099*math.sin(a), H+.426) for a in np.linspace(-.3, pi+.3, 25)], [.0036]*25, ti, fw, seg=6, ref=(0, 0, 1))
+            None if vr else b.tube([(s*.02, .128, H+.470), (s*.110, .100, H+.468), (s*.152, .008, H+.452), (s*.140, -.072, H+.428), (s*.106, -.118, H+.388)], [.046, .053, .050, .040, .024], msl, fw, seg=12, ref=(0, 0, 1))
+        if vr:   # cuello de canale a rayas
+            K_c = [(s_*x, y, z_) for s_, L_ in ((-1, 1), (1, -1)) for x, y, z_ in ((.080, -.142, H+.345), (.100, -.112, H+.400), (.118, -.050, H+.442), (.108, .030, H+.468), (.060, .088, H+.482))[::L_]]
+            b.tube(K_c, [(.030, .016)]*10, tela('Canale', '#241A1E'), fw, seg=12, ref=(0, 0, 1))
+            for dz in (-.011, .011): b.tube([(x*1.02, y*1.02-.004 if y < 0 else y+.002, z_+dz) for x, y, z_ in K_c], [(.0045, .0165)]*10, tela('Canale crema', '#FBEFD8'), fw, seg=8, ref=(0, 0, 1))
+        else: b.ell((0, .150, H+.375), (.170, .085, .115), msl, fw, seg=22, rings=14); b.tube([(-.11, .230, H+.41), (0, .240, H+.38), (.11, .230, H+.41)], [.0035]*3, ti, fw, seg=6)
+        b.tube([(0, 0, H+.43), (0, 0, H+.55)], [.066, .062], skin, [('neck', 1.0)], seg=18); b.ell((0, -.004, H+(.438 if not vr else .420)), (.108, .102, .036), mshirt, fw, seg=24, rings=12); b.tube([(.103*math.cos(a), -.004-.099*math.sin(a), H+.426) for a in np.linspace(-.3, pi+.3, 25)], [.0036]*25, ti, fw, seg=6, ref=(0, 0, 1))
     if sud:   # sudadera gruesa: capucha caida, cuello cruzado, cordones, bolsillo con pespunte y costuras de tinta
         ti = plano('Contorno plano', OUT); cc = tela('Cordon '+sud, sud); pes = plano('Pespunte '+sud, sud)
         b.ell((0, .135, H+.395), (.185, .095, .125), mshirt, fw, seg=22, rings=14); b.tube([(0, .150, H+.30), (0, .185, H+.24)], [(.10, .055), (.05, .03)], mshirt, fw, seg=14, ref=(1, 0, 0)); b.tube([(-.12, .222, H+.43), (0, .234, H+.40), (.12, .222, H+.43)], [.0035]*3, ti, fw, seg=6)
@@ -124,7 +174,10 @@ def personaje(name, sp, col, G, sub=1):
     if sp.get('mochila'):
         mo = tela('Mochila '+sp['mochila'], sp['mochila']); mo2 = tela('Mochila2 '+sp['mochila'], mixh(sp['mochila'], '#1B1040', .35)); y0 = .235 if sud else .20
         b.ell((0, y0, H+.20), (.165, .105, .215), mo, fw, seg=22, rings=14); b.ell((0, y0+.075, H+.10), (.115, .060, .095), mo2, fw, seg=18); b.tube([(-.04, y0, H+.42), (0, y0, H+.46), (.04, y0, H+.42)], [.010]*3, mo2, fw, seg=8)
-        for s in (1, -1): b.tube([(s*.12, .15, H+.40), (s*.150, .04, H+.462), (s*.150, -.075, H+.415), (s*.140, -.128, H+.31), (s*.150, -.112, H+.18), (s*.178, .05, H+.10)], [(.020, .011)]*6, mo2, fw, seg=10, ref=(1, 0, 0))
+        if cha:
+            for s in (1, -1): b.tube([(s*.115, .16, H+.41), (s*.138, .05, H+.482), (s*.144, -.07, H+.452), (s*.146, -.150, H+.360), (s*.150, -.176, H+.26), (s*.160, -.166, H+.16), (s*.205, -.06, H+.08), (s*.17, .14, H+.08)], [(.028, .011)]*8, tela('Tirante '+sp['mochila'], sp['mochila'], None, mixh(sp['mochila'], '#FFFFFF', .2)), fw, seg=10, ref=(1, 0, 0)); b.box((s*.153, -.190, H+.235), (.066, .012, .026), mo2, w=fw)
+        else:
+          for s in (1, -1): b.tube([(s*.12, .15, H+.40), (s*.150, .04, H+.462), (s*.150, -.075, H+.415), (s*.140, -.128, H+.31), (s*.150, -.112, H+.18), (s*.178, .05, H+.10)], [(.020, .011)]*6, mo2, fw, seg=10, ref=(1, 0, 0))
     if sp.get('zip'):
         wz = tela('Cierre', '#EDE6F6'); 
         zz = [H-.05-lo+(.50+lo)*i/16 for i in range(17)]; yz = [-dep*float(np.interp(z, zs, [max(k, .86) if k >= .7 else k for k in ws]))-.003 for z in zz]
@@ -153,7 +206,10 @@ def personaje(name, sp, col, G, sub=1):
             ti = plano('Contorno plano', OUT); ro = v.to_track_quat('Z', 'Y').to_matrix(); b.tube([wr-v*.075, wr-v*.03, wr+v*.005], [.034, .033, .032], skin, wf, seg=12)
             b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.070, .078, .076, .072, .068], msl, hom, seg=16); b.ell(el, (.0675,)*3, msl, wf, seg=18, rings=12)
             b.tube([P_(t) for t in (1., 1.2, 1.45, 1.70)], [.068, .073, .072, .054], msl, wf, seg=16, round_ends=(True, True)); b.tube([wr-v*.050, wr-v*.026], [.0465, .0455], msl, wf, seg=16, round_ends=(True, True)); b.ell(wr-v*.050, (.0520, .0520, .0050), ti, wf, rot=ro, seg=20, rings=6)
-            if cha:
+            if vr:
+                b.tube([wr-v*.052, wr-v*.022], [.0485, .0475], tela('Canale', '#241A1E'), wf, seg=18, round_ends=(True, True))
+                for q_ in (.046, .030): b.ell(wr-v*q_, (.0510, .0510, .0042), tela('Canale crema', '#FBEFD8'), wf, rot=ro, seg=20, rings=6)
+            elif cha:
                 e1 = v.cross(Vector((0, 1, 0))).normalized(); e2 = v.cross(e1); ac = plano('Contorno plano canale', '#000000')
                 for j in range(18): h_ = e1*math.cos(2*pi*j/18)+e2*math.sin(2*pi*j/18); b.tube([wr-v*.047+h_*.0470, wr-v*.029+h_*.0462], [.0021]*2, ac, wf, seg=5)
         elif sp.get('sleeve') == 'long':
@@ -177,10 +233,22 @@ def personaje(name, sp, col, G, sub=1):
         if sp.get('long'): b.tube(pts, [.076, .076, .073, .070, .068, .066, .064, .064, .066], pants, wl, seg=14, round_ends=(True, False))
         else:
             b.tube(pts, [.043]*9, skin, wl, seg=12)
-            if not sp.get('skirt'): b.tube(pts[:6], [.078, .080, .079, .077, .076, .076], pants, wl, seg=14, round_ends=(True, False))
+            if sp.get('cargo'):
+                li = plano('Contorno plano', OUT); b.tube(pts[:7], [.080, .086, .088, .089, .090, .091, .090], pants, wl, seg=16, round_ends=(True, False)); w_ = [('thigh.'+S, 1.0)]; c_ = hp+(kn-hp)*.70+Vector((s*.074, -.030, 0)); m2 = tela('Bolsillo cargo', mixh(sp['pants'], '#FFFFFF', .07))
+                b.box(c_, (.050, .078, .078), m2, w=w_); b.box(c_+Vector((s*.002, -.001, .036)), (.056, .086, .022), pants, w=w_); b.ell(c_+Vector((s*.012, -.043, .034)), (.007, .005, .007), plano('Boton cargo', '#B9AEB6'), w_, seg=8); b.ell(pts[6], (.0915, .0915, .0045), li, [('shin.'+S, 1.0)], seg=20, rings=6)
+            elif not sp.get('skirt'): b.tube(pts[:6], [.078, .080, .079, .077, .076, .076], pants, wl, seg=14, round_ends=(True, False))
         fo = [('foot.'+S, 1.0)]; sc = sp.get('shoe', '#A9A0BE'); ms = tela('Zapato '+sc, sc); so = tela('Suela', '#EFE9F6')
-        x = an.x; b.ell((x, -.035, .046), (.058, .102, .042), ms, fo, seg=14); b.ell((x, .012, .062), (.047, .05, .045), ms, fo)
-        b.tube([(x, .058, .016), (x, .0, .016), (x, -.09, .016), (x, -.112, .016)], [(.050, .015), (.054, .015), (.060, .015), (.048, .014)], so, fo, seg=12, ref=(1, 0, 0))
+        x = an.x
+        if sp.get('bota'):   # zapatilla alta de dos colores con calcetin
+            v1, ne, bl, ti = tela('Bota '+sp['bota'], sp['bota']), tela('Bota negra', '#2A2026'), tela('Bota blanca', '#FFFFFF'), plano('Contorno plano', OUT); u_ = (kn-an).normalized(); sh_ = [('shin.'+S, 1.0)]
+            b.tube([an+u_*.050, an+u_*.075, an+u_*.100, an+u_*.122], [.052, .057, .053, .056], tela('Calcetin', '#F4EAF2'), sh_, seg=14)
+            b.ell((x, -.040, .050), (.066, .110, .048), ne, fo, seg=16); b.ell((x, -.108, .046), (.062, .056, .042), bl, fo, seg=16); b.ell((x, .026, .066), (.060, .054, .058), v1, fo, seg=14)
+            b.tube([(x, .008, .070), (x, .006, .110), (x, .004, .124)], [.056, .060, .063], v1, fo, seg=16, round_ends=(False, True)); b.tube([(x, -.052, .080), (x, -.058, .125), (x, -.064, .160)], [(.036, .013), (.036, .014), (.030, .012)], ne, fo, seg=10, ref=(1, 0, 0))
+            for k_ in (1, -1): b.tube([(x+k_*.060, .030, .046), (x+k_*.066, -.012, .042), (x+k_*.066, -.050, .058)], [.017, .014, .006], v1, fo, seg=8)
+            for j in range(4): b.tube([(x-.036, -.082+.018*j, .086+.013*j), (x, -.094+.018*j, .097+.013*j), (x+.036, -.082+.018*j, .086+.013*j)], [.0062]*3, bl, fo, seg=8)
+            b.tube([(x, .066, .016), (x, .0, .016), (x, -.09, .016), (x, -.142, .016)], [(.060, .019), (.066, .019), (.070, .019), (.052, .018)], bl, fo, seg=12, ref=(1, 0, 0))
+        else: b.ell((x, -.035, .046), (.058, .102, .042), ms, fo, seg=14); b.ell((x, .012, .062), (.047, .05, .045), ms, fo)
+        None if sp.get('bota') else b.tube([(x, .058, .016), (x, .0, .016), (x, -.09, .016), (x, -.112, .016)], [(.050, .015), (.054, .015), (.060, .015), (.048, .014)], so, fo, seg=12, ref=(1, 0, 0))
         if sp.get('zapa'):
             for y in (-.03, -.055, -.08): b.box((x, y, .083+y*.10), (.05, .009, .010), so, w=fo)
     # manos: punos y manos abiertas (ejes: Y = eje de agarre, Z = dedos/arriba, X = palma)
@@ -195,7 +263,7 @@ def personaje(name, sp, col, G, sub=1):
             r = Matrix.Rotation(an, 3, 'X'); c = W+Vector((0, y, .068))+r@Vector((0, 0, l*.62)); q.ell(c, (.0165, .0165, l*.80), hand, w, rot=r, seg=10)
         r = Matrix.Rotation(-s*1.0, 3, 'X'); q.ell(W+Vector((0, s*.050, .040)), (.0165, .0165, .038), hand, w, rot=r, seg=10)
     # cabeza
-    hm = rostro('Rostro' if not sp.get('dim') else 'Rostro fila', *(() if not sp.get('dim') else ('#F3EAF8', '#DCCBEA', '#C3B0E0')))
+    hm = rostro(('Rostro' if sp.get('face') != 'comic' else 'Rostro lila') if not sp.get('dim') else 'Rostro fila', *(() if not sp.get('dim') else ('#F3EAF8', '#DCCBEA', '#C3B0E0')))
     b.ell(C, (R0, R0*.97, R0), hm, hd, seg=32, rings=20)
     hs = sp.get('hair')
     if hs:
@@ -228,6 +296,53 @@ def personaje(name, sp, col, G, sub=1):
             for i in range(9): a_ = -52+13*i; b.ell(pt(a_, HL['coleta'](a_)+7, R0*1.05), (.050, .032, .044), m, hd, seg=10, rings=7)
         if sp.get('aros'):
             for s in (1, -1): b.tube([(s*.292, -.045+.050*math.sin(t_), C[2]-.165+.055*math.cos(t_)) for t_ in np.linspace(0, 2*pi, 17)], [.0105]*17, tela('Aro', '#FFC52E'), hd, seg=8, ref=(1, 0, 0))
+        if 'visera' in hs:   # gorra girada: abertura con cinta delante a la izquierda, visera hacia atras a la derecha, rizos por debajo
+            gc = sp.get('gorra', '#8FD400'); mg = tela('Gorra '+gc, gc, mixh(gc, '#1F5A00', .55), mixh(gc, '#F6FF9A', .30)); mgo = plano('Gorra visera '+gc, mixh(gc, '#3F7A00', .48)); ti = plano('Contorno plano', OUT); ci = tela('Cinta gorra', '#4A434A'); RG = lambda l: R0*(1.17+.27*max(0., math.sin(math.radians(l)))**2.2)
+            AO, LO = -24, 31   # centro de la abertura
+            bor = lambda a: 25+11*math.cos(math.radians(a+15)); abre = lambda a: LO+22*math.sqrt(max(0, 1-((a-AO)/29)**2)) if abs(a-AO) < 29 else 0
+            P = [[pt(a, l, RG(l)) for a, l in [(a, 89.5-(89.5-max(bor(a), abre(a)))*i/11) for a in [360*j/72-180 for j in range(72)]]] for i in range(12)]; P.append([pt(a, max(bor(a), abre(a))-.6, R0*1.10) for a in [360*j/72-180 for j in range(72)]]); b.grid(P, mg, hd)
+            b.tube([pt(a, bor(a)+3.2, RG(bor(a))+.026) for a in np.linspace(AO-33, AO+31, 22)], [(.029, .010)]*22, ci, hd, seg=10, ref=(0, 0, 1))
+            for a in np.linspace(AO-21, AO+21, 6): b.ell(pt(a, bor(a)+3.4, RG(bor(a))+.0365), (.0070, .0070, .0070), ti, hd, seg=8, rings=6)
+            b.ell(pt(0, 90, RG(90)+.002), (.022, .022, .012), mg, hd, seg=14)
+            for a0 in (35, 95, 155, -90, -150): b.tube([pt(a0, l, RG(l)+.0012) for l in np.linspace(88, bor(a0)+2, 14)], [.0032]*14, ti, hd, seg=6)
+            av = math.radians(104); D_ = Vector((math.sin(av), -math.cos(av), 0)); T_ = Vector((math.cos(av), math.sin(av), 0)); c0 = Vector(C)+Vector((0, 0, .085))   # visera
+            for dz, mt, k in ((.0, mg, 1.), (-.013, mgo, .97)):
+                G_ = []
+                for i in range(9):
+                    u = i/8; fila = []
+                    for j in range(17):
+                        w_ = (j/16-.5)*2; an_ = w_*.92; r_ = R0*1.08+u*.240*k*max(.004, 1-abs(w_)**3.2)**.5; q = c0+D_*(r_*math.cos(an_*.80))+T_*(r_*math.sin(an_*.80)); q.z += dz-u*.110-.030*w_*w_-.62*r_*math.sin(an_*.80)*(.35+.65*u); fila.append(tuple(q))
+                    G_.append(fila)
+                b.grid(G_, mt, hd, closed=False)
+                if dz == 0: b.tube([Vector(q)+Vector((0, -.004, .002)) for q in G_[8][1:16]], [.003+.0075*math.sin(pi*i_/14) for i_ in range(15)], tela('Canto visera', mixh(gc, '#F6FF9A', .45)), hd, seg=8)
+            es = Vector(pt(36, bor(36)+9, RG(bor(36)+9)+.010)); n_ = (es-Vector(C)).normalized(); e1 = Vector((0, 0, 1)).cross(n_).normalized(); e2 = n_.cross(e1); ro_ = Matrix((e1, n_, e2)).transposed(); me_ = plano('Estrella gorra', '#FFCB1F')   # estrella de cuatro puntas
+            for k_ in (.050, .036, .022):   # puntas que se afilan
+                b.ell(es+n_*(.050-k_)*.12, (.62*(.066-k_)+.004, .010, k_*1.12+.010), me_, hd, rot=ro_, seg=16, rings=10); b.ell(es+n_*(.050-k_)*.12, (k_*1.0+.008, .010, .62*(.066-k_)+.004), me_, hd, rot=ro_, seg=16, rings=10)
+            mp = pelo_comic('Pelo comic '+hc, hc, sp.get('hbri', '#A06B50'))
+            def X(px, py, y):   # pelo corto: se recoge hacia la cabeza por los lados y por abajo
+                px = 490-(490-px)*.86 if px < 330 else px; py = 470+(py-470)*.45 if py > 470 else py
+                return Vector(((px-490)*.000954, y, C[2]+(420-py)*.000954))   # posicion medida sobre el dibujo del personaje
+            def mechon(Q, rr, mt=None):   # mechon grueso: camino suave con radios
+                Q = [Vector(q) for q in Q]; rr = [q*(.90 if q > .02 else 1) for q in rr]; n_ = 4*(len(Q)-1)+1; u = np.linspace(0, len(Q)-1, n_); P_ = []
+                for t in u:
+                    i_ = min(int(t), len(Q)-2); w_ = t-i_; a_, b_, c_, d_ = Q[max(0, i_-1)], Q[i_], Q[i_+1], Q[min(len(Q)-1, i_+2)]; P_.append(.5*(2*b_+(c_-a_)*w_+(2*a_-5*b_+4*c_-d_)*w_*w_+(3*b_-a_-3*c_+d_)*w_**3))
+                R_ = [float(np.interp(t, range(len(rr)), rr)) for t in u]
+                if rr[-1] < .02: b.tube(P_, R_, mt or mp, hd, seg=18); return   # punta afilada
+                b.tube(P_, [q*(.80 if i_ < len(R_)-1 else .55) for i_, q in enumerate(R_)], mt or mp, hd, seg=18); e_ = rr[-1]; ax = (P_[-1]-P_[-4]).normalized(); b.ell(P_[-1]-ax*e_*.10, (e_*1.0, e_*1.0, e_*1.10), mt or mp, hd, rot=ax.to_track_quat('Z', 'Y').to_matrix(), seg=26, rings=16)
+            k_ = .000954
+            # lado izquierdo del dibujo: mechones grandes que caen hacia fuera
+            for Q, rr in (([X(330, 290, -.02), X(285, 215, -.05), X(262, 150, -.05)], (.050, .080, .092)), ([X(270, 330, -.03), X(190, 290, -.05), X(130, 262, -.045)], (.050, .064, .074)), ([X(285, 330, -.12), X(235, 285, -.135), X(212, 252, -.130)], (.044, .055, .058)),
+                ([X(265, 400, -.03), X(170, 395, -.045), X(105, 405, -.045), X(72, 372, -.055)], (.040, .054, .055, .012)), ([X(290, 385, -.115), X(235, 365, -.130), X(192, 360, -.125)], (.036, .052, .056)), ([X(262, 470, -.03), X(205, 478, -.055), X(160, 488, -.05)], (.036, .050, .053)),
+                ([X(330, 330, -.165), X(290, 318, -.170), X(262, 318, -.160)], (.036, .048, .050)),
+                # por la abertura de la gorra
+                ([X(345, 225, -.120), X(355, 190, -.130), X(366, 163, -.130)], (.050, .066, .072)), ([X(455, 225, -.150), X(452, 190, -.165), X(450, 172, -.165)], (.046, .054, .056)), ([X(405, 225, -.130), X(408, 190, -.130), X(410, 170, -.120)], (.046, .054, .056)),
+                # mechon de la frente, con la punta vuelta
+                ([X(338, 235, -.215), X(338, 270, -.215), X(356, 300, -.222), X(390, 306, -.238), X(414, 284, -.246)], (.036, .040, .036, .022, .005)),
+                # lado derecho: melena ondulada bajo la gorra
+                ([X(600, 238, -.200), X(618, 262, -.212), X(640, 272, -.205)], (.024, .030, .028)), ([X(650, 262, -.185), X(676, 300, -.185), X(690, 335, -.165)], (.034, .046, .046)), ([X(700, 325, -.13), X(728, 375, -.125), X(722, 408, -.125)], (.042, .056, .046)), ([X(752, 390, -.06), X(772, 440, -.06), X(770, 490, -.05)], (.050, .056, .042)),
+                # nuca y costados
+                ([X(700, 380, .05), X(765, 430, .06), X(760, 500, .06)], (.055, .066, .052)), ([X(640, 420, .17), X(690, 470, .17), X(690, 545, .15)], (.060, .072, .054)), ([X(540, 420, .21), X(560, 490, .23), X(555, 560, .20)], (.062, .074, .056)), ([X(430, 420, .22), X(420, 490, .23), X(425, 570, .20)], (.062, .076, .056)), ([X(330, 400, .18), X(290, 470, .19), X(300, 550, .16)], (.062, .074, .054)),
+                ([X(300, 370, .12), X(215, 400, .13), X(185, 450, .11)], (.060, .076, .066)), ([X(320, 280, .10), X(225, 270, .11), X(165, 305, .09)], (.060, .080, .078))): mechon(Q, rr)
         if 'cola' in hs: b.tube([(.02, .22, C[2]+.13), (.02, .31, C[2]+.08), (.02, .33, C[2]-.06), (.02, .29, C[2]-.18)], [.035, .055, .05, .015], m, hd, seg=10)
         def trenza(x, y, z0, n):
             tie = tela('Liga', '#3FB79A')
@@ -244,7 +359,7 @@ def personaje(name, sp, col, G, sub=1):
             mg = tela('Gorra', '#7C4FB8'); P = [[pt(360*j/32-180, l, R0*1.12) for j in range(32)] for l in (89, 78, 64, 50, 38, 28, 22)]; b.grid(P, mg, hd)
             b.ell((0, -.27, C[2]+.105), (.17, .15, .020), mg, hd, rot=Matrix.Rotation(.12, 3, 'X'), seg=16); b.ell((0, 0, C[2]+.285), (.02, .02, .015), mg, hd)
         if 'mono' in hs: b.ell((0, .10, C[2]+.27), (.075, .07, .065), m, hd)
-    if hs or sp.get('orejas'):
+    if (hs and 'visera' not in hs) or sp.get('orejas'):
         me = tela('Oreja', '#F3E4F6', '#CDBCE2', '#FBF3FC', uvn=False); mi = plano('Oreja interior', '#E3C7E8')
         for s in (1, -1): b.ell((s*.268, .012, C[2]-.045), (.026, .044, .058), me, hd, rot=Matrix.Rotation(s*.12, 3, 'Y')); b.ell((s*.287, .004, C[2]-.045), (.012, .024, .036), mi, hd)
     body = b.obj(name+' malla', col); objs = [body]
@@ -270,7 +385,8 @@ def personaje(name, sp, col, G, sub=1):
     eye = plano('Ojo', '#210062'); wh = plano('Brillo ojo', '#FFFFFF'); iris = plano('Iris', '#4A22A8'); ch = plano('Rubor', '#FAC3D8'); br = plano('Ceja', '#1C0850'); tg = plano('Lengua', '#C93A78'); pe = plano('Peca', '#F08FA8')
     ma_ = {'o': eye, 'w': wh, 'i': iris, 'c': ch, 'b': br, 't': tg, 'p': pe, 'z': plano('Ojera', '#A78FCB')}; F = []; fs = sp.get('face', 'boy')
     ex, ey, rx, ry = {'azul': (.425, -.125, .215, .275), 'chica': (.385, -.10, .20, .315)}.get(fs, (.415, -.05, .175, .24))
-    for s in (-1, 1):
+    if fs == 'comic': F += cara_comic(sp, ma_)
+    for s in (-1, 1) if fs != 'comic' else ():
         x = s*ex
         def arc(cx=x, k=rx*1.0): return s_str([(cx-k, ey-.02), (cx, ey-.02-.115), (cx+k, ey-.02)], .050)
         if sp.get('ojeras'): F.append((s_str([(x-.19, ey-ry-.045), (x, ey-ry-.115), (x+.19, ey-ry-.045)], .050), 'z', .006, {})); F.append((s_str([(x-.12, ey-ry-.135), (x, ey-ry-.180), (x+.12, ey-ry-.135)], .034), 'z', .006, {}))
@@ -303,12 +419,12 @@ def personaje(name, sp, col, G, sub=1):
     elif fs == 'chica': sm_ = s_mou(0, -.50, .19, .055, .13); fl = s_str([(-.10, -.52), (0, -.54), (.10, -.52)], .06)
     else: sm_ = s_str([(-.14, my), (0, my-.055), (.14, my+.01)], .058); fl = s_str([(-.10, my-.02), (0, my-.015), (.10, my-.02)], .058)
     op = s_mou(0, my-.0, .165, .05, .27); fr = s_mou(.02, my-.10, .105, -.05, -.06)
-    F.append((sm_, 'o', .013, {'open': op, 'susto': s_ell(.0, my-.10, .085, .12), 'flat': fl, 'frown': s_str([(-.10, my-.09), (0, my-.02), (.10, my-.09)], .085)}))
-    F.append((s_nil((0, my-.1)), 't', .020, {'open': s_ell(.01, my-.17, .062, .052)}))
+    if fs != 'comic': F.append((sm_, 'o', .013, {'open': op, 'susto': s_ell(.0, my-.10, .085, .12), 'flat': fl, 'frown': s_str([(-.10, my-.09), (0, my-.02), (.10, my-.09)], .085)}))
+    if fs != 'comic': F.append((s_nil((0, my-.1)), 't', .020, {'open': s_ell(.01, my-.17, .062, .052)}))
     ma_['v'] = plano('Curita', '#F3B98C'); ma_['x'] = plano('Curita gasa', '#FFE3C4')
     if fs == 'rojo':
         F.append((s_str([(.42, -.44), (.72, -.31)], .155), 'o', .012, {})); F.append((s_str([(.44, -.43), (.70, -.32)], .115), 'v', .016, {})); F.append((s_ell(.57, -.375, .05, .05), 'x', .02, {}))
-    if sp.get('pecas'):
+    if sp.get('pecas') and fs != 'comic':
         for s in (-1, 1):
             for dx, dy in ((0, 0), (.07, .03), (.03, -.05)): F.append((s_ell(s*(.50+dx), -.33+dy, .014, .014), 'p', .012, {}))
     if sp.get('gafas'):

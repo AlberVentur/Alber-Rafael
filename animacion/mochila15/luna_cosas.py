@@ -11,7 +11,7 @@ def _aula(col, LA):
     b.box((-1.75, 3.6, .42), (1.7, .75, .84), F('#B87F4C')); b.box((-1.75, 3.6, .87), (1.85, .85, .07), F('#D98F4E')); [b.box((-2.2, 3.55, .94+.07*k), (.42, .32, .06), F(c)) for k, c in enumerate(('#E8475E', '#2F6FE0', '#FFD23C'))]; b.ell((-1.35, 3.5, 1.0), (.10, .10, .10), F('#E8303E'), seg=16)
     LA.planta(b, -4.3, 4.2, 1.2); [LA.lampara(b, x, 2.4, 2.55) for x in (-2.2, 2.2)]; b.obj('Aula', col, False)
 CUARTOS['aula'] = _aula
-PERS['L'] = ({k: v for k, v in dict(_heroe, shirt='#FFFFFF', chaqueta='#F0328A', pants='#35408F', shoe='#FF7DB8', hair=['coleta', 'coleta'], hc='#5A3020', liga='#FF3D9A', aros=1, pestanas=1, rubor=1).items() if k != 'rayo'}, 1.)
+PERS['h'] = (_verde, 1.); PERS['L'] = ({k: v for k, v in dict(_heroe, H=.50, shirt='#FFFFFF', chaqueta='#F0328A', pants='#35408F', shoe='#FF7DB8', hair=['coleta', 'coleta'], hc='#5A3020', liga='#FF3D9A', aros=1, pestanas=1, rubor=1, face='comic', mira=-.08).items() if k != 'rayo'}, 1.)
 PERS['P'] = (dict(H=.62, shirt='#8A6A4A', pants='#4A4460', long=1, hair=['corto', 'rizos'], hc='#B9B0C4', sleeve='long', gafas=1, collar='#FFFFFF', zip=1), 1.)
 # ------------------------------------------------------------ objetos
 def _cronom(b, c1, c2):   # cronometro dorado con el simbolo de pausa

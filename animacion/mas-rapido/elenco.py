@@ -15,7 +15,7 @@ def tela(name, base_, shade=None, light=None, stripe=None, uvn=True):
         for u0, hw, v0, v1 in stripe[1]:
             k = t.m('MULTIPLY', t.m('LESS_THAN', t.m('ABSOLUTE', t.m('SUBTRACT', U[0], u0)), hw), t.m('MULTIPLY', t.m('GREATER_THAN', U[1], v0), t.m('LESS_THAN', U[1], v1))); w = k if w is None else t.m('MAXIMUM', w, k)
         c = t.mix(w, c, lin(stripe[0]))
-    s, r = _cam(t); so = lin('#C3AFE0' if piel else '#5B4A9C'); cl = lin('#FFFFFF')
+    s, r = _cam(t); so = lin(('#C3AFE0' if 'lila' not in name else '#CFBFEA') if piel else '#5B4A9C'); cl = lin('#FFFFFF')
     d = t.m('ADD', t.m('MULTIPLY', s[0], .62), t.m('MULTIPLY', s[1], -.78))          # 1 = abajo a la derecha
     lu = t.m('MULTIPLY', t.ss(d, -.15, -.85), .022 if not piel else .35); c = t.mix(lu, c, cl)
     c = t.mix(t.m('MULTIPLY', t.ss(d, .02, .98), .62 if not piel else .72), c, t.mix(1.0, c, so, 'MULTIPLY'))
@@ -25,8 +25,9 @@ def tela(name, base_, shade=None, light=None, stripe=None, uvn=True):
 def rostro(name, *a):
     """cara blanca con degradado lila, media luna arriba a la izquierda con filo claro."""
     if name in MATS: return MATS[name]
+    lin = globals()['_lin'] if 'lila' in name and '_lin' in globals() else globals()['lin']
     m, t = newmat(name); s, r = _cam(t); dx = t.m('ADD', s[0], .12); dy = t.m('SUBTRACT', s[1], .22); q = t.m('SQRT', t.m('ADD', t.m('MULTIPLY', dx, dx), t.m('MULTIPLY', dy, dy)))
-    c = t.mix(t.ss(q, .22, .80), lin('#FFFEFF'), lin('#F1E3F4')); c = t.mix(t.ss(q, .70, 1.18), c, lin('#CDB9E3'))
+    c = t.mix(t.ss(q, .22, .80), lin('#FFFEFF'), lin('#F1E3F4' if 'lila' not in name else '#F8F2FB')); c = t.mix(t.ss(q, .70, 1.18), c, lin('#CDB9E3'))
     d = t.m('ADD', t.m('MULTIPLY', s[0], -.82), t.m('MULTIPLY', s[1], .57)); e = t.m('SQRT', t.m('ADD', t.m('POWER', t.m('SUBTRACT', s[0], .115), 2.0), t.m('POWER', t.m('ADD', s[1], .085), 2.0)))
     lun = t.m('MULTIPLY', t.ss(e, .925, .945), t.ss(d, .20, .45)); c = t.mix(lun, c, lin('#C3ADE1'))
     c = t.mix(t.m('MULTIPLY', t.ss(r, .955, .97), t.ss(d, .45, .7)), c, lin('#E9DDF5')); t.emit(c); return m
@@ -34,9 +35,15 @@ E2 = os.environ.get('ESTILO') == '2'   # segundo acabado: piel calida, sombra ro
 if E2:
     _lin = lin; _cal = {'#F1E3F4': '#FBEFE6', '#CDB9E3': '#E3C3BE', '#C3ADE1': '#CDABC0', '#E9DDF5': '#F7E6DC', '#C3AFE0': '#D9B6B4', '#5B4A9C': '#4A3C84', '#F1E8F8': '#FFF3E8', '#C9BAE2': '#E9CDC0', '#FBF6FD': '#FFFBF4', '#F3E4F6': '#FFEFE4', '#CDBCE2': '#E9CDC0', '#F6F0FB': '#FFF5EA', '#CDBFE6': '#E9CDC0', '#FFFDFF': '#FFFCF6', '#E4D8F2': '#FBEDE0', '#BFB0DD': '#DDBBB0', '#F1E9F8': '#FFF8F0'}
     lin = lambda c: _lin(_cal.get(c, c))
+def pelo_comic(name, base_, bri):
+    """pelo de tebeo: color plano, media luna de brillo arriba a la izquierda y sombra neta abajo a la derecha en cada mechon."""
+    if name in MATS: return MATS[name]
+    m, t = newmat(name); s, r = _cam(t); d = t.m('ADD', t.m('MULTIPLY', s[0], -.70), t.m('MULTIPLY', s[1], .714)); c = lin(base_)
+    c = t.mix(t.ss(d, -.22, -.30), c, lin('#120A0D')); e = t.m('SQRT', t.m('ADD', t.m('POWER', t.m('SUBTRACT', s[0], .20), 2.0), t.m('POWER', t.m('ADD', s[1], .20), 2.0)))
+    c = t.mix(t.m('MULTIPLY', t.ss(e, .93, .97), t.ss(d, .35, .60)), c, lin(bri)); k = t.m('SUBTRACT', 1.0, t.ss(t.toon(), .10, .34)); c = t.mix(t.m('MULTIPLY', k, .45), c, lin('#120A0D')); t.emit(c); return m
 base.tela, base.rostro = tela, rostro
 import personajes; personajes.OUT = base.OUT
-personajes.tela, personajes.rostro = tela, rostro
+personajes.tela, personajes.rostro, personajes.pelo_comic = tela, rostro, pelo_comic
 from personajes import personaje
 HEROE = dict(H=.46, shirt=('#0A39CD', '#062DA5', '#0D41DA'), pants='#1B1F55', long=1, face='azul', shoe='#1D5FC4', zapa=1, w=(.185, 0), low=.02, blanca=1, rayo=1)
 # esc = estatura relativa en pantalla (la usa el montaje)

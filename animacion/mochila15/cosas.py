@@ -43,6 +43,7 @@ CUARTOS.update({n: _ingles(_s(n)) for n in ('dormitorio', 'salon', 'pasillo', 'c
 # ------------------------------------------------------------ reparto
 def _de(n, **k): return (dict(PERS[n][0], **k), 1.)
 _heroe = PERS['heroe'][0]
+_verde = dict(H=.52, shirt=('#2B2024', '#140C10', '#3A2C32'), chaqueta='#8FD400', varsity='#FBE9CB', pants='#2E2429', cargo=1, face='comic', bota='#8FD400', w=(.172, 0), low=.02, blanca=1, hair=['visera', 'visera'], hc='#35272C', gorra='#8FD400', pecas=1, mochila='#6E1F96')   # protagonista: gorra verde con estrella, rizos y chaqueta de beisbol
 def _al(i, H=.46): return (dict(PERS[f'alum{i}'][0], H=H), 1.)
 _papa = dict(PERS['papa'][0]); _nino = {k: v for k, v in _papa.items()}
 PERS.update(h=(_heroe, 1.), c=PERS['cargado'], K=(dict(_heroe, H=.34), 1.), k=(dict(_heroe, H=.34, mochila='#C8302E'), 1.), j=(dict(_heroe, H=.40, mochila='#C8302E'), 1.), d=(_papa, 1.), T=(dict(_papa, H=.48, mochila='#C8302E', shirt='#5AA85A'), 1.), D=(dict(_papa, H=.34, mochila='#C8302E', shirt='#5AA85A'), 1.), U=(dict(_papa, H=.34, mochila='#C8302E', shirt='#5B78C8', hc='#7A3B1E'), 1.),
