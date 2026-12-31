@@ -7,7 +7,7 @@ D = os.environ['LARGO']; T = os.environ['TOMAS']; SR = 48000; M = WhisperModel('
 for toma, quien, tono, vel, pau, texto in json.load(open(sys.argv[1])):
     k = 2**(tono/12); a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{T}/{toma}.wav', '-af', f'aresample={SR},asetrate={int(SR*k)},aresample={SR},atempo={vel/k:.4f}', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').copy()
     on = np.nonzero(np.abs(a) > .02)[0]; a = a[max(0, on[0]-int(.03*SR)):on[-1]+int(.09*SR)]; n = int(.012*SR); a[:n] *= np.linspace(0, 1, n); a[-n*3:] *= np.linspace(1, 0, n*3); a *= 10**(-17/20)/np.sqrt((a**2).mean()); a = np.tanh(a*1.05)/1.05
-    t += pau; w = nz(texto); q = [x for s in M.transcribe(np.concatenate([np.zeros(3200, 'f4'), a[::3], np.zeros(6400, 'f4')]), language='es', word_timestamps=True)[0] for x in s.words]; q = [(v, x.start-.2) for x in q for v in nz(x.word)]
+    t += pau; w = nz(texto); q = [x for s in M.transcribe(np.concatenate([np.zeros(3200, 'f4'), a[::3], np.zeros(6400, 'f4')]), language=os.environ.get('IDIOMA', 'es'), word_timestamps=True)[0] for x in s.words]; q = [(v, x.start-.2) for x in q for v in nz(x.word)]
     if len(q) != len(w): print('AVISO', toma, w, q); q = [(v, i*len(a)/SR/len(w)) for i, v in enumerate(w)]
     W += [round(t+max(0., float(x[1])), 3) for x in q]; X.append((t, a)); B.append((quien, t, t+len(a)/SR)); tx.append(texto); print(f'{t:5.2f}-{t+len(a)/SR:5.2f}', quien, texto); t += len(a)/SR
 tot = round(t+.45, 2); Y = np.zeros(int(tot*SR)); E = np.zeros(int(tot*30)+2); C = E.copy()

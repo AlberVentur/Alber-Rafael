@@ -15,9 +15,9 @@ def cortes():
     """[(cuadro inicial, parrafo, plano)] en orden, cuadros de toda la pelicula."""
     R = []
     for p in sorted(TX):
-        w = nz(TX[p]); t = TJ['p'][p]['w']; q0 = 0
+        t = TJ['p'][p]['w']; q0 = 0; nz_ = nz if len(nz(TX[p])) == len(t) else (lambda s: re.sub(r'[^\w]+', ' ', s.lower()).split()); w = nz_(TX[p])
         for k, pl in enumerate(P[p]):
-            f = nz(pl[0])
+            f = nz_(pl[0])
             if not f: a = TJ['p'][p]['ini'] if R else 0
             else:
                 h = [q for q in range(q0, len(w)) if w[q:q+len(f)] == f]; assert h, (p, pl[0]); q0 = h[0]+1; a = t[h[0]]
@@ -171,7 +171,7 @@ for i, (f, g, p, pl) in enumerate(BL):
         for t, k in sorted(G_, key=lambda q: q[0]):
             if t <= 0: K0.update(k)
         G_ = [q for q in G_ if q[0] > 0]; K0.setdefault('hL', FL(1, Hp)); K0.setdefault('hR', FL(-1, Hp)); K0.setdefault('cara', {}); K0.update(x=a['x'], y=a['y']); hab = [(u, w if v is None else v) for u, v in hab]
-        cam_ = anda(a['va'], a.get('modo', 'camina'), a['x'], a['y'], a.get('manos', toc), r.uniform(0, 6)) if a.get('va') else (lambda t, d=a['desliza']: dict(x=float(np.interp(t, [q[0] for q in d], [q[1] for q in d])), y=d[0][2])) if a.get('desliza') else None; parp = [r.uniform(.2, 1.5)+2.3*j for j in range(3)]
+        cam_ = anda(a['va'], a.get('modo', 'camina'), a['x'], a['y'], a.get('manos', toc), a['fase'] if 'fase' in a else r.uniform(0, 6)) if a.get('va') else (lambda t, d=a['desliza']: dict(x=float(np.interp(t, [q[0] for q in d], [q[1] for q in d])), y=d[0][2])) if a.get('desliza') else None; parp = [r.uniform(.2, 1.5)+2.3*j for j in range(3)]; parp = a.get('parp', parp)
         def camino(t, c=cam_, t0=T[i], h=Hp): globals().__setitem__('H_', h); return c(t-t0)
         ac = acto(i, P_, [(0, K0)]+G_, sem=r.randint(1, 999), parp=parp, habla=hab, vivo=a.get('vivo', 1.), **(dict(camino=camino) if cam_ else {})); a['actor'] = ac; a['pasos'] = getattr(cam_, 'pasos', [])
 PR = {}
@@ -206,13 +206,17 @@ for i, (f, g, p, pl) in enumerate(BL):
         if 'cam' in q: OBJ_CAM.append((e, q, i, ta, tb)); continue
         for f_ in range(round(ta*FPS), round(tb*FPS)+1):
             u = f_/FPS-ta
-            if 'en' in q: a = POS[i, q['en']]; e.location = mano_en(a, q.get('S', 'R'), f_, q.get('sube', .13))+Vector(q.get('d', (0, 0, 0))); e.rotation_euler = (0, math.radians(q.get('rot', 0)+q.get('osc', 0)*math.sin(u*9)), az)
+            if 'lomo' in q:   # colgado a la espalda del actor
+                ac = POS[i, q['lomo']]['actor']; d = ac.C[min(max(f_, ac.n0), ac.n1)]; y = math.radians(float(d['yaw'][0])); b_ = q.get('atras', .4); e.location = (float(d['x'][0])-b_*math.sin(y), float(d['y'][0])+b_*math.cos(y), float(d['z'][0])+float(d['pel'][2])+q.get('alto', .8)); e.rotation_euler = (0, math.radians(q.get('osc', 0)*math.sin(u*6.6)), y+pi)
+            elif 'en' in q: a = POS[i, q['en']]; e.location = mano_en(a, q.get('S', 'R'), f_, q.get('sube', .13))+Vector(q.get('d', (0, 0, 0))); e.rotation_euler = (0, math.radians(q.get('rot', 0)+q.get('osc', 0)*math.sin(u*9)), az)
             else:
                 V = q.get('va') or [(0, *q['w'])]; e.location = [float(np.interp(u, [v[0] for v in V], [v[k] for v in V])) for k in (1, 2, 3)]
                 if q.get('bota'): e.location.z += abs(math.sin(u*9))*q['bota']*math.exp(-2.5*u)
                 e.rotation_euler = (0, math.radians(q.get('rot', 0)+q.get('osc', 0)*math.sin(u*9)+q.get('gira', 0)*u), math.radians(q.get('yaw', 0)) if 'yaw' in q else az)
             s = muelle(u*1.6) if q.get('pop', 1) else 1; e.scale = (s,)*3; [e.keyframe_insert(k, frame=f_) for k in ('location', 'rotation_euler', 'scale')]
     # monedas: una por paso, lluvia o montones
+    for t, x, y, s_, n_ in pl[4].get('polvo', []):
+        for k_ in range(6): polvo(round((T[i]+t)*FPS), (x+.35*s_*math.cos(k_*1.047), y+.25*s_*math.sin(k_*1.047)), (1.1*s_*math.cos(k_*1.047), 1.1*s_*math.sin(k_*1.047)), s_, max(1, n_//6))
     r = hs(p, pl[0], 'oro'); fin_ = INI[i+1]
     for a in pl[3]:
         if a.get('oro'):
