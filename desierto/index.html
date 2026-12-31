@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a120b">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Arenal · Supervivencia en el desierto</title>
+<meta name="description" content="Juego en primera persona: explora el desierto, caza, monta a caballo, busca tesoros y juega con un amigo usando un código.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body class="en-menu">
+<canvas id="lienzo"></canvas>
+<div id="vineta" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <canvas id="brujula" width="840" height="116" aria-hidden="true"></canvas>
+  <div id="arriba-izq"><b id="h-hora">08:00</b><span id="h-clima">Despejado</span><button id="h-codigo" title="Copiar código"></button><ul id="h-lista"></ul></div>
+  <div id="arriba-der"><div id="h-monedas"><i class="moneda"></i><b>0</b></div><button id="b-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div id="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="telescopio" aria-hidden="true" hidden></div>
+  <div id="avisos" role="status"></div>
+  <div id="uso" hidden><kbd>E</kbd><span id="uso1"></span><span id="uso2" hidden><kbd>R</kbd><span></span></span></div>
+  <div id="estado"><label>Vida<span class="barra vida"><i></i></span></label><label>Hambre<span class="barra hambre"><i></i></span></label></div>
+  <div id="armas"></div>
+  <div id="comida"><span><b id="h-asada">0</b> asada</span><span><b id="h-carne">0</b> cruda</span></div>
+  <div id="tactil" hidden>
+    <div id="palanca"><i></i></div>
+    <button id="t-fuego" class="tb g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+    <button id="t-mira" class="tb">Apuntar</button><button id="t-salto" class="tb">Saltar</button><button id="t-usar" class="tb u" hidden>Usar</button>
+    <button id="t-seguro" class="tb u" hidden>Seguro</button>
+    <button id="t-comer" class="tb s">Comer</button><button id="t-luz" class="tb s">Luz</button><button id="t-caballo" class="tb s">Caballo</button><button id="t-arma" class="tb s">Arma</button>
+  </div>
+</div>
+
+<main id="menu">
+  <section id="p-carga" class="pant"><h1>Arenal</h1><div class="carga"><i id="carga-b"></i></div><p id="carga-t">Preparando el desierto…</p></section>
+
+  <section id="p-cuenta" class="pant" hidden>
+    <h1>Arenal</h1><p class="lema">Un desierto, tu caballo y lo que logres cazar antes de que caiga la noche.</p>
+    <form id="f-cuenta" autocomplete="on">
+      <div class="dos" role="tablist"><button type="button" role="tab" data-modo="registrar" aria-selected="true">Registrarme</button><button type="button" role="tab" data-modo="entrar" aria-selected="false">Ya tengo usuario</button></div>
+      <label>Nombre<input id="c-nombre" name="username" autocomplete="username" maxlength="16" required></label>
+      <label>Contraseña<input id="c-clave" name="password" type="password" autocomplete="new-password" maxlength="60" required></label>
+      <p class="error" id="c-error" role="alert"></p>
+      <button class="pri" id="c-ok">Registrarme</button>
+      <small>Tu usuario se guarda en este aparato. No uses la contraseña de tu correo ni de tu banco.</small>
+    </form>
+  </section>
+
+  <section id="p-inicio" class="pant" hidden>
+    <h1>Arenal</h1>
+    <p class="hola"><b id="i-nombre"></b><span><i class="moneda"></i><em id="i-monedas">0</em></span><button id="i-salir" class="liga">Cambiar de usuario</button></p>
+    <div class="acciones">
+      <button class="pri" id="i-iniciar"><b>Iniciar partida</b><span id="i-inicio-t">Crea un mundo y recibe un código para invitar</span></button>
+      <form id="f-unir"><label for="u-codigo">Unirme a una partida</label><div><input id="u-codigo" maxlength="6" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sec">Unirme</button></div><p class="error" id="u-error" role="alert"></p></form>
+      <button class="liga" id="i-nuevo" hidden>Empezar en un mundo nuevo</button>
+    </div>
+    <fieldset id="personajes"><legend>Tu personaje</legend><div></div></fieldset>
+    <footer><button class="liga" id="i-ajustes">Ajustes</button><button class="liga" id="i-controles">Controles</button><button class="liga" id="i-creditos">Créditos</button></footer>
+  </section>
+</main>
+
+<dialog id="d-tienda"><header><h2>Tienda</h2><span class="saldo"><i class="moneda"></i><b></b></span><button class="cerrar" aria-label="Cerrar">✕</button></header><p>Todas las armas traen balas ilimitadas. Se quedan contigo para siempre.</p><div id="tienda-l"></div></dialog>
+<dialog id="d-pausa"><header><h2>Pausa</h2></header><p id="pausa-cod"></p><button class="pri" id="d-seguir">Seguir jugando</button><button class="sec" id="d-ajustes">Ajustes</button><button class="sec" id="d-controles">Controles</button><button class="sec" id="d-salir">Guardar y salir</button></dialog>
+<dialog id="d-info"><header><h2></h2><button class="cerrar" aria-label="Cerrar">✕</button></header><div id="info-c"></div></dialog>
+<dialog id="d-muerte"><h2>El desierto te venció</h2><p>Perdiste la mitad de la carne cruda. Tus monedas y tus armas siguen contigo.</p><button class="pri" id="d-revivir">Volver al pueblo</button></dialog>
+<div id="girar"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4"/><path d="M52 30a22 22 0 0 1-10 20M42 44v7h7"/></svg><p>Gira tu teléfono: este juego se juega en horizontal.</p></div>
+<script type="module" src="src/juego.js"></script>
+</body>
+</html>
