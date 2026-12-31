@@ -1,43 +1,53 @@
-"""Mano de dibujo animado, por piezas: palma redonda, tres dedos cortos y gordos y un pulgar ancho, cada pieza con su propia
-linea de tinta (los huecos entre piezas dejan ver un nucleo de tinta). Claves de forma por mano:
+"""Mano de dibujo animado: palma pequena y redonda, tres dedos largos en abanico que nacen pegados a la palma y un pulgar que
+cruza por delante. Las lineas interiores son arcos de tinta finos. Claves de forma por mano:
 cierra (puno), curva (dedos doblados), onda (los dedos se mueven uno tras otro), indice (senalar).
 Ejes de la mano: Z = dedos, -X = palma, pulgar hacia s*Y (s = 1 izquierda, -1 derecha)."""
 import bpy, bmesh, math
 from mathutils import Vector
 from base import MB, plano, OUT
+EM = 1.16   # tamano general
 RB = .0345   # radio de la linea de la muneca
-E_ = 1.06   # tamano general
-SEP = .0440; RD = (.0190, .0198, .0186); LD = (.054, .060, .050)   # separacion, radio y largo de los dedos
+RP, HP, ZP = .0480, .0300, .0230   # palma: radio, medio grosor y altura del centro
+RD = (.0215, .0222, .0215); LD = (.066, .076, .073); AB = (27, 1, -25); Y0 = (.032, .000, -.032)   # dedos: radio, largo, abanico y nacimiento (0 = junto al pulgar)
 def _camino(b, W, P, R, piel, w, ref=(1, .2, .1)):
-    o = len(b.v); b.tube([W+Vector(p)*E_ for p in P], [r*E_ for r in R], piel, w, seg=14, ref=ref); b.cap(o, 14, piel, True); b.cap(len(b.v)-14, 14, piel)   # con las dos puntas tapadas
+    o = len(b.v); b.tube([W+Vector(p) for p in P], R, piel, w, seg=14, ref=ref); b.cap(o, 14, piel, True); b.cap(len(b.v)-14, 14, piel)
 def _dedo(b, W, s, k, est, piel, w):
-    """k 0..2 (0 = junto al pulgar)"""
-    y = s*SEP*(1-k); ab = s*(.13-.13*k); cu, puno = est; r = RD[k]; z0 = .081-(.004 if k != 1 else 0)
-    if puno: P = [(-.031+.029*math.cos(math.radians(g)), y, z0-.022+.026*math.sin(math.radians(g))) for g in (12, 52, 92, 134, 176)]+[(-.061, y, z0-.042)]
+    cu, puno = est; r = RD[k] if not puno else .0186
+    if puno: P = [(-.026+.034*math.cos(math.radians(g)), s*(.039-.039*k), ZP+.016+.031*math.sin(math.radians(g))) for g in (0, 36, 72, 108, 144, 180)]+[(-.062, s*(.039-.039*k), ZP-.004)]
     else:
-        P = [Vector((0, y, z0))]; th = math.radians(cu)
+        P = [Vector((0, s*Y0[k]*.72, ZP+.012))]; ab = math.radians(AB[k])*s; th = math.radians(cu); P.append(P[0]+Vector((0, math.sin(ab), math.cos(ab)))*.030); ab *= max(.35, 1-abs(cu)/130)
         for i in range(5): a = th*(i+.6)/4.6; P.append(P[-1]+Vector((-math.sin(a), math.sin(ab)*math.cos(a), math.cos(a)*math.cos(ab)))*LD[k]/5)
-    _camino(b, W, P, [r*.94, r, r*1.02, r*1.03, r*1.01, r*.97], piel, w)
+    _camino(b, W, P, [r*.90, r*.96, r, r, r, r, r*.97], piel, w)
 def _pulgar(b, W, s, est, piel, w):
     cu, puno = est
-    if puno: P = [(-.030, s*.062, .006), (-.054, s*.056, .014), (-.076, s*.040, .020), (-.090, s*.018, .024), (-.093, -s*.004, .026)]
+    if puno: P = [(-.040, s*.050, ZP-.026), (-.064, s*.042, ZP-.018), (-.083, s*.024, ZP-.010), (-.092, s*.004, ZP-.005), (-.093, -s*.014, ZP-.003)]
     else:
-        P = [Vector((-.010, s*.069, .000))]; a0 = math.radians(33); c = math.radians(cu)
-        for i in range(4): a = a0-.07*i; q = c*(i+1)/4; P.append(P[-1]+Vector((-math.sin(q), s*math.sin(a)*math.cos(q), math.cos(a)*math.cos(q)))*.0145)
-    _camino(b, W, P, [.0190, .0204, .0210, .0208, .0196], piel, w)
+        P = [Vector((-.050, s*.022, ZP-.020))]; c = math.radians(cu)
+        for i in range(4): a = math.radians(66-7*i); q = c*(i+1)/4; P.append(P[-1]+Vector((-math.sin(q)+.10, s*math.sin(a)*math.cos(q), math.cos(a)*math.cos(q)))*.0172)
+    _camino(b, W, P, [.0212, .0222, .0226, .0224, .0212], piel, w)
+def _palma(b, W, piel, w):
+    """disco grueso de canto redondo"""
+    pw = lambda x, e: math.copysign(abs(x)**e, x); G = []; n = 26
+    for i in range(13):
+        t = min(max(math.pi*i/12, .03), math.pi-.03); r = RP*pw(math.sin(t), .72); x = -HP*pw(math.cos(t), .80); G.append([W+Vector((x, r*math.cos(2*math.pi*j/n), ZP+r*1.02*math.sin(2*math.pi*j/n))) for j in range(n)])
+    o = b.grid(G, piel, w); b.cap(o, n, piel, True); b.cap(o+12*n, n, piel)
+def _arco(b, W, s, x, a0, a1, r, ti, w):
+    b.tube([W+Vector((x, s*RP*.965*math.sin(math.radians(a0+(a1-a0)*i/14)), ZP+RP*.985*math.cos(math.radians(a0+(a1-a0)*i/14)))) for i in range(15)], [r]*15, ti, w, seg=6, ref=(1, 0, 0))
 EST = {   # curvatura en grados de (dedo 0, 1, 2, pulgar), y si va en puno
- 'base': [(14, 0), (12, 0), (14, 0), (8, 0)], 'cierra': [(0, 1)]*4, 'curva': [(78, 0), (84, 0), (90, 0), (40, 0)],
- 'onda': [(-14, 0), (12, 0), (50, 0), (20, 0)], 'indice': [(4, 0), (0, 1), (0, 1), (0, 1)]}
+ 'base': [(10, 0), (7, 0), (10, 0), (6, 0)], 'cierra': [(0, 1)]*4, 'curva': [(80, 0), (86, 0), (92, 0), (42, 0)],
+ 'onda': [(-14, 0), (12, 0), (50, 0), (20, 0)], 'indice': [(2, 0), (0, 1), (0, 1), (0, 1)]}
 def _malla(arms, est, piel):
-    b = MB(); ti = plano('Tinta mano', OUT)
+    b = MB(); ti = plano('Tinta mano', OUT); N0 = 0
     for S, s in (('L', 1), ('R', -1)):
-        W = arms[S][2]; w = [('hand.'+S, 1.0)]; E = EST[est.get(S, 'base')]; V = lambda *q: W+Vector(q)*E_
-        b.ell(V(-.002, 0, .021), (.0420*E_, .0620*E_, .0520*E_), piel, w, seg=22, rings=14)          # palma
+        W = arms[S][2]; w = [('hand.'+S, 1.0)]; q = est.get(S, 'base'); E = EST[q]; _palma(b, W, piel, w)
         D = (W-arms[S][1]).normalized(); b.ell(W-D*.037, (RB, RB, .0036), ti, [('fore.'+S, 1.0)], rot=D.to_track_quat('Z', 'Y').to_matrix(), seg=20, rings=6)   # linea de la muneca, sigue al brazo
-        pu = E[1][1]; b.ell(V(0, 0, .070 if not pu else .045), (.0060*E_, .0520*E_ if not pu else .03, .0180*E_), ti, w, seg=16, rings=6)              # tinta entre palma y dedos
-        b.ell(V(-.004, s*.056, .014), (.0060*E_, .0200*E_, .0180*E_), ti, w, seg=12, rings=6)     # tinta entre palma y pulgar
+        pu = E[1][1]; r = .0004 if q == 'cierra' else .0040
+        for x in (-.0215, .0215): _arco(b, W, s, x*(.3 if q == 'cierra' else 1), (-60 if not pu else 14), 60, r, ti, w)   # donde nacen los dedos, por delante y por detras
         for k in range(3): _dedo(b, W, s, k, E[k], piel, w)
         _pulgar(b, W, s, E[3], piel, w)
+        n0 = N0; N0 = len(b.v)
+        for i in range(n0, N0):
+            if b.w[i] == w: b.v[i] = tuple(W+(Vector(b.v[i])-W)*EM)
     return b
 def manos_nuevas(p):
     piel = next(m for m in p.ma.data.materials if m); col = p.ma.users_collection[0]; o = _malla(p.arms, {}, piel).obj('manos', col); me = o.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
@@ -50,5 +60,7 @@ def manos_nuevas(p):
     def key(f, **d):
         m = {S: d.pop('m'+S, None) for S in 'LR'}; base_key(f, **dict(d, abierta=1))
         for S in 'LR':
-            for n, x in zip(('cierra', 'curva', 'onda', 'indice'), m[S] or (0, 0, 0, 0)): kb = ma.data.shape_keys.key_blocks[f'{n}.{S}']; kb.value = x; kb.keyframe_insert('value', frame=f)
+            c, u, o, i = m[S] or (0, 0, 0, 0)
+            if 0 < c < 1: c, u = (0, max(u, c/.6)) if c < .6 else ((c-.6)/.4, (1-c)/.4)   # al cerrar pasa por los dedos doblados: nunca se aplastan
+            for n, x in zip(('cierra', 'curva', 'onda', 'indice'), (c, u, o, i)): kb = ma.data.shape_keys.key_blocks[f'{n}.{S}']; kb.value = x; kb.keyframe_insert('value', frame=f)
     p.key = key; return p

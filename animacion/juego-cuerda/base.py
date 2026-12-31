@@ -102,6 +102,8 @@ def contorno_mat():
     if 'Contorno' in MATS: return MATS['Contorno']
     m, t = newmat('Contorno'); t.emit(lin(OUT)); m.use_backface_culling = True; m.use_backface_culling_shadow = True; return m
 
+import os
+FINA = os.environ.get('ESTILO') == '2'
 # ------------------------------------------------------------ contorno por nodos (px constantes)
 def grupo_contorno(px=6.0, cap=.0125, name='Contorno violeta', sombra=True):
     g = bpy.data.node_groups.new(name, 'GeometryNodeTree')
@@ -123,7 +125,10 @@ def grupo_contorno(px=6.0, cap=.0125, name='Contorno violeta', sombra=True):
     k = n('ShaderNodeValue'); k.name = k.label = 'px_por_distancia'; k.outputs[0].default_value = px/3467
     th = ma('MINIMUM', ma('MULTIPLY', dist.outputs['Value'], k.outputs[0]), cap)
     sc = n('ShaderNodeVectorMath', operation='SCALE'); L.new(nor.outputs[0], sc.inputs[0]); L.new(th, sc.inputs['Scale'])
-    sp = n('GeometryNodeSetPosition'); L.new(gi.outputs[0], sp.inputs[0]); L.new(sc.outputs[0], sp.inputs['Offset'])
+    sp = n('GeometryNodeSetPosition'); pi_ = gi.outputs[0]
+    if FINA:   # las lineas dibujadas (costuras, tinta) no llevan contorno propio
+        na = n('GeometryNodeInputNamedAttribute', data_type='BOOLEAN'); na.inputs['Name'].default_value = 'tinta'; de = n('GeometryNodeDeleteGeometry', domain='FACE'); L.new(pi_, de.inputs['Geometry']); L.new(na.outputs['Attribute'], de.inputs['Selection']); pi_ = de.outputs[0]
+    L.new(pi_, sp.inputs[0]); L.new(sc.outputs[0], sp.inputs['Offset'])
     fl = n('GeometryNodeFlipFaces'); L.new(sp.outputs[0], fl.inputs[0])
     sm = n('GeometryNodeSetMaterial'); L.new(fl.outputs[0], sm.inputs[0]); sm.inputs['Material'].default_value = contorno_mat()
     j = n('GeometryNodeJoinGeometry')
@@ -198,6 +203,9 @@ class MB:
         for m in s.mats: me.materials.append(m)
         me.polygons.foreach_set('material_index', s.mi); me.polygons.foreach_set('use_smooth', [smooth]*len(s.f))
         ul = me.uv_layers.new(name='UV'); ul.data.foreach_set('uv', [c for f in s.uv for q in f for c in q])
+        if FINA:
+            tt = [m.name.startswith(('Contorno plano', 'Pespunte', 'Tinta')) for m in s.mats]
+            if any(tt): me.attributes.new('tinta', 'BOOLEAN', 'FACE').data.foreach_set('value', [tt[i] for i in s.mi])
         me.validate(); me.update()
         ob = bpy.data.objects.new(name, me); col.objects.link(ob)
         vg = {}

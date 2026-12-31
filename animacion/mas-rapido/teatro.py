@@ -12,7 +12,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); base.MATS.clear(); sc = bpy.co
 def coleccion(n): c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
 SET, EXTRA, ACT, CTRL = [coleccion(n) for n in ('Decorado', 'Publico', 'Actores', 'Camara')]
 MONTA(SET, EXTRA) if 'MONTA' in globals() else DE.decorado(SET, EXTRA)
-PXA, PXB = (8.6, 6.4) if E2 else (7.0, 4.6); G = grupo_contorno(PXA, .017, 'Contorno actores'); GB = grupo_contorno(PXB, .014, 'Contorno publico'); GRUPOS = [(G, PXA), (GB, PXB)]
+PXA, PXB = (6.4, 5.0) if E2 else (7.0, 4.6); G = grupo_contorno(PXA, .017, 'Contorno actores'); GB = grupo_contorno(PXB, .014, 'Contorno publico'); GRUPOS = [(G, PXA), (GB, PXB)]
 def esp(q, **k): d = dict(E[q][0]); d.update(k); return d
 if 'MONTA' not in globals(): h = manos_nuevas(personaje('Heroe', esp('heroe'), ACT, G, 2)); l = manos_nuevas(personaje('Lina', esp('lina'), ACT, G, 2)); print('trenzas', trenzas_vivas(l))
 NP = len(T)-1

@@ -89,11 +89,11 @@ def personaje(name, sp, col, G, sub=1):
         def linea(Q, r_, m, o=.004): b.tube([(x, fy2(x, z, o), z) for x, z in Q], [r_]*len(Q), m, lambda i, p: wt(p[2]), seg=6)
         den = lambda Q, n=26: [(float(np.interp(u, np.linspace(0, 1, len(Q)), [q[0] for q in Q])), float(np.interp(u, np.linspace(0, 1, len(Q)), [q[1] for q in Q]))) for u in np.linspace(0, 1, n)]
         for s in (1, -1):
-            linea(den([(s*.118, H-.022), (s*.112, H+.050), (s*.072, H+.140)]), .0034, ti)
+            linea(den([(s*.118, H-.022), (s*.112, H+.050), (s*.072, H+.140)]), .0046, ti)
             Q = den([(s*.103, H-.010), (s*.098, H+.048), (s*.064, H+.126)], 31)
-            for i in range(0, 28, 5): linea(Q[i:i+4], .0030, pes, .005)
-        linea(den([(-.072, H+.140), (.072, H+.140)]), .0034, ti)
-        z = H-.034; k = 1.075; b.tube([(wb*k*math.copysign(abs(math.cos(a))**.8, math.cos(a)), -(dep*k+.001)*math.copysign(abs(math.sin(a))**.85, math.sin(a)), z) for a in np.linspace(0, 2*pi, 41)], [.0036]*41, ti, wt(z), seg=6, ref=(0, 0, 1))
+            for i in range(0, 28, 5): linea(Q[i:i+4], .0038, pes, .005)
+        linea(den([(-.072, H+.140), (.072, H+.140)]), .0046, ti)
+        z = H-.034; k = 1.075; b.tube([(wb*k*math.copysign(abs(math.cos(a))**.8, math.cos(a)), -(dep*k+.001)*math.copysign(abs(math.sin(a))**.85, math.sin(a)), z) for a in np.linspace(0, 2*pi, 41)], [.0046]*41, ti, wt(z), seg=6, ref=(0, 0, 1))
     if sp.get('mochila'):
         mo = tela('Mochila '+sp['mochila'], sp['mochila']); mo2 = tela('Mochila2 '+sp['mochila'], mixh(sp['mochila'], '#1B1040', .35)); y0 = .235 if sud else .20
         b.ell((0, y0, H+.20), (.165, .105, .215), mo, fw, seg=22, rings=14); b.ell((0, y0+.075, H+.10), (.115, .060, .095), mo2, fw, seg=18); b.tube([(-.04, y0, H+.42), (0, y0, H+.46), (.04, y0, H+.42)], [.010]*3, mo2, fw, seg=8)
@@ -125,7 +125,7 @@ def personaje(name, sp, col, G, sub=1):
         if sud:
             ti = plano('Contorno plano', OUT); ro = v.to_track_quat('Z', 'Y').to_matrix(); b.tube([wr-v*.075, wr-v*.03, wr+v*.005], [.034, .033, .032], skin, wf, seg=12)
             b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.070, .078, .076, .072, .068], msl, hom, seg=16); b.ell(el, (.0675,)*3, msl, wf, seg=18, rings=12)
-            b.tube([P_(t) for t in (1., 1.2, 1.45, 1.70)], [.068, .070, .069, .062], msl, wf, seg=16, round_ends=(True, True)); b.tube([wr-v*.072, wr-v*.030], [.052, .050], msl, wf, seg=16, round_ends=(True, True)); b.ell(wr-v*.066, (.0600, .0600, .0040), ti, wf, rot=ro, seg=20, rings=6)
+            b.tube([P_(t) for t in (1., 1.2, 1.45, 1.70)], [.068, .073, .072, .054], msl, wf, seg=16, round_ends=(True, True)); b.tube([wr-v*.050, wr-v*.026], [.0465, .0455], msl, wf, seg=16, round_ends=(True, True)); b.ell(wr-v*.050, (.0520, .0520, .0050), ti, wf, rot=ro, seg=20, rings=6)
         elif sp.get('sleeve') == 'long':
             b.tube([wr-v*.085, wr-v*.04, wr+v*.005], [.032, .031, .030], skin, wf, seg=12)
             b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.064, .069, .066, .062, .058], msl, hom, seg=14); b.ell(el, (.0575,)*3, msl, wf, seg=16, rings=10)

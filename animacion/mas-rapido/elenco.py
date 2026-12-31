@@ -32,7 +32,7 @@ def rostro(name, *a):
     c = t.mix(t.m('MULTIPLY', t.ss(r, .955, .97), t.ss(d, .45, .7)), c, lin('#E9DDF5')); t.emit(c); return m
 E2 = os.environ.get('ESTILO') == '2'   # segundo acabado: piel calida, sombra rosada y tinta mas gruesa
 if E2:
-    _lin = lin; _cal = {'#F1E3F4': '#FBEFE6', '#CDB9E3': '#E3C3BE', '#C3ADE1': '#CDABC0', '#E9DDF5': '#F7E6DC', '#C3AFE0': '#D9B6B4', '#5B4A9C': '#4A3C84'}
+    _lin = lin; _cal = {'#F1E3F4': '#FBEFE6', '#CDB9E3': '#E3C3BE', '#C3ADE1': '#CDABC0', '#E9DDF5': '#F7E6DC', '#C3AFE0': '#D9B6B4', '#5B4A9C': '#4A3C84', '#F1E8F8': '#FFF3E8', '#C9BAE2': '#E9CDC0', '#FBF6FD': '#FFFBF4', '#F3E4F6': '#FFEFE4', '#CDBCE2': '#E9CDC0', '#F6F0FB': '#FFF5EA', '#CDBFE6': '#E9CDC0', '#FFFDFF': '#FFFCF6', '#E4D8F2': '#FBEDE0', '#BFB0DD': '#DDBBB0', '#F1E9F8': '#FFF8F0'}
     lin = lambda c: _lin(_cal.get(c, c))
 base.tela, base.rostro = tela, rostro
 import personajes; personajes.OUT = base.OUT
@@ -61,3 +61,6 @@ for i in range(8):
     hh, hc = pel_[i]; E['gente%d' % i] = (dict(shirt=col_[i], pants=['#2C2C48', '#4A3326', '#3D5C96'][i % 3], hair=hh, hc=hc, face='mujer' if hh[0] in ('largo', 'lateral') else 'boy', stripe=[(5, 7, '#F2E6DC')] if i % 3 == 0 else None), .94+.04*(i % 4))
 def escena_vacia():
     bpy.ops.wm.read_factory_settings(use_empty=True); base.MATS.clear(); sc = bpy.context.scene; c = bpy.data.collections.new('Actor'); sc.collection.children.link(c); return sc, c
+if E2:   # el publico tambien con sudadera y mochila
+    for i_, (k_, v_) in enumerate(E.items()):
+        if k_.startswith('gente'): v_[0].update(sudadera=['#FFF1DC', '#D8FFF8', '#FFE3EA'][i_ % 3], long=1, stripe=None); i_ % 2 and v_[0].update(mochila=['#6A3FA0', '#D9577B', '#2F9A9C', '#C8302E'][i_//2 % 4])
