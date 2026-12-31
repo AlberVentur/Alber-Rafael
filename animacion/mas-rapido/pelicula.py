@@ -234,7 +234,14 @@ def sujeto(i, S, t):
     if not q: return Vector((0, 0, 0)), 1.
     return Vector((sum(a[0] for a in q)/len(q), sum(a[1] for a in q)/len(q), 0)), max([QUE[s].H for s in S if (i, s) in POS])
 def mirada(t):
-    i = max(k for k in range(NP) if T[k] <= t+1e-6); u = t-T[i]; w = W_(i); k = u/w; tam, S, mv, o, r1, sg = camopt(i); tem = Vector((math.sin(t*3.1+r1*9)*.012, math.sin(t*2.3+1)*.010, math.sin(t*3.7+2)*.010)); C, Hc = sujeto(i, S, t); sen = 0
+    i = max(k for k in range(NP) if T[k] <= t+1e-6); u = t-T[i]; w = W_(i); k = u/w; ru = BL[i][3][4].get('ruta')
+    if ru:   # camara volada a mano: [(t, x, y, z, mira x, y, z, mm, ladeo), ...] con curva suave y pulso de camara en mano
+        ts = [q[0] for q in ru]; A_ = np.array([q[1:] for q in ru], float); n = len(ts); m = np.array([(A_[min(j+1, n-1)]-A_[max(j-1, 0)])/max(1e-6, ts[min(j+1, n-1)]-ts[max(j-1, 0)]) for j in range(n)]); j = min(n-2, max(0, sum(u >= q for q in ts)-1)); h = ts[j+1]-ts[j]; q = min(1., max(0., (u-ts[j])/h))
+        v = (2*q**3-3*q*q+1)*A_[j]+(q**3-2*q*q+q)*h*m[j]+(3*q*q-2*q**3)*A_[j+1]+(q**3-q*q)*h*m[j+1]; g = BL[i][3][4].get('pulso', 1.); te = Vector((math.sin(t*2.9)*.010+math.sin(t*6.1)*.004, math.sin(t*2.1+1)*.008, math.sin(t*3.6+2)*.009+math.sin(t*7.3)*.003))*g
+        for tg, fz in BL[i][3][4].get('golpes', []):
+            if u > tg: te += Vector((math.sin(u*70), 0, math.cos(u*83)))*.03*fz*math.exp(-9*(u-tg))
+        return Vector(v[:3])+te, Vector(v[3:6])+te*.4, float(v[6]), float(v[7])+math.sin(t*1.7)*.5*g
+    tam, S, mv, o, r1, sg = camopt(i); tem = Vector((math.sin(t*3.1+r1*9)*.012, math.sin(t*2.3+1)*.010, math.sin(t*3.7+2)*.010)); C, Hc = sujeto(i, S, t); sen = 0
     if len(S) and (i, S[0]) in POS: ac = POS[i, S[0]]['actor']; d = ac.C[min(max(round(t*FPS), ac.n0), ac.n1)]; sen = float(d['pel'][2])*.8+float(d['z'][0])
     D = DIST[tam]*float(o.get('d', 1))*(1 if Hc < .56 else 1.16); z = Hc+ALT[tam]*(1 if tam not in ('pe', 'pg', 'pgg') else 1)+sen+float(o.get('h', 0)); az = AZ[i]; ro = 3.5*sg; zc = z+.14+.25*(r1-.4); mm = 32; e = sm(k); lin_ = .55*k+.45*e
     if mv == 'in': D *= 1.24-.36*lin_; az += sg*(8-14*lin_); ro *= 1-1.6*lin_

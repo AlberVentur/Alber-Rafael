@@ -30,6 +30,10 @@ def rostro(name, *a):
     d = t.m('ADD', t.m('MULTIPLY', s[0], -.82), t.m('MULTIPLY', s[1], .57)); e = t.m('SQRT', t.m('ADD', t.m('POWER', t.m('SUBTRACT', s[0], .115), 2.0), t.m('POWER', t.m('ADD', s[1], .085), 2.0)))
     lun = t.m('MULTIPLY', t.ss(e, .925, .945), t.ss(d, .20, .45)); c = t.mix(lun, c, lin('#C3ADE1'))
     c = t.mix(t.m('MULTIPLY', t.ss(r, .955, .97), t.ss(d, .45, .7)), c, lin('#E9DDF5')); t.emit(c); return m
+E2 = os.environ.get('ESTILO') == '2'   # segundo acabado: piel calida, sombra rosada y tinta mas gruesa
+if E2:
+    _lin = lin; _cal = {'#F1E3F4': '#FBEFE6', '#CDB9E3': '#E3C3BE', '#C3ADE1': '#CDABC0', '#E9DDF5': '#F7E6DC', '#C3AFE0': '#D9B6B4', '#5B4A9C': '#4A3C84'}
+    lin = lambda c: _lin(_cal.get(c, c))
 base.tela, base.rostro = tela, rostro
 import personajes; personajes.OUT = base.OUT
 personajes.tela, personajes.rostro = tela, rostro

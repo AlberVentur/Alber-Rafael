@@ -77,6 +77,42 @@ def cuadro(f):
     if 'confeti' in fx: F = confeti(F, f)
     if 'flash' in fx and f-i < 6: q = (1-(f-i)/6)*.9; F = F*(1-q)+255*q
     return np.clip(F*VI, 0, 255).astype(np.uint8)
+# ---------------- segundo acabado (ESTILO=2): luz calida con contraste, polvo en el aire, barrido segun la camara y destello
+_r = np.random.default_rng(3); PO = _r.uniform((-6, -7, 0), (6, 6, 3.6), (1500, 3)); PR = _r.uniform(.005, .017, 1500); PV = _r.uniform(-.05, .05, (1500, 3)); PA = _r.uniform(.30, .80, 1500)
+def ve(P, f): c = CAM[f]; q = (P-np.array(c['C']))@np.array(c['R']); z = -q[:, 2]; fo = c['mm']/36*W; zz = np.maximum(z, .05); return q[:, 0]/zz*fo+W/2, -q[:, 1]/zz*fo+H/2, z, fo
+def curva(F, k=.34): x = np.clip(F, 0, 255)/255; return 255*((1-k)*x+k*(x*x*(3-2*x)))
+def polvo(F, f):
+    x, y, z, fo = ve(PO+PV*f/30, f); M = np.zeros((H, W), np.float32)
+    for lo, hi, sg in ((.35, 1.2, 5.), (1.2, 7, 1.3)):
+        m = np.zeros((H, W), np.uint8)
+        for i in np.nonzero((z > lo) & (z <= hi) & (x > -40) & (x < W+40) & (y > -40) & (y < H+40))[0]: cv2.circle(m, (int(x[i]*8), int(y[i]*8)), int(min(34, max(1.6, PR[i]*fo/z[i]))*8), int(255*PA[i]*(.45 if lo < 1 else 1)), -1, cv2.LINE_AA, 3)
+        M = np.maximum(M, cv2.GaussianBlur(m, (0, 0), sg).astype(np.float32)/255)
+    m = M[..., None]; return F*(1-m*.75)+np.array([176, 226, 255], np.float32)*m*.75
+def muevete(F, dx, dy):
+    n = int(math.hypot(dx, dy))
+    if n < 4: return F
+    n = min(n, 90); s = 2 if n > 16 else 1; k = np.zeros((n//s+3,)*2, np.float32); c = k.shape[0]/2; a = math.atan2(dy, dx); l = n/s/2; cv2.line(k, (int((c-l*math.cos(a))*16), int((c-l*math.sin(a))*16)), (int((c+l*math.cos(a))*16), int((c+l*math.sin(a))*16)), 1., 1, cv2.LINE_AA, 4)
+    if k.sum() == 0: return F
+    k /= k.sum(); G = F if s == 1 else cv2.resize(F, (W//2, H//2), interpolation=cv2.INTER_AREA); G = cv2.filter2D(G, -1, k, borderType=cv2.BORDER_REPLICATE); return G if s == 1 else cv2.resize(G, (W, H), interpolation=cv2.INTER_LINEAR)
+import math
+RAY = cv2.GaussianBlur((np.abs(((xx2+yy2*.75)/W*2.1) % 1-.35) < .13).astype(np.float32), (0, 0), 60)*np.clip(1.15-yy2/H, 0, 1)*.16
+VI2 = (1-.50*np.clip(np.hypot((xx2-W/2)/(W/2), (yy2-H/2)/(H/2))-.42, 0, 1)**1.4)[..., None]
+def cuadro2(f):
+    fx = FX.get(max((k for k in FX if k <= f), default=-1), []); i = max(k for k in INI if k <= f); j = min(k for k in INI if k > f); g = f+1 if f+1 < j else f-1; F = decorado(f); F = cv2.GaussianBlur(F, (0, 0), 6.5 if 'cerca' in fx else 2.6)
+    F = curva(F*np.array([.68, .79, .88], np.float32), .55); c = capa('c', f); p = capa('p', f); tp = np.array([.985, 1.0, 1.035], np.float32)
+    def m_(z0): x, y, z, _ = ve(np.array([np.array(CAM[f]['C'])-np.array(CAM[f]['R'])[:, 2]*z0]), g); return (x[0]-W/2)*.45, (y[0]-H/2)*.45
+    F = muevete(F, *m_(7.))
+    if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.); c[..., :3] *= tp*np.array([.88, .93, .97], np.float32); F = sobre(F, c)
+    F = F+np.array([120, 200, 255], np.float32)*RAY[..., None]
+    if p is not None:
+        al = p[..., 3]; so = cv2.GaussianBlur(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 7); so = cv2.resize(np.roll(so, (3, 5), (0, 1)), (W, H))[..., None]*.42; F = F*(1-so)+np.array([48, 18, 26], np.float32)*so   # sombra suave detras del personaje
+        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = curva(p[..., :3]/a_*tp, .22)*p[..., 3:]; F = F*(1-p[..., 3:])+co
+    if 'vel' in fx: F = lineas(F, f, 1)
+    F = polvo(F, f); F = F*VI2
+    if 'aper' in fx: q = max(0., 1-(f-i)/22)**1.7; b_ = cv2.resize(cv2.GaussianBlur(cv2.resize(F, (W//8, H//8), interpolation=cv2.INTER_AREA), (0, 0), 14), (W, H)); F = F+b_*q*.8+255*q*np.clip(1.25-yy2/H*.75, 0, 1)[..., None]*.70
+    if 'flash' in fx and f-i < 5: q = (1-(f-i)/5)*.8; F = F*(1-q)+np.array([215, 240, 255], np.float32)*q
+    return np.clip(F, 0, 255).astype(np.uint8)
+if os.environ.get('ESTILO') == '2': cuadro = cuadro2
 if __name__ == '__main__':
     os.makedirs(sal+'/m', exist_ok=True); L = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else range(J['NF'])
     for f in list(L)[I_::N_]:

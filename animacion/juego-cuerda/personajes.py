@@ -60,6 +60,8 @@ def personaje(name, sp, col, G, sub=1):
     zs = [H-.05-lo, H-.04-lo, H+.02, H+.09, H+.15, H+.20, H+.255, H+.31, H+.37, H+.42, H+.455, H+.475]
     ws = [.80, 1, .99, .97, .95, .93, .91, .89, .87, .80, .55, .25]
     if sp.get('skirt'): zs = [H-.33, H-.32, H-.18, H-.06, H+.06, H+.13, H+.20, H+.27, H+.36, H+.42, H+.455, H+.475]; ws = [1.0, 1.12, 1.05, .95, .78, .72, .74, .78, .82, .78, .55, .25]
+    sud = sp.get('sudadera')
+    if sud: dep = .132; zs = [H-.080, H-.076, H-.040, H-.028, H+.02, H+.09, H+.16, H+.23, H+.30, H+.37, H+.42, H+.455, H+.475]; ws = [.92, 1.02, 1.03, 1.12, 1.14, 1.10, 1.05, 1.0, .97, .93, .84, .58, .25]
     seg = 20; P = []
     for z, k in zip(zs, ws):
         rx = (wb+(wtp-wb)*0)*k; P.append([(rx*math.copysign(abs(math.cos(a))**.8, math.cos(a)), -dep*(k if k < .7 else max(k, .86))*math.copysign(abs(math.sin(a))**.85, math.sin(a)), z) for a in [-2*pi*j/seg for j in range(seg)]])
@@ -77,6 +79,25 @@ def personaje(name, sp, col, G, sub=1):
         for s in (1, -1):
             b.tube([(s*.02, .085, H+.44), (s*.09, .07, H+.455), (s*.115, .0, H+.45), (s*.085, -.07, H+.425), (s*.03, -.105, H+.385)], [.046, .054, .050, .040, .022], mshirt, fw, seg=10, ref=(0, 0, 1))
             b.tube([(s*.052, -.118, H+.375), (s*.066, -.130, H+.31), (s*.056, -.130, H+.25), (s*.062, -.128, H+.20)], [.008, .009, .009, .013], cm, fw, seg=8)
+    fy2 = lambda x, z, o=.004: -dep*max(.86, float(np.interp(z, zs, ws)))*max(0, 1-(abs(x)/(wb*float(np.interp(z, zs, ws))))**2.5)**.425-o
+    if sud:   # sudadera gruesa: capucha caida, cuello cruzado, cordones, bolsillo con pespunte y costuras de tinta
+        ti = plano('Contorno plano', OUT); cc = tela('Cordon '+sud, sud); pes = plano('Pespunte '+sud, sud)
+        b.ell((0, .135, H+.395), (.185, .095, .125), mshirt, fw, seg=22, rings=14); b.tube([(0, .150, H+.30), (0, .185, H+.24)], [(.10, .055), (.05, .03)], mshirt, fw, seg=14, ref=(1, 0, 0)); b.tube([(-.12, .222, H+.43), (0, .234, H+.40), (.12, .222, H+.43)], [.0035]*3, ti, fw, seg=6)
+        for s in (1, -1):
+            b.tube([(s*.02, .115, H+.485), (s*.12, .085, H+.482), (s*.158, -.005, H+.462), (s*.115, -.098, H+.425), (s*.018, -.132, H+.355)], [.052, .060, .057, .047, .030], mshirt, fw, seg=12, ref=(0, 0, 1))
+            b.tube([(s*.050, -.158, H+.385), (s*.074, -.168, H+.335), (s*.052, -.166, H+.285), (s*.068, -.163, H+.235)], [.0105]*4, cc, fw, seg=10); b.tube([(s*.068, -.163, H+.235), (s*.070, -.161, H+.200)], [.0165, .0155], cc, fw, seg=10)
+        def linea(Q, r_, m, o=.004): b.tube([(x, fy2(x, z, o), z) for x, z in Q], [r_]*len(Q), m, lambda i, p: wt(p[2]), seg=6)
+        den = lambda Q, n=26: [(float(np.interp(u, np.linspace(0, 1, len(Q)), [q[0] for q in Q])), float(np.interp(u, np.linspace(0, 1, len(Q)), [q[1] for q in Q]))) for u in np.linspace(0, 1, n)]
+        for s in (1, -1):
+            linea(den([(s*.118, H-.022), (s*.112, H+.050), (s*.072, H+.140)]), .0034, ti)
+            Q = den([(s*.103, H-.010), (s*.098, H+.048), (s*.064, H+.126)], 31)
+            for i in range(0, 28, 5): linea(Q[i:i+4], .0030, pes, .005)
+        linea(den([(-.072, H+.140), (.072, H+.140)]), .0034, ti)
+        z = H-.034; k = 1.075; b.tube([(wb*k*math.copysign(abs(math.cos(a))**.8, math.cos(a)), -(dep*k+.001)*math.copysign(abs(math.sin(a))**.85, math.sin(a)), z) for a in np.linspace(0, 2*pi, 41)], [.0036]*41, ti, wt(z), seg=6, ref=(0, 0, 1))
+    if sp.get('mochila'):
+        mo = tela('Mochila '+sp['mochila'], sp['mochila']); mo2 = tela('Mochila2 '+sp['mochila'], mixh(sp['mochila'], '#1B1040', .35)); y0 = .235 if sud else .20
+        b.ell((0, y0, H+.20), (.165, .105, .215), mo, fw, seg=22, rings=14); b.ell((0, y0+.075, H+.10), (.115, .060, .095), mo2, fw, seg=18); b.tube([(-.04, y0, H+.42), (0, y0, H+.46), (.04, y0, H+.42)], [.010]*3, mo2, fw, seg=8)
+        for s in (1, -1): b.tube([(s*.12, .15, H+.40), (s*.150, .04, H+.462), (s*.150, -.075, H+.415), (s*.140, -.128, H+.31), (s*.150, -.112, H+.18), (s*.178, .05, H+.10)], [(.020, .011)]*6, mo2, fw, seg=10, ref=(1, 0, 0))
     if sp.get('zip'):
         wz = tela('Cierre', '#EDE6F6'); 
         zz = [H-.05-lo+(.50+lo)*i/16 for i in range(17)]; yz = [-dep*float(np.interp(z, zs, [max(k, .86) if k >= .7 else k for k in ws]))-.003 for z in zz]
@@ -101,7 +122,11 @@ def personaje(name, sp, col, G, sub=1):
         # antebrazo y brazo son piezas rigidas que se solapan en una bola: el codo dobla limpio, sin arrugas
         wu = [('uparm.'+S, 1.0)]; wf = [('fore.'+S, 1.0)]; hom = lambda i, p, S=S: [('chest', .35), ('uparm.'+S, .65)] if i == 0 else [('uparm.'+S, 1.0)]
         P_ = lambda t: sh+(el-sh)*t if t <= 1 else el+(wr-el)*(t-1)
-        if sp.get('sleeve') == 'long':
+        if sud:
+            ti = plano('Contorno plano', OUT); ro = v.to_track_quat('Z', 'Y').to_matrix(); b.tube([wr-v*.075, wr-v*.03, wr+v*.005], [.034, .033, .032], skin, wf, seg=12)
+            b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.070, .078, .076, .072, .068], msl, hom, seg=16); b.ell(el, (.0675,)*3, msl, wf, seg=18, rings=12)
+            b.tube([P_(t) for t in (1., 1.2, 1.45, 1.70)], [.068, .070, .069, .062], msl, wf, seg=16, round_ends=(True, True)); b.tube([wr-v*.072, wr-v*.030], [.052, .050], msl, wf, seg=16, round_ends=(True, True)); b.ell(wr-v*.066, (.0600, .0600, .0040), ti, wf, rot=ro, seg=20, rings=6)
+        elif sp.get('sleeve') == 'long':
             b.tube([wr-v*.085, wr-v*.04, wr+v*.005], [.032, .031, .030], skin, wf, seg=12)
             b.tube([P_(t) for t in (0, .25, .5, .75, 1.)], [.064, .069, .066, .062, .058], msl, hom, seg=14); b.ell(el, (.0575,)*3, msl, wf, seg=16, rings=10)
             b.tube([P_(t) for t in (1., 1.2, 1.45, 1.66)], [.058, .056, .053, .050], msl, wf, seg=14, round_ends=(True, False))
@@ -188,8 +213,9 @@ def personaje(name, sp, col, G, sub=1):
     if sp.get('rayo'):   # rayo amarillo de la camiseta (malla aparte, sigue la curva del pecho)
         q = np.array([(560, 687), (637, 671), (583, 744), (640, 737), (510, 882), (553, 778), (502, 786), (560, 687)], float); q = np.stack([(q[:, 0]-565)*.00132, H-.07+(980-q[:, 1])*.00132], 1)
         bd = np.concatenate([q[i]+(q[i+1]-q[i])*np.linspace(0, 1, 500)[:, None] for i in range(7)]); rb = MB()
+        if sud: q = np.stack([.100+(q[:, 0]-q[:, 0].mean())*.42, H+.262+(q[:, 1]-q[:, 1].mean())*.42], 1); bd = np.concatenate([q[i]+(q[i+1]-q[i])*np.linspace(0, 1, 500)[:, None] for i in range(7)])
         fy = lambda x, z: -dep*max(.86, float(np.interp(z, zs, ws)))*max(0, 1-(abs(x)/(wb*float(np.interp(z, zs, ws))))**2.5)**.425
-        for r_, off, mt in ((.0075, .0035, plano('Contorno rayo', OUT)), (.0010, .0085, tela('Rayo', '#FFC20E', '#F2A900', '#FFD23C', uvn=False))):
+        for r_, off, mt in ((.0046 if sud else .0075, .0035, plano('Contorno rayo', OUT)), (.0010, .0085, tela('Rayo', '#FFC20E', '#F2A900', '#FFD23C', uvn=False))):
             Z = np.linspace(bd[:, 1].min()-r_*.9, bd[:, 1].max()+r_*.9, 64); G_ = []
             for z in Z:
                 d2 = r_**2-(bd[:, 1]-z)**2; ok = d2 > 0
@@ -201,11 +227,12 @@ def personaje(name, sp, col, G, sub=1):
     else: rayo = None
     # rasgos
     eye = plano('Ojo', '#210062'); wh = plano('Brillo ojo', '#FFFFFF'); iris = plano('Iris', '#4A22A8'); ch = plano('Rubor', '#FAC3D8'); br = plano('Ceja', '#1C0850'); tg = plano('Lengua', '#C93A78'); pe = plano('Peca', '#F08FA8')
-    ma_ = {'o': eye, 'w': wh, 'i': iris, 'c': ch, 'b': br, 't': tg, 'p': pe}; F = []; fs = sp.get('face', 'boy')
+    ma_ = {'o': eye, 'w': wh, 'i': iris, 'c': ch, 'b': br, 't': tg, 'p': pe, 'z': plano('Ojera', '#A78FCB')}; F = []; fs = sp.get('face', 'boy')
     ex, ey, rx, ry = {'azul': (.425, -.125, .215, .275), 'chica': (.385, -.10, .20, .315)}.get(fs, (.415, -.05, .175, .24))
     for s in (-1, 1):
         x = s*ex
         def arc(cx=x, k=rx*1.0): return s_str([(cx-k, ey-.02), (cx, ey-.02-.115), (cx+k, ey-.02)], .050)
+        if sp.get('ojeras'): F.append((s_str([(x-.19, ey-ry-.045), (x, ey-ry-.115), (x+.19, ey-ry-.045)], .050), 'z', .006, {})); F.append((s_str([(x-.12, ey-ry-.135), (x, ey-ry-.180), (x+.12, ey-ry-.135)], .034), 'z', .006, {}))
         F.append((s_ell(x, ey, rx, ry), 'o', .010, {'half': s_ell(x, ey-.05, rx, ry*.66), 'closed': arc(), 'slit': s_ell(x, ey-.10, rx*.95, ry*.26)}))
         nl = lambda c: {'closed': s_nil(c), 'slit': s_nil(c)}
         if fs == 'chica': F.append((s_ell(x, ey-ry*.42, rx*.72, ry*.42), 'i', .014, nl((x, ey))))
