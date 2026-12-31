@@ -13,6 +13,7 @@ HL = {
  'largo':  lambda a: _lerp(abs(a), [0, 35, 60, 75, 100, 180], [30, 28, 10, -30, -55, -62]),
  'corto':  lambda a: _lerp(abs(a), [0, 35, 60, 80, 105, 180], [40, 37, 10, -10, -26, -30]),
  'gorra':  lambda a: _lerp(abs(a), [0, 35, 55, 80, 105, 180], [24, 22, 2, -16, -28, -32]),
+ 'coleta': lambda a: _lerp(a, [-180, -110, -88, -66, -40, 0, 30, 58, 74, 92, 112, 180], [-30, -24, -12, 8, 30, 46, 40, 16, -4, -14, -24, -30]),
 }
 def casco(b, style, C, m, mline, R=R0, k=1.07):
     f = HL[style]; seg = 96 if style == 'chica' else 48; w = [('head', 1.0)]; P = []
@@ -216,6 +217,17 @@ def personaje(name, sp, col, G, sub=1):
             for i in range(60):
                 z = 1-1.4*(i+.5)/60; a = i*137.5 % 360-180; l = math.degrees(math.asin(z))
                 if l > HL[hs[0]](a): b.ell(pt(a, l, R0*1.17), (.075,)*3, m, hd, seg=8, rings=6)
+        if 'coleta' in hs:   # coleta alta de rizos, con liga y mechones sueltos a los lados
+            rn = random.Random(7); X = lambda *q: (q[0], q[1], C[2]+q[2]); Q = [X(.04, .10, .30), X(.14, .15, .42), X(.29, .18, .42), X(.41, .20, .27), X(.45, .20, .06), X(.43, .18, -.14), X(.38, .16, -.27)]; Rq = [.07, .125, .150, .150, .130, .095, .045]
+            b.tube(Q, Rq, m, hd, seg=14); lz = tela('Liga coleta', sp.get('liga', '#FF3D9A'))
+            for i in range(74):
+                u = rn.uniform(.10, 1)*(len(Q)-1); j = min(int(u), len(Q)-2); p = Vector(Q[j]).lerp(Vector(Q[j+1]), u-j); r_ = Rq[j]+(Rq[j+1]-Rq[j])*(u-j); d = Vector((rn.gauss(0, 1), rn.gauss(-.4, 1), rn.gauss(0, 1))).normalized(); b.ell(p+d*r_*.92, (rn.uniform(.040, .066),)*3, m, hd, seg=10, rings=7)
+            b.ell(X(.055, .112, .325), (.118, .108, .052), lz, hd, rot=Matrix.Rotation(.55, 3, 'Y'), seg=20, rings=10)
+            for s in (1, -1):
+                for i in range(6): b.ell(X(s*(.262+.014*(i % 2)), -.10+.012*i, .06-.062*i), (.036-.002*i, .032, .038), m, hd, seg=10, rings=7)
+            for i in range(9): a_ = -52+13*i; b.ell(pt(a_, HL['coleta'](a_)+7, R0*1.05), (.050, .032, .044), m, hd, seg=10, rings=7)
+        if sp.get('aros'):
+            for s in (1, -1): b.tube([(s*.292, -.045+.050*math.sin(t_), C[2]-.165+.055*math.cos(t_)) for t_ in np.linspace(0, 2*pi, 17)], [.0105]*17, tela('Aro', '#FFC52E'), hd, seg=8, ref=(1, 0, 0))
         if 'cola' in hs: b.tube([(.02, .22, C[2]+.13), (.02, .31, C[2]+.08), (.02, .33, C[2]-.06), (.02, .29, C[2]-.18)], [.035, .055, .05, .015], m, hd, seg=10)
         def trenza(x, y, z0, n):
             tie = tela('Liga', '#3FB79A')
@@ -271,7 +283,7 @@ def personaje(name, sp, col, G, sub=1):
         if fs == 'chica':
             c = (x-rx*.15, ey-ry*.62); F.append((s_ell(*c, rx*.12, ry*.09), 'w', .022, nl(c)))
         if fs in ('azul', 'chica') and fs == 'azul': F.append((s_str([(x+rx*.55, ey+ry*.72), (x+rx*.95, ey+ry*.62)], .055), 'o', .011, nl((x, ey))))
-        if fs in ('chica', 'mujer'):
+        if fs in ('chica', 'mujer') or sp.get('pestanas'):
             for q, (dx, dy) in enumerate(((.10, .13), (.15, .07), (.15, .0))):
                 p0 = (x+s*rx*(.62+.14*q), ey+ry*(.72-.26*q)); p1 = (p0[0]+s*dx*.95, p0[1]+dy)
                 c0 = (x+s*rx*(.7+.12*q), ey-.05-.01*q); c1 = (c0[0]+s*.09, c0[1]-.05+.02*q)

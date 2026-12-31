@@ -97,19 +97,41 @@ def muevete(F, dx, dy):
 import math
 RAY = cv2.GaussianBlur((np.abs(((xx2+yy2*.75)/W*2.1) % 1-.35) < .13).astype(np.float32), (0, 0), 60)*np.clip(1.15-yy2/H, 0, 1)*.16
 VI2 = (1-.50*np.clip(np.hypot((xx2-W/2)/(W/2), (yy2-H/2)/(H/2))-.42, 0, 1)**1.4)[..., None]
+_AX = np.array([0, .22, .5, .78, 1.]); _AZ = np.array([[92, 34, 10], [168, 84, 22], [232, 158, 66], [255, 216, 150], [255, 248, 226]], np.float32)   # del negro al blanco, en azules (BGR)
+def azul(F): l = np.clip(F@np.array([.114, .587, .299], np.float32)/255*1.12, 0, 1); return np.stack([np.interp(l, _AX, _AZ[:, k]) for k in range(3)], -1).astype(np.float32)
+def pausa(F, fx, u):
+    """el mundo parado, en azul; 'onda:s' = se vuelve azul en un circulo que crece desde el segundo s de la toma."""
+    if 'pausa' in fx: return azul(F)
+    o = next((q for q in fx if q.startswith('onda:')), None)
+    if o is None: return F
+    k = u-float(o[5:])*30
+    if k < 0: return F
+    r = 40+k*78+k*k*1.6; cx, cy = W*.40, H*.50; dx, dy = xx2-cx, yy2-cy; d = np.hypot(dx, dy)+1e-3; q = np.exp(-((d-r)/95)**2)*62*math.exp(-k*.035); F = cv2.remap(F.astype(np.float32), xx2-dx/d*q, yy2-dy/d*q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)   # la onda deforma lo que toca
+    m = np.clip((r-d)/60+.5, 0, 1)[..., None]; a = np.clip(1-np.abs(d-r)/85, 0, 1)[..., None]**1.6; F = F*(1-m)+azul(F)*m+np.array([255, 240, 165], np.float32)*a*1.05
+    an = np.arctan2(dy, dx); ra = (np.clip(np.sin(an*17+1.3)*np.sin(an*7+.4), 0, 1)**2*np.clip(1-d/(r+700), 0, 1)*max(0, 1-k/16))[..., None]; F = F+np.array([255, 235, 170], np.float32)*ra*.75; fl = max(0, 1-k/5)**1.5*.55; return F*(1-fl)+255*fl
+def resplandor(F, p, u):
+    """la esfera de los cronometros (celeste o rosa) ilumina lo que tiene alrededor."""
+    c = cv2.resize(p, (W//4, H//4), interpolation=cv2.INTER_AREA); G = np.zeros((H//4, W//4, 3), np.float32)
+    for co in ((230, 207, 34), (168, 70, 255)): m = np.clip(1-np.abs(c[..., :3]-np.array(co, np.float32)).max(-1)/58, 0, 1)*(c[..., 3] > .9); G += np.array(co, np.float32)*(cv2.GaussianBlur(m, (0, 0), 7)*.55+cv2.GaussianBlur(m, (0, 0), 30)*1.25)[..., None]
+    return F+cv2.resize(G, (W, H))*(.95+.15*math.sin(u*.35))
+def separa(F, n): return F if n < 1 else np.stack([np.roll(F[..., 0], n, 1), F[..., 1], np.roll(F[..., 2], -n, 1)], -1)
 def cuadro2(f):
     fx = FX.get(max((k for k in FX if k <= f), default=-1), []); i = max(k for k in INI if k <= f); j = min(k for k in INI if k > f); g = f+1 if f+1 < j else f-1; F = decorado(f); F = cv2.GaussianBlur(F, (0, 0), 6.5 if 'cerca' in fx else 2.6)
     F = curva(F*np.array([.68, .79, .88], np.float32), .55); F = tono(F, fx, 0); c = capa('c', f); p = capa('p', f); tp = np.array([.985, 1.0, 1.035], np.float32)
     def m_(z0): x, y, z, _ = ve(np.array([np.array(CAM[f]['C'])-np.array(CAM[f]['R'])[:, 2]*z0]), g); return (x[0]-W/2)*.45, (y[0]-H/2)*.45
     F = muevete(F, *m_(7.))
-    if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.); c[..., :3] = tono(c[..., :3]*tp*np.array([.88, .93, .97], np.float32), fx, 1); F = sobre(F, c)
+    if c is not None: c = muevete(c, *m_(4.5)); c = cv2.GaussianBlur(c, (0, 0), 3.2 if 'cerca' in fx else 1.) if 'nitido' not in fx else c; c[..., :3] = tono(c[..., :3]*tp*np.array([.88, .93, .97], np.float32), fx, 1); F = sobre(F, c)
     F = F+np.array([120, 200, 255], np.float32)*RAY[..., None]*(.15 if {'luna', 'noche', 'agua', 'lampara'} & set(fx) else 1)
+    F = pausa(F, fx, f-i)
     if p is not None:
+        p0_ = p.copy() if 'crono' in fx else None
+        if 'pausa' in fx: h_ = cv2.GaussianBlur(cv2.resize(np.clip((p[..., 3]-.75)*4, 0, 1), (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 3.2); h_ = np.clip(cv2.resize(h_, (W, H))[..., None]*1.3, 0, 1)*.55; F = F*(1-h_)+np.array([255, 246, 214], np.float32)*h_   # filo de luz de los que siguen en movimiento
         al = p[..., 3]; so = cv2.GaussianBlur(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 7); so = cv2.resize(np.roll(so, (3, 5), (0, 1)), (W, H))[..., None]*.42; F = F*(1-so)+np.array([48, 18, 26], np.float32)*so   # sombra suave detras del personaje
-        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = tono(curva(p[..., :3]/a_*tp, .22), fx, 1)*p[..., 3:]; F = F*(1-p[..., 3:])+co
+        d = m_(3.); q = math.hypot(*d); p = muevete(p, d[0]*.35, d[1]*.35) if q > 14 else p; a_ = np.maximum(p[..., 3:], 1e-3); co = tono(curva(p[..., :3]/a_*tp, .22), fx, 1)*p[..., 3:]; F = F*(1-p[..., 3:])+co; F = resplandor(F, p0_, f-i) if 'crono' in fx else F
+        o_ = next((q for q in fx if q.startswith('onda:')), None); F = separa(F, int(13*math.exp(-(f-i-float(o_[5:])*30)*.22))) if o_ and f-i >= float(o_[5:])*30 else F
     if 'vel' in fx: F = lineas(F, f, 1)
     if 'confeti' in fx: F = confeti(np.ascontiguousarray(F, np.float32), f)
-    F = polvo(F, f); F = F*VI2
+    F = polvo(F, f) if os.environ.get('POLVO') else F; F = F*VI2   # sin motas en el aire, salvo que se pidan
     if 'aper' in fx: q = max(0., 1-(f-i)/22)**1.7; b_ = cv2.resize(cv2.GaussianBlur(cv2.resize(F, (W//8, H//8), interpolation=cv2.INTER_AREA), (0, 0), 14), (W, H)); F = F+b_*q*.8+255*q*np.clip(1.25-yy2/H*.75, 0, 1)[..., None]*.70
     if 'flash' in fx and f-i < 5: q = (1-(f-i)/5)*.8; F = F*(1-q)+np.array([215, 240, 255], np.float32)*q
     return np.clip(F, 0, 255).astype(np.uint8)

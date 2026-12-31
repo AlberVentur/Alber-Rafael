@@ -38,8 +38,10 @@ def yo(d): return motor(d)
 fru = lambda d=.4: barrido(d, 500, 3500)
 puerta = lambda: ruido_sordo(.35)
 zumba = lambda: zumbido(.5)
+def sube(d=1.15): t = T(d); return no(bp(ru(d), 350, 5200)[:len(t)]*(t/d)**2.6+.5*np.sin(fa(160+900*(t/d)**2.2))*(t/d)**2)*np.minimum(1, (d-t)/.02)
+def pausa(): t = T(.75); return no(np.pad(tic(), (0, len(t)))[:len(t)]*1.2+ven(np.sin(fa(1500*np.exp(-5.5*t)+45))*np.exp(-t*3.2), .01, .2)*.8+.35*ven(bp(ru(.75), 300, 3000)[:len(t)]*np.exp(-t*6), .005, .2))
 def gota(): t = T(.25); return np.sin(fa(700+1500*t*4))*np.exp(-t*22)
-G_ = dict(gota=.16, zumba=.08, boom=.56, paso=.24, golpe=.30, crac=.34, brillo=.09, tic=.22, trueno=.44, boing=.14, pop=.17, cohete=.24, palmas=.10, latido=.32, clic=.16, gente=.07, viento=.10, grillo=.03, yunque=.26, rueda=.22, papel=.18, fru=.20, aviso=.10, motor=.10, cuerda=.13, burbuja=.18, vidrio=.18, splash=.24, campanita=.07, rugido=.34, risas=.10, rasca=.18, pitido=.10, gritos=.09, campana=.12, caida=.10, toc=.32, tela=.16, tecla=.13, sirena=.045, rasga=.16, puerta=.20, paloma=.12, palmada=.28, hojas=.12, frenazo=.07, cierre=.16, caidita=.14, achis=.26)
+G_ = dict(sube=.16, pausa=.34, gota=.16, zumba=.08, boom=.56, paso=.24, golpe=.30, crac=.34, brillo=.09, tic=.22, trueno=.44, boing=.14, pop=.17, cohete=.24, palmas=.10, latido=.32, clic=.16, gente=.07, viento=.10, grillo=.03, yunque=.26, rueda=.22, papel=.18, fru=.20, aviso=.10, motor=.10, cuerda=.13, burbuja=.18, vidrio=.18, splash=.24, campanita=.07, rugido=.34, risas=.10, rasca=.18, pitido=.10, gritos=.09, campana=.12, caida=.10, toc=.32, tela=.16, tecla=.13, sirena=.045, rasga=.16, puerta=.20, paloma=.12, palmada=.28, hojas=.12, frenazo=.07, cierre=.16, caidita=.14, achis=.26)
 BO = 1; import planos_3d as PL_, un
 def hace(f, w):
     if f == 'paso': return golpe(.55)

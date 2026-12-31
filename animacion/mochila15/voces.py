@@ -2,9 +2,9 @@
 python voces.py junta    elige la mejor toma de cada frase, les da el tono de cada personaje y escribe narracion.wav, tiempos.json, voz/texto.json, boca.json y golpes.json"""
 import os, sys, json, re, glob, subprocess, difflib
 import numpy as np, soundfile as sf
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import historia, un
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import importlib, un; HI = importlib.import_module(os.environ.get('HISTORIA', 'historia'))
 D = os.environ['LARGO']; SR = 48000; nz = lambda s: re.sub(r'[^\w]+', ' ', s.lower()).split(); F = un.frases(); CA = D+'/oido.json'; O = json.load(open(CA)) if os.path.exists(CA) else {}
-TONO = dict(n=(0, 1.04), h=(1.2, 1.02), k=(5, 1.02), d=(-3, 1.0), l=(2.6, 1.06), x=(.6, 1.06), m=(4.6, 1.0), p=(-1.6, 1.05), b=(-4, 1.04), t=(1, 1.08), g=(-6.5, .86), G=(-9, .86))
+TONO = dict(n=(0, 1.04), h=(1.2, 1.02), k=(5, 1.02), d=(-3, 1.0), l=(2.6, 1.06), x=(.6, 1.06), m=(4.6, 1.0), p=(-1.6, 1.05), b=(-4, 1.04), t=(1, 1.08), g=(-6.5, .86), G=(-9, .86)); TONO.update(getattr(HI, 'TONO', {}))
 NU = {'1000': 'one thousand', '100': 'one hundred', '300': 'three hundred', '120': 'one hundred and twenty', '10000': 'ten thousand', '10': 'ten', '30': 'thirty', '12': 'twelve', '16': 'sixteen', '8': 'eight', '3': 'three', '2': 'two', '50': 'fifty', '1': 'one', '4': 'four', '5': 'five', '6': 'six', '9': 'nine'}
 def nor(s): s = re.sub(r'(\d),(\d)', r'\1\2', s.lower()); s = re.sub(r'\d+', lambda m: ' '+NU.get(m[0], m[0])+' ', s); return nz(s.replace("we're", 'we are').replace('okay', 'ok'))
 def nota(i, v):
@@ -16,7 +16,7 @@ if sys.argv[1] == 'oye':
     for i in range(len(F)):
         for v in tomas(i):
             if f'{i}_{v}' in O: continue
-            a, s = sf.read(f'{D}/tomas/{i:03d}_{v}.wav'); a = np.interp(np.arange(0, len(a), s/16000), np.arange(len(a)), a).astype('f4'); q = [(x.word, round(x.start-.3, 3), round(x.end-.3, 3)) for z in M.transcribe(np.concatenate([np.zeros(4800, 'f4'), a, np.zeros(8000, 'f4')]), language='en', word_timestamps=True)[0] for x in z.words]; O[f'{i}_{v}'] = dict(w=q, d=len(a)/16000)
+            a, s = sf.read(f'{D}/tomas/{i:03d}_{v}.wav'); a = np.interp(np.arange(0, len(a), s/16000), np.arange(len(a)), a).astype('f4'); q = [(x.word, round(x.start-.3, 3), round(x.end-.3, 3)) for z in M.transcribe(np.concatenate([np.zeros(4800, 'f4'), a, np.zeros(8000, 'f4')]), language=os.environ.get('IDIOMA', 'en'), word_timestamps=True)[0] for x in z.words]; O[f'{i}_{v}'] = dict(w=q, d=len(a)/16000)
         if i % 20 == 0: json.dump(O, open(CA, 'w'))
     json.dump(O, open(CA, 'w')); mal = []
     for i in range(len(F)):

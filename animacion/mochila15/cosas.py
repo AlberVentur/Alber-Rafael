@@ -4,6 +4,7 @@ _f = __file__; __file__ = os.path.join(os.path.dirname(os.path.abspath(_f)), '..
 _antes = set(globals())
 # ------------------------------------------------------------ letreros en ingles
 SIGN = {'ÉCOLE': 'SCHOOL', 'ESCUELA': 'SCHOOL', 'CHAMPIONS': 'CHAMPIONS', 'GRANDE\nCOURSE': 'BIG\nRACE', 'JEUDI': 'TODAY', 'VITESSE': 'SPEED', 'FINALE': 'FINAL', 'CHRONO': 'RECORD', 'ARRIVÉE': 'FINISH', 'CHAMBOULE-TOUT': 'KNOCK DOWN', 'CRÊPES': 'PANCAKES', 'BUVETTE': 'DRINKS', 'PÊCHE À LA LIGNE': 'FISHING', 'BOULANGERIE': 'BAKERY', 'MAIRIE': 'TOWN HALL', 'MODE': 'FASHION', 'JOUETS': 'TOYS', 'GLACES': 'ICE CREAM', 'SPORT': 'SPORTS', 'BUS': 'BUS', 'BUS SCOLAIRE': 'SCHOOL BUS', 'MA BANQUE': 'LEO TV'}
+if os.environ.get('IDIOMA') == 'es': SIGN = {'ÉCOLE': 'ESCUELA', 'MAIRIE': 'ALCALDÍA', 'BOULANGERIE': 'PANADERÍA', 'JEUDI': 'HOY', 'BUS SCOLAIRE': 'BUS ESCOLAR'}
 def _ingles(f):
     def g(col, LA):
         f(col, LA)
@@ -211,6 +212,7 @@ def tanque(b, c): _tan(b, '#5FA84A', '#4B8C3C')
 def tanque2(b, c): _tan(b, '#E8A93C', '#C98B2C')
 def tanque3(b, c): _tan(b, '#D9604F', '#B8453A')
 def golem_a(b, c): _golem(b, c, 'enojo', 'abierta')
+if os.environ.get('HISTORIA', '').startswith('luna'): exec(open(next(q+'/luna_cosas.py' for q in __import__('sys').path if os.path.exists(q+'/luna_cosas.py'))).read())
 import objetos as _ob
 OBJS_ = {n: getattr(_ob, n) for n in dir(_ob) if callable(getattr(_ob, n)) and not n.startswith('_')}; OBJS_.update(OBJS)
 _no = {'PL', 'OB_', 'OB_2', 'L_'}
