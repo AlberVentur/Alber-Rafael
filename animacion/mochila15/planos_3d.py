@@ -15,6 +15,7 @@ def actor(s, fi, habla, n):
         w = m.split(); t = 0. if i == 0 else tt(w.pop(0), fi); o = []; cara = None
         for a in w:
             if a.startswith('va:'): v = a[3:].split(','); k['va'] = [(0, x, y)]+([(t, x, y)] if i else [])+[(tt(v[0], fi), float(v[1]), float(v[2]))]
+            elif a.startswith('vu:'): v = a[3:].split(','); k['desliza'] = [(0, x, y), (tt(v[0], fi), float(v[1]), y)]
             elif a.startswith('mo:'): k['modo'] = a[3:]
             elif a.startswith('m:'): o.append('mira:'+a[2:])
             elif a in ('nd', 'corre'): pass
