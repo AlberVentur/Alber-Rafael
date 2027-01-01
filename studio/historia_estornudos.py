@@ -24,6 +24,10 @@ def rubble(pts,ms,smin,smax,line=.009):
 def outdoors(g=26000,x=5,y0=-4,y1=7,skip=None):
     c=collection('Out'); sky(); sun((.5,.6,-.65),3.3); town(c); raw('ground',[(-40,-8,0),(40,-8,0),(40,40,0),(-40,40,0)],[(0,1,2,3)],mt('gr','#79b849',.9,var=.15,scale=.8),c); grass(c,-x,x,y0,y1,g,.09,skip=skip); return c
 
+def garden():
+    c=outdoors(20000,4,-2.6,6); tree(-2.9,4.4,1.15,'#f5a9c6',c,1); tree(3.5,5.2,1.2,'#f7b7cf',c,2); clouds(c,[(-6,25,9.5,1.3),(3,27,11.5,1.5)])
+    flowers(c,[(R.uniform(-3.4,3.4),-1.9+7*R.random()**1.5) for _ in range(380)],['#ff6f91','#fff5f2','#ffd23c','#c08cf0','#ff9a4d'],.055,.17); return c
+
 if n==1:      # you sneeze and everything jumps
     k=kitchen(); o=load_hero('Milo',(-.14,.05,0),40); line(o,.0145); light(o,tint=(1,.95,.88)); face(o,'sneeze')
     turn(o,'chest',10,0,0); turn(o,'head',6,0,0); arm(o,'L',(.47,-.10,.78),(.9,.5,.1),(.25,-.45,-.7)); arm(o,'R',(-.47,-.10,.78),(-.9,.5,.1),(-.25,-.45,-.7)); fingers(o,'L',75,45); fingers(o,'R',75,45)
@@ -79,11 +83,11 @@ if n==6:      # you hold your nose
     rays((0,0,1.40),.60,1.6,30,.9,'#fff6d6',.022)
     camera((0,-2.15,1.33),(0,0,1.345),52,1.9,.8)
 if n==7:      # your cat
-    k=kitchen(); o=load_hero('Milo',(-.62,-.15,0),14); line(o,.0145); light(o,tint=(1,.95,.88)); face(o,'scared',look=(1.0,-.1)); turn(o,'head',0,26,-3); arm(o,'L',(.40,-.18,.95),(.8,.4,-.4),(.25,-.45,.8),twist=-60); arm(o,'R',(-.38,-.2,.95),(-.8,.4,-.4),(-.2,-.45,.8),twist=60); fingers(o,'L',6,0); fingers(o,'R',6,0)
+    k=garden(); o=load_hero('Milo',(-.62,-.15,0),14); line(o,.0145); light(o,tint=(1,1,1)); face(o,'scared',look=(1.0,-.1)); turn(o,'head',0,26,-3); arm(o,'L',(.40,-.18,.95),(.8,.4,-.4),(.25,-.45,.8),twist=-60); arm(o,'R',(-.38,-.2,.95),(-.8,.4,-.4),(-.2,-.45,.8),twist=60); fingers(o,'L',6,0); fingers(o,'R',6,0)
     t=wood('mesa','#d9a266','#b97e45'); box('mesa',(.78,.95,.74),(1.25,.72,.06),t,k,.02)
     for a in(-.52,.52):
         for b in(-.28,.28): box('pata',(.78+a,.95+b,.355),(.07,.07,.71),t,k,.01)
-    g=cat((.78,.92,.772),-10,.60); g['line']=.0235; light(g,tint=(1,.95,.88)); face(g,'sneeze'); light(o,tint=(1,.95,.88))
+    g=cat((.78,.92,.772),-10,.60); g['line']=.0235; light(g,tint=(1,1,1)); face(g,'sneeze'); light(o,tint=(1,1,1))
     m=Vector((.74,.52,1.28)); puff(m+Vector((-.27,-.16,-.17)),.62,5,n=7); drops(m+Vector((-.1,-.1,-.08)),(-.9,-.4,-.35),12,.42,.011); rays((.78,0,1.25),.50,1.5,34,1.5,'#fff0b0',.03)
     for nm,p,s in(('mug',(1.36,.7,1.18),1.5),('orange',(.30,.75,1.10),1.5),('egg',(1.20,.6,1.62),1.4),('toast',(.36,.9,1.62),1.4)):
         for q in food(FX,nm,p,s,(R.uniform(-.6,.6),R.uniform(-.7,.7),0))[:1]: ink(q,.0095)
@@ -126,7 +130,7 @@ if n==13:     # you did it
     rays((0,0,1.40),.66,1.9,26,1.0,'#fff3b8',.03)
     camera((0,-2.5,1.22),(0,0,1.25),46,2.2,.4)
 if n==14:     # something moved behind you
-    k=kitchen(); o=load_hero('Milo',(-.17,-.3,0),8); line(o,.0115); light(o,tint=(1,.97,.93)); face(o,'scared',look=(1.0,.05)); t=wood('mesa','#d9a266','#b97e45'); box('mesa',(.66,1.25,.98),(.9,.6,.06),t,k,.02)
-    g=cat((.50,1.15,1.01),-14,.46); g['line']=.018; light(g,tint=(1,.95,.88)); face(g,'surprised')
+    k=garden(); o=load_hero('Milo',(-.17,-.3,0),8); line(o,.0115); light(o,tint=(1,1,1)); face(o,'scared',look=(1.0,.05)); t=wood('mesa','#d9a266','#b97e45'); box('mesa',(.66,1.25,.98),(.9,.6,.06),t,k,.02)
+    g=cat((.50,1.15,1.01),-14,.46); g['line']=.018; light(g,tint=(1,1,1)); face(g,'surprised')
     camera((.03,-2.0,1.41),(.03,0,1.40),58,1.43,1.3)
 t=time.time(); render(os.path.join(out,f'escena{n}.png')); print('SHOT',n,round(time.time()-t))

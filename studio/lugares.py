@@ -117,6 +117,10 @@ def town(col,y=16):
         for a in(-.6,.6): box('fw',(x+a*s,yy-1.02,1.35*s),(.5*s,.05,.7*s),mt('fwin','#7fb3c9',.3),col,.01)
 # ------------------------------------------------------------ kitchen
 def food(col,k,loc,s=1,rot=(0,0,0)):
+    P=_food(col,k,loc,s,rot)
+    for o in P[1:]: o.parent=P[0]; o.matrix_parent_inverse=P[0].matrix_basis.inverted()
+    return P
+def _food(col,k,loc,s,rot):
     x,y,z=loc
     if k=='milk': return [lathe('milk',[(0,0),(.045*s,0),(.048*s,.01),(.048*s,.15*s),(.022*s,.20*s),(.022*s,.235*s),(0,.235*s)],loc,mt('milk','#fdfaf2',.3,.3),col,rot=rot),lathe('cap',[(0,0),(.026*s,0),(.026*s,.03*s),(0,.03*s)],Vector(loc)+Euler(rot).to_matrix()@Vector((0,0,.235*s)),mt('capb','#3f7fd0',.4),col,rot=rot)]
     if k=='tomato': return [ball('tomato',.045*s,loc,mt('tomato','#e5392c',.25,.5),col,(1,1,.85),rot)]
