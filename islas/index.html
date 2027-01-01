@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Islas en guerra</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Juego vertical de aviones: vuela, esquiva la defensa y hunde las islas enemigas."><meta name="theme-color" content="#0b1a26">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Islas"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="lib/titulo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="estilos.css"></head><body>
+<div id="marco"><canvas id="c"></canvas><canvas id="mira"></canvas><div id="sangre"></div>
+<section id="carga"><h1>Islas<br>en guerra</h1><div class="ba"><i id="barra"></i></div><p id="c-txt">Cargando…</p></section>
+<section id="hud" hidden>
+<div class="arr"><div><div id="h-isla"></div><div id="h-obj"></div></div><button id="b-pausa" class="cu" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="h-vida"><div class="ba"><i></i></div><span></span></div><div id="h-av" role="status"></div><div id="h-caja"></div>
+<div id="palo"><i></i></div><button id="b-misil" class="ar"><svg viewBox="0 0 48 48"><path d="M33 8c4-1 7-1 7-1s0 3-1 7L22 31l-5-5zM17 26l-7 1 5-7h7M22 31l-1 7 7-5v-7M14 34l-6 6"/></svg><b></b><span>Misil</span></button><button id="b-bomba" class="ar"><svg viewBox="0 0 48 48"><path d="M24 42c-6-4-9-10-9-16s4-11 9-11 9 5 9 11-3 12-9 16zM16 6h16l-4 10h-8zM24 6v9"/></svg><b></b><span>Bomba</span></button><button id="b-fuego" class="ar"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="12"/><path d="M24 5v11M24 32v11M5 24h11M32 24h11"/></svg><span>Fuego</span></button></section>
+<section id="menu" class="pan" hidden></section><section id="giro"><p>Gira el teléfono: este juego es vertical.</p></section></div>
+<script type="module" src="src/juego.js"></script></body></html>
