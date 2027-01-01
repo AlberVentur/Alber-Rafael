@@ -117,7 +117,7 @@ if __name__=='__main__':
             if q>0: leg(o,'L',(.28,-.22,.20)); leg(o,'R',(-.30,-.05,.16))
     F_=Vector((-.17,-.5,.47))
     hero=[c for c in D if c.name.split('.')[0] in('Milo','Gato','Efectos','Casa','Tierra')]
-    if MODE in('plate','all'):
+    if MODE in('plate','all') and not(MODE=='all' and os.path.exists(f'{out}/{n}/bg.png')):
         A((N-1)/FPS*(.5 if n in(1,7,10) else 1),N-1)
         for c in hero:
             for x in c.objects:
@@ -133,11 +133,16 @@ if __name__=='__main__':
         st=max(1,int(MODE)) if MODE.isdigit() else 1; S.render.film_transparent=True; S.camera.data.dof.use_dof=False; BACK={12:'Milo',14:'Gato'}.get(n) 
         S.render.image_settings.color_mode='RGBA'
         for c in BG:
-            for x in D[c].objects: x.is_holdout=True
+            for x in D[c].objects:      # the background is already drawn: keep only what can cover a foot
+                x.is_holdout=True; x.hide_render=x.type!='LIGHT' and not(n in(3,4,11) and x.name.split('.')[0] in('ground','grass'))
+        S.cycles.use_denoising=n in(4,11)
         t0=time.time()
         def show(c,v):
             for x in c.objects: x.hide_render=not v
         for name,test in ((('',lambda c:not BACK or not c.name.startswith(BACK)),)+((('b',lambda c:c.name.startswith(BACK)),) if BACK else ())):
             for c in hero: show(c,test(c))
-            for f in range(0,N,st): A(f/FPS,f); bpy.context.view_layer.update(); S.render.filepath=f'{out}/{n}/{name}{f:03d}.png'; bpy.ops.render.render(write_still=True)
+            for f in range(0,N,st):
+                p=f'{out}/{n}/{name}{f:03d}.png'
+                if MODE=='all' and os.path.exists(p): continue
+                A(f/FPS,f); bpy.context.view_layer.update(); S.render.filepath=p; bpy.ops.render.render(write_still=True)
         print('LAYER',n,N,round((time.time()-t0)/len(range(0,N,st)),2),'s/frame')
