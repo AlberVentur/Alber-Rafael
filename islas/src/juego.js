@@ -14,7 +14,7 @@ const MIS = [
   { n: "Isla Bruma", h: "tormenta", p: "gris", R: 370, m: 70, b: { lanzador: 1, bunker: 2, radar: 1, antiaereo: 2, cuartel: 2, antena: 1 }, s: 1, c: 1, t: 240, d: "Lanzan misiles. Gira fuerte para esquivarlos." },
   { n: "Isla Centinela", h: "noche", p: "gris", R: 390, m: 60, b: { radar: 2, antiaereo: 4, tanque: 2, hangar: 1, lanzador: 1, bunker: 1 }, s: 1, c: 2, t: 260, d: "Ataque nocturno contra dos radares." },
   { n: "Isla Cobre", h: "tarde", p: "cobre", R: 410, m: 95, b: { hangar: 3, tanque: 3, antiaereo: 3, lanzador: 2, cuartel: 2, radar: 1 }, s: 2, c: 3, t: 300, d: "La base aérea principal del enemigo." },
-  { n: "Isla Trueno", h: "tormenta", p: "ceniza", R: 420, m: 135, b: { bunker: 4, lanzador: 2, antiaereo: 4, radar: 2, tanque: 2, antena: 1 }, s: 2, c: 3, t: 320, d: "Búnkeres excavados en la montaña." },
+  { n: "Isla Trueno", h: "tormenta", p: "ceniza", R: 420, m: 135, b: { bunker: 3, lanzador: 2, antiaereo: 3, radar: 1, tanque: 3, antena: 1 }, s: 1, c: 3, t: 320, d: "Búnkeres excavados en la montaña." },
   { n: "La Fortaleza", h: "noche", p: "cobre", R: 450, m: 60, b: { fortaleza: 1, bunker: 3, lanzador: 3, antiaereo: 5, radar: 2, tanque: 3, hangar: 2 }, s: 3, c: 4, t: 400, d: "Su último cuartel general. Húndelo." }
 ];
 const MEJ = { blindaje: ["Blindaje", "Más vida"], canon: ["Ametralladoras", "Más daño por bala"], bomba: ["Bombas", "Más carga y más potencia"], misil: ["Misiles", "Más misiles"], motor: ["Motor", "Más velocidad y mejor giro"] }, COSTO = [250, 550, 1100, 1900];
