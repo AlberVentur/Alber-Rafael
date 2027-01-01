@@ -8,7 +8,8 @@ const nuevo = () => ({ v: 1, yo: { nombre: "", foto: "" }, moneda: "", saldo0: 0
 const lee = t => { try { const d = JSON.parse(t); return d && d.v && Array.isArray(d.movs) ? { ...nuevo(), ...d } : null; } catch (e) { return null; } };
 let E = (N ? lee(N.leer()) || lee(N.leerCopia()) : lee(localStorage[K])) || nuevo();
 const guardar = () => { const t = JSON.stringify(E); let ok = true; if (N) ok = N.guardar(t); else try { localStorage[K] = t; } catch (e) { ok = false; } if (!ok) aviso("No se pudo guardar. Revisa el espacio del teléfono."); programar(); };
-if (!N) navigator.storage?.persist?.();
+if (!N) { navigator.storage?.persist?.(); navigator.serviceWorker?.register("sw.js").catch(() => { }); }
+const IOS = !N && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)), INST = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 
 const MON = { DOP: ["RD$", "Peso dominicano"], USD: ["US$", "Dólar"], MXN: ["$", "Peso mexicano"], COP: ["$", "Peso colombiano"], EUR: ["€", "Euro"], ARS: ["$", "Peso argentino"], CLP: ["$", "Peso chileno"], PEN: ["S/", "Sol peruano"], GTQ: ["Q", "Quetzal"], HNL: ["L", "Lempira"], NIO: ["C$", "Córdoba"], CRC: ["₡", "Colón"], VES: ["Bs", "Bolívar"], BOB: ["Bs", "Boliviano"], PYG: ["₲", "Guaraní"], UYU: ["$U", "Peso uruguayo"], HTG: ["G", "Gourde"] };
 const REG = { DO: "DOP", US: "USD", MX: "MXN", CO: "COP", ES: "EUR", AR: "ARS", CL: "CLP", PE: "PEN", GT: "GTQ", HN: "HNL", NI: "NIO", CR: "CRC", VE: "VES", BO: "BOB", PY: "PYG", UY: "UYU", HT: "HTG" };
@@ -49,7 +50,7 @@ const op = (L, s) => L.map(([v, t]) => `<option value="${esc(v)}"${v === s ? " s
 const pregunta = (t, tx, b, f) => hoja(t, `<p>${esc(tx)}</p><button type="button" class="bt r" data-si>${esc(b)}</button><button type="button" class="bt c" data-a="cerrar">Cancelar</button>`, null, d => d.querySelector("[data-si]").onclick = () => { d.close(); f(); });
 
 // ---------- pantallas ----------
-const bienvenida = () => `<form class="ini" id="f-ini" autocomplete="off"><h1>Tu dinero, bien cuadrado</h1><p>Anota lo que entra y lo que sale. Cuadre te dice qué pagar, cuándo y qué te conviene.</p>
+const bienvenida = () => `<form class="ini" id="f-ini" autocomplete="off"><h1>Tu dinero, bien cuadrado</h1><p>Anota lo que entra y lo que sale. Cuadre te dice qué pagar, cuándo y qué te conviene.</p>${IOS && !INST ? `<div class="con" style="background:#fff;margin:0"><h3>Instálala primero en tu iPhone</h3><p>En Safari toca Compartir y luego <b>Agregar a inicio</b>. Abre Cuadre desde ese ícono y regístrate ahí: lo que anotes aquí en Safari no pasa a la app.</p></div>` : ""}
 <label>¿Cómo te llamas?<input name="nombre" id="i-nombre" maxlength="24" required></label><label>Tu moneda<select name="moneda">${op(Object.entries(MON).map(([k, v]) => [k, `${v[1]} (${v[0]})`]), REG[(navigator.language.split("-")[1] || "DO").toUpperCase()] || "DOP")}</select></label>
 <label>¿Cuánto dinero tienes ahora?${cM("saldo")}<small style="color:#4d430f">Suma efectivo y banco. Puedes corregirlo después.</small></label><button class="bt">Empezar</button><button type="button" class="lk" data-a="restaurar" style="align-self:center">Ya tengo una copia guardada</button></form>`;
 
@@ -151,7 +152,7 @@ function programar() {
 }
 $("#f-foto").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const u = URL.createObjectURL(f), im = new Image(); im.src = u; await im.decode(); const l = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); c.width = c.height = 176; c.getContext("2d").drawImage(im, (im.naturalWidth - l) / 2, (im.naturalHeight - l) / 2, l, l, 0, 0, 176, 176); URL.revokeObjectURL(u); E.yo.foto = c.toDataURL("image/jpeg", .75); guardar(); trasFoto?.(); for (const b of E.batallas) mandar(b); pinta(); } catch (x) { aviso("No pude abrir esa foto. Prueba con otra."); } };
 $("#f-copia").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const d = lee(await f.text()); if (!d || !d.moneda) return aviso("Ese archivo no es una copia de Cuadre."); const pon = () => { E = d; for (const b of E.batallas) { delete b.ev; } guardar(); cierra(); vista = "inicio"; pinta(1); conecta(); aviso("Copia restaurada"); }; E.moneda && E.movs.length ? pregunta("¿Cambiar tus datos?", "Lo que hay ahora en la app se reemplaza por lo que trae la copia.", "Reemplazar", pon) : pon(); };
-function copia() { const t = JSON.stringify(E), n = `cuadre-${hoy()}.json`; if (N) return N.exportar(n, t); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "application/json" })); a.download = n; a.click(); }
+function copia() { const t = JSON.stringify(E), n = `cuadre-${hoy()}.json`; if (N) return N.exportar(n, t); const ar = new File([t], n, { type: "application/json" }); if (IOS && navigator.canShare?.({ files: [ar] })) return navigator.share({ files: [ar] }).catch(() => { }); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "application/json" })); a.download = n; a.click(); }
 window.copiaLista = ok => aviso(ok ? "Copia guardada" : "No se guardó la copia");
 
 // ---------- batalla de ahorro ----------
