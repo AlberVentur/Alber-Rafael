@@ -151,3 +151,4 @@ reloj_830 = lambda b, c: _reloj(b, c, 8, 30)
 reloj_7 = lambda b, c: _reloj(b, c, 7, 0)
 def volcan(b, c): b.tube([(0, 0, -.45), (0, 0, .35)], [.62, .18], T('#A8683C'), seg=20, round_ends=(False, False)); [b.ell((.12*math.cos(i*2.1), -.1, .40+.12*i), (.13, .12, .13), T('#FF5A2E'), seg=12) for i in range(3)]; [b.tube([(x, -.18, .33), (x*2.6, -.50, -.25)], [.06, .05], T('#FF7A2E'), seg=8) for x in (-.10, .05, .16)]
 def tijeras(b, c): [b.poly([(s*.03, 0, 0), (s*.10, 0, .05), (s*.30, 0, .85)], T('#C9CED9')) or b.tube([(s*(-.18)+.13*math.cos(a), 0, -.38+.16*math.sin(a)) for a in np.linspace(0, 2*pi, 18)], [.045]*18, T('#F0328A'), seg=8, ref=(0, 1, 0)) or b.tube([(0, 0, 0), (-s*.13, 0, -.24)], [.045, .045], T('#F0328A'), seg=8) for s in (1, -1)]
+exec(open(next(q+'/clon_cosas.py' for q in __import__('sys').path if os.path.exists(q+'/clon_cosas.py'))).read())

@@ -213,7 +213,7 @@ def tanque(b, c): _tan(b, '#5FA84A', '#4B8C3C')
 def tanque2(b, c): _tan(b, '#E8A93C', '#C98B2C')
 def tanque3(b, c): _tan(b, '#D9604F', '#B8453A')
 def golem_a(b, c): _golem(b, c, 'enojo', 'abierta')
-if os.environ.get('HISTORIA', '').startswith('luna'): exec(open(next(q+'/luna_cosas.py' for q in __import__('sys').path if os.path.exists(q+'/luna_cosas.py'))).read())
+if os.environ.get('HISTORIA', '').startswith(('luna', 'clon')): exec(open(next(q+'/luna_cosas.py' for q in __import__('sys').path if os.path.exists(q+'/luna_cosas.py'))).read())
 import objetos as _ob
 OBJS_ = {n: getattr(_ob, n) for n in dir(_ob) if callable(getattr(_ob, n)) and not n.startswith('_')}; OBJS_.update(OBJS)
 _no = {'PL', 'OB_', 'OB_2', 'L_'}

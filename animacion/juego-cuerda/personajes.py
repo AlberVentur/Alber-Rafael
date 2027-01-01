@@ -301,7 +301,7 @@ def personaje(name, sp, col, G, sub=1):
         if sp.get('aros'):
             for s in (1, -1): b.tube([(s*.292, -.045+.050*math.sin(t_), C[2]-.165+.055*math.cos(t_)) for t_ in np.linspace(0, 2*pi, 17)], [.0105]*17, tela('Aro', '#FFC52E'), hd, seg=8, ref=(1, 0, 0))
         if 'visera' in hs:   # gorra girada: abertura con cinta delante a la izquierda, visera hacia atras a la derecha, rizos por debajo
-            gc = sp.get('gorra', '#8FD400'); mg = tela('Gorra '+gc, gc, mixh(gc, '#1F5A00', .55), mixh(gc, '#F6FF9A', .30)); mgo = plano('Gorra visera '+gc, mixh(gc, '#3F7A00', .48)); ti = plano('Contorno plano', OUT); ci = tela('Cinta gorra', '#4A434A'); RG = lambda l: R0*(1.17+.27*max(0., math.sin(math.radians(l)))**2.2)
+            gc = sp.get('gorra', '#8FD400'); mg = tela('Gorra '+gc, gc, mixh(gc, sp.get('gorra_s', '#1F5A00'), .55), mixh(gc, '#FFFFFF' if 'gorra_s' in sp else '#F6FF9A', .30)); mgo = plano('Gorra visera '+gc, mixh(gc, sp.get('gorra_s', '#3F7A00'), .48)); ti = plano('Contorno plano', OUT); ci = tela('Cinta gorra', '#4A434A'); RG = lambda l: R0*(1.17+.27*max(0., math.sin(math.radians(l)))**2.2)
             AO, LO = -24, 31   # centro de la abertura
             bor = lambda a: 25+11*math.cos(math.radians(a+15)); abre = lambda a: LO+22*math.sqrt(max(0, 1-((a-AO)/29)**2)) if abs(a-AO) < 29 else 0
             P = [[pt(a, l, RG(l)) for a, l in [(a, 89.5-(89.5-max(bor(a), abre(a)))*i/11) for a in [360*j/72-180 for j in range(72)]]] for i in range(12)]; P.append([pt(a, max(bor(a), abre(a))-.6, R0*1.10) for a in [360*j/72-180 for j in range(72)]]); b.grid(P, mg, hd)
