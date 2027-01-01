@@ -4,7 +4,7 @@ from core import *
 pi=math.pi; sin=math.sin; cos=math.cos
 EXP=['happy','surprised','scared','sleepy','blink','look_x','look_z']
 C=dict(skin='#f6c7a0',skin2='#eda585',green='#3fa35b',green2='#2f8a4b',cream='#f8ecca',hair='#a8481c',hair2='#74290f',
-       slip='#e2553a',sole='#6b3a2a',white='#fffaf0',iris='#3f7d4f',pupil='#200c30',mouth='#6a1630',tongue='#ee7f7c',blush='#f0686a',drop='#9fdcf5')
+       slip='#e2553a',sole='#6b3a2a',white='#fffaf0',iris='#3f7d4f',pupil='#1c0650',mouth='#6a1630',tongue='#ee7f7c',blush='#f0686a',drop='#9fdcf5')
 R=.30; HC=Vector((0,-.01,1.43))
 
 def toon(name,base,shade=(.74,.60,.80),stripe=None,nstripe=0,flat=False,alpha=None,chin=None,streak=.35):
@@ -42,6 +42,9 @@ def toon(name,base,shade=(.74,.60,.80),stripe=None,nstripe=0,flat=False,alpha=No
         # soft roundness, then the hard drawn crescent
         col=mix(M('MULTIPLY',M('SUBTRACT',1,smooth(d,.0,.95)),.42),col,(*shade,1),'MULTIPLY')
         col=mix(M('MULTIPLY',M('SUBTRACT',1,smooth(d,.13,.16)),.62),col,(*shade,1),'MULTIPLY')
+        # blue-violet filter hugging the edge all the way round
+        rx=N('SeparateXYZ'); l.new(vt.outputs[0],rx.inputs[0]); rim=M('SUBTRACT',1,smooth(M('ABSOLUTE',rx.outputs[2]),.16,.40))
+        col=mix(M('MULTIPLY',rim,.85),col,(.50,.40,.92,1),'MULTIPLY')
         # thin highlight just inside the lit edge
         if streak:
             sx=N('SeparateXYZ'); l.new(vt.outputs[0],sx.inputs[0]); f=M('ABSOLUTE',sx.outputs[2])
@@ -59,7 +62,9 @@ def line_mat():
     m=bpy.data.materials.new('otto_LINE'); m.use_nodes=True; nt=m.node_tree; n=nt.nodes; l=nt.links; n.clear()
     o=n.new('ShaderNodeOutputMaterial'); e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=lin(LINE)
     t=n.new('ShaderNodeBsdfTransparent'); g=n.new('ShaderNodeNewGeometry'); x=n.new('ShaderNodeMixShader')
-    l.new(g.outputs['Backfacing'],x.inputs[0]); l.new(e.outputs[0],x.inputs[1]); l.new(t.outputs[0],x.inputs[2]); l.new(x.outputs[0],o.inputs[0]); return m
+    p=n.new('ShaderNodeLightPath'); q=n.new('ShaderNodeMath'); q.operation='SUBTRACT'; q.inputs[0].default_value=1; l.new(p.outputs['Is Camera Ray'],q.inputs[1])
+    k=n.new('ShaderNodeMath'); k.operation='MAXIMUM'; l.new(g.outputs['Backfacing'],k.inputs[0]); l.new(q.outputs[0],k.inputs[1])   # only the camera sees the outline
+    l.new(k.outputs[0],x.inputs[0]); l.new(e.outputs[0],x.inputs[1]); l.new(t.outputs[0],x.inputs[2]); l.new(x.outputs[0],o.inputs[0]); return m
 
 reset(); col=collection('Otto')
 GS=(.60,.66,.86)

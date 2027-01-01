@@ -2,28 +2,30 @@
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 src=open(os.path.join(HERE,'build_otto.py')).read().split('# ================================================= HEAD')[0]
-src=src.replace("collection('Otto')","collection('Milo')").replace('OttoRig','MiloRig').replace("'otto_","'milo_").replace("rig['line']=.0095","rig['line']=.0105")
+src=src.replace("collection('Otto')","collection('Milo')").replace('OttoRig','MiloRig').replace("'otto_","'milo_").replace("rig['line']=.0095","rig['line']=.0155")
 src=src.replace('smooth(d,.13,.16)','smooth(d,.00,.03)')   # thin drawn crescent
+src=src.replace("EXP=['happy',","EXP=['sneeze','happy',")
 __file__=os.path.join(HERE,'build_otto.py'); exec(src)
 R=.305; HC=Vector((0,-.01,1.405))
-SK=(.70,.62,.86); CS=(.70,.42,.62); TS=(.55,.5,.75)
-M.update(skin=toon('mskin','#f7e6e6',SK,streak=.9),coat=toon('coat','#dc2f35',CS,chin=(.74,1.0),streak=.35),sleeve=toon('sleeve','#dc2f35',CS,streak=0),hood=toon('hood','#cf2830',CS,streak=.3),
+SK=(.74,.67,.93); CS=(.70,.42,.62); TS=(.55,.5,.75)
+M.update(skin=toon('mskin','#fdf8fc',SK,streak=.45),coat=toon('coat','#dc2f35',CS,chin=(.74,1.0),streak=.35),sleeve=toon('sleeve','#dc2f35',CS,streak=0),hood=toon('hood','#cf2830',CS,streak=.3),
  lining=toon('lining','#b9502c',CS,streak=0),pants=toon('pants','#35305f',TS,chin=(.75,1),streak=.25),boot=toon('boot','#8a4b33',TS,streak=.5),sole=toon('msole','#f4e6cf',SK,streak=0),hairm=toon('hairm','#4b2a4f',TS,streak=.3),
- toggle=toon('toggle','#7a3f2a',TS,streak=.4),lid=toon('mlid','#f7e6e6',SK,streak=0))
-for k,h in dict(cfold='#8f1630',cshine='#ff8f86',star='#ffc545',pfold='#221d45',pshine='#6a64a0',iris='#3b2370',iris2='#6548a8',cord='#fff0d0',knuck='#c9a9c6',freck='#e2a59c').items(): M[k]=toon('m_'+k,h,flat=True)
+ toggle=toon('toggle','#7a3f2a',TS,streak=.4),lid=toon('mlid','#fdf8fc',SK,streak=0))
+for k,h in dict(cfold='#8f1630',cshine='#ff8f86',star='#ffc545',pfold='#221d45',pshine='#6a64a0',iris='#34148a',iris2='#4a2aa6',crease='#cbc0ea',under='#a99af0',cord='#fff0d0',knuck='#c9a9c6',freck='#e2a59c').items(): M[k]=toon('m_'+k,h,flat=True)
 
 # ================= head
 def head_pt(x,y,off=0):
     a=x/max(cos(y),.55) if abs(y)<1.2 else x; r=R+off; return HC+Vector((1.02*r*sin(a)*cos(y),-r*cos(a)*cos(y),.99*r*sin(y)))
 V,F=ell(HC,(1.02*R,R,.99*R),None,48); skin(fix(mesh('Milo_head',V,F,M['skin'],col)),'head')
-EY=dict(calm=dict(rx=.125,ry=.185,lid=0,bot=0),happy=dict(rx=.128,ry=.185,lid=0,bot=.20),surprised=dict(rx=.145,ry=.225,lid=0,bot=0),scared=dict(rx=.135,ry=.215,lid=0,bot=0),sleepy=dict(rx=.125,ry=.175,lid=.62,bot=0))
+EY=dict(calm=dict(rx=.125,ry=.185,lid=0,bot=0),happy=dict(rx=.128,ry=.185,lid=0,bot=.20),surprised=dict(rx=.145,ry=.225,lid=0,bot=0),scared=dict(rx=.135,ry=.215,lid=0,bot=0),sleepy=dict(rx=.125,ry=.175,lid=.62,bot=0),sneeze=dict(rx=.13,ry=.185,lid=.80,bot=0))
 CX,CY=.315,-.02
 def eye(e):
     d=dict(EY.get(e,EY['calm'])); d['gx']=.22 if e=='look_x' else 0; d['gz']=.18 if e=='look_z' else 0
     if e=='blink': d['lid']=.80
     return d
+shut=lambda e,o:-.03 if e in('blink','sneeze') else o     # closed eye = just one thick curved stroke
 for s,S in((1,'L'),(-1,'R')):
-    keyed('face_eye.'+S,lambda e:patch([(s*CX+eye(e)['rx']*cos(2*pi*i/40),CY+eye(e)['ry']*sin(2*pi*i/40)) for i in range(40)],head_pt,.0015),M['pupil'])
+    keyed('face_eye.'+S,lambda e:patch([(s*CX+eye(e)['rx']*cos(2*pi*i/40),CY+eye(e)['ry']*sin(2*pi*i/40)) for i in range(40)],head_pt,shut(e,.0015)),M['pupil'])
     def part(e,kx,ky,ox,oy):
         d=eye(e); z={'scared':.72}.get(e,1); cx=s*CX+(ox+d['gx'])*d['rx']; cy=CY+(oy+d['gz'])*d['ry']; P=[]
         for i in range(36):
@@ -31,40 +33,48 @@ for s,S in((1,'L'),(-1,'R')):
             if q>.93: x=s*CX+(x-s*CX)*.93/q; y=CY+(y-CY)*.93/q
             P.append((x,y))
         return P
-    keyed('face_iris.'+S,lambda e:patch(part(e,.78,.80,0,-.10),head_pt,.003),M['iris'])
-    keyed('face_irisl.'+S,lambda e:patch(part(e,.62,.42,0,-.50),head_pt,.0040),M['iris2'])
-    keyed('face_pupil.'+S,lambda e:patch(part(e,.56,.64,0,-.02),head_pt,.005),M['pupil'])
-    keyed('face_g1.'+S,lambda e:patch(part(e,.34,.27,-.26,.40),head_pt,.0065),M['hi']); keyed('face_g2.'+S,lambda e:patch(part(e,.15,.11,.34,-.44),head_pt,.0065),M['hi'])
+    keyed('face_iris.'+S,lambda e:patch(part(e,.78,.80,0,-.10),head_pt,shut(e,.003)),M['iris'])
+    keyed('face_irisl.'+S,lambda e:patch(part(e,.62,.42,0,-.50),head_pt,shut(e,.0040)),M['iris2'])
+    keyed('face_pupil.'+S,lambda e:patch(part(e,.56,.64,0,-.02),head_pt,shut(e,.005)),M['pupil'])
+    keyed('face_g1.'+S,lambda e:patch(part(e,.34,.27,-.26,.40),head_pt,shut(e,.0065)),M['hi']); keyed('face_g2.'+S,lambda e:patch(part(e,.15,.11,.34,-.44),head_pt,shut(e,.0065)),M['hi'])
     def lid(e,top,ln):
         d=eye(e); g=.014; rx,ry=d['rx']+g,d['ry']+g; lv=1-2*d['lid'] if top else -1+2*d['bot']; E=[]
         for i in range(25):
-            x=-cos(pi*i/24); m=math.sqrt(max(0,1-x*x)); c=(-.34 if e=='blink' else .10 if e=='sleepy' else .16)*(min(1,d['lid']*4)) if top else .34*min(1,d['bot']*4)
+            x=-cos(pi*i/24); m=math.sqrt(max(0,1-x*x)); c=(-.34 if e in('blink','sneeze') else .10 if e=='sleepy' else .16)*(min(1,d['lid']*4)) if top else .34*min(1,d['bot']*4)
             E.append((x,m if top else -m,max(-m,min(m,lv+c*(1-x*x)*(1 if e!='blink' else 1)))))
         if ln: k=.028 if not top else .016; rx-=k; ry-=k
         if ln and top and lv<0:
             q=math.sqrt(1-lv*lv); E=[(x*q,m,lv+c*(1-x*x)) for x,m,y in E]
-        if ln: return stroke([(s*CX+rx*x,CY+ry*y) for x,m,y in E],.027 if top else .010,head_pt,.0078,40)
+        if ln and top and e in('blink','sneeze'): return stroke([(s*CX+.135*x,CY-.005-.075*(1-x*x)) for x,m,y in E],.036,head_pt,.0078,40)
+        if ln: return stroke([(s*CX+rx*x,CY+ry*y) for x,m,y in E],.027 if top else .010,head_pt,shut(e,.0078),40)
         V=[];UV=[];F=[]
         for x,m,y in E:
-            for k in range(6): V.append(head_pt(s*CX+rx*x,CY+ry*(m+(y-m)*k/5),.0070)); UV.append((.25,0))
+            for k in range(6): V.append(head_pt(s*CX+rx*x,CY+ry*(m+(y-m)*k/5),shut(e,.0070))); UV.append((.25,0))
         for i in range(24):
             for k in range(5): a=i*6+k; F.append((a,a+1,a+7,a+6) if top else (a,a+6,a+7,a+1))
         return V,F,UV
     for t,n in((True,'lid'),(False,'low')):
         keyed(f'face_{n}.'+S,lambda e,t=t:lid(e,t,False),M['lid']); keyed(f'face_{n}line.'+S,lambda e,t=t:lid(e,t,True),M['pupil'])
-    BR=dict(calm=[(.17,.255),(.26,.295),(.37,.30),(.48,.265)],happy=[(.17,.305),(.26,.37),(.38,.375),(.49,.305)],surprised=[(.18,.40),(.27,.475),(.39,.475),(.50,.395)],scared=[(.14,.46),(.25,.435),(.37,.37),(.48,.285)],sleepy=[(.17,.245),(.27,.26),(.38,.24),(.49,.18)])
-    keyed('face_brow.'+S,lambda e:stroke([(s*x,y) for x,y in BR.get(e,BR['calm'])],.030,head_pt,.011),M['pupil'])
+    # heavy upper lash frame, soft folds round the eye, lavender light along the bottom
+    opn=lambda e:e not in('blink','sneeze','sleepy')
+    def arc(e,kx,ky,a0,a1,dy=0): d=eye(e); return [(s*CX+d['rx']*kx*cos(a0+(a1-a0)*i/12),CY+dy+d['ry']*ky*sin(a0+(a1-a0)*i/12)) for i in range(13)]
+    keyed('face_lash.'+S,lambda e:stroke(arc(e,1.02,.99,.16,pi-.16),.034,head_pt,.0085 if opn(e) else -.03,30),M['pupil'])
+    keyed('face_fold.'+S,lambda e:stroke(arc(e,1.02,1.0,.75,pi-.75,.062),.0055,head_pt,.0013 if opn(e) else -.03,30,.8),M['crease'])
+    keyed('face_foldb.'+S,lambda e:stroke(arc(e,1.0,1.0,-pi+.85,-.85,-.040),.0055,head_pt,.0013 if opn(e) and e!='happy' else -.03,30,.8),M['crease'])
+    keyed('face_under.'+S,lambda e:stroke(arc(e,.93,.955,-pi+.9,-.9),.011,head_pt,.0062 if opn(e) and e!='happy' else -.03,30,.8),M['under'])
+    BR=dict(calm=[(.15,.325),(.25,.385),(.37,.39),(.49,.315)],happy=[(.17,.305),(.26,.37),(.38,.375),(.49,.305)],surprised=[(.18,.40),(.27,.475),(.39,.475),(.50,.395)],scared=[(.14,.46),(.25,.435),(.37,.37),(.48,.285)],sneeze=[(.13,.13),(.24,.20),(.37,.255),(.50,.27)],sleepy=[(.17,.245),(.27,.26),(.38,.24),(.49,.18)])
+    keyed('face_brow.'+S,lambda e:stroke([(s*x,y) for x,y in BR.get(e,BR['calm'])],.040,head_pt,.011),M['pupil'])
     skin(mesh('face_blush.'+S,*patch([(s*.53+.14*cos(2*pi*i/32),-.27+.085*sin(2*pi*i/32)) for i in range(32)],head_pt,.0012),) if 0 else mesh('face_blush.'+S,*(lambda g:(g[0],g[1],M['blush'],col,g[2]))(patch([(s*.53+.14*cos(2*pi*i/32),-.27+.085*sin(2*pi*i/32)) for i in range(32)],head_pt,.0012))),'head',False)
-MO=dict(calm=(.055,-.335,.002,.002,1,1.3),happy=(.115,-.305,.012,.125,.75,.5),surprised=(.05,-.375,.055,.07,1,0),scared=(.125,-.37,.05,.055,.45,-.6),sleepy=(.032,-.35,.018,.022,1,0))
+MO=dict(calm=(.055,-.335,.002,.002,1,1.3),happy=(.115,-.305,.012,.125,.75,.5),surprised=(.05,-.375,.055,.07,1,0),scared=(.125,-.37,.05,.055,.45,-.6),sleepy=(.032,-.35,.018,.022,1,0),sneeze=(.125,-.36,.085,.15,.9,0))
 def mouth(e,g=0):
     w,cy,t,b,p,c=MO.get(e,MO['calm']); P=[]
     for i in range(48):
         a=2*pi*i/48; x=math.copysign(abs(cos(a))**p,cos(a)); y=math.copysign(abs(sin(a))**p,sin(a)); X=x*(w+g); P.append((X,cy+(y*(t+g) if y>0 else y*(b+g))+c*X*X*(3 if e not in MO or e=='calm' else 1)))
     return P
-flat=lambda e:e not in('happy','surprised','scared','sleepy')
+flat=lambda e:e not in('sneeze','happy','surprised','scared','sleepy')
 keyed('face_mouthline',lambda e:patch(mouth(e,.018),head_pt,.0015),M['pupil'])
 keyed('face_mouth',lambda e:patch([(0,-.335)]*48 if flat(e) else mouth(e),head_pt,.003),M['mouth'])
-keyed('face_tongue',lambda e:patch([((.07 if e=='happy' else .0004)*cos(2*pi*i/30),(-.40 if e=='happy' else -.335)+(.035 if e=='happy' else .0004)*sin(2*pi*i/30)) for i in range(30)],head_pt,.0045),M['tongue'])
+keyed('face_tongue',lambda e:patch([((.07 if e in('happy','sneeze') else .0004)*cos(2*pi*i/30),(-.40 if e=='happy' else -.455 if e=='sneeze' else -.335)+(.035 if e in('happy','sneeze') else .0004)*sin(2*pi*i/30)) for i in range(30)],head_pt,.0045),M['tongue'])
 keyed('face_teeth',lambda e:patch(mouth(e,-.010) if e=='scared' else [(0,-.335)]*48,head_pt,.005),M['white'])
 for i,(a,b) in enumerate((((-.115,-.377),(.115,-.377)),((-.06,-.33),(-.06,-.42)),((0,-.325),(0,-.415)),((.06,-.33),(.06,-.42)))):
     keyed(f'face_tooth{i}',lambda e,a=a,b=b:stroke([(a[0]+(b[0]-a[0])*k/3,a[1]+(b[1]-a[1])*k/3) for k in range(4)] if e=='scared' else [(0,-.3351),(0,-.335),(0,-.3349),(0,-.3348)],.006 if e=='scared' else .0001,head_pt,.0065),M['pupil'])

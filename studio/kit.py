@@ -3,7 +3,7 @@ import bpy, math, os, sys
 from mathutils import Vector, Matrix, Quaternion
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from core import lin
-FACES=['happy','surprised','scared','sleepy']
+FACES=['happy','surprised','scared','sleepy','sneeze']
 def _append(blend,cols):
     with bpy.data.libraries.load(os.path.join(HERE,blend)) as (a,b): b.collections=[c for c in a.collections if c in cols]
     for c in b.collections: bpy.context.scene.collection.children.link(c)

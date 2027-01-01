@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 def lin(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in(0,2,4)]
     return tuple(x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4 for x in c)+(1,)
-LINE='#2a0f3d'
+LINE='#1f005a'   # blue-violet edge
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def collection(name):
     c=bpy.data.collections.get(name)
