@@ -1,4 +1,4 @@
-"""Builds Milo (round head, mustard duffel coat) -> milo.blend.  Shares the skeleton and drawing tools of build_otto.py"""
+"""Builds Milo (round head, red zip hoodie) -> milo.blend.  Shares the skeleton and drawing tools of build_otto.py"""
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 src=open(os.path.join(HERE,'build_otto.py')).read().split('# ================================================= HEAD')[0]
@@ -6,17 +6,17 @@ src=src.replace("collection('Otto')","collection('Milo')").replace('OttoRig','Mi
 src=src.replace('smooth(d,.13,.16)','smooth(d,.00,.03)')   # thin drawn crescent
 __file__=os.path.join(HERE,'build_otto.py'); exec(src)
 R=.305; HC=Vector((0,-.01,1.405))
-SK=(.70,.62,.86); CS=(.80,.50,.44); TS=(.55,.5,.75)
-M.update(skin=toon('mskin','#f7e6e6',SK,streak=.9),coat=toon('coat','#f3a322',CS,chin=(.78,1.0),streak=.5),sleeve=toon('sleeve','#f3a322',CS,streak=0),hood=toon('hood','#e8921a',CS,streak=.4),
+SK=(.70,.62,.86); CS=(.70,.42,.62); TS=(.55,.5,.75)
+M.update(skin=toon('mskin','#f7e6e6',SK,streak=.9),coat=toon('coat','#dc2f35',CS,chin=(.74,1.0),streak=.35),sleeve=toon('sleeve','#dc2f35',CS,streak=0),hood=toon('hood','#cf2830',CS,streak=.3),
  lining=toon('lining','#b9502c',CS,streak=0),pants=toon('pants','#35305f',TS,chin=(.75,1),streak=.25),boot=toon('boot','#8a4b33',TS,streak=.5),sole=toon('msole','#f4e6cf',SK,streak=0),hairm=toon('hairm','#4b2a4f',TS,streak=.3),
  toggle=toon('toggle','#7a3f2a',TS,streak=.4),lid=toon('mlid','#f7e6e6',SK,streak=0))
-for k,h in dict(cfold='#c26d12',cshine='#ffdf8f',pfold='#221d45',pshine='#6a64a0',iris='#8a4a2e',iris2='#c9793f',cord='#fff0d0',knuck='#c9a9c6',freck='#e2a59c').items(): M[k]=toon('m_'+k,h,flat=True)
+for k,h in dict(cfold='#8f1630',cshine='#ff8f86',star='#ffc545',pfold='#221d45',pshine='#6a64a0',iris='#3b2370',iris2='#6548a8',cord='#fff0d0',knuck='#c9a9c6',freck='#e2a59c').items(): M[k]=toon('m_'+k,h,flat=True)
 
 # ================= head
 def head_pt(x,y,off=0):
     a=x/max(cos(y),.55) if abs(y)<1.2 else x; r=R+off; return HC+Vector((1.02*r*sin(a)*cos(y),-r*cos(a)*cos(y),.99*r*sin(y)))
 V,F=ell(HC,(1.02*R,R,.99*R),None,48); skin(fix(mesh('Milo_head',V,F,M['skin'],col)),'head')
-EY=dict(calm=dict(rx=.125,ry=.185,lid=.10,bot=0),happy=dict(rx=.128,ry=.185,lid=0,bot=.20),surprised=dict(rx=.145,ry=.225,lid=0,bot=0),scared=dict(rx=.135,ry=.215,lid=0,bot=0),sleepy=dict(rx=.125,ry=.175,lid=.62,bot=0))
+EY=dict(calm=dict(rx=.125,ry=.185,lid=0,bot=0),happy=dict(rx=.128,ry=.185,lid=0,bot=.20),surprised=dict(rx=.145,ry=.225,lid=0,bot=0),scared=dict(rx=.135,ry=.215,lid=0,bot=0),sleepy=dict(rx=.125,ry=.175,lid=.62,bot=0))
 CX,CY=.315,-.02
 def eye(e):
     d=dict(EY.get(e,EY['calm'])); d['gx']=.22 if e=='look_x' else 0; d['gz']=.18 if e=='look_z' else 0
@@ -40,13 +40,13 @@ for s,S in((1,'L'),(-1,'R')):
         for i in range(25):
             x=-cos(pi*i/24); m=math.sqrt(max(0,1-x*x)); c=(-.34 if e=='blink' else .10 if e=='sleepy' else .16)*(min(1,d['lid']*4)) if top else .34*min(1,d['bot']*4)
             E.append((x,m if top else -m,max(-m,min(m,lv+c*(1-x*x)*(1 if e!='blink' else 1)))))
-        if ln and not top: rx-=.028; ry-=.028
+        if ln: k=.028 if not top else .016; rx-=k; ry-=k
         if ln and top and lv<0:
             q=math.sqrt(1-lv*lv); E=[(x*q,m,lv+c*(1-x*x)) for x,m,y in E]
-        if ln: return stroke([(s*CX+rx*x,CY+ry*y) for x,m,y in E],.024 if top else .010,head_pt,.0095,40)
+        if ln: return stroke([(s*CX+rx*x,CY+ry*y) for x,m,y in E],.027 if top else .010,head_pt,.0078,40)
         V=[];UV=[];F=[]
         for x,m,y in E:
-            for k in range(6): V.append(head_pt(s*CX+rx*x,CY+ry*(m+(y-m)*k/5),.0085)); UV.append((.25,0))
+            for k in range(6): V.append(head_pt(s*CX+rx*x,CY+ry*(m+(y-m)*k/5),.0070)); UV.append((.25,0))
         for i in range(24):
             for k in range(5): a=i*6+k; F.append((a,a+1,a+7,a+6) if top else (a,a+6,a+7,a+1))
         return V,F,UV
@@ -55,8 +55,6 @@ for s,S in((1,'L'),(-1,'R')):
     BR=dict(calm=[(.17,.255),(.26,.295),(.37,.30),(.48,.265)],happy=[(.17,.305),(.26,.37),(.38,.375),(.49,.305)],surprised=[(.18,.40),(.27,.475),(.39,.475),(.50,.395)],scared=[(.14,.46),(.25,.435),(.37,.37),(.48,.285)],sleepy=[(.17,.245),(.27,.26),(.38,.24),(.49,.18)])
     keyed('face_brow.'+S,lambda e:stroke([(s*x,y) for x,y in BR.get(e,BR['calm'])],.030,head_pt,.011),M['pupil'])
     skin(mesh('face_blush.'+S,*patch([(s*.53+.14*cos(2*pi*i/32),-.27+.085*sin(2*pi*i/32)) for i in range(32)],head_pt,.0012),) if 0 else mesh('face_blush.'+S,*(lambda g:(g[0],g[1],M['blush'],col,g[2]))(patch([(s*.53+.14*cos(2*pi*i/32),-.27+.085*sin(2*pi*i/32)) for i in range(32)],head_pt,.0012))),'head',False)
-    for i,(x,y) in enumerate(((.47,-.235),(.54,-.265),(.60,-.225))):
-        V,F,UV=patch([(s*x+.012*cos(2*pi*k/14),y+.012*sin(2*pi*k/14)) for k in range(14)],head_pt,.0025,2); skin(mesh(f'face_freckle{i}.'+S,V,F,M['freck'],col,UV),'head',False)
 MO=dict(calm=(.055,-.335,.002,.002,1,1.3),happy=(.115,-.305,.012,.125,.75,.5),surprised=(.05,-.375,.055,.07,1,0),scared=(.125,-.37,.05,.055,.45,-.6),sleepy=(.032,-.35,.018,.022,1,0))
 def mouth(e,g=0):
     w,cy,t,b,p,c=MO.get(e,MO['calm']); P=[]
@@ -73,15 +71,8 @@ for i,(a,b) in enumerate((((-.115,-.377),(.115,-.377)),((-.06,-.33),(-.06,-.42))
 def dr(c,r): return [(c[0]+r*.72*sin(2*pi*i/28)*(1 if cos(2*pi*i/28)<0 else (1-cos(2*pi*i/28))**.8),c[1]+r*(1 if cos(2*pi*i/28)<0 else 1.7)*cos(2*pi*i/28)) for i in range(28)]
 for i,(c,r) in enumerate((((-.56,.30),.062),((.60,.42),.05),((-.18,.72),.048))):
     for nm,g,o,mt in(('l',.016,.0125,'ink'),('',0,.014,'drop')): keyed(f'face_sweat{i}{nm}',lambda e,c=c,r=r,g=g,o=o:patch(dr(c,r+g) if e=='scared' else [c]*28,head_pt,o if e=='scared' else -.03),M[mt])
-# little hair tuft
-T=HC+Vector((0,0,.99*R))
-def lock(name,pts,r):
-    n=len(pts); V,F,UV=tube_geo(tube_fn([(*p,max(.002,r*(1-(i/(n-1))**1.6))) for i,p in enumerate(pts)],Vector((0,-1,0)),.8,1.1),24,16); skin(fix(mesh(name,V,F,M['hairm'],col,UV)),'head')
-lock('Milo_tuft0',[T+Vector(p) for p in((0,0,-.03),(.012,-.01,.03),(.05,-.02,.062),(.105,-.03,.055))],.024)
-lock('Milo_tuft1',[T+Vector(p) for p in((-.012,.01,-.03),(-.022,.005,.03),(-.055,0,.055),(-.085,0,.045))],.020)
-
 # ================= coat
-TP=[(.40,.222),(.50,.213),(.62,.203),(.75,.196),(.88,.190),(.98,.180),(1.05,.158),(1.10,.118),(1.135,.07)]
+TP=[(.455,.190),(.50,.206),(.60,.208),(.74,.200),(.88,.192),(.98,.181),(1.05,.158),(1.10,.118),(1.135,.07)]
 def trad(z):
     z=min(max(z,TP[0][0]),TP[-1][0]); i=next(k for k in range(len(TP)-1) if z<=TP[k+1][0]); f=(z-TP[i][0])/(TP[i+1][0]-TP[i][0]); g=lambda j:TP[min(max(j,0),len(TP)-1)][1]; p,q,r,s=g(i-1),g(i),g(i+1),g(i+2)
     return .5*(2*q+(r-p)*f+(2*p-5*q+4*r-s)*f*f+(3*q-p-3*r+s)*f**3)
@@ -99,21 +90,31 @@ def backf(x,z,off=0): return torso(pi-math.asin(max(-.98,min(.98,x/max(trad(z),.
 def deco(n,g,mt,w=wbody): V,F,UV=g; skin(mesh(n,V,F,M[mt],col,UV),w,False)
 def line(n,p,w,mt,off=.003,surf=front,taper=0,k=30): deco(n,stroke(p,w,surf,off,k,taper),mt)
 def seg(a,b): return [(a[0]+(b[0]-a[0])*k/3,a[1]+(b[1]-a[1])*k/3) for k in range(4)]
-line('Milo_open',[(.035,1.10),(.040,.9),(.040,.65),(.038,.405)],.0045,'ink')
-line('Milo_seam',[(.018,1.08),(.022,.9),(.022,.65),(.020,.41)],.0022,'cfold')
-line('Milo_hem',[(-pi,.437),(-pi/2,.437),(0,.437),(pi/2,.437),(pi,.437)],.0022,'cfold',.0035,torso,0,140)
-for i,z in enumerate((.93,.78,.63)):          # wooden toggles on cord loops
-    for s in(1,-1):
-        cx=.040; loop=[(cx+s*.012,z+.012),(cx+s*.050,z+.018),(cx+s*.078,z),(cx+s*.050,z-.018),(cx+s*.012,z-.012)]
-        line(f'Milo_cordl{i}{s}',loop,.0075,'ink',.0040); line(f'Milo_cord{i}{s}',loop,.0042,'cord',.0060)
-    p=front(cx,z,.012); skin(fix(mesh(f'Milo_toggle{i}',*ell(p,(.034,.012,.0125)),M['toggle'],col)),wbody)
-for s in(1,-1):                                # slanted flap pockets
-    x=.118*s+.006; P=[(x-.056,.625+.012*s),(x+.050,.625-.012*s),(x+.052,.575-.012*s),(x-.002,.562),(x-.055,.580+.012*s)]
+
+# ribbed waistband
+V=[];F=[];UV=[]
+for i in range(13):
+    for j in range(56): V.append(torso(2*pi*j/56,.452+.062*i/12,.004+.010*sin(pi*i/12)**.5)); UV.append((j/56,i/12))
+for i in range(12):
+    for j in range(56): k=(j+1)%56; F.append((i*56+j,i*56+k,(i+1)*56+k,(i+1)*56+j))
+F+=[tuple(range(56)),tuple(range(12*56,13*56))]
+skin(fix(mesh('Milo_band',V,F,M['hood'],col,UV)),wbody)
+for i in range(30): a=2*pi*(i+.5)/30; line(f'Milo_rib{i}',seg((a,.468),(a,.500)),.0018,'cfold',.0155,torso)
+# zip, in cream, with its pull
+def zf(x,z,o): return front(x,z,o+.0125*(1-smoothstep(.505,.535,z)))
+line('Milo_zipl',seg((0,1.09),(0,.458)),.0125,'ink',.0035,zf,0,k=60); line('Milo_zip',seg((0,1.09),(0,.460)),.0082,'cord',.0050,zf,k=60)
+for i in range(22): z=.975-.0235*i; line(f'Milo_tooth{i}',seg((-.0045,z),(.0045,z)),.0016,'cfold',.0062,zf,k=16)
+p=front(0,.945,.010); skin(fix(mesh('Milo_pull',*ell(p,(.0115,.007,.021)),M['sole'],col)),wbody)
+# two curved front pockets with cream edging
+for s in(1,-1):
+    P=[(s*.030,.655),(s*.100,.655),(s*.158,.560),(s*.150,.520),(s*.030,.520)]
     deco(f'Milo_pk{s}',patch(P,front,.004),'hood')
-    for i in range(5): line(f'Milo_pkl{s}{i}',seg(P[i],P[(i+1)%5]),.0040,'ink',.0055)
-    line(f'Milo_pks{s}',seg((x-.045,.612+.010*s),(x+.040,.612-.010*s)),.0018,'cfold',.0055)
-for i,(p,w,mt) in enumerate((([(-.17,.90),(-.155,.865),(-.15,.83),(-.155,.79)],.004,'cfold'),([(-.19,.72),(-.165,.70),(-.14,.695),(-.11,.705)],.004,'cfold'),([(.185,.73),(.165,.71),(.145,.705),(.125,.715)],.004,'cfold'),([(-.19,.53),(-.175,.50),(-.17,.47),(-.172,.445)],.004,'cfold'),([(-.120,.90),(-.128,.85),(-.130,.80),(-.128,.75)],.0055,'cshine'),([(.165,.86),(.168,.83),(.168,.80),(.167,.77)],.0045,'cshine'))): line(f'Milo_fold{i}',p,w,mt,taper=.8)
-line('Milo_backseam',[(0,.98),(0,.8),(0,.6),(0,.41)],.0025,'cfold',.003,backf)
+    for i in(0,2,3): line(f'Milo_pkl{s}{i}',seg(P[i],P[i+1]),.0035,'ink',.0055)
+    E=[P[1],(s*.128,.632),(s*.147,.600),P[2]]; line(f'Milo_pke{s}',E,.0105,'ink',.0060); line(f'Milo_pkc{s}',E,.0062,'cord',.0075)
+# star patch: Milo's own badge
+def star(r): return [(.098+(r if k%2==0 else r*.52)*sin(pi*k/5),.862+(r if k%2==0 else r*.52)*cos(pi*k/5)) for k in range(10)]
+deco('Milo_starl',patch(star(.041),front,.004),'ink'); deco('Milo_star',patch(star(.031),front,.006),'star')
+for i,(p,w,mt) in enumerate((([(-.17,.90),(-.155,.865),(-.15,.83),(-.155,.79)],.004,'cfold'),([(-.19,.72),(-.165,.70),(-.14,.695),(-.11,.705)],.004,'cfold'),([(.185,.73),(.165,.71),(.145,.705),(.125,.715)],.004,'cfold'),([(-.110,.90),(-.118,.85),(-.120,.80),(-.118,.75)],.0055,'cshine'),([(.170,.81),(.173,.79),(.173,.77),(.172,.745)],.0045,'cshine'))): line(f'Milo_fold{i}',p,w,mt,taper=.8)
 # hood lying round the neck
 def hood(t,a,off=0):
     th=2*pi*t; b=(1-cos(th))/2                # 0 front, 1 back
@@ -127,7 +128,7 @@ skin(fix(mesh('Milo_hoodbag',*ell((0,.175,.985),(.150,.060,.135)),M['hood'],col)
 line('Milo_hoodfold',[(-.5,-.4),(-.2,-.75),(.2,-.75),(.5,-.4)],.022,'cfold',.002,lambda x,y,o:Vector((.0+ (.150+o)*sin(x)*cos(y),.175+(.060+o)*cos(x)*cos(y),.985+(.135+o)*sin(y))),.6)
 HL=[]
 for i in range(13):
-    t=-.16+.32*i/12; a=.3
+    t=-.19+.38*i/12; a=.3
     while a>-1.5:
         p=hood(t,a); rr=trad(p.z)
         if (p.x/rr)**2+(p.y/(.8*rr))**2<1.02: break
@@ -150,6 +151,13 @@ for s,S in((1,'L'),(-1,'R')):
     P=[(s*(SH-.055),0,AZ-.01,.02),(s*(SH-.035),0,AZ-.01,.052),(s*SH,0,AZ-.005,.066),(s*.28,0,AZ,.068),(s*EL,0,AZ,.064),(s*.50,0,AZ,.064),(s*.575,0,AZ,.066),(s*.590,0,AZ,.060)]
     def wa(i,co): f=smoothstep(EL-.065,EL+.065,abs(co.x)); return {'upperarm.'+S:1-f,'forearm.'+S:f}
     limb('Milo_sleeve.'+S,P,'sleeve',wa,(0,0,1),[([(.50,.02),(.54,.05),(.57,.08),(.58,.12)],.006,'cfold'),([(.60,-.02),(.62,-.06),(.64,-.10),(.63,-.14)],.006,'cfold'),([(.30,.10),(.34,.105),(.38,.105),(.42,.10)],.008,'cshine'),([(.74,-.02),(.75,.03),(.76,.07),(.75,.11)],.005,'cfold')])
+    fs=tube_fn(P,(0,0,1))
+    for i,(t0,w,mt,o) in enumerate(((.495,.022,'ink',.002),(.495,.0135,'cord',.0035))):
+        V=[];F=[];UV=[]
+        for a in range(33):
+            for k in(-1,0,1): V.append(fs(t0+w*k,2*pi*a/32,o)); UV.append((.25,0))
+            if a: b=3*a; F+=[(b-3,b-2,b+1,b),(b-2,b-1,b+2,b+1)]
+        skin(mesh(f'Milo_stripe{i}.'+S,V,F,M[mt],col,UV),wa,False)
     V,F,UV=tube_geo(tube_fn(cl((s*.562,0,AZ),(s*.622,0,AZ),.073),(0,0,1)),16,24); skin(fix(mesh('Milo_cuff.'+S,V,F,M['hood'],col,UV)),'forearm.'+S)
     h='hand.'+S
     V,F,UV=tube_geo(tube_fn(capsule_path((s*.60,0,AZ),(s*(WR+.02),0,AZ),.034,.034),(0,0,1)),20,20); skin(fix(mesh('Milo_wrist.'+S,V,F,M['skin'],col,UV)),h)
