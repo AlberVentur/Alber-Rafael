@@ -93,3 +93,10 @@ def desp(b, c):   # despertador a las 6:30
     for q in (1, -1): b.ell((q*.27, 0, .42), (.16, .1, .12), T('#FFC928'), rot=RY_(q*35)); b.tube([(q*.22, 0, -.35), (q*.32, 0, -.52)], [.05, .04], T('#33405E'))
 def estre(b, c): b.poly([((.5 if i % 2 == 0 else .21)*math.sin(i*pi/5), -.05, (.5 if i % 2 == 0 else .21)*math.cos(i*pi/5)) for i in range(10)], PL('#FFD23C')); b.poly([((.5 if i % 2 == 0 else .21)*math.sin(i*pi/5), .05, (.5 if i % 2 == 0 else .21)*math.cos(i*pi/5)) for i in range(10)], PL('#F5A52A'))
 def examen_b(b, c): b.box((0, 0, 0), (1.0, .03, 1.3), PL('#FFFFFF')); txt(c, 'EXAMEN', (0, -.03, .46), .17, '#C8302E'); txt(c, '¡HOY!', (0, -.03, .24), .17, '#C8302E'); [b.box((-.08, -.02, .02-.14*i), (.66 if i % 3 else .5, .01, .035), PL('#9AA6DC')) for i in range(4)]
+def jugo(b, c): [b.ell((q*math.cos(a), -.1-.05*(i % 3), q*math.sin(a)), (.045+.02*(i % 3), .04, .07+.02*(i % 2)), T('#F5506A' if i % 4 else '#4FAE4A'), seg=14, rot=RY_(90-math.degrees(a))) for i in range(18) for a, q in [(i*pi/9, .45+.30*((i*7 % 5)/4))]]
+def plato_l(b, c): b.ell((0, 0, 0), (.62, .05, .62), T('#FFFFFF'), seg=44); b.ell((0, -.045, 0), (.42, .02, .42), T('#DCE8F6'), seg=40); [b.poly([(x+.13*q*math.sin(k*pi/4), -.12, z+.13*q*math.cos(k*pi/4)) for k in range(8) for q in [1 if k % 2 == 0 else .3]], PL('#8FD8FF')) for x, z in ((.38, .42), (-.40, .30))]
+def mando(b, c):   # mando de videojuegos
+    b.ell((0, 0, 0), (.42, .12, .22), T('#4A3A8C'), seg=30)
+    for q in (1, -1): b.ell((q*.32, 0, -.14), (.15, .12, .24), T('#4A3A8C'), rot=RY_(-q*18), seg=24)
+    b.box((-.22, -.13, .03), (.15, .03, .045), PL('#FFFFFF')); b.box((-.22, -.13, .03), (.045, .03, .15), PL('#FFFFFF'))
+    for x, z, k in ((.22, .10, '#FFC928'), (.22, -.04, '#4FC45A'), (.15, .03, '#3FA0F0'), (.29, .03, '#F0506A')): b.ell((x, -.12, z), (.035, .03, .035), PL(k), seg=14)
