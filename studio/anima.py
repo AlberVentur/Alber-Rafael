@@ -112,7 +112,7 @@ if __name__=='__main__':
             for x in fx('drop'): x.location=mixv((.64,.42,1.18),bl(x),max(0,q0)/.16); grow(x,cl(q0*20)*(1-sm(.3,.5,q0)))
             for x in fx('rays'): about(x,(.78,1.5,1.25),.001 if q<0 or q>.55 else 1+2.2*q+(.08 if f//2%2 else 0))
             for x in fx('mug','orange','egg','toast'): shoot(x,(.78+(bl(x).x-.78)*.75,.9,.84),q,.20,5.5,12) if q>=0 else (setattr(x,'location',(.78+(bl(x).x-.78)*.75,.9,.84)),grow(x,.001))
-            fl=max(0,q); o.location=L0+Vector((-1.7*fl*(1+1.8*fl),.1*fl,1.1*fl)); o.rotation_euler=(0,-2.6*fl,RZ); z=sm(H,H+.06,t)
+            fl=max(0,q); o.location=L0+Vector((-1.7*fl*(1+1.8*fl),.1*fl,1.1*fl)); o.location.x-=30*(fl>.37); o.rotation_euler=(0,-2.6*fl,RZ); z=sm(H,H+.06,t)
             s_=.012*sin(t*60)*(1-z); both((.40+.14*z,-.18,.95+.24*z+s_),(-.38-.16*z,-.2,.95+.24*z-s_),(.8,.4,-.4),(-.8,.4,-.4),(.25,-.45,.8),(-.2,-.45,.8),-60); turn(o,'head',0,26,-3-6*z); mood({'scared':1-.0*z,'surprised':0},blk(t,.3),(1,-.1))
             if q>0: leg(o,'L',(.28,-.22,.20)); leg(o,'R',(-.30,-.05,.16))
     F_=Vector((-.17,-.5,.47))
