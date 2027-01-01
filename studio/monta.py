@@ -20,8 +20,11 @@ if __name__=='__main__':
                 s=W/w*k; x=np.clip(W/2-c[0]*w*s+sx,W-w*s,0); y=np.clip(H/2-c[1]*h*s+sy,H-h*s,0); return np.float32([[s,0,x],[0,s,y]])
             im=cv2.imread(f'{d}/{n}/{f:03d}.png',-1).astype('f4'); al=im[...,3:]/255; pm=np.dstack([im[...,:3]*al,al])
             B=cv2.warpAffine(bg,M(z),(W,H),flags=cv2.INTER_AREA if W/w*z<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); L=cv2.warpAffine(pm,M(z*(1+par*e)),(W,H),flags=cv2.INTER_LINEAR)
+            bk=f'{d}/{n}/b{f:03d}.png'
+            if os.path.exists(bk):      # somebody far behind: soft focus
+                q=cv2.imread(bk,-1).astype('f4'); qa=q[...,3:]/255; q=cv2.GaussianBlur(np.dstack([q[...,:3]*qa,qa]),(0,0),{12:11,14:7}[n]*w/1440); q=cv2.warpAffine(q,M(z),(W,H)); B=B*(1-q[...,3:])+q[...,:3]
             o=B*(1-L[...,3:])+L[...,:3]
             if n==3 and f<3: o=o*(1-(.9,.55,.2)[f])+255*(.9,.55,.2)[f]
-            if n==7: q=t-1.10; k=(.55 if 0<=q<.05 else .25 if 0<=q<.09 else 0)+np.clip((q-.62)/.42,0,1); o=o*(1-min(1,k))+np.float32([250,252,255])*min(1,k)
+            if n==7: q=t-1.10; k=.55 if 0<=q<.04 else .22 if 0<=q<.08 else 0; o=o*(1-k)+255*k
             P.stdin.write(np.clip(o,0,255).astype('u1').tobytes()); tot+=1
     P.stdin.close(); P.wait(); print('VIDEO',tot,'frames',tot/FPS)

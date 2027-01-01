@@ -19,17 +19,19 @@ if __name__=='__main__':
         q=who or o
         for f in FACES: q[f]=float(w.get(f,0))
         q['blink']=float(blink); q['look_x']=float(look[0]); q['look_z']=float(look[1]); q.update_tag()
-    def blk(t,*at): return max([cl(1-abs(t-a)/.075) for a in at]+[0])
+    def blk(t,*at): return float(any(abs(t-a)<.065 for a in at))
     def grow(x,s): x.scale=bs(x)*max(.0005,s)
     def about(x,c,s): x.scale=(s,)*3; x.location=Vector(c)*(1-s)
     def shoot(x,c,t,T,g=1.2,spin=5,ground=None):       # thrown from c, passes its drawn place at time T
-        h=(hash_(x)); t=max(0,t); v=(bl(x)-Vector(c))/T+Vector((0,0,.5*g*T)); p=Vector(c)+v*t; p.z-=.5*g*t*t
-        if ground is not None and p.z<ground: p.z=ground+abs(sin(t*9+h))*.10*math.exp(-3*t)
+        h=(hash_(x)); t=max(0,t); v=(bl(x)-Vector(c))/T+Vector((0,0,.5*g*T)); tl=9 if ground is None else (v.z+math.sqrt(max(0,v.z**2+2*g*(c[2]-ground))))/g
+        q=min(t,tl); p=Vector(c)+v*q; p.z-=.5*g*q*q
+        if t>tl: e=t-tl; p+=Vector((v.x,v.y,0))*.07*(1-math.exp(-5*e)); p.z=ground+abs(sin(e*11))*.10*math.exp(-6*e); t=tl+.10*(1-math.exp(-5*e))
         x.location=p; r=br(x); x.rotation_euler=(r[0]+spin*(h-.5)*(t-T),r[1]+spin*(.5-h)*(t-T),r[2]); grow(x,cl(t*14))
     def hash_(x): return (sum(map(ord,x.name))*37%101)/101
     def skin(k):
         for m in bpy.data.materials:
             if m.name.split('.')[0] in('milo_mskin','milo_mlid'): m.node_tree.nodes['TINT'].outputs[0].default_value=(1,1-.42*k,1-.40*k,1)
+    CAT=globals().get('g')
     L0=o.location.copy() if 'o' in globals() else None; RZ=o.rotation_euler[2] if 'o' in globals() else 0
     def both(tl,tr,pl,pr,hl,hr,tw): arm(o,'L',tl,pl,hl,twist=tw); arm(o,'R',tr,pr,hr,twist=-tw)
     def run(ph,st=.26,lift=.15):
@@ -41,11 +43,11 @@ if __name__=='__main__':
         if n==8:
             p=fx('polen'); k=sm(0,.62,t); p[0].location=mixv((.30,-.50,1.60),bl(p[0]),k)+Vector((.02*sin(t*7),0,.008*sin(t*11)))
             for i,x in enumerate(p[1:]): x.location=bl(x)+Vector((.03*sin(t*3+i),0,.10-.11*t))
-            w=sm(.72,1.15,t); mood({'surprised':.45*(1-w),'scared':.55*w*(1-sm(1,1.2,t)),'sneeze':.5*sm(1.02,1.2,t)},blk(t,.30,.80),((1-k)*.9,-.55*k+.35*(1-k)))
+            w=sm(.72,1.15,t); mood({'surprised':.45*(1-w),'scared':.55*w*(1-sm(1,1.2,t)),'surprised':.45*(1-w)},1 if t>1.13 else blk(t,.30,.80),((1-k)*.9,-.55*k+.35*(1-k)))
             turn(o,'head',-9*w+1.2*sin(t*60)*w,0,3*sin(t*2.5))
         if n==1:
             H=.34; a=sm(0,H,t); b=out3(H,H+.10,t); w=damp(t,H+.08,4,5)
-            turn(o,'chest',-9*a*(1-b)+b*(13+6*w),0,0); turn(o,'head',-15*a*(1-b)+b*(9+8*w),0,0); mood({'surprised':.5*(1-a),'sneeze':max(.75*a,b)})
+            turn(o,'chest',-9*a*(1-b)+b*(13+6*w),0,0); turn(o,'head',-15*a*(1-b)+b*(9+8*w),0,0); mood({'surprised':.5*(1-b),'sneeze':float(b>.3)},float(t>.17 and b<=.3))
             k=b; arm(o,'L',mixv((.40,-.22,1.02),(.47,-.02,.76),k),(.9,.5,.1),(.25,-.45,-.7)); arm(o,'R',mixv((-.40,-.22,1.02),(-.47,-.02,.76),k),(-.9,.5,.1),(-.25,-.45,-.7)); fingers(o,'L',78,45); fingers(o,'R',78,45)
             for i,x in enumerate(fx('puff')): q=t-H; x.location=mixv((.17,-.38,1.19),bl(x)+Vector((.55*q,-.1*q,.12*q)),out3(0,.16,q)); grow(x,pop(0,.2,q)*(1+.5*max(0,q))*(1-sm(.60,.95,q)))
             for x in fx('drop'): q=t-H; x.location=mixv((.20,-.36,1.20),bl(x),max(0,q)/.24)-Vector((0,0,.9*max(0,q)**2)); grow(x,cl(q*20)*(1-sm(.5,.8,q)))
@@ -56,7 +58,7 @@ if __name__=='__main__':
             for x in fx('rays'): about(x,(1.25,1.52,1.07),.001 if t<.36 else (1.0+.9*(1-out3(.36,.6,t))+(.10 if f//2%2 else 0)))
         if n==2:
             d=D_=bpy.data.objects['fridge_door']; w=damp(t,0,1.9,2.2); d.rotation_euler=(0,math.radians(-13+12*w),math.radians(6)); d.location=(-.72-.02*w,.40,1.02+.02*abs(w)); arm(o,'R',(-.50,-.20,1.16+.03*w),(-.5,.5,-.8),(-.25,-.25,1),twist=40)
-            turn(o,'chest',0,0,-5*w); k=sm(.55,.75,t); k2=sm(1.15,1.3,t); turn(o,'head',0,-16*(1-k)+24*k*(1-k2)+2*k2,3-5*k+3*k2); mood({'surprised':1-k2*.0},blk(t,.62,1.22),(-.8*(1-k)+.8*k*(1-k2),-.1*k2))
+            turn(o,'chest',0,0,-5*w+1.5*sin(t*4)*sm(.9,1.2,t)); k=sm(.55,.75,t); k2=sm(1.15,1.3,t); turn(o,'head',0,-16*(1-k)+24*k*(1-k2)+2*k2,3-5*k+3*k2); mood({'surprised':1-k2*.0},blk(t,.62,1.22),(-.8*(1-k)+.8*k*(1-k2),-.1*k2))
             q=k2; arm(o,'L',mixv((.43,-.16,1.10),(.47,-.16,1.16),q)+Vector((0,0,.02*w)),(.7,.3,-.8),(.35,-.3,1),twist=-60)
             for i,x in enumerate(fx('milk','cheese','egg','tomato','apple')):
                 if bl(x).z<.1: x.location=bl(x)+Vector((-.55*out3(.1,1.5,t)+.45,0,0)); x.rotation_euler=(0,-6*out3(.1,1.5,t),0)
@@ -94,7 +96,7 @@ if __name__=='__main__':
         if n==6:
             g=out3(.02,.26,t); e=sm(.45,1.75,t); tr=.007*sin(t*88)*(.3+e); skin(.9*e)
             arm(o,'R',mixv((-.38,-.24,.95),(-.125+tr,-.36,1.165+tr),g),(-.9,-.1,-.5),(.40,-.06,.9),twist=90); arm(o,'L',mixv((.38,-.24,.95),(.125+tr,-.385,1.150-tr),g),(.9,-.1,-.5),(-.45,-.06,.88),twist=-90); fingers(o,'R',[16,12,10],8); fingers(o,'L',[16,12,10],8)
-            turn(o,'head',-5*e+1.3*sin(t*75)*e,0,2.5*sin(t*52)*e); turn(o,'chest',-3*e,0,0); mood({'scared':1},.55*sm(1.25,1.4,t)*(.5+.5*sin(t*40)) if t>1.2 else blk(t,.5),(.25*sin(t*4),.15))
+            turn(o,'head',-5*e+1.3*sin(t*75)*e,0,2.5*sin(t*52)*e); turn(o,'chest',-3*e,0,0); mood({'scared':1},float(1.28<t<1.66) or blk(t,.5),(.25*sin(t*4),.15))
             for i,x in enumerate(fx('polen')): x.location=bl(x)+Vector((.05*sin(t*2+i),0,.05-.06*t))
             for x in fx('rays'): about(x,(0,.9,1.40),1.28-.28*e+(.05 if f//2%2 else 0))
         if n==13:
@@ -103,14 +105,14 @@ if __name__=='__main__':
             for x in fx('rays'): about(x,(0,1,1.40),1+.5*(1-w)+(.05 if f//2%2 else 0))
         if n==14:
             k=sm(.30,.50,t); k2=sm(.78,.95,t); mood({'happy':1-k,'scared':k},blk(t,.34,.86),(1.3*k2,.05)); turn(o,'head',0,8*k2,2*k+1.0*sin(t*60)*k2)
-            m_=sm(.45,1.2,t); turn(g,'head',-16*m_,0,0); turn(g,'chest',-4*m_,0,0); mood({'surprised':1-.6*m_,'sneeze':.55*m_},blk(t,.25),(0,0),g)
+            m_=sm(.45,1.2,t); turn(CAT,'head',-16*m_,0,0); turn(CAT,'chest',-4*m_,0,0); mood({'surprised':.9},blk(t,.25) or float(t>1.0),(0,0),CAT)
         if n==7:
-            H=.84; B=1.10; a=sm(0,H-.08,t); b=out3(H,H+.07,t); w=damp(t,H+.05,4,6); turn(g,'head',-20*a*(1-b)+b*(16+9*w),0,0); turn(g,'chest',-6*a*(1-b)+6*b,0,0); mood({'surprised':.5*(1-a),'sneeze':max(.7*a,b)},0,(0,0),g); q0=t-H; q=t-B
-            for i,x in enumerate(fx('puff')): c=Vector((.60,.45,1.12)); r_=pop(0,.16,q0)*.9; big=max(0,q); x.location=mixv(c,bl(x),out3(0,.14,q0))+Vector((-1.7*big+(hash_(x)-.5)*2.6*big,-1.0*big,(hash_(x)*7%1-.5)*2.2*big)); grow(x,r_*(1+34*big**1.25))
+            H=.84; B=1.10; a=sm(0,H-.08,t); b=out3(H,H+.07,t); w=damp(t,H+.05,4,6); turn(CAT,'head',-20*a*(1-b)+b*(16+9*w),0,0); turn(CAT,'chest',-6*a*(1-b)+6*b,0,0); mood({'surprised':.4*(1-float(b>.3)) if t<1.5 else 0,'sneeze':float(b>.3 and t<1.72)},float(.50<t<H) or blk(t,1.98,2.14),(0,0),CAT); turn(CAT,'head',(-20*a*(1-b)+b*(16+9*w))*(1-sm(1.6,1.8,t)),0,12*sm(1.80,1.95,t)); q0=t-H; q=t-B
+            for i,x in enumerate(fx('puff')): c=Vector((.60,.45,1.12)); r_=pop(0,.16,q0)*.9; big=max(0,q); x.location=mixv(c,bl(x),out3(0,.14,q0))+Vector((-3.4*big+(hash_(x)-.5)*1.2*big,-.5*min(big,.5),(hash_(x)*7%1-.5)*1.2*big)); grow(x,r_*(1+9*min(big,.45)))
             for x in fx('drop'): x.location=mixv((.64,.42,1.18),bl(x),max(0,q0)/.16); grow(x,cl(q0*20)*(1-sm(.3,.5,q0)))
-            for x in fx('rays'): about(x,(.78,1.5,1.25),.001 if q<0 else 1+1.5*q+(.08 if f//2%2 else 0))
-            for x in fx('mug','orange','egg','toast'): shoot(x,(.78+(bl(x).x-.78)*.75,.9,.84),q,.22,1.5,12) if q>=0 else (setattr(x,'location',(.78+(bl(x).x-.78)*.75,.9,.84)),grow(x,.001))
-            fl=max(0,q); o.location=L0+Vector((-2.9*fl*(1+1.6*fl),-.3*fl,1.5*fl-1.2*fl*fl)); o.rotation_euler=(0,-3.6*fl,RZ); z=sm(H,H+.06,t)
+            for x in fx('rays'): about(x,(.78,1.5,1.25),.001 if q<0 or q>.55 else 1+2.2*q+(.08 if f//2%2 else 0))
+            for x in fx('mug','orange','egg','toast'): shoot(x,(.78+(bl(x).x-.78)*.75,.9,.84),q,.20,5.5,12) if q>=0 else (setattr(x,'location',(.78+(bl(x).x-.78)*.75,.9,.84)),grow(x,.001))
+            fl=max(0,q); o.location=L0+Vector((-1.7*fl*(1+1.8*fl),.1*fl,1.1*fl)); o.rotation_euler=(0,-2.6*fl,RZ); z=sm(H,H+.06,t)
             s_=.012*sin(t*60)*(1-z); both((.40+.14*z,-.18,.95+.24*z+s_),(-.38-.16*z,-.2,.95+.24*z-s_),(.8,.4,-.4),(-.8,.4,-.4),(.25,-.45,.8),(-.2,-.45,.8),-60); turn(o,'head',0,26,-3-6*z); mood({'scared':1-.0*z,'surprised':0},blk(t,.3),(1,-.1))
             if q>0: leg(o,'L',(.28,-.22,.20)); leg(o,'R',(-.30,-.05,.16))
     F_=Vector((-.17,-.5,.47))
@@ -120,15 +122,22 @@ if __name__=='__main__':
         for c in hero:
             for x in c.objects:
                 x.visible_camera=False
-                if c.name=='Efectos' and n not in(2,3,4,11) or n in(10,7): x.hide_render=True
+                if c.name=='Efectos' and (n not in(2,4,11) or (n==2 and BASE[x.name][0].z>.1)) or n in(10,7): x.hide_render=True
+                x.visible_glossy=False
+                if n in(3,7) and c.name.startswith('Milo'): x.visible_shadow=False
         S.cycles.samples=max(28,SMP); S.render.filepath=f'{out}/{n}/bg.png'; bpy.ops.render.render(write_still=True); print('PLATE',n)
         for c in hero:
             for x in c.objects: x.visible_camera=True; x.hide_render=False
         S.cycles.samples=SMP
     if MODE!='plate':
-        st=max(1,int(MODE)) if MODE.isdigit() else 1; S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'
+        st=max(1,int(MODE)) if MODE.isdigit() else 1; S.render.film_transparent=True; S.camera.data.dof.use_dof=False; BACK={12:'Milo',14:'Gato'}.get(n) 
+        S.render.image_settings.color_mode='RGBA'
         for c in BG:
             for x in D[c].objects: x.is_holdout=True
         t0=time.time()
-        for f in range(0,N,st): A(f/FPS,f); bpy.context.view_layer.update(); S.render.filepath=f'{out}/{n}/{f:03d}.png'; bpy.ops.render.render(write_still=True)
+        def show(c,v):
+            for x in c.objects: x.hide_render=not v
+        for name,test in ((('',lambda c:not BACK or not c.name.startswith(BACK)),)+((('b',lambda c:c.name.startswith(BACK)),) if BACK else ())):
+            for c in hero: show(c,test(c))
+            for f in range(0,N,st): A(f/FPS,f); bpy.context.view_layer.update(); S.render.filepath=f'{out}/{n}/{name}{f:03d}.png'; bpy.ops.render.render(write_still=True)
         print('LAYER',n,N,round((time.time()-t0)/len(range(0,N,st)),2),'s/frame')
