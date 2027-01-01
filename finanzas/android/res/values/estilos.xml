@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="sol">#FFD21F</color>
+  <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/sol</item>
+    <item name="android:statusBarColor">@color/sol</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">#15130D</item>
+    <item name="android:colorAccent">#15130D</item>
+  </style>
+</resources>
