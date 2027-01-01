@@ -118,7 +118,7 @@ if n==12:     # a flower lets go of its pollen
     ink(ball('boton',.062,f+Vector((0,-.02,0)),toonm('boton','#ffc93c',shade=(.95,.65,.6)),FX,(1,.55,1)),.0065); g=toonm('tallo','#58a63c',streak=.3)
     ink(pipe('tallo',[f+Vector((0,.03,-.05)),f+Vector((.03,.04,-.25)),f+Vector((0,.05,-.50))],.014,g,FX),.006); ink(ball('hoja',.085,f+Vector((.095,.03,-.24)),g,FX,(1,.15,.38),(0,-.6,0)),.0065)
     for i in range(40): a=R.uniform(-.5,.9); q=R.uniform(.10,.62); ink(ball('polen',R.uniform(.004,.011),f+Vector((q*math.cos(a),R.uniform(-.1,.1),q*math.sin(a)*.8+.03)),toonm('polen','#ffd84a',streak=0),FX),.0025)
-    o=load_hero('Milo',(.72,3.3,0),-12); line(o,.0145); light(o); face(o,'scared',look=(-.7,-.3))
+    o=load_hero('Milo',(.80,4.3,-.12),-12); line(o,.0145); light(o); face(o,'scared',look=(-.7,-.3))
     camera((.02,-1.75,.62),(.02,0,.53),40,1.25,.75)
 if n==13:     # you did it
     c=outdoors(300,2,1,3); tree(-1.9,3.4,1.0,'#f5a9c6',c,1); tree(2.3,3.9,1.1,'#f7b7cf',c,2)
