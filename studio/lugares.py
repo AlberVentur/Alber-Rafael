@@ -68,7 +68,7 @@ def bricks(col,w,h,hole=None,c=('#d98f62','#cf7f55','#e3a474','#c97650'),bw=.30,
             x=k*bw+(bw/2 if r%2 else 0); z=r*bh+bh/2
             if hole and any(hole(x+a*bw,z) for a in(-.35,0,.35)): continue
             box('brick',(x,y-R.uniform(0,.012),z),(bw-.016,t,bh-.014),R.choice(ms),col,.012)
-def _plate(x0,x1,h,y,hole,n=.025):
+def _plate(x0,x1,h,y,hole,n=.010):
     V=[];F=[]; X=int((x1-x0)/n); Z=int(h/n)
     for i in range(X):
         for j in range(Z):

@@ -41,11 +41,13 @@ if n==2:      # fridge door in your hand
 if n==3:      # through the wall
     c=outdoors(15000,3.4,-3,1.0,lambda x,y:abs(x)<1.5 and y>.1); f=lambda x,z:(((x+.55)/.43)**2+((z-1.42)/.42)**2<1+.10*math.sin(9*math.atan2(z-1.4,x+.55))) or (abs(x+.55)<.40+.05*math.sin(z*21) and z<1.13) or (((abs(x+.55)-.52)/.30)**2+((z-1.02)/.17)**2<1)
     w=collection('Muro'); bricks(w,3.6,3.0,f,y=1.25); window(w,-2.35,1.14,1.45,.85,1.05,'#3f8f8a'); window(w,2.2,1.14,1.45,.85,1.05,'#3f8f8a')
-    box('dark',(0,3.2,1.5),(7,.1,3.2),mt('inw','#a06a48',.9),w,0); box('dfloor',(0,2.3,-.02),(7,2,.05),mt('woodf','#c98f55',.6),w,0); box('dcab',(-.7,2.9,.5),(1.4,.5,.95),mt('cab','#7fb0aa',.5),w,.01); area((0,2.2,2.6),(-.6,3,1),1,22,'#ffd9a0')
+    box('dark',(0,3.2,1.5),(7,.1,3.2),mt('inw','#d9ae74',.9),w,0); box('dfloor',(0,2.3,-.02),(7,2,.05),mt('woodf','#c98f55',.6),w,0); box('dcab',(-.7,2.9,.5),(1.4,.5,.95),mt('cab','#7fb0aa',.5),w,.01); sh=mt('bark2','#9b6240',.7); box('ish',(-.55,3.03,1.42),(1.5,.24,.04),sh,w,.01)
+    for i,cc in enumerate(('#4f9e9a','#f2b63c','#e8603c','#7a9ed0','#d9578a')): h=(.20,.15,.23,.17,.2)[i]; lathe('itin',[(0,0),(.06,0),(.06,h),(.05,h+.02),(0,h+.02)],(-.95+.2*i,3.0,1.44),mt('tin'+cc,cc,.35,.3),w)
+    area((0,2.2,2.6),(-.6,3,1),1,22,'#ffd9a0')
     o=load_hero('Milo',(.52,.15,0),8); line(o,.0145); light(o); face(o,'scared',.8,look=(-.3,.2)); arm(o,'L',(.56,-.14,1.13),(.5,.3,-.9),(.4,-.1,1),twist=-70); arm(o,'R',(-.56,-.14,1.13),(-.5,.3,-.9),(-.4,-.1,1),twist=70); fingers(o,'L',4,-5); fingers(o,'R',4,-5); turn(o,'head',0,0,-5)
     leg(o,'L',(.20,-.16,.13),foot=(.1,-.15,.01)); leg(o,'R',(-.16,.10,.10))
     bm=[mt('brick%d'%i,'#d98f62',.75) for i in range(4)]; rubble([(R.choice((-1,1))*R.uniform(.35,1.5),R.uniform(-.55,.9),R.uniform(.04,.10)) for _ in range(20)],bm,.06,.13); rubble([(R.choice((-1,1))*R.uniform(1.1,1.6),R.uniform(-.3,.7),R.uniform(.5,1.9)) for _ in range(12)],bm,.05,.11)
-    for i in range(9): x=R.choice((-1,1))*R.uniform(.45,1.2); puff((x,R.uniform(.5,1.0),R.uniform(.1,.35)),1.7,20+i,'#f3e3cb',4)
+    for i,x in enumerate((-1.45,-1.2,-.95,-.15,.1,1.0,1.25,1.5)): puff((x,.95,.13+.05*(i%2)),1.5,20+i,'#f3e3cb',4)
     camera((.0,-3.2,1.12),(0,1,1.07),33,3.6,1.2)
 if n==4:      # the house takes off
     c=outdoors(24000,5,-3.4,7,lambda x,y:abs(x-1.2)<2.3 and y>2.5); tree(-3.7,7,1.15,'#5fae3c',c,1); tree(5.6,7.5,1.2,'#f2a9c4',c,2); clouds(c,[(-5,24,10.5,1.3),(8.5,26,12.5,1.5),(1,30,8,1.1)])
@@ -57,7 +59,7 @@ if n==4:      # the house takes off
     rubble([(R.uniform(-.9,3.4),R.uniform(3.6,5.6),R.uniform(.35,1.5)) for _ in range(26)],dirt,.06,.20,.011)
     for i in range(11): a=R.uniform(0,6.28); puff((1.2+2.4*math.cos(a),4.6+1.5*math.sin(a),R.uniform(.1,.45)),3.2,40+i,'#f0dfc4',4)
     o=load_hero('Milo',(-1.15,.3,0),38); line(o,.0145); light(o); face(o,'surprised',look=(.5,.9)); turn(o,'head',-15,0,0); arm(o,'L',(.20,-.36,1.12),(.9,.2,-.6),(-.3,-.1,1),twist=-30); arm(o,'R',(-.48,-.12,.86),(-.8,.5,0),(-.4,-.3,-.5)); fingers(o,'L',20,10); fingers(o,'R',4,-4)
-    camera((-.15,-4.3,.80),(.55,3,2.42),25,4.9,1.6)
+    camera((-.15,-4.3,.80),(.55,3,2.50),22.5,4.9,1.6)
 if n==5:      # and today spring begins
     c=outdoors(20000,4,-2.6,6); tree(-2.7,4.2,1.15,'#f5a9c6',c,1); tree(3.1,5.0,1.2,'#f7b7cf',c,2); tree(6.4,8,1.2,'#7cc04a',c,3); clouds(c,[(-6,25,9.5,1.3),(7,26,10.5,1.5)])
     flowers(c,[(R.uniform(-3.4,3.4),-1.9+7*R.random()**1.5) for _ in range(420)],['#ff6f91','#fff5f2','#ffd23c','#c08cf0','#ff9a4d'],.055,.17)
@@ -95,11 +97,11 @@ if n==9:      # one hand on the fridge handle
     arm(o,'L',(.375,-.285,1.05),(.3,.6,-.9),(.10,-.75,.35),twist=float(os.environ.get('TW','0'))); fingers(o,'L',78,50); rays((1.25,0,1.07),.20,.60,20,1.52,'#fff6d6',.014)
     camera((.72,.42,1.27),(1.24,1.45,1.06),44,1.13,.7)
 if n==10:     # skidding boots
-    k=kitchen(); o=load_hero('Milo',(0,.3,0),-58); line(o,.011); light(o,tint=(1,.96,.90)); leg(o,'L',(.14,-.30,.12),foot=(.1,-.2,.15)); leg(o,'R',(-.12,.24,.17),foot=(.05,-.1,-.12))
+    k=kitchen(); o=load_hero('Milo',(0,.3,0),-58); line(o,.011); light(o,tint=(1,.96,.90)); leg(o,'L',(.14,-.30,.12),foot=(.1,-.2,.10)); leg(o,'R',(-.12,.24,.13),foot=(.05,-.1,-.12))
     for i in range(7): puff((.42+.17*i,.30+R.uniform(-.1,.1),.07+.018*i),1.0+.22*i,60+i,'#fff3de',4)
     for z in(.10,.22,.34,.45): 
         b=box('speed',(.95+R.uniform(-.1,.15),.15,z),(.75,.004,.008),toonm('rayw','#fffdf2',flat=True),FX,0); b.visible_shadow=False
-    camera((.16,-1.55,.34),(.16,.3,.27),40,1.8,.4)
+    camera((.16,-1.55,.34),(.16,.3,.27),40,1.82,1.1)
 if n==11:     # the ground tears open under the door
     c=outdoors(22000,4,-3,4,lambda x,y:y>1.0); h=house('Casa',); h.location=(0,3.4,.62); h.rotation_euler=(0,math.radians(5),0)
     dirt=[mt('dirt%d'%i,k,.9,var=.2,scale=4) for i,k in enumerate(('#8a5a3a','#9c6a44','#74492f'))]
@@ -116,8 +118,8 @@ if n==12:     # a flower lets go of its pollen
     ink(ball('boton',.062,f+Vector((0,-.02,0)),toonm('boton','#ffc93c',shade=(.95,.65,.6)),FX,(1,.55,1)),.0065); g=toonm('tallo','#58a63c',streak=.3)
     ink(pipe('tallo',[f+Vector((0,.03,-.05)),f+Vector((.03,.04,-.25)),f+Vector((0,.05,-.50))],.014,g,FX),.006); ink(ball('hoja',.085,f+Vector((.095,.03,-.24)),g,FX,(1,.15,.38),(0,-.6,0)),.0065)
     for i in range(40): a=R.uniform(-.5,.9); q=R.uniform(.10,.62); ink(ball('polen',R.uniform(.004,.011),f+Vector((q*math.cos(a),R.uniform(-.1,.1),q*math.sin(a)*.8+.03)),toonm('polen','#ffd84a',streak=0),FX),.0025)
-    o=load_hero('Milo',(.40,1.9,0),-8); line(o,.0145); light(o); face(o,'scared',look=(-.7,-.3))
-    camera((.02,-1.75,.62),(.02,0,.53),42,1.25,.42)
+    o=load_hero('Milo',(.72,3.3,0),-12); line(o,.0145); light(o); face(o,'scared',look=(-.7,-.3))
+    camera((.02,-1.75,.62),(.02,0,.53),40,1.25,.75)
 if n==13:     # you did it
     c=outdoors(300,2,1,3); tree(-1.9,3.4,1.0,'#f5a9c6',c,1); tree(2.3,3.9,1.1,'#f7b7cf',c,2)
     o=load_hero('Milo',(0,0,0),-10); line(o,.0135); light(o); face(o,'happy'); turn(o,'head',-4,0,5); arm(o,'R',(-.44,-.14,1.22),(-.6,.3,-.9),(-.05,-.1,1),twist=90); arm(o,'L',(.44,-.14,1.22),(.6,.3,-.9),(.05,-.1,1),twist=-90); fingers(o,'L',80,55); fingers(o,'R',80,55)
